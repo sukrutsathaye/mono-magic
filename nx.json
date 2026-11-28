@@ -20,6 +20,9 @@
   },
   "nxCloudId": "6af8ddb703faf02b9ab768ec",
   "analytics": false,
+  "cli": {
+    "defaultCollection": "@mono-magic/workspace-plugin"
+  },
   "plugins": [
     {
       "plugin": "@nx/eslint/plugin",
