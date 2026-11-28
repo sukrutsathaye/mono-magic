@@ -1524,6 +1524,167 @@ const ITEMS = [
     "iteration": "Iteration 3",
     "startDate": "2027-01-05",
     "targetDate": "2027-01-06"
+  },
+  {
+    "number": 138,
+    "id": 6665502713,
+    "node_id": "I_kwDOVunSQc8AAAABjUt_-Q",
+    "title": "[Phase 1C] Nx Plugins, Polyglot Workspace Generators, Sandboxes & Showcase Portal App",
+    "url": "https://github.com/sukrutsathaye/mono-magic/issues/138",
+    "isEpic": true,
+    "status": "In progress",
+    "priority": "P0",
+    "size": "XL",
+    "estimate": 13,
+    "phase": "Phase 1C",
+    "track": "Track 1: Governance",
+    "iteration": "Iteration 1",
+    "startDate": "2026-11-28",
+    "targetDate": "2026-12-09"
+  },
+  {
+    "number": 139,
+    "id": 6665503046,
+    "node_id": "I_kwDOVunSQc8AAAABjUuBRg",
+    "title": "[1C.1] Add official @nx/plugin, @nx/vue & @nx/vite plugins + scaffold @mono-magic/workspace-plugin",
+    "url": "https://github.com/sukrutsathaye/mono-magic/issues/139",
+    "parentNumber": 138,
+    "isEpic": false,
+    "status": "In review",
+    "priority": "P0",
+    "size": "S",
+    "estimate": 2,
+    "phase": "Phase 1C",
+    "track": "Track 1: Governance",
+    "iteration": "Iteration 1",
+    "startDate": "2026-11-28",
+    "targetDate": "2026-11-28"
+  },
+  {
+    "number": 140,
+    "id": 6665503510,
+    "node_id": "I_kwDOVunSQc8AAAABjUuDFg",
+    "title": "[1C.2] Override Expo app generator in @mono-magic/workspace-plugin to scaffold expo-router file-based navigation",
+    "url": "https://github.com/sukrutsathaye/mono-magic/issues/140",
+    "parentNumber": 138,
+    "isEpic": false,
+    "status": "In review",
+    "priority": "P0",
+    "size": "M",
+    "estimate": 3,
+    "phase": "Phase 1C",
+    "track": "Track 1: Governance",
+    "iteration": "Iteration 1",
+    "startDate": "2026-11-28",
+    "targetDate": "2026-11-29"
+  },
+  {
+    "number": 141,
+    "id": 6665504054,
+    "node_id": "I_kwDOVunSQc8AAAABjUuFNg",
+    "title": "[1C.3] Build Python (uv), Go (go.work) & Rust (Cargo) generators + createNodesV2 graph inference",
+    "url": "https://github.com/sukrutsathaye/mono-magic/issues/141",
+    "parentNumber": 138,
+    "isEpic": false,
+    "status": "In review",
+    "priority": "P0",
+    "size": "L",
+    "estimate": 5,
+    "phase": "Phase 1C",
+    "track": "Track 1: Governance",
+    "iteration": "Iteration 1",
+    "startDate": "2026-11-28",
+    "targetDate": "2026-11-30"
+  },
+  {
+    "number": 142,
+    "id": 6665504598,
+    "node_id": "I_kwDOVunSQc8AAAABjUuHVg",
+    "title": "[1C.4] Build Svelte 5, Flutter (fl-mat), Protobuf (buf) & polyglot UI component/story generators",
+    "url": "https://github.com/sukrutsathaye/mono-magic/issues/142",
+    "parentNumber": 138,
+    "isEpic": false,
+    "status": "In review",
+    "priority": "P0",
+    "size": "L",
+    "estimate": 5,
+    "phase": "Phase 1C",
+    "track": "Track 1: Governance",
+    "iteration": "Iteration 1",
+    "startDate": "2026-11-29",
+    "targetDate": "2026-12-01"
+  },
+  {
+    "number": 143,
+    "id": 6665505150,
+    "node_id": "I_kwDOVunSQc8AAAABjUuJfg",
+    "title": "[1C.5] Enforce Generator-First scaffolding & Project #3 PR-to-dev lifecycle across AGENTS.md, GEMINI.md & .gemini/ skills",
+    "url": "https://github.com/sukrutsathaye/mono-magic/issues/143",
+    "parentNumber": 138,
+    "isEpic": false,
+    "status": "In review",
+    "priority": "P0",
+    "size": "S",
+    "estimate": 2,
+    "phase": "Phase 1C",
+    "track": "Track 1: Governance",
+    "iteration": "Iteration 1",
+    "startDate": "2026-11-30",
+    "targetDate": "2026-12-01"
+  },
+  {
+    "number": 144,
+    "id": 6665505640,
+    "node_id": "I_kwDOVunSQc8AAAABjUuLaA",
+    "title": "[1C.6] Scaffold apps/sandbox-expo (expo-router + rn-paper) & apps/sandbox-ng (Angular 22 + ng-mat) sandbox apps",
+    "url": "https://github.com/sukrutsathaye/mono-magic/issues/144",
+    "parentNumber": 138,
+    "isEpic": false,
+    "status": "Backlog",
+    "priority": "P1",
+    "size": "M",
+    "estimate": 3,
+    "phase": "Phase 1C",
+    "track": "Track 6: Flagship Apps",
+    "iteration": "Iteration 2",
+    "startDate": "2026-12-02",
+    "targetDate": "2026-12-04"
+  },
+  {
+    "number": 145,
+    "id": 6665506186,
+    "node_id": "I_kwDOVunSQc8AAAABjUuNig",
+    "title": "[Phase 2B] ShowcaseCatalog / ShowcaseCard (MagicShowcaseCatalog) across 4 UI libs",
+    "url": "https://github.com/sukrutsathaye/mono-magic/issues/145",
+    "parentNumber": 48,
+    "isEpic": false,
+    "status": "Backlog",
+    "priority": "P1",
+    "size": "M",
+    "estimate": 3,
+    "phase": "Phase 2B",
+    "track": "Track 2: UI Libraries",
+    "iteration": "Iteration 2",
+    "startDate": "2026-12-04",
+    "targetDate": "2026-12-06"
+  },
+  {
+    "number": 146,
+    "id": 6665506695,
+    "node_id": "I_kwDOVunSQc8AAAABjUuPhw",
+    "title": "[1C.7] Migrate GitHub Pages portal to apps/showcase-portal (react-mui) with theme switching & real coverage tables",
+    "url": "https://github.com/sukrutsathaye/mono-magic/issues/146",
+    "parentNumber": 138,
+    "isEpic": false,
+    "status": "Backlog",
+    "priority": "P1",
+    "size": "L",
+    "estimate": 5,
+    "phase": "Phase 1C",
+    "track": "Track 6: Flagship Apps",
+    "iteration": "Iteration 2",
+    "startDate": "2026-12-06",
+    "targetDate": "2026-12-09"
   }
 ];
 
@@ -1601,7 +1762,27 @@ function ensureFinishedIteration(fields) {
 }
 
 function ensureField(fields, name, dataType, options) {
-  if (fields.has(name)) return fields.get(name);
+  if (fields.has(name)) {
+    const existing = fields.get(name);
+    if (dataType === "SINGLE_SELECT" && options) {
+      const existingNames = new Set((existing.options ?? []).map((o) => o.name));
+      const missing = options.filter((o) => !existingNames.has(o.name));
+      if (missing.length > 0) {
+        console.log(`  + Adding options to ${name}: ${missing.map((m) => m.name).join(", ")}`);
+        const optsLiteral = options.map((o) => `{ name: "${o.name}", color: ${o.color}, description: "" }`).join(", ");
+        gql(`mutation($fieldId: ID!) {
+          updateProjectV2Field(input: {
+            fieldId: $fieldId,
+            singleSelectOptions: [${optsLiteral}]
+          }) {
+            projectV2Field { ... on ProjectV2SingleSelectField { id name } }
+          }
+        }`, { fieldId: existing.id });
+        return fetchFields().get(name);
+      }
+    }
+    return existing;
+  }
   console.log(`  + Creating field: ${name} (${dataType})`);
   if (dataType === "DATE") {
     gql(`mutation($projectId: ID!, $name: String!) {
@@ -1634,6 +1815,7 @@ ensureField(fields, "Phase", "SINGLE_SELECT", [
   { name: "Phase 0", color: "GRAY" },
   { name: "Phase 1", color: "GRAY" },
   { name: "Phase 1B", color: "RED" },
+  { name: "Phase 1C", color: "PURPLE" },
   { name: "Phase 2A", color: "GRAY" },
   { name: "Phase 2B", color: "ORANGE" },
   { name: "Phase 2C", color: "YELLOW" },
