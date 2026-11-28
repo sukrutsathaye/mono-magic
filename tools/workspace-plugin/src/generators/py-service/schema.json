@@ -1,17 +1,35 @@
 {
   "$schema": "https://json-schema.org/schema",
-  "$id": "PyService",
-  "title": "",
+  "$id": "MonoMagicPyService",
+  "title": "Create a Python FastAPI Microservice (uv)",
+  "description": "Scaffolds a FastAPI microservice under apps/api-<name> with lifespan AppState singletons, httpx ASGI tests, ruff, pyright, and >=80% pytest-cov.",
   "type": "object",
   "properties": {
     "name": {
       "type": "string",
-      "description": "",
+      "description": "Service name (e.g., pose-coach or api-pose-coach).",
       "$default": {
         "$source": "argv",
         "index": 0
       },
-      "x-prompt": "What name would you like to use?"
+      "x-prompt": "What is the name of the FastAPI service?"
+    },
+    "port": {
+      "type": "number",
+      "default": 8000,
+      "description": "Default uvicorn port for the serve target."
+    },
+    "description": {
+      "type": "string",
+      "description": "Service description."
+    },
+    "tags": {
+      "type": "string",
+      "description": "Additional comma-separated Nx tags."
+    },
+    "skipFormat": {
+      "type": "boolean",
+      "default": false
     }
   },
   "required": ["name"]
