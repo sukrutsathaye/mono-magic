@@ -3,9 +3,41 @@
     "expo-app": {
       "factory": "./dist/generators/expo-app/expo-app",
       "schema": "./dist/generators/expo-app/schema.json",
-      "aliases": ["expo-application"],
+      "aliases": [
+        "expo-application"
+      ],
       "x-type": "application",
       "description": "Create an Expo SDK 56 application using expo-router file-based navigation"
+    },
+    "py-lib": {
+      "factory": "./dist/generators/py-lib/py-lib",
+      "schema": "./dist/generators/py-lib/schema.json",
+      "description": "py-lib generator"
+    },
+    "py-service": {
+      "factory": "./dist/generators/py-service/py-service",
+      "schema": "./dist/generators/py-service/schema.json",
+      "description": "py-service generator"
+    },
+    "go-lib": {
+      "factory": "./dist/generators/go-lib/go-lib",
+      "schema": "./dist/generators/go-lib/schema.json",
+      "description": "go-lib generator"
+    },
+    "go-app": {
+      "factory": "./dist/generators/go-app/go-app",
+      "schema": "./dist/generators/go-app/schema.json",
+      "description": "go-app generator"
+    },
+    "rs-lib": {
+      "factory": "./dist/generators/rs-lib/rs-lib",
+      "schema": "./dist/generators/rs-lib/schema.json",
+      "description": "rs-lib generator"
+    },
+    "rs-app": {
+      "factory": "./dist/generators/rs-app/rs-app",
+      "schema": "./dist/generators/rs-app/schema.json",
+      "description": "rs-app generator"
     }
   }
 }
