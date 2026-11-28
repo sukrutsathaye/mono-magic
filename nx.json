@@ -78,7 +78,8 @@
           "watchDepsName": "watch-deps"
         }
       }
-    }
+    },
+    "./tools/workspace-plugin/src/index.ts"
   ],
   "generators": {
     "@nx/react": {
