@@ -8,12 +8,13 @@ Follow the `polyglot-ui-component` skill (`.gemini/skills/polyglot-ui-component/
 {{args}}
 
 ## Execution Checklist
-1. Verify bottom-up tier dependencies (`Atoms -> Molecules -> Core Organisms -> Domain Organisms -> Templates`).
-2. Define the TypeScript contract in `libs/ui/atomic-design-interfaces/src/lib/<tier>/<component>.interface.ts` following the **Root Framework Superset + Smart Polymorphic Props** rule (include all native root design-system props plus smart composite props like `kind`, `variant`, `mode`, `range`, `loading`, `disabledInteractive`).
-3. Implement in `libs/ui/react-mui` (`ui-react-mui` skill).
-4. Implement in `libs/ui/ng-mat` (`ui-ng-mat` skill).
-5. Implement in `libs/ui/rn-paper` (`ui-rn-paper` skill).
-6. Implement in `libs/ui/fl-mat` (`ui-fl-mat` skill).
-7. Implement in `libs/ui/vue-vuetify` (`ui-vue-vuetify` skill) and `libs/ui/svelte-tw` (`ui-svelte-tw` skill) where applicable.
-8. Ensure every component implements the Canonical 7-Category Story State Matrix (`interactive-stories` skill), `>=80%` unit test coverage (`polyglot-unit-testing` skill), inline docs + library `README.md` catalog updates (`code-doc-generator` skill), visual baselines (`-- -u`), and post-task repo sync (`repo-updater` skill).
+1. Verify bottom-up tier dependencies (`Atoms -> Molecules -> Core Organisms -> Domain Organisms -> Templates`) and ensure the work is linked to a tracked GitHub Issue on Project #3 (`In progress`).
+2. **Scaffold via Nx Generator First (Mandatory)**: Run `pnpm nx g @mono-magic/workspace-plugin:ui-component <kebab-name> --tier=<tier> --no-interactive` (which delegates to official `@nx/react:component`, `@nx/angular:component`, `@nx/vue:component` plus RN Paper, Svelte 5, and Flutter generators) and commit the untouched scaffold in its own isolated `chore(ui): scaffold Magic<Component> via nx generator` commit before authoring custom code.
+3. Expand the TypeScript contract in `libs/ui/atomic-design-interfaces/src/lib/<tier>/<component>.interface.ts` following the **Root Framework Superset + Smart Polymorphic Props** rule (`kind`, `variant`, `mode`, `range`, `loading`, `disabledInteractive`).
+4. Implement in `libs/ui/react-mui` (`ui-react-mui` skill).
+5. Implement in `libs/ui/ng-mat` (`ui-ng-mat` skill).
+6. Implement in `libs/ui/rn-paper` (`ui-rn-paper` skill).
+7. Implement in `libs/ui/fl-mat` (`ui-fl-mat` skill).
+8. Implement in `libs/ui/vue-vuetify` (`ui-vue-vuetify` skill) and `libs/ui/svelte-tw` (`ui-svelte-tw` skill) where applicable.
+9. Ensure every component implements the Canonical 7-Category Story State Matrix (`interactive-stories` skill), `>=80%` unit test coverage (`polyglot-unit-testing` skill), inline docs + library `README.md` catalog updates (`code-doc-generator` skill), visual baselines (`-- -u`), and post-task repo sync (`repo-updater` skill).
 """

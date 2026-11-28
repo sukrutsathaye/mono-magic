@@ -58,9 +58,11 @@ mono-magic/
 │       ├── rs-design-tokens/         # Rust design-token utilities
 │       └── go-core/                  # Go core utility library
 ├── tools/
+│   ├── workspace-plugin/             # First-party Nx plugin (@mono-magic/workspace-plugin: 14 polyglot generators & graph hooks)
 │   ├── ci/coverage-metrics.json      # Tracked polyglot unit test coverage metrics manifest
 │   ├── ci/generate-repo-index.mjs    # REPO_INDEX.md generator & drift checker
 │   ├── ci/storybook-pages.mjs        # Showcase & coverage discovery, build, and GitHub Pages portal assembler
+│   ├── ci/sync-github-project.mjs    # GitHub Project #3 Agile board & roadmap synchronizer
 │   └── ci/sync-readmes-and-coverage.mjs # Automated per-library & root README coverage table synchronizer
 ├── AGENTS.md                         # Nx & workspace agent rules
 ├── GEMINI.md                         # Primary Gemini / Antigravity architectural & workflow instructions
