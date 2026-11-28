@@ -1,6 +1,6 @@
 # `<%= projectName %>`
 
-Expo SDK 56 universal application (`iOS`, `Android`, `Web`) scaffolded via `@mono-magic/workspace-plugin:expo-app` with **`expo-router` file-based navigation** (`src/app/`) and Material 3 `@mono-magic/rn-paper` theming.
+Expo SDK 56 universal application (`iOS`, `Android`, `Web`) scaffolded via `@mm/expo:app` with **`expo-router` file-based navigation** (`src/app/`) and Material 3 `@mono-magic/rn-paper` theming.
 
 - **Nx Project Name**: `<%= projectName %>`
 - **Root**: `<%= projectRoot %>`

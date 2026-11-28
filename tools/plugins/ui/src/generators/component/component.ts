@@ -107,7 +107,7 @@ function renderCsf3SevenCategoryStories(
  *
  * Scaffolds the shared TypeScript contract in `atomic-design-interfaces` and
  * delegates to official OOTB Nx component generators (`@nx/react:component`,
- * `@nx/angular:component`, `@nx/vue:component`) plus `@mono-magic/workspace-plugin`
+ * `@nx/angular:component`, `@nx/vue:component`) plus `@mm/*`
  * Svelte 5 and Flutter generators, layering contract imports, unit test specs,
  * and Canonical 7-Category CSF3 stories across every selected UI library.
  *
