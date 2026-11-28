@@ -18,10 +18,18 @@ First-party Nx workspace plugin (`tools/workspace-plugin`) providing custom poly
 | Generator | Command | Description |
 | --- | --- | --- |
 | `expo-app` (`expo-application`) | `pnpm nx g @mono-magic/workspace-plugin:expo-app <dir>` | Wraps `@nx/expo:application` (SDK 56) and replaces legacy `index.js` + `App.tsx` with **`expo-router` file-based navigation** (`src/app/_layout.tsx`, `src/app/(tabs)/`, `"main": "expo-router/entry"`, `"typedRoutes": true`), `@mono-magic/rn-paper` theming, and Vitest V8 coverage (`>=80%`). |
+| `py-lib` | `pnpm nx g @mono-magic/workspace-plugin:py-lib <name> --domain=<utils\|data-access\|features>` | Scaffolds a Python `>=3.12` `uv` library under `libs/<domain>/py-<name>` with `hatchling`, PEP 561 `py.typed`, `ruff`, `pyright`, and `pytest --cov` (`>=90%` utils / `>=80%` other). |
+| `py-service` | `pnpm nx g @mono-magic/workspace-plugin:py-service <name>` | Scaffolds a FastAPI microservice under `apps/api-<name>` with `lifespan` `AppState` singletons and `httpx.AsyncClient` ASGI E2E tests. |
+| `go-lib` | `pnpm nx g @mono-magic/workspace-plugin:go-lib <name> --domain=<utils\|data-access\|features>` | Scaffolds a Go `>=1.24` module under `libs/<domain>/go-<name>`, registers it in `go.work`, and configures `go vet` + `gofmt` + `go test -race -coverprofile=coverage.out`. |
+| `go-app` | `pnpm nx g @mono-magic/workspace-plugin:go-app <name>` | Scaffolds a Go `>=1.24` HTTP service under `apps/api-go-<name>` registered in `go.work`. |
+| `rs-lib` | `pnpm nx g @mono-magic/workspace-plugin:rs-lib <name> --domain=<utils\|data-access\|features>` | Scaffolds a Rust Cargo crate under `libs/<domain>/rs-<name>` with `#[repr(C)]`, `clippy -D warnings`, `cargo fmt --check`, and compilable doc-tests. |
+| `rs-app` | `pnpm nx g @mono-magic/workspace-plugin:rs-app <name>` | Scaffolds a Rust binary worker/service crate under `apps/api-rs-<name>` and registers it in root `Cargo.toml`. |
 
 ## Exported Utilities
 
 | Symbol | Description |
+| --- | --- |
+| `createDependencies` / `inferPolyglotDependencies` | Infers static Nx project-graph dependencies across Python (`pyproject.toml`), Go (`go.mod`), and Rust (`Cargo.toml`). |
 | --- | --- |
 | `normalizeProjectSlug(rawName, lang?)` | Normalizes project names to kebab-case and strips duplicate language prefixes (`py-`, `rs-`, `go-`, `ts-`). |
 | `resolveLibraryDirectory(domain, lang, name)` | Computes canonical `libs/<domain>/<lang>-<name>` paths (`libs/ui/<name>` for UI libraries). |

@@ -66,7 +66,7 @@
 - **`rs-utils-pose-math`** (`libs/utils/rs-pose-math`): modules: angle, filter, pose, similarity, vector
 - **`utils-ts-core`** (`libs/utils/ts-core`): modules: error, event-bus, result, retry
 - **`utils-ts-formatters`** (`libs/utils/ts-formatters`): modules: crafting, currency, datetime
-- **`workspace-plugin`** (`tools/workspace-plugin`): modules: tags
+- **`workspace-plugin`** (`tools/workspace-plugin`): modules: tags, workspace-manifests
 
 ## 4. Workspace Skills, Agents & Docs
 
