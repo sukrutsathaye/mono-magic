@@ -1,0 +1,22 @@
+{
+  "generators": {
+    "app": {
+      "factory": "./dist/generators/app/app",
+      "schema": "./dist/generators/app/schema.json",
+      "aliases": [
+        "application"
+      ],
+      "x-type": "application",
+      "description": "Scaffold a Flutter >=3.50 Material 3 application wired to fl-mat"
+    },
+    "component": {
+      "factory": "./dist/generators/component/component",
+      "schema": "./dist/generators/component/schema.json",
+      "aliases": [
+        "widget",
+        "c"
+      ],
+      "description": "Scaffold a Flutter Material 3 widget, test, and 7-Category Widgetbook use-cases in fl-mat"
+    }
+  }
+}

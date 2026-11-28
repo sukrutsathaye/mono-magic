@@ -58,7 +58,7 @@ mono-magic/
 │       ├── rs-design-tokens/         # Rust design-token utilities
 │       └── go-core/                  # Go core utility library
 ├── tools/
-│   ├── workspace-plugin/             # First-party Nx plugin (@mono-magic/workspace-plugin: 14 polyglot generators & graph hooks)
+│   ├── plugins/                      # First-party Nx plugins: @mm/{devkit,py,go,rs,fl,svelte,expo,proto,ui} (generators & polyglot graph hooks)
 │   ├── ci/coverage-metrics.json      # Tracked polyglot unit test coverage metrics manifest
 │   ├── ci/generate-repo-index.mjs    # REPO_INDEX.md generator & drift checker
 │   ├── ci/storybook-pages.mjs        # Showcase & coverage discovery, build, and GitHub Pages portal assembler

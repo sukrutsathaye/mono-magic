@@ -140,8 +140,8 @@ Every implementation run MUST follow the **GitHub Project #3 (`PVT_kwHOAspns84Bt
 - **Mandatory Generator-First Scaffolding Matrix**:
   - **TypeScript Libs**: `pnpm nx g @nx/js:library --directory=libs/<domain>/ts-<name> --no-interactive`
   - **React / Angular / Vue Apps, Libs & Components**: `@nx/react:{application,library,component}`, `@nx/angular:{application,library,component}`, `@nx/vue:{application,library,component}`, `@nx/storybook:{configuration,stories}`
-  - **Expo Apps (`expo-router` override)**: `pnpm nx g @mono-magic/workspace-plugin:expo-app <dir> --no-interactive` (never use bare `@nx/expo:app` which generates legacy `App.tsx`)
-  - **Polyglot Libs, Services & UI Components (`@mono-magic/workspace-plugin`)**: `py-lib`, `py-service`, `go-lib`, `go-app`, `rs-lib`, `rs-app`, `svelte-lib`, `svelte-app`, `svelte-component`, `fl-app`, `fl-component`, `proto-lib`, `ui-component`
+  - **Expo Apps (`expo-router` override)**: `pnpm nx g @mm/expo:app <dir> --no-interactive` (never use bare `@nx/expo:app` which generates legacy `App.tsx`)
+  - **Polyglot Libs, Services & UI Components (`@mm/*`)**: `@mm/py:{lib,app}`, `@mm/go:{lib,app}`, `@mm/rs:{lib,app}`, `@mm/svelte:{lib,app,component}`, `@mm/fl:{app,component}`, `@mm/proto:lib`, `proto-lib`, `ui-component`
 - **Standard `gh` Commands**:
   ```bash
   # Inspect current sprint issues

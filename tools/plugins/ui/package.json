@@ -1,0 +1,69 @@
+{
+  "name": "@mm/ui",
+  "version": "0.0.1",
+  "private": true,
+  "type": "commonjs",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    "./package.json": "./package.json",
+    ".": {
+      "mono-magic": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "nx": {
+    "name": "mm-ui",
+    "targets": {
+      "build": {
+        "executor": "@nx/js:tsc",
+        "outputs": [
+          "{options.outputPath}"
+        ],
+        "options": {
+          "outputPath": "tools/plugins/ui/dist",
+          "main": "tools/plugins/ui/src/index.ts",
+          "tsConfig": "tools/plugins/ui/tsconfig.lib.json",
+          "rootDir": "tools/plugins/ui/src",
+          "generatePackageJson": false,
+          "assets": [
+            {
+              "input": "./tools/plugins/ui/src",
+              "glob": "**/!(*.ts)",
+              "output": "."
+            },
+            {
+              "input": "./tools/plugins/ui/src",
+              "glob": "**/*.d.ts",
+              "output": "."
+            }
+          ]
+        }
+      }
+    },
+    "tags": [
+      "scope:utils",
+      "type:util",
+      "lang:ts"
+    ]
+  },
+  "dependencies": {
+    "@mm/devkit": "workspace:*",
+    "@mm/fl": "workspace:*",
+    "@mm/svelte": "workspace:*",
+    "@nx/angular": "24.0.6",
+    "@nx/devkit": "24.0.6",
+    "@nx/react": "24.0.6",
+    "@nx/vue": "24.0.6",
+    "tslib": "^2.3.0"
+  },
+  "generators": "./generators.json",
+  "files": [
+    "dist",
+    "!**/*.tsbuildinfo",
+    "generators.json"
+  ]
+}

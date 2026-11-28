@@ -1685,6 +1685,22 @@ const ITEMS = [
     "iteration": "Iteration 2",
     "startDate": "2026-12-06",
     "targetDate": "2026-12-09"
+  },
+  {
+    "number": 152,
+    "id": 6667502250,
+    "node_id": "I_kwDOVunSQc8AAAABjWoCqg",
+    "title": "[1C.8] Refactor monolithic workspace-plugin into modular @mm/<tech> plugins under tools/plugins/*",
+    "url": "https://github.com/sukrutsathaye/mono-magic/issues/152",
+    "parentNumber": 138,
+    "isEpic": false,
+    "status": "In review",
+    "priority": "P0",
+    "size": "M",
+    "estimate": 3,
+    "phase": "Phase 1C",
+    "track": "Track 1: Governance",
+    "iteration": "Iteration 1"
   }
 ];
 
@@ -1900,6 +1916,6 @@ for (const item of ITEMS) {
   console.log(`  ✓ #${item.number} [${item.status} | ${item.iteration ?? "Unscheduled"} | ${item.estimate ?? "-"}pt] ${item.title}`);
 }
 
-console.log("\nDone! All 85 Agile items synced to Project #3.");
+console.log("\nDone! All 86 Agile items synced to Project #3.");
 console.log("  • Current iteration board: https://github.com/users/sukrutsathaye/projects/3/views/1");
 console.log("  • Roadmap timeline:        https://github.com/users/sukrutsathaye/projects/3/views/4");

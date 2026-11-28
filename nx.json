@@ -21,7 +21,7 @@
   "nxCloudId": "6af8ddb703faf02b9ab768ec",
   "analytics": false,
   "cli": {
-    "defaultCollection": "@mono-magic/workspace-plugin"
+    "defaultCollection": "@mm/ui"
   },
   "plugins": [
     {
@@ -79,7 +79,9 @@
         }
       }
     },
-    "./tools/workspace-plugin/src/index.ts"
+    "./tools/plugins/py/src/index.ts",
+    "./tools/plugins/go/src/index.ts",
+    "./tools/plugins/rs/src/index.ts"
   ],
   "generators": {
     "@nx/react": {

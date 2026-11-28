@@ -1,0 +1,13 @@
+{
+  "generators": {
+    "lib": {
+      "factory": "./dist/generators/lib/lib",
+      "schema": "./dist/generators/lib/schema.json",
+      "aliases": [
+        "library"
+      ],
+      "x-type": "library",
+      "description": "Scaffold a Buf v2 Protobuf wire-contract library under libs/<domain>/proto-<name>"
+    }
+  }
+}
