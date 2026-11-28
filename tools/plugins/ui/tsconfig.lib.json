@@ -12,7 +12,17 @@
   "include": [
     "src/**/*.ts"
   ],
-  "references": [],
+  "references": [
+    {
+      "path": "../devkit/tsconfig.lib.json"
+    },
+    {
+      "path": "../fl/tsconfig.lib.json"
+    },
+    {
+      "path": "../svelte/tsconfig.lib.json"
+    }
+  ],
   "exclude": [
     "vite.config.ts",
     "vite.config.mts",
