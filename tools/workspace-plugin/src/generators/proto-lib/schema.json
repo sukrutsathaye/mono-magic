@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/schema",
+  "$id": "MonoMagicProtoLib",
+  "title": "Create a Buf Protobuf Schema Library",
+  "description": "Scaffolds a Buf v2 Protobuf schema module under libs/<domain>/proto-<name> with lint, breaking, and generate targets.",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "$default": { "$source": "argv", "index": 0 },
+      "x-prompt": "What is the Protobuf schema module name?"
+    },
+    "domain": {
+      "type": "string",
+      "enum": ["data-access", "ui"],
+      "default": "data-access"
+    },
+    "tags": { "type": "string" },
+    "skipFormat": { "type": "boolean", "default": false }
+  },
+  "required": ["name"]
+}

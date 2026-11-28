@@ -21,17 +21,23 @@ export {
   inferPolyglotDependencies,
   type WorkspaceFileReader,
 } from './graph/polyglot-dependencies';
-export { expoAppGenerator } from './generators/expo-app/expo-app';
 export type { ExpoAppGeneratorSchema } from './generators/expo-app/schema';
-export { pyLibGenerator } from './generators/py-lib/py-lib';
 export type { PyLibGeneratorSchema } from './generators/py-lib/schema';
-export { pyServiceGenerator } from './generators/py-service/py-service';
 export type { PyServiceGeneratorSchema } from './generators/py-service/schema';
-export { goLibGenerator } from './generators/go-lib/go-lib';
 export type { GoLibGeneratorSchema } from './generators/go-lib/schema';
-export { goAppGenerator } from './generators/go-app/go-app';
 export type { GoAppGeneratorSchema } from './generators/go-app/schema';
-export { rsLibGenerator } from './generators/rs-lib/rs-lib';
 export type { RsLibGeneratorSchema } from './generators/rs-lib/schema';
-export { rsAppGenerator } from './generators/rs-app/rs-app';
 export type { RsAppGeneratorSchema } from './generators/rs-app/schema';
+export type { SvelteLibGeneratorSchema } from './generators/svelte-lib/schema';
+export type { SvelteAppGeneratorSchema } from './generators/svelte-app/schema';
+export type {
+  AtomicTier,
+  SvelteComponentGeneratorSchema,
+} from './generators/svelte-component/schema';
+export type { FlAppGeneratorSchema } from './generators/fl-app/schema';
+export type { FlComponentGeneratorSchema } from './generators/fl-component/schema';
+export type { ProtoLibGeneratorSchema } from './generators/proto-lib/schema';
+export type {
+  UiComponentGeneratorSchema,
+  UiComponentTarget,
+} from './generators/ui-component/schema';
