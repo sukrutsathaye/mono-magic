@@ -161,6 +161,89 @@ void main() {
         80,
       );
     });
+
+    testWidgets(
+      'renders without RenderFlex overflow on narrow 390x844 phone viewports with search enabled',
+      (tester) async {
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: MagicTheme.azureBlue,
+            home: Scaffold(
+              appBar: MagicNavbar(
+                brandTitle: 'mono-magic',
+                brandLogoName: 'auto_awesome',
+                items: _testNavItems,
+                searchable: true,
+                searchPlaceholder: 'Search...',
+                themeMode: MagicThemeMode.light,
+                notificationCount: 4,
+                userName: 'Ada Lovelace',
+                userMenuItems: _testUserMenu,
+              ),
+              body: const SizedBox.shrink(),
+            ),
+          ),
+        );
+
+        expect(tester.takeException(), isNull);
+        expect(find.text('mono-magic'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'applies contrast foregroundColor to inactive nav buttons on primary surface and preserves href in onNavigate',
+      (tester) async {
+        tester.view.physicalSize = const Size(1280, 800);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        MagicNavItem? navigated;
+        const linkedItems = <MagicNavItem>[
+          MagicNavItem(
+            id: 'showcases',
+            label: 'Showcases',
+            href: '#/showcases',
+            active: true,
+          ),
+          MagicNavItem(
+            id: 'coverage',
+            label: 'Coverage',
+            href: '#/coverage',
+          ),
+        ];
+
+        await tester.pumpWidget(
+          _wrap(
+            MagicNavbar(
+              brandTitle: 'mono-magic',
+              color: ColorIntent.primary,
+              items: linkedItems,
+              onNavigate: (item) => navigated = item,
+            ),
+          ),
+        );
+
+        final inactiveButton = tester.widget<MagicButton>(
+          find.widgetWithText(MagicButton, 'Coverage'),
+        );
+        expect(
+          inactiveButton.foregroundColor,
+          MagicTheme.azureBlue.colorScheme.onPrimary,
+        );
+
+        await tester.tap(find.text('Coverage'));
+        await tester.pump();
+        expect(navigated?.id, 'coverage');
+        expect(navigated?.href, '#/coverage');
+      },
+    );
   });
 }
+
 
