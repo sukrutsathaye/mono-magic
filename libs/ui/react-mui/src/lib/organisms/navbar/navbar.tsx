@@ -1,5 +1,5 @@
 import type { ReactNode, Ref } from 'react';
-import AppBar, { type AppBarProps } from '@mui/material/AppBar';
+import AppBar from '@mui/material/AppBar';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Toolbar from '@mui/material/Toolbar';
@@ -26,7 +26,7 @@ import { resolveMagicIntentColors } from '../../theme/mui-theme';
 /**
  * Props for {@link MagicNavbar}, extending {@link NavbarOrganismProps} with
  * React 19 / MUI v9 ergonomics (`brandLogo` ReactNode, `actionsSlot`, `sx`,
- * `slotProps`, `className`, and direct `ref` prop).
+ * `className`, and direct `ref` prop).
  */
 export interface MagicNavbarProps extends Omit<NavbarOrganismProps, 'brandLogo'> {
   /** Optional brand logo React node or Material Icons name. */
@@ -35,8 +35,6 @@ export interface MagicNavbarProps extends Omit<NavbarOrganismProps, 'brandLogo'>
   actionsSlot?: ReactNode;
   /** Optional MUI `sx` overrides applied to the outer `AppBar`. */
   sx?: SxProps<Theme>;
-  /** Optional MUI `slotProps` forwarded to the underlying `AppBar`. */
-  slotProps?: AppBarProps['slotProps'];
   /** Optional CSS class name applied to the outer `AppBar`. */
   className?: string;
   /** React 19 ref forwarded directly to the underlying `<header>` `AppBar` element. */
@@ -97,7 +95,6 @@ export function MagicNavbar({
   loading = false,
   actionsSlot,
   sx,
-  slotProps,
   className,
   ref,
 }: MagicNavbarProps) {
@@ -157,7 +154,6 @@ export function MagicNavbar({
       elevation={elevated ? 2 : 0}
       color="default"
       className={className}
-      slotProps={slotProps}
       aria-disabled={disabled || undefined}
       aria-busy={loading || undefined}
       sx={[
@@ -183,9 +179,8 @@ export function MagicNavbar({
         {/* Brand slot */}
         <Stack
           direction="row"
-          alignItems="center"
           spacing={1}
-          sx={{ flexShrink: 0 }}
+          sx={{ alignItems: 'center', flexShrink: 0 }}
         >
           {typeof brandLogo === 'string' ? (
             <MagicIcon icon={brandLogo} size={size} color="inherit" />
@@ -222,14 +217,18 @@ export function MagicNavbar({
                 <MagicButton
                   key={item.id}
                   label={item.label}
-                  icon={item.icon}
-                  href={isItemDisabled ? undefined : item.href}
+                  leadingIcon={item.icon}
                   variant={item.active ? 'tonal' : 'text'}
                   color={isNeutral ? 'primary' : color}
                   size={size === 'xl' ? 'md' : 'sm'}
                   disabled={isItemDisabled}
                   ariaLabel={item.label}
                   onClick={() => handleNavClick(item)}
+                  slotProps={{
+                    root: {
+                      'aria-current': item.active ? 'page' : undefined,
+                    },
+                  }}
                   sx={{
                     color: item.active ? undefined : 'inherit',
                     fontWeight: item.active ? 700 : 500,
@@ -240,7 +239,6 @@ export function MagicNavbar({
                         }
                       : {}),
                   }}
-                  aria-current={item.active ? 'page' : undefined}
                 />
               );
 
@@ -265,9 +263,8 @@ export function MagicNavbar({
         {/* Right utility actions */}
         <Stack
           direction="row"
-          alignItems="center"
           spacing={1}
-          sx={{ ml: 'auto', flexShrink: 0 }}
+          sx={{ alignItems: 'center', ml: 'auto', flexShrink: 0 }}
         >
           {searchable && (
             <Box
@@ -308,7 +305,7 @@ export function MagicNavbar({
                 <MagicButton
                   kind="icon"
                   variant="text"
-                  icon={THEME_MODE_ICON[currentThemeMode]}
+                  leadingIcon={THEME_MODE_ICON[currentThemeMode]}
                   size="sm"
                   disabled={disabled}
                   ariaLabel={`Theme mode: ${currentThemeMode}`}
@@ -334,7 +331,7 @@ export function MagicNavbar({
               <MagicButton
                 kind="icon"
                 variant="text"
-                icon="notifications"
+                leadingIcon="notifications"
                 size="sm"
                 disabled={disabled}
                 ariaLabel={
