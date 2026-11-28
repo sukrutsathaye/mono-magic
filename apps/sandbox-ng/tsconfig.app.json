@@ -2,6 +2,7 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "outDir": "../../dist/out-tsc",
+    "rootDir": "./src",
     "types": []
   },
   "include": [
@@ -21,5 +22,13 @@
     "src/**/*.test.jsx",
     "src/**/*.spec.jsx",
     "src/test-setup.ts"
+  ],
+  "references": [
+    {
+      "path": "../../libs/ui/ng-mat/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/ui/atomic-design-interfaces/tsconfig.lib.json"
+    }
   ]
 }

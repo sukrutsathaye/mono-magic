@@ -28,5 +28,13 @@
   ],
   "files": [
     "src/test-setup.ts"
+  ],
+  "references": [
+    {
+      "path": "../../libs/ui/ng-mat/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/ui/atomic-design-interfaces/tsconfig.lib.json"
+    }
   ]
 }

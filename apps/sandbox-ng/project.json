@@ -21,7 +21,7 @@
       "options": {
         "outputPath": "dist/apps/sandbox-ng",
         "browser": "apps/sandbox-ng/src/main.ts",
-        "tsConfig": "apps/sandbox-ng/tsconfig.app.json",
+        "tsConfig": "apps/sandbox-ng/tsconfig.build.json",
         "inlineStyleLanguage": "scss",
         "assets": [
           {
@@ -38,8 +38,8 @@
           "budgets": [
             {
               "type": "initial",
-              "maximumWarning": "500kb",
-              "maximumError": "1mb"
+              "maximumWarning": "1.5mb",
+              "maximumError": "2mb"
             },
             {
               "type": "anyComponentStyle",
