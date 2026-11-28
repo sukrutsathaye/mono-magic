@@ -6,6 +6,16 @@
       "dependsOn": [
         "^build"
       ]
+    },
+    "@nx/js:tsc": {
+      "cache": true,
+      "dependsOn": [
+        "^build"
+      ],
+      "inputs": [
+        "default",
+        "^default"
+      ]
     }
   },
   "nxCloudId": "6af8ddb703faf02b9ab768ec",

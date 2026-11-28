@@ -38,6 +38,9 @@
     },
     {
       "path": "./libs/ui/svelte-tw"
+    },
+    {
+      "path": "./tools/workspace-plugin"
     }
   ]
 }
