@@ -38,5 +38,10 @@
     "**/*.jsx",
     ".expo/types/**/*.ts",
     "expo-env.d.ts"
+  ],
+  "references": [
+    {
+      "path": "../../libs/ui/rn-paper/tsconfig.lib.json"
+    }
   ]
 }
