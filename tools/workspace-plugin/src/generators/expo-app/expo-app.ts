@@ -93,6 +93,8 @@ export async function expoAppGenerator(
     directory: options.projectRoot,
     name: options.projectName,
     displayName: options.displayName,
+    js: false,
+    formatter: 'none',
     linter: 'eslint',
     unitTestRunner: 'none',
     e2eTestRunner: 'none',
@@ -116,50 +118,46 @@ export async function expoAppGenerator(
 
   // Upgrade package.json to expo-router/entry + @mono-magic/rn-paper workspace dependency
   const appPkgPath = joinPathFragments(options.projectRoot, 'package.json');
-  if (tree.exists(appPkgPath)) {
-    updateJson(tree, appPkgPath, (pkg) => {
-      pkg.main = 'expo-router/entry';
-      pkg.dependencies = {
-        ...(pkg.dependencies ?? {}),
-        '@mono-magic/rn-paper': 'workspace:*',
-      };
-      pkg.nx = {
-        ...(pkg.nx ?? {}),
-        name: options.projectName,
-        tags: [...options.tags],
-      };
-      return pkg;
-    });
-  }
+  updateJson(tree, appPkgPath, (pkg) => ({
+    ...pkg,
+    main: 'expo-router/entry',
+    dependencies: {
+      ...pkg.dependencies,
+      '@mono-magic/rn-paper': 'workspace:*',
+    },
+    nx: {
+      ...pkg.nx,
+      name: options.projectName,
+      tags: [...options.tags],
+    },
+  }));
 
-  // Upgrade project.json tags if @nx/expo wrote project.json
+  // Upgrade project.json tags when useProjectJson layout is present
   const projectJsonPath = joinPathFragments(options.projectRoot, 'project.json');
   if (tree.exists(projectJsonPath)) {
-    updateJson(tree, projectJsonPath, (proj) => {
-      proj.tags = [...options.tags];
-      return proj;
-    });
+    updateJson(tree, projectJsonPath, (proj) => ({
+      ...proj,
+      tags: [...options.tags],
+    }));
   }
 
   // Configure app.json with expo-router plugin, static web output, and typedRoutes
   const appJsonPath = joinPathFragments(options.projectRoot, 'app.json');
-  if (tree.exists(appJsonPath)) {
-    updateJson(tree, appJsonPath, (appJson) => {
-      const expoCfg = appJson.expo ?? {};
-      const existingPlugins: unknown[] = Array.isArray(expoCfg.plugins)
-        ? expoCfg.plugins
-        : [];
-      const hasExpoRouter = existingPlugins.some(
-        (entry) =>
-          entry === 'expo-router' ||
-          (Array.isArray(entry) && entry[0] === 'expo-router')
-      );
+  updateJson(tree, appJsonPath, (appJson) => {
+    const existingPlugins: unknown[] = appJson.expo.plugins ?? [];
+    const hasExpoRouter = existingPlugins.some(
+      (entry) =>
+        entry === 'expo-router' ||
+        (Array.isArray(entry) && entry[0] === 'expo-router')
+    );
 
-      appJson.expo = {
-        ...expoCfg,
+    return {
+      ...appJson,
+      expo: {
+        ...appJson.expo,
         scheme: options.scheme,
         web: {
-          ...(expoCfg.web ?? {}),
+          ...appJson.expo.web,
           bundler: 'metro',
           output: 'static',
         },
@@ -167,13 +165,12 @@ export async function expoAppGenerator(
           ? existingPlugins
           : ['expo-router', ...existingPlugins],
         experiments: {
-          ...(expoCfg.experiments ?? {}),
+          ...appJson.expo.experiments,
           typedRoutes: true,
         },
-      };
-      return appJson;
-    });
-  }
+      },
+    };
+  });
 
   const templateVars = {
     ...options,

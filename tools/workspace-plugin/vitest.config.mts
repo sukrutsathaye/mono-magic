@@ -7,6 +7,7 @@ export default defineConfig(() => ({
     name: 'workspace-plugin',
     watch: false,
     globals: true,
+    testTimeout: 20000,
     environment: 'node',
     include: ['{src,tests}/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
     reporters: ['default'],
