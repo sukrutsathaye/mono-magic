@@ -21,7 +21,10 @@ import { useControllableState } from '../../core/use-controllable-state';
 import { MagicAvatar } from '../../molecules/avatar/avatar';
 import { MagicMenu } from '../../molecules/menu/menu';
 import { MagicSearchBar } from '../../molecules/search-bar/search-bar';
-import { useMagicPaperColors } from '../../theme/paper-theme';
+import {
+  MAGIC_PAPER_SIZE_METRICS,
+  useMagicPaperColors,
+} from '../../theme/paper-theme';
 
 /**
  * Props for {@link MagicNavbar} in `@mono-magic/rn-paper`, extending
@@ -205,7 +208,11 @@ export function MagicNavbar({
       >
         <View style={styles.brandRow}>
           {typeof brandLogo === 'string' ? (
-            <MagicIcon icon={brandLogo} size={size} color={surfaceFg} />
+            <MagicIcon
+              icon={brandLogo}
+              size={MAGIC_PAPER_SIZE_METRICS[size].iconSize}
+              color={surfaceFg}
+            />
           ) : (
             brandLogo
           )}
