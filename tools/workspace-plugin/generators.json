@@ -1,0 +1,9 @@
+{
+  "generators": {
+    "expo-app": {
+      "factory": "./dist/generators/expo-app/expo-app",
+      "schema": "./dist/generators/expo-app/schema.json",
+      "description": "Create an Expo application using expo-router file-based navigation"
+    }
+  }
+}
