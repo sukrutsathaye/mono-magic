@@ -32,7 +32,9 @@ describe('MagicNavbarComponent (ng-mat)', () => {
     expect(el.textContent).toContain('mono-magic');
     expect(el.querySelector('nav[aria-label="Primary navigation"]')).toBeTruthy();
 
-    const buttons = Array.from(el.querySelectorAll('nav button'));
+    const buttons = Array.from(
+      el.querySelectorAll<HTMLButtonElement>('nav button'),
+    );
     expect(buttons.length).toBe(3);
 
     buttons[1].click();
