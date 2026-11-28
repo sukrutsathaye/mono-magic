@@ -95,12 +95,46 @@ describe('MagicNavbarComponent (ng-mat)', () => {
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('magic-search-bar')).toBeTruthy();
-    (
-      fixture.componentInstance as unknown as {
-        handleSearchChange: (q: string) => void;
-      }
-    ).handleSearchChange('navbar');
+    const input = fixture.nativeElement.querySelector(
+      'magic-search-bar input',
+    ) as HTMLInputElement | null;
+    expect(input).toBeTruthy();
+    if (input) {
+      input.value = 'navbar';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    fixture.detectChanges();
     expect(searchSpy).toHaveBeenCalledWith('navbar');
+  });
+
+  it('renders enabled nav items with href as anchor links and emits navigated on click', () => {
+    TestBed.configureTestingModule({ imports: [MagicNavbarComponent] });
+    const fixture = TestBed.createComponent(MagicNavbarComponent);
+    const navSpy = vi.fn();
+    const linkedItems: readonly MagicNavItem[] = [
+      { id: 'showcases', label: 'Showcases', href: '#/showcases', active: true },
+      { id: 'coverage', label: 'Coverage', href: '#/coverage', icon: 'analytics' },
+      { id: 'archived', label: 'Archived', href: '#/archived', disabled: true },
+    ];
+
+    fixture.componentRef.setInput('brandTitle', 'mono-magic');
+    fixture.componentRef.setInput('items', linkedItems);
+    fixture.componentInstance.navigated.subscribe(navSpy);
+    fixture.detectChanges();
+
+    const el: HTMLElement = fixture.nativeElement;
+    const links = Array.from(el.querySelectorAll<HTMLAnchorElement>('nav a'));
+    expect(links.length).toBe(2);
+    expect(links[0].getAttribute('href')).toBe('#/showcases');
+    expect(links[0].getAttribute('aria-current')).toBe('page');
+    expect(links[1].getAttribute('href')).toBe('#/coverage');
+
+    links[1].click();
+    expect(navSpy).toHaveBeenCalledWith(linkedItems[1]);
+
+    const disabledBtn = el.querySelector<HTMLButtonElement>('nav button');
+    expect(disabledBtn).toBeTruthy();
+    expect(disabledBtn?.disabled).toBe(true);
   });
 
   it('renders user avatar with menu and respects disabled/loading/sticky/color classes', () => {
@@ -138,20 +172,17 @@ describe('MagicNavbarComponent (ng-mat)', () => {
     expect(toolbar?.getAttribute('aria-disabled')).toBe('true');
     expect(toolbar?.getAttribute('aria-busy')).toBe('true');
 
-    (
-      fixture.componentInstance as unknown as {
-        handleNavClick: (item: MagicNavItem) => void;
-        handleThemeCycle: () => void;
-        handleNotificationClick: () => void;
-      }
-    ).handleNavClick(NAV_ITEMS[0]);
-    (
-      fixture.componentInstance as unknown as {
-        handleNotificationClick: () => void;
-      }
-    ).handleNotificationClick();
+    const firstNavBtn = host.querySelector<HTMLButtonElement>('nav button');
+    const notifBtn = host.querySelector<HTMLButtonElement>(
+      'button[aria-label="Notifications"]',
+    );
+    expect(firstNavBtn?.disabled).toBe(true);
+    expect(notifBtn?.disabled).toBe(true);
+    firstNavBtn?.click();
+    notifBtn?.click();
     expect(navSpy).not.toHaveBeenCalled();
     expect(notifSpy).not.toHaveBeenCalled();
   });
 });
+
 
