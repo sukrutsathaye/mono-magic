@@ -33,6 +33,7 @@
     "@compodoc/compodoc": "^2.0.0",
     "@eslint/js": "^9.8.0",
     "@expo/cli": "~56.1.14",
+    "@mono-magic/workspace-plugin": "workspace:*",
     "@nx/angular": "24.0.6",
     "@nx/eslint": "24.0.6",
     "@nx/eslint-plugin": "24.0.6",

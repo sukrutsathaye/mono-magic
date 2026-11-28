@@ -89,6 +89,16 @@
     },
     "@nx/angular:component": {
       "style": "scss"
+    },
+    "@nx/vue": {
+      "library": {
+        "linter": "eslint",
+        "unitTestRunner": "vitest"
+      },
+      "application": {
+        "linter": "eslint",
+        "unitTestRunner": "vitest"
+      }
     }
   }
 }

@@ -305,6 +305,9 @@ importers:
       '@expo/cli':
         specifier: ~56.1.14
         version: 56.1.27(@expo/dom-webview@56.0.6)(@expo/metro-runtime@56.0.21)(expo-constants@56.0.27(expo@56.0.24)(react-native@0.85.3(@babel/core@7.29.13(supports-color@7.2.0))(@types/react@19.3.0)(react@19.3.1)(supports-color@7.2.0))(supports-color@7.2.0))(expo-font@56.0.7(expo@56.0.24)(react-native@0.85.3(@babel/core@7.29.13(supports-color@7.2.0))(@types/react@19.3.0)(react@19.3.1)(supports-color@7.2.0))(react@19.3.1))(expo@56.0.24)(react-dom@19.3.1(react@19.3.1))(react-native@0.85.3(@babel/core@7.29.13(supports-color@7.2.0))(@types/react@19.3.0)(react@19.3.1)(supports-color@7.2.0))(react@19.3.1)(supports-color@7.2.0)(typescript@6.0.3)
+      '@mono-magic/workspace-plugin':
+        specifier: workspace:*
+        version: link:tools/workspace-plugin
       '@nx/angular':
         specifier: 24.0.6
         version: 24.0.6(de0fda3d4dc82966c2c76d78c00daed5)
@@ -635,6 +638,15 @@ importers:
   libs/utils/ts-core: {}
 
   libs/utils/ts-formatters: {}
+
+  tools/workspace-plugin:
+    dependencies:
+      '@nx/devkit':
+        specifier: 24.0.6
+        version: 24.0.6(nx@24.0.6(@swc-node/register@1.11.1(@swc/core@1.15.47(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@7.2.0)(typescript@6.0.3))(@swc/core@1.15.47(@swc/helpers@0.5.24)))
+      tslib:
+        specifier: ^2.3.0
+        version: 2.9.1
 
 packages:
 
