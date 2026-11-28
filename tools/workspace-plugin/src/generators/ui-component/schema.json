@@ -1,18 +1,26 @@
 {
   "$schema": "https://json-schema.org/schema",
-  "$id": "UiComponent",
-  "title": "",
+  "$id": "MonoMagicUiComponent",
+  "title": "Create a Polyglot Atomic Design UI Component + 7-Category Stories",
+  "description": "Scaffolds an Atomic Design contract in atomic-design-interfaces and delegates to official @nx/react, @nx/angular, @nx/vue plus Svelte 5, RN Paper, and Flutter generators with 7-Category CSF3 stories.",
   "type": "object",
   "properties": {
     "name": {
       "type": "string",
-      "description": "",
-      "$default": {
-        "$source": "argv",
-        "index": 0
-      },
-      "x-prompt": "What name would you like to use?"
-    }
+      "$default": { "$source": "argv", "index": 0 },
+      "x-prompt": "What is the Atomic Design component name (e.g., navbar)?"
+    },
+    "tier": {
+      "type": "string",
+      "enum": ["atoms", "molecules", "organisms", "templates"],
+      "default": "organisms"
+    },
+    "targets": {
+      "type": "string",
+      "default": "all",
+      "description": "Comma-separated list of targets (all, or subset of interfaces,react-mui,ng-mat,rn-paper,fl-mat,vue-vuetify,svelte-tw)."
+    },
+    "skipFormat": { "type": "boolean", "default": false }
   },
   "required": ["name"]
 }
