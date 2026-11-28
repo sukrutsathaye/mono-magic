@@ -1,6 +1,6 @@
 /**
- * `@mm/devkit` — Shared canonical Nx tag, domain directory, and workspace manifest
- * utilities for all `@mm/*` polyglot workspace plugins.
+ * `@mm/devkit` — Shared canonical Nx tag, domain directory, workspace manifest,
+ * and polyglot dependency graph utilities for all `@mm/*` workspace plugins.
  */
 export {
   buildCanonicalTags,
@@ -16,3 +16,9 @@ export {
   upsertCargoWorkspaceMember,
   upsertGoWorkMember,
 } from './lib/workspace-manifests';
+export {
+  collectLanguageDependenciesFromDisk,
+  inferPolyglotDependencies,
+  type PolyglotGraphLanguage,
+  type WorkspaceFileReader,
+} from './lib/polyglot-dependencies';
