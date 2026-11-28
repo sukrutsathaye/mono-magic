@@ -78,7 +78,8 @@
           "watchDepsName": "watch-deps"
         }
       }
-    }
+    },
+    "@mono-magic/workspace-plugin"
   ],
   "generators": {
     "@nx/react": {
