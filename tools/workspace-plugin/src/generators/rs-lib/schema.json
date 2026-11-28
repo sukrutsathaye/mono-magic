@@ -1,17 +1,38 @@
 {
   "$schema": "https://json-schema.org/schema",
-  "$id": "RsLib",
-  "title": "",
+  "$id": "MonoMagicRsLib",
+  "title": "Create a Rust Cargo Library Crate",
+  "description": "Scaffolds a Rust crate under libs/<domain>/rs-<name> with clippy -D warnings, cargo fmt --check, #[repr(C)] FFI readiness, and doc-tests.",
   "type": "object",
   "properties": {
     "name": {
       "type": "string",
-      "description": "",
+      "description": "Rust crate name (e.g., kinematics or rs-kinematics).",
       "$default": {
         "$source": "argv",
         "index": 0
       },
-      "x-prompt": "What name would you like to use?"
+      "x-prompt": "What is the name of the Rust library crate?"
+    },
+    "domain": {
+      "type": "string",
+      "enum": ["utils", "data-access", "features"],
+      "default": "utils"
+    },
+    "ffiReady": {
+      "type": "boolean",
+      "default": true,
+      "description": "Emit #[repr(C)] FFI/WASM-ready struct boilerplate."
+    },
+    "description": {
+      "type": "string"
+    },
+    "tags": {
+      "type": "string"
+    },
+    "skipFormat": {
+      "type": "boolean",
+      "default": false
     }
   },
   "required": ["name"]
