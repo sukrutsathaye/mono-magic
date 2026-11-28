@@ -106,6 +106,10 @@ const styles = StyleSheet.create({
  *
  * Composes `Appbar.Header` with `MagicButton`, `MagicBadge`, `MagicSearchBar`,
  * `MagicAvatar`, `MagicMenu`, and `MagicProgressIndicator`.
+ *
+ * When navigation items specify `href`, the full `MagicNavItem` (including
+ * `href`) is delivered to `onNavigate` so apps can dispatch to `expo-router`
+ * or React Native `Linking`.
  */
 export function MagicNavbar({
   id,
@@ -241,6 +245,9 @@ export function MagicNavbar({
                   leadingIcon={item.icon}
                   variant={item.active ? 'tonal' : 'text'}
                   color={isNeutral ? 'primary' : color}
+                  foregroundColor={
+                    !isNeutral && !item.active ? surfaceFg : undefined
+                  }
                   size={size === 'xl' ? 'md' : 'sm'}
                   disabled={isItemDisabled}
                   ariaLabel={item.label}
@@ -299,6 +306,7 @@ export function MagicNavbar({
               kind="icon"
               variant="text"
               leadingIcon={THEME_MODE_ICON[currentThemeMode]}
+              foregroundColor={isNeutral ? undefined : surfaceFg}
               size="sm"
               disabled={disabled}
               ariaLabel={`Theme mode: ${currentThemeMode}`}
@@ -322,6 +330,7 @@ export function MagicNavbar({
                 kind="icon"
                 variant="text"
                 leadingIcon="notifications"
+                foregroundColor={isNeutral ? undefined : surfaceFg}
                 size="sm"
                 disabled={disabled}
                 ariaLabel={
