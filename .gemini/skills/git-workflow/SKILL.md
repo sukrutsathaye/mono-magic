@@ -126,9 +126,22 @@ If multiple logical edits already exist in a file:
 
 ---
 
-## 4. GitHub CLI (`gh`) & Agile Issue Linking
+## 4. GitHub CLI (`gh`) & Agile Project #3 Task Lifecycle
 
-- **Link Every PR to Its Agile Issue**: Include `Closes #<issue>` (for completing a task) or `Part of #<issue>` (for partial progress on an Epic/Wave) in the PR body so GitHub Issues and Project #3 stay synchronized.
+Every implementation run MUST follow the **GitHub Project #3 (`PVT_kwHOAspns84BtXPA`)** status lifecycle:
+
+| Stage | Project #3 `Status` | Trigger / Action |
+| --- | --- | --- |
+| **1. Planned** | `Backlog` | Task issue created on GitHub & registered in `tools/ci/sync-github-project.mjs`. |
+| **2. Active Run** | `In progress` | Selected for the current execution run; `dev` synced with `origin/main` and feature branch `<type>/<scope>-<slug>` created off `dev`. |
+| **3. PR to `dev`** | `In review` | Verified PR opened against `--base dev` (`Closes #<id>` / `Part of #<id>`) and merged into `dev` once checks pass (issue stays open until `dev -> main`). |
+| **4. Released** | `Done` | Human repository owner reviews and merges `dev -> main`. |
+
+- **Mandatory Generator-First Scaffolding Matrix**:
+  - **TypeScript Libs**: `pnpm nx g @nx/js:library --directory=libs/<domain>/ts-<name> --no-interactive`
+  - **React / Angular / Vue Apps, Libs & Components**: `@nx/react:{application,library,component}`, `@nx/angular:{application,library,component}`, `@nx/vue:{application,library,component}`, `@nx/storybook:{configuration,stories}`
+  - **Expo Apps (`expo-router` override)**: `pnpm nx g @mono-magic/workspace-plugin:expo-app <dir> --no-interactive` (never use bare `@nx/expo:app` which generates legacy `App.tsx`)
+  - **Polyglot Libs, Services & UI Components (`@mono-magic/workspace-plugin`)**: `py-lib`, `py-service`, `go-lib`, `go-app`, `rs-lib`, `rs-app`, `svelte-lib`, `svelte-app`, `svelte-component`, `fl-app`, `fl-component`, `proto-lib`, `ui-component`
 - **Standard `gh` Commands**:
   ```bash
   # Inspect current sprint issues

@@ -44,7 +44,7 @@ Every component in `libs/ui/*` MUST obey two foundational contract rules:
 
 ---
 
-## 3. Step-by-Step Implementation Order (With Per-Library Playbooks)
+## 3. Step-by-Step Implementation Order (Generator-First!)
 
 - **React 19 + MUI v9**: [`ui-react-mui`](../ui-react-mui/SKILL.md) (`/add-react-mui-component`)
 - **Angular 22 + Angular Material v22**: [`ui-ng-mat`](../ui-ng-mat/SKILL.md) (`/add-ng-mat-component`)
@@ -53,8 +53,17 @@ Every component in `libs/ui/*` MUST obey two foundational contract rules:
 - **Vue 3.5 + Vuetify 3.12**: [`ui-vue-vuetify`](../ui-vue-vuetify/SKILL.md) (`/add-vue-vuetify-component`)
 - **Svelte 5 + Tailwind v4**: [`ui-svelte-tw`](../ui-svelte-tw/SKILL.md) (`/add-svelte-tw-component`)
 
-### Step 1 — Define the Superset + Smart-Prop Contract in `atomic-design-interfaces`
-1. Create `libs/ui/atomic-design-interfaces/src/lib/<tier>/<kebab-name>.interface.ts`:
+### Step 0 — Scaffold Boilerplate via Nx Generators First (Mandatory)
+Never hand-create component directories, specs, or story files from scratch! Run the composite workspace generator (which delegates to official `@nx/react:component`, `@nx/angular:component`, and `@nx/vue:component` plus `svelte-component` and `fl-component`) and commit the untouched scaffold in its own isolated commit before authoring custom logic:
+```bash
+pnpm nx g @mono-magic/workspace-plugin:ui-component <kebab-name> --tier=<atoms|molecules|organisms|templates> --no-interactive
+git add libs/ui
+git commit -m "chore(ui): scaffold Magic<Component> via @mono-magic/workspace-plugin:ui-component"
+```
+*(When working on a single library, pass `--targets=interfaces,react-mui` or invoke the underlying OOTB `@nx/react:component` / `@nx/angular:component` / `@nx/vue:component` / `@mono-magic/workspace-plugin:{svelte-component,fl-component}` generator directly.)*
+
+### Step 1 — Refine the Superset + Smart-Prop Contract in `atomic-design-interfaces`
+1. Expand `libs/ui/atomic-design-interfaces/src/lib/<tier>/<kebab-name>.interface.ts`:
    - Reuse shared tokens from `../common` (`ColorIntent`, `AtomicSize`, `BaseAtomProps`, etc.).
    - Include the union of all root design-system capabilities plus smart polymorphic props (`kind`, `variant`, `mode`, `range`, `loading`, `disabledInteractive`, slots).
    - Document every property with JSDoc comments and framework-agnostic callback types.
