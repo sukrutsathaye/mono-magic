@@ -123,5 +123,27 @@ describe('MagicNavbar (rn-paper)', () => {
     expect(onNavigate).not.toHaveBeenCalled();
     expect(onNotificationClick).not.toHaveBeenCalled();
   });
+
+  it('delivers MagicNavItem.href through onNavigate for router integration', () => {
+    const onNavigate = vi.fn();
+    const linkedItems: readonly MagicNavItem[] = [
+      { id: 'showcases', label: 'Showcases', href: '#/showcases', active: true },
+      { id: 'coverage', label: 'Coverage', href: '#/coverage' },
+    ];
+
+    renderWithPaper(
+      <MagicNavbar
+        brandTitle="mono-magic"
+        items={linkedItems}
+        onNavigate={onNavigate}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Coverage' }));
+    expect(onNavigate).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'coverage', href: '#/coverage' }),
+    );
+  });
 });
+
 
