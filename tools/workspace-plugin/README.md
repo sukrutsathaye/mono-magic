@@ -13,6 +13,12 @@ First-party Nx workspace plugin (`tools/workspace-plugin`) providing custom poly
 - [Nx Vue Plugin (`@nx/vue`)](https://nx.dev/nx-api/vue)
 - [Nx Vite Plugin (`@nx/vite`)](https://nx.dev/nx-api/vite)
 
+## Generators Catalog
+
+| Generator | Command | Description |
+| --- | --- | --- |
+| `expo-app` (`expo-application`) | `pnpm nx g @mono-magic/workspace-plugin:expo-app <dir>` | Wraps `@nx/expo:application` (SDK 56) and replaces legacy `index.js` + `App.tsx` with **`expo-router` file-based navigation** (`src/app/_layout.tsx`, `src/app/(tabs)/`, `"main": "expo-router/entry"`, `"typedRoutes": true`), `@mono-magic/rn-paper` theming, and Vitest V8 coverage (`>=80%`). |
+
 ## Exported Utilities
 
 | Symbol | Description |

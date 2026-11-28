@@ -12,3 +12,5 @@ export {
   type ProjectScope,
   type ProjectTypeTag,
 } from './lib/tags';
+export { expoAppGenerator } from './generators/expo-app/expo-app';
+export type { ExpoAppGeneratorSchema } from './generators/expo-app/schema';

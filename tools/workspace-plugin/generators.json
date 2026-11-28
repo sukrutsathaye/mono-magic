@@ -1,0 +1,11 @@
+{
+  "generators": {
+    "expo-app": {
+      "factory": "./dist/generators/expo-app/expo-app",
+      "schema": "./dist/generators/expo-app/schema.json",
+      "aliases": ["expo-application"],
+      "x-type": "application",
+      "description": "Create an Expo SDK 56 application using expo-router file-based navigation"
+    }
+  }
+}
