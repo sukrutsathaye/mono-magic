@@ -5,14 +5,14 @@ export default [
     ...nx.configs["flat/typescript"],
     ...nx.configs["flat/javascript"],
     {
-      "ignores": [
-        "**/dist",
-        "**/out-tsc",
-        "**/vitest.config.*.timestamp*",
-        "**/test-output/**",
-        "**/coverage/**",
-        "**/generated/**"
-      ]
+        "ignores": [
+            "**/dist",
+            "**/out-tsc",
+            "**/vitest.config.*.timestamp*",
+            "**/test-output/**",
+            "**/coverage/**",
+            "**/generated/**"
+        ]
     },
     {
         files: [
@@ -93,5 +93,15 @@ export default [
         ],
         // Override or add rules here
         rules: {}
+    },
+    {
+        files: [
+            "**/*.json"
+        ],
+        // Override or add rules here
+        rules: {},
+        languageOptions: {
+            parser: await import("jsonc-eslint-parser")
+        }
     }
 ];

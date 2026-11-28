@@ -6,6 +6,16 @@
       "dependsOn": [
         "^build"
       ]
+    },
+    "@nx/js:tsc": {
+      "cache": true,
+      "dependsOn": [
+        "^build"
+      ],
+      "inputs": [
+        "default",
+        "^default"
+      ]
     }
   },
   "nxCloudId": "6af8ddb703faf02b9ab768ec",
@@ -79,6 +89,16 @@
     },
     "@nx/angular:component": {
       "style": "scss"
+    },
+    "@nx/vue": {
+      "library": {
+        "linter": "eslint",
+        "unitTestRunner": "vitest"
+      },
+      "application": {
+        "linter": "eslint",
+        "unitTestRunner": "vitest"
+      }
     }
   }
 }

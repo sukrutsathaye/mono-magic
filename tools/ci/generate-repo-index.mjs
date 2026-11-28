@@ -63,6 +63,7 @@ function getDomain(projectRoot) {
   if (projectRoot.startsWith('libs/utils/')) return 'utils';
   if (projectRoot.startsWith('libs/features/')) return 'features';
   if (projectRoot.startsWith('apps/')) return 'app';
+  if (projectRoot.startsWith('tools/')) return 'tools';
   return 'other';
 }
 

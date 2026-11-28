@@ -1,3 +1,6 @@
 {
-    "nxConsole.nxWorkspacePath": ""
+  "nxConsole.nxWorkspacePath": "",
+  "eslint.validate": [
+    "json"
+  ]
 }

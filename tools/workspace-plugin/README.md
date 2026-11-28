@@ -1,0 +1,39 @@
+# `@mono-magic/workspace-plugin` (`workspace-plugin`)
+
+First-party Nx workspace plugin (`tools/workspace-plugin`) providing custom polyglot generators, `expo-router` application overrides, UI component/story orchestration, and `createNodesV2` project-graph inference across TypeScript, Python (`uv`), Go (`go.work`), Rust (`Cargo`), Flutter (`fl-mat`), Svelte 5, and Protobuf (`buf`).
+
+- **Nx Project Name**: `workspace-plugin`
+- **Package Name**: `@mono-magic/workspace-plugin`
+- **Tags**: `scope:utils`, `type:util`, `lang:ts`
+
+## Official Documentation & References
+
+- [Nx Plugin Development (`@nx/plugin`)](https://nx.dev/extending-nx/intro/getting-started)
+- [Nx Devkit API (`@nx/devkit`)](https://nx.dev/nx-api/devkit)
+- [Nx Vue Plugin (`@nx/vue`)](https://nx.dev/nx-api/vue)
+- [Nx Vite Plugin (`@nx/vite`)](https://nx.dev/nx-api/vite)
+
+## Exported Utilities
+
+| Symbol | Description |
+| --- | --- |
+| `normalizeProjectSlug(rawName, lang?)` | Normalizes project names to kebab-case and strips duplicate language prefixes (`py-`, `rs-`, `go-`, `ts-`). |
+| `resolveLibraryDirectory(domain, lang, name)` | Computes canonical `libs/<domain>/<lang>-<name>` paths (`libs/ui/<name>` for UI libraries). |
+| `buildCanonicalTags(options)` | Produces deduplicated canonical Nx tags (`scope:*`, `type:*`, `lang:*`, plus optional extras). |
+
+## Nx Targets
+
+```bash
+pnpm nx lint workspace-plugin
+pnpm nx typecheck workspace-plugin
+pnpm nx test workspace-plugin -- --coverage
+pnpm nx build workspace-plugin
+```
+
+<!-- COVERAGE_TABLE_START -->
+## Test & Coverage Summary
+
+| Project | Runner | Lines | Statements | Functions | Branches | Threshold | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `workspace-plugin` | Vitest V8 (`@vitest/coverage-v8`) | **100.0%** | **100.0%** | **100.0%** | **100.0%** | `>= 90%` | Passing |
+<!-- COVERAGE_TABLE_END -->
