@@ -1,3 +1,5 @@
+import { joinPathFragments } from '@nx/devkit';
+
 /**
  * Supported architectural library domains in `libs/`.
  */
@@ -114,10 +116,10 @@ export function resolveLibraryDirectory(
 ): string {
   const slug = normalizeProjectSlug(name, domain === 'ui' ? undefined : lang);
   if (domain === 'ui') {
-    return `libs/ui/${slug}`;
+    return joinPathFragments('libs', 'ui', slug);
   }
   const prefix = LANG_PREFIX_MAP[lang];
-  return `libs/${domain}/${prefix}-${slug}`;
+  return joinPathFragments('libs', domain, `${prefix}-${slug}`);
 }
 
 /**
