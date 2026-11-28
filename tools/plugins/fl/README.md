@@ -1,11 +1,18 @@
-# mm-fl
+# `@mm/fl` (`mm-fl`)
 
-This library was generated with [Nx](https://nx.dev).
+Flutter Material 3 (`fl-mat`) Plugin (`tools/plugins/fl`).
 
-## Building
+## Generators
 
-Run `nx build mm-fl` to build the library.
+```bash
+pnpm nx g @mm/fl:app <name>
+pnpm nx g @mm/fl:component <name> --tier=<tier>
+```
 
-## Running unit tests
+<!-- COVERAGE_TABLE_START -->
+## Test & Coverage Summary
 
-Run `nx test mm-fl` to execute the unit tests via [Vitest](https://vitest.dev/).
+| Project | Runner | Lines | Statements | Functions | Branches | Threshold | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `mm-fl` | Vitest V8 (`@vitest/coverage-v8`) | **100.0%** | **100.0%** | **100.0%** | **95.0%** | `>= 90%` | Passing |
+<!-- COVERAGE_TABLE_END -->

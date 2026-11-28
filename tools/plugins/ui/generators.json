@@ -3,7 +3,10 @@
     "component": {
       "factory": "./dist/generators/component/component",
       "schema": "./dist/generators/component/schema.json",
-      "description": "component generator"
+      "aliases": [
+        "c"
+      ],
+      "description": "Scaffold an Atomic Design UI contract and components + 7-Category stories across all UI libraries"
     }
   }
 }

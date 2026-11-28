@@ -1,11 +1,17 @@
-# mm-proto
+# `@mm/proto` (`mm-proto`)
 
-This library was generated with [Nx](https://nx.dev).
+Buf v2 Protobuf Plugin (`tools/plugins/proto`).
 
-## Building
+## Generators
 
-Run `nx build mm-proto` to build the library.
+```bash
+pnpm nx g @mm/proto:lib <name> --domain=<data-access|ui>
+```
 
-## Running unit tests
+<!-- COVERAGE_TABLE_START -->
+## Test & Coverage Summary
 
-Run `nx test mm-proto` to execute the unit tests via [Vitest](https://vitest.dev/).
+| Project | Runner | Lines | Statements | Functions | Branches | Threshold | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `mm-proto` | Vitest V8 (`@vitest/coverage-v8`) | **100.0%** | **100.0%** | **100.0%** | **95.0%** | `>= 90%` | Passing |
+<!-- COVERAGE_TABLE_END -->

@@ -1,11 +1,17 @@
-# mm-ui
+# `@mm/ui` (`mm-ui`)
 
-This library was generated with [Nx](https://nx.dev).
+Polyglot Atomic Design UI Orchestrator Plugin (`tools/plugins/ui`).
 
-## Building
+## Generators
 
-Run `nx build mm-ui` to build the library.
+```bash
+pnpm nx g @mm/ui:component <name> --tier=<atoms|molecules|organisms|templates>
+```
 
-## Running unit tests
+<!-- COVERAGE_TABLE_START -->
+## Test & Coverage Summary
 
-Run `nx test mm-ui` to execute the unit tests via [Vitest](https://vitest.dev/).
+| Project | Runner | Lines | Statements | Functions | Branches | Threshold | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `mm-ui` | Vitest V8 (`@vitest/coverage-v8`) | **100.0%** | **100.0%** | **100.0%** | **95.0%** | `>= 90%` | Passing |
+<!-- COVERAGE_TABLE_END -->

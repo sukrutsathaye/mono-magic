@@ -3,7 +3,11 @@
     "app": {
       "factory": "./dist/generators/app/app",
       "schema": "./dist/generators/app/schema.json",
-      "description": "app generator"
+      "aliases": [
+        "application"
+      ],
+      "x-type": "application",
+      "description": "Scaffold an Expo SDK 56 application configured with expo-router file-based navigation"
     }
   }
 }

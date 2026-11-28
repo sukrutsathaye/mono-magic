@@ -3,17 +3,28 @@
     "lib": {
       "factory": "./dist/generators/lib/lib",
       "schema": "./dist/generators/lib/schema.json",
-      "description": "lib generator"
+      "aliases": [
+        "library"
+      ],
+      "x-type": "library",
+      "description": "Scaffold a Svelte 5 runes + Tailwind CSS v4 library"
     },
     "app": {
       "factory": "./dist/generators/app/app",
       "schema": "./dist/generators/app/schema.json",
-      "description": "app generator"
+      "aliases": [
+        "application"
+      ],
+      "x-type": "application",
+      "description": "Scaffold a Svelte 5 + Vite 8 + Tailwind CSS v4 application"
     },
     "component": {
       "factory": "./dist/generators/component/component",
       "schema": "./dist/generators/component/schema.json",
-      "description": "component generator"
+      "aliases": [
+        "c"
+      ],
+      "description": "Scaffold a Svelte 5 runes component, Vitest spec, and 7-Category CSF3 stories"
     }
   }
 }

@@ -1,18 +1,17 @@
 {
   "$schema": "https://json-schema.org/schema",
-  "$id": "App",
-  "title": "",
+  "$id": "MonoMagicFlApp",
+  "title": "Create a Flutter >=3.50 Material 3 Application",
+  "description": "Scaffolds a Flutter Material 3 application under apps/<name> consuming fl_mat.",
   "type": "object",
   "properties": {
     "name": {
       "type": "string",
-      "description": "",
-      "$default": {
-        "$source": "argv",
-        "index": 0
-      },
-      "x-prompt": "What name would you like to use?"
-    }
+      "$default": { "$source": "argv", "index": 0 },
+      "x-prompt": "What is the name of the Flutter application?"
+    },
+    "tags": { "type": "string" },
+    "skipFormat": { "type": "boolean", "default": false }
   },
   "required": ["name"]
 }

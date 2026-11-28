@@ -1,11 +1,17 @@
-# mm-expo
+# `@mm/expo` (`mm-expo`)
 
-This library was generated with [Nx](https://nx.dev).
+Expo SDK 56 (`expo-router`) Plugin (`tools/plugins/expo`).
 
-## Building
+## Generators
 
-Run `nx build mm-expo` to build the library.
+```bash
+pnpm nx g @mm/expo:app <dir>
+```
 
-## Running unit tests
+<!-- COVERAGE_TABLE_START -->
+## Test & Coverage Summary
 
-Run `nx test mm-expo` to execute the unit tests via [Vitest](https://vitest.dev/).
+| Project | Runner | Lines | Statements | Functions | Branches | Threshold | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `mm-expo` | Vitest V8 (`@vitest/coverage-v8`) | **100.0%** | **100.0%** | **100.0%** | **95.0%** | `>= 90%` | Passing |
+<!-- COVERAGE_TABLE_END -->

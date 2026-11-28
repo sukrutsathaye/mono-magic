@@ -1,20 +1,44 @@
+import { readProjectConfiguration } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
-import { Tree, readProjectConfiguration } from '@nx/devkit';
+import { describe, expect, it } from 'vitest';
+import { protoLibGenerator } from './lib';
 
-import { libGenerator } from './lib';
-import { LibGeneratorSchema } from './schema';
+describe('protoLibGenerator', () => {
+  it('scaffolds a Buf v2 Protobuf module with lint, breaking, and generate targets', async () => {
+    const tree = createTreeWithEmptyWorkspace();
+    tree.write('.gitignore', 'node_modules\n');
 
-describe('lib generator', () => {
-  let tree: Tree;
-  const options: LibGeneratorSchema = { name: 'test' };
+    await protoLibGenerator(tree, {
+      name: 'proto-telemetry',
+      skipFormat: true,
+    });
 
-  beforeEach(() => {
-    tree = createTreeWithEmptyWorkspace();
+    const cfg = readProjectConfiguration(tree, 'proto-telemetry');
+    expect(cfg.root).toBe('libs/data-access/proto-telemetry');
+    expect(cfg.tags).toEqual([
+      'scope:data-access',
+      'type:interfaces',
+      'lang:proto',
+    ]);
+    expect(
+      tree.exists(
+        'libs/data-access/proto-telemetry/proto/monomagic/telemetry/v1/telemetry.proto'
+      )
+    ).toBe(true);
   });
 
-  it('should run successfully', async () => {
-    await libGenerator(tree, options);
-    const config = readProjectConfiguration(tree, 'test');
-    expect(config).toBeDefined();
+  it('supports ui domain and extra tags', async () => {
+    const tree = createTreeWithEmptyWorkspace();
+    tree.write('.gitignore', 'node_modules\n');
+
+    await protoLibGenerator(tree, {
+      name: 'tokens',
+      domain: 'ui',
+      tags: 'domain:tokens',
+    });
+
+    const cfg = readProjectConfiguration(tree, 'proto-tokens');
+    expect(cfg.root).toBe('libs/ui/proto-tokens');
+    expect(cfg.tags).toContain('domain:tokens');
   });
 });

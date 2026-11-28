@@ -1,18 +1,50 @@
 {
   "$schema": "https://json-schema.org/schema",
-  "$id": "App",
-  "title": "",
+  "$id": "MonoMagicExpoApp",
+  "title": "Create an Expo Application with expo-router",
+  "description": "Scaffolds an Expo SDK 56 application configured with expo-router file-based navigation, React Native Paper theming, and Vitest V8 coverage.",
   "type": "object",
   "properties": {
-    "name": {
+    "directory": {
       "type": "string",
-      "description": "",
+      "description": "Target directory (e.g., apps/sandbox-expo or sandbox-expo).",
       "$default": {
         "$source": "argv",
         "index": 0
       },
-      "x-prompt": "What name would you like to use?"
+      "x-prompt": "Which directory do you want to create the Expo application in?"
+    },
+    "name": {
+      "type": "string",
+      "description": "Explicit Nx project name (defaults to directory slug)."
+    },
+    "displayName": {
+      "type": "string",
+      "description": "Human-readable display name in app.json."
+    },
+    "scheme": {
+      "type": "string",
+      "description": "Custom deep-linking URL scheme for expo-router."
+    },
+    "withTabs": {
+      "type": "boolean",
+      "description": "Generate a (tabs) file-based tab navigator in src/app/(tabs)/.",
+      "default": true
+    },
+    "tags": {
+      "type": "string",
+      "description": "Additional comma-separated Nx tags."
+    },
+    "skipPackageJson": {
+      "type": "boolean",
+      "description": "Skip adding dependencies to root package.json.",
+      "default": false
+    },
+    "skipFormat": {
+      "type": "boolean",
+      "description": "Skip formatting generated files.",
+      "default": false
     }
   },
-  "required": ["name"]
+  "required": ["directory"]
 }

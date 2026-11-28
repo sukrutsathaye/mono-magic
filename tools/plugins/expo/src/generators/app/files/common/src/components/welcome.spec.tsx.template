@@ -1,0 +1,12 @@
+import { describe, expect, it } from 'vitest';
+import { <%= className %>Welcome } from './welcome';
+
+describe('<%= className %>Welcome', () => {
+  it('renders a React element with default and custom titles', () => {
+    const defaultElement = <%= className %>Welcome({});
+    expect(defaultElement).toBeTruthy();
+
+    const customElement = <%= className %>Welcome({ title: 'Custom Sandbox' });
+    expect(customElement).toBeTruthy();
+  });
+});

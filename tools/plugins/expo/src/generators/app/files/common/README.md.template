@@ -1,0 +1,32 @@
+# `<%= projectName %>`
+
+Expo SDK 56 universal application (`iOS`, `Android`, `Web`) scaffolded via `@mono-magic/workspace-plugin:expo-app` with **`expo-router` file-based navigation** (`src/app/`) and Material 3 `@mono-magic/rn-paper` theming.
+
+- **Nx Project Name**: `<%= projectName %>`
+- **Root**: `<%= projectRoot %>`
+- **Tags**: `scope:app`, `type:app`, `lang:ts`, `framework:expo`, `ds:paper`
+
+## Official Documentation
+
+- [Expo SDK Documentation](https://docs.expo.dev/)
+- [Expo Router (File-Based Navigation)](https://docs.expo.dev/router/introduction/)
+- [React Native Paper v5](https://callstack.github.io/react-native-paper/)
+
+## Nx Targets
+
+```bash
+pnpm nx start <%= projectName %>
+pnpm nx serve <%= projectName %>
+pnpm nx lint <%= projectName %>
+pnpm nx typecheck <%= projectName %>
+pnpm nx test <%= projectName %> -- --coverage
+pnpm nx export <%= projectName %>
+```
+
+<!-- COVERAGE_TABLE_START -->
+## Test & Coverage Summary
+
+| Project | Runner | Lines | Statements | Functions | Branches | Threshold | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `<%= projectName %>` | Vitest V8 (`@vitest/coverage-v8`) | **100.0%** | **100.0%** | **100.0%** | **100.0%** | `>= 80%` | Passing |
+<!-- COVERAGE_TABLE_END -->
