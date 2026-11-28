@@ -2535,3 +2535,143 @@ class MagicRatingProps implements BaseAtomicProps {
   /// Optional visible or accessible label describing what is being rated.
   final String? label;
 }
+
+/// Supported color-scheme modes for the `MagicNavbar` theme switcher.
+///
+/// Mirrors `MagicThemeMode` from `@mono-magic/atomic-design-interfaces`.
+enum MagicThemeMode {
+  /// Explicit light color scheme.
+  light,
+
+  /// Explicit dark color scheme.
+  dark,
+
+  /// Follow operating system color scheme preference.
+  system,
+}
+
+/// Navigation link or action item rendered inside `MagicNavbar`.
+///
+/// Mirrors `MagicNavItem` from `@mono-magic/atomic-design-interfaces`.
+@immutable
+class MagicNavItem {
+  /// Creates a navigation item descriptor.
+  const MagicNavItem({
+    required this.id,
+    required this.label,
+    this.href,
+    this.icon,
+    this.badgeCount,
+    this.active = false,
+    this.disabled = false,
+  });
+
+  /// Unique stable identifier for the navigation item.
+  final String id;
+
+  /// Visible navigation label.
+  final String label;
+
+  /// Optional target URL or route path.
+  final String? href;
+
+  /// Optional Material icon string name.
+  final String? icon;
+
+  /// Optional numeric badge count displayed on the item.
+  final int? badgeCount;
+
+  /// Marks the navigation item as currently active.
+  final bool active;
+
+  /// Disables interaction on the navigation item when true.
+  final bool disabled;
+}
+
+/// Property contract for `MagicNavbar` (Organism).
+///
+/// Mirrors `NavbarOrganismProps` / `MagicNavbarProps` from
+/// `@mono-magic/atomic-design-interfaces`.
+@immutable
+class MagicNavbarProps implements BaseAtomicProps {
+  /// Creates a navbar property contract instance.
+  const MagicNavbarProps({
+    this.id,
+    this.testId,
+    this.ariaLabel,
+    this.disabled = false,
+    this.brandTitle,
+    this.items = const <MagicNavItem>[],
+    this.searchable = false,
+    this.searchQuery,
+    this.searchPlaceholder,
+    this.themeMode,
+    this.sticky = false,
+    this.elevated = true,
+    this.notificationCount,
+    this.userName,
+    this.userAvatarSrc,
+    this.userMenuItems = const <MenuItem>[],
+    this.color = ColorIntent.primary,
+    this.size = AtomicSize.md,
+    this.loading = false,
+  });
+
+  @override
+  final String? id;
+
+  @override
+  final String? testId;
+
+  @override
+  final String? ariaLabel;
+
+  @override
+  final bool disabled;
+
+  /// Brand or application title displayed in the leading slot.
+  final String? brandTitle;
+
+  /// Primary navigation items displayed in the bar.
+  final List<MagicNavItem> items;
+
+  /// Renders an integrated `MagicSearchBar` when true.
+  final bool searchable;
+
+  /// Controlled search query string.
+  final String? searchQuery;
+
+  /// Optional placeholder text for the integrated search bar.
+  final String? searchPlaceholder;
+
+  /// Current theme mode (`light`, `dark`, or `system`).
+  final MagicThemeMode? themeMode;
+
+  /// Fixes the navbar to the top of the scroll container when true.
+  final bool sticky;
+
+  /// Applies elevation shadow styling when true.
+  final bool elevated;
+
+  /// Optional unread notification badge count.
+  final int? notificationCount;
+
+  /// Optional signed-in user display name for the profile avatar/menu trigger.
+  final String? userName;
+
+  /// Optional user profile avatar image URL.
+  final String? userAvatarSrc;
+
+  /// Optional menu items rendered in the user profile `MagicMenu`.
+  final List<MenuItem> userMenuItems;
+
+  /// Semantic color intent applied to the navbar surface/accents.
+  final ColorIntent color;
+
+  /// Standardized component density/size preset.
+  final AtomicSize size;
+
+  /// Displays a loading indicator inside the navbar when true.
+  final bool loading;
+}
+
