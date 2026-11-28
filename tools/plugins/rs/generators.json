@@ -3,12 +3,22 @@
     "lib": {
       "factory": "./dist/generators/lib/lib",
       "schema": "./dist/generators/lib/schema.json",
-      "description": "lib generator"
+      "aliases": [
+        "library",
+        "crate"
+      ],
+      "x-type": "library",
+      "description": "Scaffold a Rust Cargo crate under libs/<domain>/rs-<name> with #[repr(C)] and doc-tests"
     },
     "app": {
       "factory": "./dist/generators/app/app",
       "schema": "./dist/generators/app/schema.json",
-      "description": "app generator"
+      "aliases": [
+        "application",
+        "bin"
+      ],
+      "x-type": "application",
+      "description": "Scaffold a Rust binary crate under apps/api-rs-<name> registered in Cargo.toml"
     }
   }
 }

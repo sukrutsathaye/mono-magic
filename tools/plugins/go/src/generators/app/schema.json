@@ -1,17 +1,32 @@
 {
   "$schema": "https://json-schema.org/schema",
-  "$id": "App",
-  "title": "",
+  "$id": "MonoMagicGoApp",
+  "title": "Create a Go >=1.24 Service Application",
+  "description": "Scaffolds a Go service under apps/api-go-<name>, registers it in go.work, and configures lint, race test, build, and serve targets.",
   "type": "object",
   "properties": {
     "name": {
       "type": "string",
-      "description": "",
+      "description": "Go service name (e.g., realtime-hub or api-go-realtime-hub).",
       "$default": {
         "$source": "argv",
         "index": 0
       },
-      "x-prompt": "What name would you like to use?"
+      "x-prompt": "What is the name of the Go service?"
+    },
+    "port": {
+      "type": "number",
+      "default": 8080
+    },
+    "description": {
+      "type": "string"
+    },
+    "tags": {
+      "type": "string"
+    },
+    "skipFormat": {
+      "type": "boolean",
+      "default": false
     }
   },
   "required": ["name"]

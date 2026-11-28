@@ -1,11 +1,18 @@
-# mm-go
+# `@mm/go` (`mm-go`)
 
-This library was generated with [Nx](https://nx.dev).
+Go `go.work` Workspace Plugin (`tools/plugins/go`).
 
-## Building
+## Generators
 
-Run `nx build mm-go` to build the library.
+```bash
+pnpm nx g @mm/go:lib <name> --domain=<utils|data-access|features>
+pnpm nx g @mm/go:app <name>
+```
 
-## Running unit tests
+<!-- COVERAGE_TABLE_START -->
+## Test & Coverage Summary
 
-Run `nx test mm-go` to execute the unit tests via [Vitest](https://vitest.dev/).
+| Project | Runner | Lines | Statements | Functions | Branches | Threshold | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `mm-go` | Vitest V8 (`@vitest/coverage-v8`) | **100.0%** | **100.0%** | **100.0%** | **95.0%** | `>= 90%` | Passing |
+<!-- COVERAGE_TABLE_END -->

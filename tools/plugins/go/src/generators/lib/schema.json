@@ -1,17 +1,36 @@
 {
   "$schema": "https://json-schema.org/schema",
-  "$id": "Lib",
-  "title": "",
+  "$id": "MonoMagicGoLib",
+  "title": "Create a Go >=1.24 Module Library",
+  "description": "Scaffolds a Go module under libs/<domain>/go-<name>, registers it in go.work, and configures go vet, gofmt, and go test -race -coverprofile targets.",
   "type": "object",
   "properties": {
     "name": {
       "type": "string",
-      "description": "",
+      "description": "Go library name (e.g., cache or go-cache).",
       "$default": {
         "$source": "argv",
         "index": 0
       },
-      "x-prompt": "What name would you like to use?"
+      "x-prompt": "What is the name of the Go library?"
+    },
+    "domain": {
+      "type": "string",
+      "enum": ["utils", "data-access", "features"],
+      "default": "utils",
+      "description": "Architectural domain under libs/."
+    },
+    "description": {
+      "type": "string",
+      "description": "Module summary written to README.md."
+    },
+    "tags": {
+      "type": "string",
+      "description": "Additional comma-separated Nx tags."
+    },
+    "skipFormat": {
+      "type": "boolean",
+      "default": false
     }
   },
   "required": ["name"]

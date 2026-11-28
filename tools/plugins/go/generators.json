@@ -3,12 +3,21 @@
     "lib": {
       "factory": "./dist/generators/lib/lib",
       "schema": "./dist/generators/lib/schema.json",
-      "description": "lib generator"
+      "aliases": [
+        "library"
+      ],
+      "x-type": "library",
+      "description": "Scaffold a Go >=1.24 module under libs/<domain>/go-<name> registered in go.work"
     },
     "app": {
       "factory": "./dist/generators/app/app",
       "schema": "./dist/generators/app/schema.json",
-      "description": "app generator"
+      "aliases": [
+        "application",
+        "service"
+      ],
+      "x-type": "application",
+      "description": "Scaffold a Go >=1.24 HTTP service under apps/api-go-<name>"
     }
   }
 }
