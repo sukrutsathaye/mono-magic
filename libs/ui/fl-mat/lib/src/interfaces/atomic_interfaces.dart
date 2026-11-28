@@ -2611,7 +2611,7 @@ class MagicNavbarProps implements BaseAtomicProps {
     this.notificationCount,
     this.userName,
     this.userAvatarSrc,
-    this.userMenuItems = const <MenuItem>[],
+    this.userMenuItems = const <MenuItemData>[],
     this.color = ColorIntent.primary,
     this.size = AtomicSize.md,
     this.loading = false,
@@ -2663,7 +2663,7 @@ class MagicNavbarProps implements BaseAtomicProps {
   final String? userAvatarSrc;
 
   /// Optional menu items rendered in the user profile `MagicMenu`.
-  final List<MenuItem> userMenuItems;
+  final List<MenuItemData> userMenuItems;
 
   /// Semantic color intent applied to the navbar surface/accents.
   final ColorIntent color;
