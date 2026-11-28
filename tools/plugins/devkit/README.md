@@ -1,11 +1,15 @@
-# mm-devkit
+# `@mm/devkit` (`mm-devkit`)
 
-This library was generated with [Nx](https://nx.dev).
+Shared workspace plugin devkit (`tools/plugins/devkit`) providing canonical Nx tag builders, 4-domain `libs/<domain>/<lang>-<name>` path resolvers, and pure `go.work` / `Cargo.toml` workspace manifest updaters used by `@mm/py`, `@mm/go`, `@mm/rs`, `@mm/fl`, `@mm/svelte`, `@mm/expo`, `@mm/proto`, and `@mm/ui`.
 
-## Building
+- **Nx Project Name**: `mm-devkit`
+- **Package Name**: `@mm/devkit`
+- **Tags**: `scope:utils`, `type:util`, `lang:ts`
 
-Run `nx build mm-devkit` to build the library.
+<!-- COVERAGE_TABLE_START -->
+## Test & Coverage Summary
 
-## Running unit tests
-
-Run `nx test mm-devkit` to execute the unit tests via [Vitest](https://vitest.dev/).
+| Project | Runner | Lines | Statements | Functions | Branches | Threshold | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `mm-devkit` | Vitest V8 (`@vitest/coverage-v8`) | **100.0%** | **100.0%** | **100.0%** | **100.0%** | `>= 90%` | Passing |
+<!-- COVERAGE_TABLE_END -->
