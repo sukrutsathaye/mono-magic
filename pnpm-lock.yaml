@@ -641,12 +641,21 @@ importers:
 
   tools/workspace-plugin:
     dependencies:
+      '@nx/angular':
+        specifier: 24.0.6
+        version: 24.0.6(de0fda3d4dc82966c2c76d78c00daed5)
       '@nx/devkit':
         specifier: 24.0.6
         version: 24.0.6(nx@24.0.6(@swc-node/register@1.11.1(@swc/core@1.15.47(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@7.2.0)(typescript@6.0.3))(@swc/core@1.15.47(@swc/helpers@0.5.24)))
       '@nx/expo':
         specifier: 24.0.6
         version: 24.0.6(ce1d31cac022b67347137bef25a5a0fe)
+      '@nx/react':
+        specifier: 24.0.6
+        version: 24.0.6(6e348badae488aaa3dcfab504ad61846)
+      '@nx/vue':
+        specifier: 24.0.6
+        version: 24.0.6(1bb5a27ad41d7757a66d4d78742eeee7)
       tslib:
         specifier: ^2.3.0
         version: 2.9.1
