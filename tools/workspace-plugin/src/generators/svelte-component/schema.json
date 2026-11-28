@@ -1,18 +1,25 @@
 {
   "$schema": "https://json-schema.org/schema",
-  "$id": "SvelteComponent",
-  "title": "",
+  "$id": "MonoMagicSvelteComponent",
+  "title": "Create a Svelte 5 Runes Atomic Design Component",
+  "description": "Scaffolds Magic<Component>.svelte ($props/$bindable/Snippet/...restProps), Vitest spec, and 7-Category CSF3 stories.",
   "type": "object",
   "properties": {
     "name": {
       "type": "string",
-      "description": "",
-      "$default": {
-        "$source": "argv",
-        "index": 0
-      },
-      "x-prompt": "What name would you like to use?"
-    }
+      "$default": { "$source": "argv", "index": 0 },
+      "x-prompt": "What is the component name (e.g., navbar)?"
+    },
+    "tier": {
+      "type": "string",
+      "enum": ["atoms", "molecules", "organisms", "templates"],
+      "default": "atoms"
+    },
+    "project": {
+      "type": "string",
+      "default": "svelte-tw"
+    },
+    "skipFormat": { "type": "boolean", "default": false }
   },
   "required": ["name"]
 }
