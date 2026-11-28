@@ -1,5 +1,5 @@
 {
-  "extends": "../../tsconfig.base.json",
+  "extends": "./tsconfig.json",
   "compilerOptions": {
     "outDir": "./out-tsc/vitest",
     "types": [
@@ -11,6 +11,7 @@
     ]
   },
   "include": [
+    "src/**/*.ts",
     "vite.config.ts",
     "vite.config.mts",
     "vitest.config.ts",
