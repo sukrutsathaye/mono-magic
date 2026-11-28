@@ -14,8 +14,8 @@ const List<MagicNavItem> _testNavItems = <MagicNavItem>[
 ];
 
 const List<MenuItemData> _testUserMenu = <MenuItemData>[
-  MenuItemData(id: 'profile', label: 'Profile', icon: 'person'),
-  MenuItemData(id: 'signout', label: 'Sign out', icon: 'logout'),
+  MenuItemData(id: 'profile', label: 'Profile', icon: Icons.person),
+  MenuItemData(id: 'signout', label: 'Sign out', icon: Icons.logout),
 ];
 
 Widget _wrap(Widget child) {

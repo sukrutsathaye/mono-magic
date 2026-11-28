@@ -277,7 +277,7 @@ class _MagicNavbarState extends State<MagicNavbar> {
                         final button = MagicButton(
                           label: item.label,
                           leadingIcon: item.icon != null
-                              ? resolveMagicIconData(item.icon)
+                              ? resolveMagicIconData(iconName: item.icon)
                               : null,
                           variant: item.active
                               ? ButtonVariant.tonal

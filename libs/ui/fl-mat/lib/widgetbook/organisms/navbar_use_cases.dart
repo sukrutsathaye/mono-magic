@@ -20,8 +20,8 @@ const List<MagicNavItem> _sampleItems = <MagicNavItem>[
 ];
 
 const List<MenuItemData> _sampleUserMenu = <MenuItemData>[
-  MenuItemData(id: 'profile', label: 'Profile', icon: 'person'),
-  MenuItemData(id: 'settings', label: 'Settings', icon: 'settings'),
+  MenuItemData(id: 'profile', label: 'Profile', icon: Icons.person),
+  MenuItemData(id: 'settings', label: 'Settings', icon: Icons.settings),
 ];
 
 class _InteractiveNavbarPreview extends StatefulWidget {
