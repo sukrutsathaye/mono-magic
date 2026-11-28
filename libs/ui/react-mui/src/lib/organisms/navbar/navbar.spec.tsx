@@ -157,5 +157,36 @@ describe('MagicNavbar (react-mui)', () => {
     expect(onNavigate).not.toHaveBeenCalled();
     expect(onNotificationClick).not.toHaveBeenCalled();
   });
+
+  it('renders enabled nav items with href as anchor links while still firing onNavigate', () => {
+    const onNavigate = vi.fn();
+    const linkedItems: readonly MagicNavItem[] = [
+      { id: 'showcases', label: 'Showcases', href: '#/showcases', active: true },
+      { id: 'coverage', label: 'Coverage', href: '#/coverage' },
+      { id: 'disabled-link', label: 'Archived', href: '#/archived', disabled: true },
+    ];
+
+    renderWithTheme(
+      <MagicNavbar
+        brandTitle="mono-magic"
+        items={linkedItems}
+        onNavigate={onNavigate}
+      />,
+    );
+
+    const showcasesLink = screen.getByRole('link', { name: 'Showcases' });
+    expect(showcasesLink.getAttribute('href')).toBe('#/showcases');
+    expect(showcasesLink.getAttribute('aria-current')).toBe('page');
+
+    const coverageLink = screen.getByRole('link', { name: 'Coverage' });
+    expect(coverageLink.getAttribute('href')).toBe('#/coverage');
+    fireEvent.click(coverageLink);
+    expect(onNavigate).toHaveBeenCalledWith(linkedItems[1]);
+
+    const archivedButton = screen.getByRole('button', { name: 'Archived' });
+    expect(archivedButton.getAttribute('href')).toBeNull();
+    expect((archivedButton as HTMLButtonElement).disabled).toBe(true);
+  });
 });
+
 
