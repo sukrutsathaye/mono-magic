@@ -126,35 +126,36 @@ If multiple logical edits already exist in a file:
 
 ---
 
-## 4. GitHub CLI (`gh`) & Agile Project #3 Task Lifecycle
+## 4. GitHub CLI (`gh`) & Automated Issue Status Lifecycle
 
-Every implementation run MUST follow the **GitHub Project #3 (`PVT_kwHOAspns84BtXPA`)** status lifecycle:
+Every implementation run MUST track issue progress via **GitHub `status:*` labels** and `ROADMAP.md` checkboxes:
 
-| Stage | Project #3 `Status` | Trigger / Action |
+| Stage | GitHub Label | Trigger / Action |
 | --- | --- | --- |
-| **1. Planned** | `Backlog` | Task issue created on GitHub & registered in `tools/ci/sync-github-project.mjs`. |
-| **2. Active Run** | `In progress` | Selected for the current execution run; `dev` synced with `origin/main` and feature branch `<type>/<scope>-<slug>` created off `dev`. |
-| **3. PR to `dev`** | `In review` | Verified PR opened against `--base dev` (`Closes #<id>` / `Part of #<id>`) and merged into `dev` once checks pass (issue stays open until `dev -> main`). |
-| **4. Released** | `Done` | Human repository owner reviews and merges `dev -> main`. |
+| **1. Planned** | *(none — open issue)* | Task issue created on GitHub & listed in `ROADMAP.md`. |
+| **2. Active Run** | `status:in-progress` | Selected for the current execution run; apply `gh issue edit <id> --add-label status:in-progress`, sync `dev` with `origin/main`, and branch `<type>/<scope>-<slug>` off `dev`. |
+| **3. PR to `dev`** | `status:in-review` | Verified PR opened against `--base dev` (`Closes #<id>` / `Part of #<id>`), swap label (`--remove-label status:in-progress --add-label status:in-review`), and merge into `dev` once checks pass (issue stays open until `dev -> main`). |
+| **4. Released** | *(issue auto-closed)* | Human repository owner reviews and merges `dev -> main`, auto-closing linked issues. |
 
 - **Mandatory Generator-First Scaffolding Matrix**:
   - **TypeScript Libs**: `pnpm nx g @nx/js:library --directory=libs/<domain>/ts-<name> --no-interactive`
   - **React / Angular / Vue Apps, Libs & Components**: `@nx/react:{application,library,component}`, `@nx/angular:{application,library,component}`, `@nx/vue:{application,library,component}`, `@nx/storybook:{configuration,stories}`
   - **Expo Apps (`expo-router` override)**: `pnpm nx g @mm/expo:app <dir> --no-interactive` (never use bare `@nx/expo:app` which generates legacy `App.tsx`)
-  - **Polyglot Libs, Services & UI Components (`@mm/*`)**: `@mm/py:{lib,app}`, `@mm/go:{lib,app}`, `@mm/rs:{lib,app}`, `@mm/svelte:{lib,app,component}`, `@mm/fl:{app,component}`, `@mm/proto:lib`, `proto-lib`, `ui-component`
+  - **Polyglot Libs, Services & UI Components (`@mm/*`)**: `@mm/py:{lib,app}`, `@mm/go:{lib,app}`, `@mm/rs:{lib,app}`, `@mm/svelte:{lib,app,component}`, `@mm/fl:{app,component}`, `@mm/proto:lib`, `@mm/ui:component`
 - **Standard `gh` Commands**:
   ```bash
   # Inspect current sprint issues
-  gh issue list -R sukrutsathaye/mono-magic --state open --label task --limit 30
+  gh issue list -R sukrutsathaye/mono-magic --state open --limit 30
 
-  # Open PR targeting dev
+  # Transition issue to In Progress when starting work
+  gh issue edit <id> --add-label status:in-progress -R sukrutsathaye/mono-magic
+
+  # Open PR targeting dev & transition issue to In Review
   gh pr create --base dev --head <branch> --title "<type>(<scope>): <summary>" --body "Closes #<id>\n\n..."
+  gh issue edit <id> --remove-label status:in-progress --add-label status:in-review -R sukrutsathaye/mono-magic
 
   # Verify CI checks before merging
   gh pr checks <pr-number>
-
-  # Sync local Project #3 board after adding/updating issues
-  node tools/ci/sync-github-project.mjs
   ```
 
 ---

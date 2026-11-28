@@ -62,7 +62,6 @@ mono-magic/
 │   ├── ci/coverage-metrics.json      # Tracked polyglot unit test coverage metrics manifest
 │   ├── ci/generate-repo-index.mjs    # REPO_INDEX.md generator & drift checker
 │   ├── ci/storybook-pages.mjs        # Showcase & coverage discovery, build, and GitHub Pages portal assembler
-│   ├── ci/sync-github-project.mjs    # GitHub Project #3 Agile board & roadmap synchronizer
 │   └── ci/sync-readmes-and-coverage.mjs # Automated per-library & root README coverage table synchronizer
 ├── AGENTS.md                         # Nx & workspace agent rules
 ├── GEMINI.md                         # Primary Gemini / Antigravity architectural & workflow instructions
