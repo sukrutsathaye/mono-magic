@@ -51,7 +51,13 @@
     ]
   },
   "dependencies": {
+    "@mm/devkit": "workspace:*",
+    "@mm/fl": "workspace:*",
+    "@mm/svelte": "workspace:*",
+    "@nx/angular": "24.0.6",
     "@nx/devkit": "24.0.6",
+    "@nx/react": "24.0.6",
+    "@nx/vue": "24.0.6",
     "tslib": "^2.3.0"
   },
   "generators": "./generators.json",

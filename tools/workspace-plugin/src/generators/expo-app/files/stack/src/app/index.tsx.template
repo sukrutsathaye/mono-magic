@@ -1,8 +1,0 @@
-import { <%= className %>Welcome } from '../components/welcome';
-
-/**
- * Single-stack home route (`/`).
- */
-export default function HomeScreen() {
-  return <<%= className %>Welcome />;
-}

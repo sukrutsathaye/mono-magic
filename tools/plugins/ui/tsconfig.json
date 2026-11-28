@@ -8,6 +8,15 @@
     },
     {
       "path": "./tsconfig.spec.json"
+    },
+    {
+      "path": "../devkit"
+    },
+    {
+      "path": "../fl"
+    },
+    {
+      "path": "../svelte"
     }
   ]
 }

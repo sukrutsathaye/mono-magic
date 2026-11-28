@@ -51,7 +51,9 @@
     ]
   },
   "dependencies": {
+    "@mm/devkit": "workspace:*",
     "@nx/devkit": "24.0.6",
+    "@nx/expo": "24.0.6",
     "tslib": "^2.3.0"
   },
   "generators": "./generators.json",

@@ -1,8 +1,0 @@
-import { <%= className %>Welcome } from '../../components/welcome';
-
-/**
- * Primary home tab route (`/`).
- */
-export default function HomeTabScreen() {
-  return <<%= className %>Welcome />;
-}

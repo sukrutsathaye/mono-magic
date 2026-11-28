@@ -40,9 +40,6 @@
       "path": "./libs/ui/svelte-tw"
     },
     {
-      "path": "./tools/workspace-plugin"
-    },
-    {
       "path": "./tools/plugins/devkit"
     },
     {

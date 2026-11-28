@@ -6,7 +6,6 @@ packages:
   - "libs/data-access/proto-contracts"
   - "libs/features/ts-*"
   - "tools/plugins/*"
-  - "tools/workspace-plugin"
   - "!libs/ui/fl-mat"
 
 allowBuilds:
