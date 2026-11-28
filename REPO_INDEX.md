@@ -41,6 +41,7 @@
 | `utils-ts-core` | utils | `libs/utils/ts-core` | `scope:utils` `type:util` `lang:ts` | `libs/utils/ts-core/src/index.ts` | lint, test, test-ci, typecheck |
 | `utils-ts-formatters` | utils | `libs/utils/ts-formatters` | `scope:utils` `type:util` `lang:ts` | `libs/utils/ts-formatters/src/index.ts` | lint, test, test-ci, typecheck |
 | `mono-magic` | root | `.` | — | `pyproject.toml` | — |
+| `workspace-plugin` | tools | `tools/workspace-plugin` | `scope:utils` `type:util` `lang:ts` | `tools/workspace-plugin/src/index.ts` | build, lint, test, test-ci, typecheck |
 
 ## 3. Module & Component Map
 
@@ -65,6 +66,7 @@
 - **`rs-utils-pose-math`** (`libs/utils/rs-pose-math`): modules: angle, filter, pose, similarity, vector
 - **`utils-ts-core`** (`libs/utils/ts-core`): modules: error, event-bus, result, retry
 - **`utils-ts-formatters`** (`libs/utils/ts-formatters`): modules: crafting, currency, datetime
+- **`workspace-plugin`** (`tools/workspace-plugin`): modules: tags
 
 ## 4. Workspace Skills, Agents & Docs
 
