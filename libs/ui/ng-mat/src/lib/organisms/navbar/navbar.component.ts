@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -6,6 +7,7 @@ import {
   model,
   output,
 } from '@angular/core';
+import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatToolbar } from '@angular/material/toolbar';
 import {
@@ -55,7 +57,9 @@ const THEME_MODE_ICONS: Record<MagicThemeMode, string> = {
 @Component({
   selector: 'magic-navbar',
   imports: [
+    NgTemplateOutlet,
     MatToolbar,
+    MatButton,
     MatIcon,
     MagicButtonComponent,
     MagicBadgeComponent,
@@ -88,33 +92,50 @@ const THEME_MODE_ICONS: Record<MagicThemeMode, string> = {
         flex-wrap: wrap;
         gap: 12px;
         padding: 0 16px;
+        --magic-navbar-fg: var(--mat-sys-on-primary, #ffffff);
         background: var(--mat-sys-primary, #1976d2);
-        color: var(--mat-sys-on-primary, #ffffff);
+        color: var(--magic-navbar-fg);
       }
       :host(.magic-navbar--color-neutral) .magic-navbar-toolbar {
+        --magic-navbar-fg: var(--mat-sys-on-surface, #1c1b1f);
         background: var(--mat-sys-surface, #ffffff);
-        color: var(--mat-sys-on-surface, #1c1b1f);
+        color: var(--magic-navbar-fg);
         border-bottom: 1px solid var(--mat-sys-outline-variant, #cac4d0);
       }
       :host(.magic-navbar--color-secondary) .magic-navbar-toolbar {
+        --magic-navbar-fg: var(--mat-sys-on-secondary, #ffffff);
         background: var(--mat-sys-secondary, #625b71);
-        color: var(--mat-sys-on-secondary, #ffffff);
+        color: var(--magic-navbar-fg);
       }
       :host(.magic-navbar--color-tertiary) .magic-navbar-toolbar {
+        --magic-navbar-fg: var(--mat-sys-on-tertiary, #ffffff);
         background: var(--mat-sys-tertiary, #7d5260);
-        color: var(--mat-sys-on-tertiary, #ffffff);
+        color: var(--magic-navbar-fg);
       }
       :host(.magic-navbar--color-error) .magic-navbar-toolbar {
+        --magic-navbar-fg: var(--mat-sys-on-error, #ffffff);
         background: var(--mat-sys-error, #b3261e);
-        color: var(--mat-sys-on-error, #ffffff);
+        color: var(--magic-navbar-fg);
       }
       :host(.magic-navbar--color-success) .magic-navbar-toolbar {
+        --magic-navbar-fg: #ffffff;
         background: #2e7d32;
-        color: #ffffff;
+        color: var(--magic-navbar-fg);
       }
       :host(.magic-navbar--color-warning) .magic-navbar-toolbar {
+        --magic-navbar-fg: #ffffff;
         background: #ed6c02;
-        color: #ffffff;
+        color: var(--magic-navbar-fg);
+      }
+      :host(:not(.magic-navbar--color-neutral)) .magic-navbar-nav a[matButton] {
+        --mat-button-text-label-text-color: var(--magic-navbar-fg);
+        --mat-button-text-state-layer-color: var(--magic-navbar-fg);
+      }
+      :host(:not(.magic-navbar--color-neutral))
+        ::ng-deep
+        .magic-navbar-nav
+        .mat-mdc-button:not(:disabled) {
+        color: var(--magic-navbar-fg);
       }
       :host(.magic-navbar--elevated) .magic-navbar-toolbar {
         box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
@@ -147,6 +168,11 @@ const THEME_MODE_ICONS: Record<MagicThemeMode, string> = {
         gap: 4px;
         flex-wrap: wrap;
       }
+      .magic-navbar-link {
+        --mat-button-text-container-height: 32px;
+        --mat-button-tonal-container-height: 32px;
+        text-decoration: none;
+      }
       .magic-navbar-actions {
         display: inline-flex;
         align-items: center;
@@ -158,11 +184,44 @@ const THEME_MODE_ICONS: Record<MagicThemeMode, string> = {
         background: var(--mat-sys-surface, #ffffff);
         color: var(--mat-sys-on-surface, #1c1b1f);
         border-radius: 6px;
-        padding: 2px 6px;
+        padding: 4px 6px;
       }
     `,
   ],
   template: `
+    <ng-template #navControl let-item>
+      @if (item.href && !disabled() && !item.disabled) {
+        <a
+          class="magic-navbar-link"
+          [matButton]="item.active ? 'tonal' : 'text'"
+          [href]="item.href"
+          [attr.aria-label]="item.label"
+          [attr.aria-current]="item.active ? 'page' : null"
+          (click)="handleNavClick(item)"
+        >
+          @if (item.icon) {
+            <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
+          }
+          {{ item.label }}
+        </a>
+      } @else {
+        <magic-button
+          [label]="item.label"
+          [leadingIcon]="item.icon"
+          [variant]="item.active ? 'tonal' : 'text'"
+          [color]="color() === 'neutral' ? 'primary' : color()"
+          size="sm"
+          [disabled]="disabled() || !!item.disabled"
+          [ariaLabel]="item.label"
+          [attr.aria-current]="item.active ? 'page' : null"
+          [style.--magic-intent]="!isNeutral() && !item.active ? 'var(--magic-navbar-fg)' : null"
+          [style.--mat-button-text-label-text-color]="!isNeutral() && !item.active ? 'var(--magic-navbar-fg)' : null"
+          [style.--mat-button-text-state-layer-color]="!isNeutral() && !item.active ? 'var(--magic-navbar-fg)' : null"
+          (clicked)="handleNavClick(item)"
+        />
+      }
+    </ng-template>
+
     <mat-toolbar
       class="magic-navbar-toolbar"
       role="banner"
@@ -189,29 +248,15 @@ const THEME_MODE_ICONS: Record<MagicThemeMode, string> = {
           @for (item of items(); track item.id) {
             @if (item.badgeCount && item.badgeCount > 0) {
               <magic-badge [content]="item.badgeCount" color="error" size="sm">
-                <magic-button
-                  [label]="item.label"
-                  [leadingIcon]="item.icon"
-                  [variant]="item.active ? 'tonal' : 'text'"
-                  [color]="color() === 'neutral' ? 'primary' : color()"
-                  size="sm"
-                  [disabled]="disabled() || !!item.disabled"
-                  [ariaLabel]="item.label"
-                  [attr.aria-current]="item.active ? 'page' : null"
-                  (clicked)="handleNavClick(item)"
+                <ng-container
+                  [ngTemplateOutlet]="navControl"
+                  [ngTemplateOutletContext]="{ $implicit: item }"
                 />
               </magic-badge>
             } @else {
-              <magic-button
-                [label]="item.label"
-                [leadingIcon]="item.icon"
-                [variant]="item.active ? 'tonal' : 'text'"
-                [color]="color() === 'neutral' ? 'primary' : color()"
-                size="sm"
-                [disabled]="disabled() || !!item.disabled"
-                [ariaLabel]="item.label"
-                [attr.aria-current]="item.active ? 'page' : null"
-                (clicked)="handleNavClick(item)"
+              <ng-container
+                [ngTemplateOutlet]="navControl"
+                [ngTemplateOutletContext]="{ $implicit: item }"
               />
             }
           }
@@ -224,7 +269,8 @@ const THEME_MODE_ICONS: Record<MagicThemeMode, string> = {
             <magic-search-bar
               [query]="searchQuery()"
               [placeholder]="searchPlaceholder()"
-              label="Search navigation"
+              label=""
+              ariaLabel="Search navigation"
               submitLabel="Go"
               size="sm"
               [disabled]="disabled()"
@@ -252,6 +298,9 @@ const THEME_MODE_ICONS: Record<MagicThemeMode, string> = {
             size="sm"
             [disabled]="disabled()"
             [ariaLabel]="'Theme mode: ' + resolvedThemeMode()"
+            [style.--magic-intent]="!isNeutral() ? 'var(--magic-navbar-fg)' : null"
+            [style.--mat-icon-button-icon-color]="!isNeutral() ? 'var(--magic-navbar-fg)' : null"
+            [style.--mat-icon-button-state-layer-color]="!isNeutral() ? 'var(--magic-navbar-fg)' : null"
             (clicked)="handleThemeCycle()"
           />
         }
@@ -270,6 +319,9 @@ const THEME_MODE_ICONS: Record<MagicThemeMode, string> = {
               size="sm"
               [disabled]="disabled()"
               [ariaLabel]="notificationAriaLabel()"
+              [style.--magic-intent]="!isNeutral() ? 'var(--magic-navbar-fg)' : null"
+              [style.--mat-icon-button-icon-color]="!isNeutral() ? 'var(--magic-navbar-fg)' : null"
+              [style.--mat-icon-button-state-layer-color]="!isNeutral() ? 'var(--magic-navbar-fg)' : null"
               (clicked)="handleNotificationClick()"
             />
           </magic-badge>
@@ -334,6 +386,8 @@ export class MagicNavbarComponent implements SignalProps<NavbarSignalInputs> {
   readonly themeModeChange = output<MagicThemeMode>();
   readonly notificationClick = output<void>();
   readonly userMenuSelect = output<MenuItem>();
+
+  protected readonly isNeutral = computed(() => this.color() === 'neutral');
 
   protected readonly brandLogoString = computed(() => {
     const logo = this.brandLogo();
