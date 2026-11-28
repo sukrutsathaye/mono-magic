@@ -68,6 +68,9 @@
     },
     {
       "path": "./apps/sandbox-expo"
+    },
+    {
+      "path": "./apps/sandbox-ng"
     }
   ]
 }
