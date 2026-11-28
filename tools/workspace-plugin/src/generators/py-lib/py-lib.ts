@@ -12,7 +12,7 @@ import {
 import type { PyLibGeneratorSchema } from './schema';
 
 /**
- * Ensures root `pyproject.toml` registers `"libs/*/py-*"` in `[tool.uv.workspace].members`.
+ * Ensures root `pyproject.toml` registers Python domain libraries in `[tool.uv.workspace].members`.
  */
 function ensureRootUvWorkspaceMember(tree: Tree): void {
   const rootPyprojectPath = 'pyproject.toml';

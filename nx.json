@@ -79,7 +79,7 @@
         }
       }
     },
-    "@mono-magic/workspace-plugin"
+    "./tools/workspace-plugin/src/index.ts"
   ],
   "generators": {
     "@nx/react": {

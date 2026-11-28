@@ -38,7 +38,7 @@ export function upsertGoWorkMember(
 
 /**
  * Registers an explicit crate path in root `Cargo.toml` `[workspace].members`
- * when not already matched by `"libs/*/rs-*"`.
+ * when not already matched by the `libs/<domain>/rs-<name>` workspace glob.
  *
  * @param existingCargoToml - Existing root `Cargo.toml` contents (or `null`).
  * @param crateRelDir - Workspace-relative crate path (e.g., `apps/api-rs-gateway`).
