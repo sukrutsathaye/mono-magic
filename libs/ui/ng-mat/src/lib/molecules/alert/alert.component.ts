@@ -11,6 +11,7 @@ import type {
   AlertSeverity,
   AlertVariant,
   AtomicSize,
+  ColorIntent,
 } from '@mono-magic/atomic-design-interfaces';
 import { MagicButtonComponent } from '../../atoms/button/button.component';
 import type { SignalProps } from '../../core/signal-props';
@@ -83,6 +84,10 @@ export class MagicAlertComponent implements SignalProps<AlertMoleculeProps> {
   protected readonly resolvedIcon = computed(
     () => this.icon() || DEFAULT_ICON_BY_SEVERITY[this.severity()],
   );
+  protected readonly actionColor = computed<ColorIntent>(() => {
+    const current = this.severity();
+    return current === 'info' ? 'primary' : current;
+  });
 
   protected readonly hostClasses = computed(() =>
     [
