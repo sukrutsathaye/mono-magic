@@ -91,13 +91,20 @@ class MagicNavbar extends StatefulWidget implements PreferredSizeWidget {
   /// Callback fired when the user cycles the theme mode.
   final ValueChanged<MagicThemeMode>? onThemeModeChanged;
 
-  /// Fixes the navbar to the top of the scroll container when true.
+  /// Cross-platform contract flag for sticky positioning.
+  ///
+  /// In Flutter, pinning the navbar to the top of a viewport is controlled by
+  /// placing [MagicNavbar] in `Scaffold.appBar` (via [PreferredSizeWidget]) or
+  /// inside a pinned `SliverAppBar`.
   final bool sticky;
 
   /// Applies elevation shadow styling when true.
   final bool elevated;
 
   /// Callback fired when an enabled navigation item is tapped.
+  ///
+  /// Delivers the full [MagicNavItem] (including optional `href`) so apps can
+  /// dispatch to `Navigator`, `GoRouter`, or deep-link handlers.
   final ValueChanged<MagicNavItem>? onNavigate;
 
   /// Optional unread notification badge count.
@@ -236,10 +243,11 @@ class _MagicNavbarState extends State<MagicNavbar> {
                   ),
                 ),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-          child: Row(
-            children: <Widget>[
-              // Brand slot
-              Row(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final isCompact =
+                  constraints.hasBoundedWidth && constraints.maxWidth < 600;
+              final brandWidget = Row(
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
                   if (widget.brandLogo != null) ...<Widget>[
@@ -262,157 +270,188 @@ class _MagicNavbarState extends State<MagicNavbar> {
                       ),
                     ),
                 ],
-              ),
-              const SizedBox(width: 16),
+              );
 
-              // Primary navigation items
-              if (widget.items.isNotEmpty)
-                Expanded(
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: widget.items.map((item) {
-                        final isDisabled = widget.disabled || item.disabled;
-                        final button = MagicButton(
-                          label: item.label,
-                          leadingIcon: item.icon != null
-                              ? resolveMagicIconData(iconName: item.icon)
-                              : null,
-                          variant: item.active
-                              ? ButtonVariant.tonal
-                              : ButtonVariant.text,
-                          color: isNeutral ? ColorIntent.primary : widget.color,
+              final navItemsRow = Row(
+                mainAxisSize: MainAxisSize.min,
+                children: widget.items.map((item) {
+                  final isDisabled = widget.disabled || item.disabled;
+                  final button = MagicButton(
+                    label: item.label,
+                    leadingIcon: item.icon != null
+                        ? resolveMagicIconData(iconName: item.icon)
+                        : null,
+                    variant: item.active
+                        ? ButtonVariant.tonal
+                        : ButtonVariant.text,
+                    color: isNeutral ? ColorIntent.primary : widget.color,
+                    foregroundColor:
+                        (!isNeutral && !item.active) ? fgColor : null,
+                    size: AtomicSize.sm,
+                    disabled: isDisabled,
+                    ariaLabel: item.label,
+                    onPressed: isDisabled
+                        ? null
+                        : () => widget.onNavigate?.call(item),
+                  );
+
+                  final wrapped =
+                      (item.badgeCount != null && item.badgeCount! > 0)
+                      ? MagicBadge(
+                          content: item.badgeCount.toString(),
+                          color: ColorIntent.error,
                           size: AtomicSize.sm,
-                          disabled: isDisabled,
-                          ariaLabel: item.label,
-                          onPressed: isDisabled
-                              ? null
-                              : () => widget.onNavigate?.call(item),
-                        );
+                          child: button,
+                        )
+                      : button;
 
-                        final wrapped =
-                            (item.badgeCount != null && item.badgeCount! > 0)
-                            ? MagicBadge(
-                                content: item.badgeCount.toString(),
-                                color: ColorIntent.error,
-                                size: AtomicSize.sm,
-                                child: button,
-                              )
-                            : button;
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 2),
+                    child: wrapped,
+                  );
+                }).toList(),
+              );
 
-                        return Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 2),
-                          child: wrapped,
-                        );
-                      }).toList(),
-                    ),
-                  ),
-                )
-              else
-                const Spacer(),
-
-              // Utility actions
-              if (widget.searchable) ...<Widget>[
-                SizedBox(
-                  width: 220,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: colors.surface,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      child: MagicSearchBar(
-                        query: widget.searchQuery,
-                        placeholder: widget.searchPlaceholder,
-                        label: 'Search',
-                        submitLabel: 'Go',
-                        size: AtomicSize.sm,
-                        disabled: widget.disabled,
-                        onQueryChanged: widget.onSearchChanged,
-                        onSubmitted: widget.onSearchChanged,
+              final utilityWidgets = <Widget>[
+                if (widget.searchable) ...<Widget>[
+                  SizedBox(
+                    width: isCompact ? 160 : 220,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: colors.surface,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: MagicSearchBar(
+                          query: widget.searchQuery,
+                          placeholder: widget.searchPlaceholder,
+                          label: 'Search',
+                          submitLabel: 'Go',
+                          size: AtomicSize.sm,
+                          disabled: widget.disabled,
+                          onQueryChanged: widget.onSearchChanged,
+                          onSubmitted: widget.onSearchChanged,
+                        ),
                       ),
                     ),
                   ),
-                ),
-                const SizedBox(width: 8),
-              ],
+                  const SizedBox(width: 8),
+                ],
 
-              if (widget.loading) ...<Widget>[
-                MagicProgressIndicator(
-                  type: ProgressIndicatorType.spinner,
-                  mode: ProgressIndicatorMode.indeterminate,
-                  size: AtomicSize.xs,
-                  color: isNeutral ? ColorIntent.primary : ColorIntent.neutral,
-                  ariaLabel: 'Loading',
-                ),
-                const SizedBox(width: 8),
-              ],
-
-              if (showThemeSwitcher) ...<Widget>[
-                IconButton(
-                  tooltip: 'Theme mode: ${_effectiveThemeMode.name}',
-                  onPressed: widget.disabled ? null : _cycleThemeMode,
-                  icon: Icon(
-                    _iconForThemeMode(_effectiveThemeMode),
-                    color: fgColor,
+                if (widget.loading) ...<Widget>[
+                  MagicProgressIndicator(
+                    type: ProgressIndicatorType.spinner,
+                    mode: ProgressIndicatorMode.indeterminate,
+                    size: AtomicSize.xs,
+                    color: isNeutral ? ColorIntent.primary : ColorIntent.neutral,
+                    ariaLabel: 'Loading',
                   ),
-                ),
-              ],
+                  const SizedBox(width: 8),
+                ],
 
-              if (showNotifications) ...<Widget>[
-                MagicBadge(
-                  content:
-                      (widget.notificationCount != null &&
-                          widget.notificationCount! > 0)
-                      ? widget.notificationCount.toString()
-                      : null,
-                  hidden:
-                      widget.notificationCount == null ||
-                      widget.notificationCount! <= 0,
-                  color: ColorIntent.error,
-                  size: AtomicSize.sm,
-                  child: IconButton(
-                    tooltip:
+                if (showThemeSwitcher) ...<Widget>[
+                  IconButton(
+                    tooltip: 'Theme mode: ${_effectiveThemeMode.name}',
+                    onPressed: widget.disabled ? null : _cycleThemeMode,
+                    icon: Icon(
+                      _iconForThemeMode(_effectiveThemeMode),
+                      color: fgColor,
+                    ),
+                  ),
+                ],
+
+                if (showNotifications) ...<Widget>[
+                  MagicBadge(
+                    content:
                         (widget.notificationCount != null &&
                             widget.notificationCount! > 0)
-                        ? 'Notifications (${widget.notificationCount} unread)'
-                        : 'Notifications',
-                    onPressed: widget.disabled
-                        ? null
-                        : widget.onNotificationClick,
-                    icon: Icon(Icons.notifications, color: fgColor),
-                  ),
-                ),
-              ],
-
-              if (showUserSection) ...<Widget>[
-                const SizedBox(width: 6),
-                if (widget.userMenuItems.isNotEmpty)
-                  MagicMenu(
-                    items: widget.userMenuItems,
-                    triggerLabel: widget.userName ?? 'User menu',
-                    triggerType: MenuTriggerType.icon,
-                    triggerIcon: 'account_circle',
-                    disabled: widget.disabled,
+                        ? widget.notificationCount.toString()
+                        : null,
+                    hidden:
+                        widget.notificationCount == null ||
+                        widget.notificationCount! <= 0,
+                    color: ColorIntent.error,
                     size: AtomicSize.sm,
-                    onItemSelect: widget.onUserMenuSelect,
-                  )
-                else
-                  MagicAvatar(
-                    name: widget.userName,
-                    src: widget.userAvatarSrc,
-                    size: AtomicSize.sm,
-                    color: ColorIntent.secondary,
+                    child: IconButton(
+                      tooltip:
+                          (widget.notificationCount != null &&
+                              widget.notificationCount! > 0)
+                          ? 'Notifications (${widget.notificationCount} unread)'
+                          : 'Notifications',
+                      onPressed: widget.disabled
+                          ? null
+                          : widget.onNotificationClick,
+                      icon: Icon(Icons.notifications, color: fgColor),
+                    ),
                   ),
-              ],
+                ],
 
-              if (widget.actionsSlot != null) ...<Widget>[
-                const SizedBox(width: 8),
-                widget.actionsSlot!,
-              ],
-            ],
+                if (showUserSection) ...<Widget>[
+                  const SizedBox(width: 6),
+                  if (widget.userMenuItems.isNotEmpty)
+                    MagicMenu(
+                      items: widget.userMenuItems,
+                      triggerLabel: widget.userName ?? 'User menu',
+                      triggerType: MenuTriggerType.icon,
+                      triggerIcon: 'account_circle',
+                      disabled: widget.disabled,
+                      size: AtomicSize.sm,
+                      onItemSelect: widget.onUserMenuSelect,
+                    )
+                  else
+                    MagicAvatar(
+                      name: widget.userName,
+                      src: widget.userAvatarSrc,
+                      size: AtomicSize.sm,
+                      color: ColorIntent.secondary,
+                    ),
+                ],
+
+                if (widget.actionsSlot != null) ...<Widget>[
+                  const SizedBox(width: 8),
+                  widget.actionsSlot!,
+                ],
+              ];
+
+              if (isCompact) {
+                return SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(minWidth: constraints.maxWidth),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        brandWidget,
+                        const SizedBox(width: 12),
+                        if (widget.items.isNotEmpty) ...<Widget>[
+                          navItemsRow,
+                          const SizedBox(width: 8),
+                        ],
+                        ...utilityWidgets,
+                      ],
+                    ),
+                  ),
+                );
+              }
+
+              return Row(
+                children: <Widget>[
+                  brandWidget,
+                  const SizedBox(width: 16),
+                  if (widget.items.isNotEmpty)
+                    Expanded(
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: navItemsRow,
+                      ),
+                    )
+                  else
+                    const Spacer(),
+                  ...utilityWidgets,
+                ],
+              );
+            },
           ),
         ),
       ),
