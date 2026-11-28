@@ -65,6 +65,9 @@
     },
     {
       "path": "./tools/plugins/ui"
+    },
+    {
+      "path": "./apps/sandbox-expo"
     }
   ]
 }
