@@ -1,0 +1,14 @@
+{
+  "generators": {
+    "app": {
+      "factory": "./dist/generators/app/app",
+      "schema": "./dist/generators/app/schema.json",
+      "description": "app generator"
+    },
+    "component": {
+      "factory": "./dist/generators/component/component",
+      "schema": "./dist/generators/component/schema.json",
+      "description": "component generator"
+    }
+  }
+}

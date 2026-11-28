@@ -1,0 +1,63 @@
+{
+  "name": "@mm/go",
+  "version": "0.0.1",
+  "private": true,
+  "type": "commonjs",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    "./package.json": "./package.json",
+    ".": {
+      "mono-magic": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "nx": {
+    "name": "mm-go",
+    "targets": {
+      "build": {
+        "executor": "@nx/js:tsc",
+        "outputs": [
+          "{options.outputPath}"
+        ],
+        "options": {
+          "outputPath": "tools/plugins/go/dist",
+          "main": "tools/plugins/go/src/index.ts",
+          "tsConfig": "tools/plugins/go/tsconfig.lib.json",
+          "rootDir": "tools/plugins/go/src",
+          "generatePackageJson": false,
+          "assets": [
+            {
+              "input": "./tools/plugins/go/src",
+              "glob": "**/!(*.ts)",
+              "output": "."
+            },
+            {
+              "input": "./tools/plugins/go/src",
+              "glob": "**/*.d.ts",
+              "output": "."
+            }
+          ]
+        }
+      }
+    },
+    "tags": [
+      "scope:utils",
+      "type:util",
+      "lang:ts"
+    ]
+  },
+  "dependencies": {
+    "@nx/devkit": "24.0.6",
+    "tslib": "^2.3.0"
+  },
+  "generators": "./generators.json",
+  "files": [
+    "dist",
+    "!**/*.tsbuildinfo",
+    "generators.json"
+  ]
+}
