@@ -222,6 +222,7 @@ export function MagicNavbar({
                   color={isNeutral ? 'primary' : color}
                   size={size === 'xl' ? 'md' : 'sm'}
                   disabled={isItemDisabled}
+                  href={isItemDisabled ? undefined : item.href}
                   ariaLabel={item.label}
                   onClick={() => handleNavClick(item)}
                   slotProps={{
@@ -274,12 +275,14 @@ export function MagicNavbar({
                 color: theme.palette.text.primary,
                 borderRadius: 1,
                 px: 0.5,
+                py: 0.25,
               }}
             >
               <MagicSearchBar
                 query={currentQuery}
                 placeholder={searchPlaceholder}
-                label="Search navigation"
+                label=""
+                ariaLabel="Search navigation"
                 submitLabel="Go"
                 size="sm"
                 disabled={disabled}
