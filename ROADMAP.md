@@ -56,6 +56,7 @@ flowchart TD
 | **Phase 0** | Monorepo Foundation, 4 UI Libraries (11 Atoms + 5 Molecules), GH Pages Portal | `libs/ui/*`, `tools/ci/*`, `.github/workflows/*` | — | Completed |
 | **Phase 1** | Docs, `.gemini/` Orchestration, Strict Boundaries, Committed Visual Baselines & Coverage Portal | `README.md`, `ROADMAP.md`, `.gemini/*`, `eslint.config.mjs`, `libs/ui/*` | Phase 0 | Completed |
 | **Phase 1B** | Skills Compliance & Cross-Library Remediation (Waves 1–4: Tags/Hygiene, Data-Access Parity, UI Superset & 7-Category Stories, Docs/Coverage & Vue/Svelte Molecules) | `libs/ui/*`, `libs/data-access/*`, `libs/utils/*`, `tools/ci/*` | Phase 1, 2A, 3A, 3B | Planned |
+| **Phase 1C** | Nx Plugins (`@nx/plugin`, `@nx/vue`, `@nx/vite`), `@mono-magic/workspace-plugin` (14 Generators + `expo-router` Override + Polyglot Graph), Sandboxes & `apps/showcase-portal` | `tools/workspace-plugin`, `apps/sandbox-*`, `apps/showcase-portal`, `.gemini/*` | Phase 1 | In Progress |
 | **Phase 2A** | Atomic Design Expansion — Wave 2 Molecules (Batch 1: 5 + Batch 2: 5 × 4 UI Libs) | `libs/ui/atomic-design-interfaces`, `libs/ui/{react-mui,ng-mat,rn-paper,fl-mat}` | Phase 1 | Completed |
 | **Phase 2B** | Atomic Design Expansion — Wave 1 Core Organisms (5 Organisms × 4 UI Libs) | `libs/ui/atomic-design-interfaces`, `libs/ui/{react-mui,ng-mat,rn-paper,fl-mat}` | Phase 2A | Planned |
 | **Phase 2C** | Atomic Design Expansion — Wave 2 Domain Organisms (Commerce, Live Conferencing, Reflective Learning) & Templates | `libs/ui/atomic-design-interfaces`, `libs/ui/{react-mui,ng-mat,rn-paper,fl-mat}` | Phase 2B | Planned |
@@ -134,6 +135,16 @@ flowchart TD
     - Complete per-package `README.md` standards: add Public API Tables (`libs/utils/*` [7/7], `libs/data-access/*` [4/7]), Usage Examples (all missing libs), Architecture sections (`vue-vuetify`, `svelte-tw`), update `ts-interfaces/README.md` with `reflective` exports, and fix stale `"all 5 molecules"` in `libs/ui/fl-mat/README.md`.
     - Replace flat placeholder `80`/`90` entries in `tools/ci/coverage-metrics.json` with measured coverage across all 21 libraries, enforce automated `>=80%`/`>=90%` coverage gates for `fl-mat`, `rs-*`, and `go-core`, and re-sync via `node tools/ci/sync-readmes-and-coverage.mjs`.
     - Implement all **17 Molecules** in `libs/ui/vue-vuetify` and `libs/ui/svelte-tw` (with unit tests `>=80%`, 7-Category stories, and `__vis__/` baselines) to achieve 1:1 parity across all 6 UI frameworks.
+
+#### Nx Plugins, Polyglot Workspace Generators, Sandboxes & Showcase Portal (`Phase 1C` — `#138`)
+- [x] **`[1C.1]` Official Plugins & `@mono-magic/workspace-plugin` (`#139`)**: Install `@nx/plugin@24.0.6`, `@nx/vue@24.0.6`, and `@nx/vite@24.0.6` and scaffold `tools/workspace-plugin` (`>=90%` Vitest V8 coverage).
+- [x] **`[1C.2]` Expo Router App Generator Override (`#140`)**: Wrap `@nx/expo:application` in `@mono-magic/workspace-plugin:expo-app` replacing legacy `index.js` + `App.tsx` with `expo-router` file-based navigation (`src/app/_layout.tsx`, `src/app/(tabs)/`, `"main": "expo-router/entry"`, `"typedRoutes": true`) and Vitest.
+- [x] **`[1C.3]` Python (`uv`), Go (`go.work`) & Rust (`Cargo`) Generators + Graph Inference (`#141`)**: Implement `py-lib`, `py-service`, `go-lib`, `go-app`, `rs-lib`, `rs-app`, and `createDependencies` static project-graph inference.
+- [x] **`[1C.4]` Svelte 5, Flutter (`fl-mat`), Protobuf (`buf`) & Composite UI Component Generators (`#142`)**: Implement `svelte-{lib,app,component}`, `fl-{app,component}`, `proto-lib`, and `ui-component` (delegating to official `@nx/react:component`, `@nx/angular:component`, `@nx/vue:component` + 7-Category stories).
+- [x] **`[1C.5]` Generator-First & Project #3 Lifecycle Enforcement (`#143`)**: Mandate OOTB + `@mono-magic/workspace-plugin` scaffolding and `Backlog -> In progress -> In review (PR to dev) -> Done (dev -> main)` across `AGENTS.md`, `GEMINI.md`, and `.gemini/`.
+- [ ] **`[1C.6]` Expo & Angular Sandbox Apps (`#144`)**: Scaffold `apps/sandbox-expo` (`expo-router` + `rn-paper`) and `apps/sandbox-ng` (`@nx/angular:application` + `ng-mat`).
+- [ ] **`[2B.6]` `MagicShowcaseCatalog` Organism (`#145`)**: Contract-first showcase & coverage card catalog organism across `react-mui`, `ng-mat`, `rn-paper`, and `fl-mat`.
+- [ ] **`[1C.7]` Migrate GitHub Pages Portal to `apps/showcase-portal` (`#146`)**: React 19 + `@mono-magic/react-mui` portal app with Light/Dark/System theme switching and real per-file coverage tables (`MagicDataTable` `#52` + `#106`).
 
 ---
 
