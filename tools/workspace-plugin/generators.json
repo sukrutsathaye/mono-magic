@@ -38,6 +38,41 @@
       "factory": "./dist/generators/rs-app/rs-app",
       "schema": "./dist/generators/rs-app/schema.json",
       "description": "rs-app generator"
+    },
+    "svelte-lib": {
+      "factory": "./dist/generators/svelte-lib/svelte-lib",
+      "schema": "./dist/generators/svelte-lib/schema.json",
+      "description": "svelte-lib generator"
+    },
+    "svelte-app": {
+      "factory": "./dist/generators/svelte-app/svelte-app",
+      "schema": "./dist/generators/svelte-app/schema.json",
+      "description": "svelte-app generator"
+    },
+    "svelte-component": {
+      "factory": "./dist/generators/svelte-component/svelte-component",
+      "schema": "./dist/generators/svelte-component/schema.json",
+      "description": "svelte-component generator"
+    },
+    "fl-app": {
+      "factory": "./dist/generators/fl-app/fl-app",
+      "schema": "./dist/generators/fl-app/schema.json",
+      "description": "fl-app generator"
+    },
+    "fl-component": {
+      "factory": "./dist/generators/fl-component/fl-component",
+      "schema": "./dist/generators/fl-component/schema.json",
+      "description": "fl-component generator"
+    },
+    "proto-lib": {
+      "factory": "./dist/generators/proto-lib/proto-lib",
+      "schema": "./dist/generators/proto-lib/schema.json",
+      "description": "proto-lib generator"
+    },
+    "ui-component": {
+      "factory": "./dist/generators/ui-component/ui-component",
+      "schema": "./dist/generators/ui-component/schema.json",
+      "description": "ui-component generator"
     }
   }
 }
