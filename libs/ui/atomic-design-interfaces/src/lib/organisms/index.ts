@@ -10,4 +10,4 @@ export interface CardOrganismProps extends BaseOrganismProps {
   subtitle?: string;
   elevated?: boolean;
 }
-export * from './navbar.interface';
+export * from './navbar.interface.js';
