@@ -56,11 +56,11 @@ Every component in `libs/ui/*` MUST obey two foundational contract rules:
 ### Step 0 — Scaffold Boilerplate via Nx Generators First (Mandatory)
 Never hand-create component directories, specs, or story files from scratch! Run the composite workspace generator (which delegates to official `@nx/react:component`, `@nx/angular:component`, and `@nx/vue:component` plus `svelte-component` and `fl-component`) and commit the untouched scaffold in its own isolated commit before authoring custom logic:
 ```bash
-pnpm nx g @mono-magic/workspace-plugin:ui-component <kebab-name> --tier=<atoms|molecules|organisms|templates> --no-interactive
+pnpm nx g @mm/ui:component <kebab-name> --tier=<atoms|molecules|organisms|templates> --no-interactive
 git add libs/ui
-git commit -m "chore(ui): scaffold Magic<Component> via @mono-magic/workspace-plugin:ui-component"
+git commit -m "chore(ui): scaffold Magic<Component> via @mm/ui:component"
 ```
-*(When working on a single library, pass `--targets=interfaces,react-mui` or invoke the underlying OOTB `@nx/react:component` / `@nx/angular:component` / `@nx/vue:component` / `@mono-magic/workspace-plugin:{svelte-component,fl-component}` generator directly.)*
+*(When working on a single library, pass `--targets=interfaces,react-mui` or invoke the underlying OOTB `@nx/react:component` / `@nx/angular:component` / `@nx/vue:component` / `@mm/{svelte,fl}:component` generator directly.)*
 
 ### Step 1 — Refine the Superset + Smart-Prop Contract in `atomic-design-interfaces`
 1. Expand `libs/ui/atomic-design-interfaces/src/lib/<tier>/<kebab-name>.interface.ts`:

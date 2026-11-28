@@ -37,11 +37,11 @@
     3. **Code & Package README Documentation**: [`code-doc-generator`](.gemini/skills/code-doc-generator/SKILL.md) (`.gemini/agents/code-doc-generator.md`) & [`project-readme-standard`](.gemini/skills/project-readme-standard/SKILL.md) (`/update-project-readmes`)
     4. **Post-Task Repo, README, Coverage & Roadmap Sync**: [`repo-updater`](.gemini/skills/repo-updater/SKILL.md) (`.gemini/agents/repo-updater.md`)
     5. **Deep Architectural Interviews**: [`grill-me`](.gemini/skills/grill-me/SKILL.md) (`/grill-me`) & [`docs/ARCHITECTURE_DECISION_MATRIX.md`](docs/ARCHITECTURE_DECISION_MATRIX.md)
-- **Mandatory Generator-First Scaffolding (`@nx/*` + `@mono-magic/workspace-plugin`)**:
+- **Mandatory Generator-First Scaffolding (`@nx/*` + `@mm/*`)**:
   - **Never** hand-create project/component/story boilerplate from scratch when an Nx generator applies. Always scaffold first with `--no-interactive` and commit the untouched generator output in its own isolated `chore(<scope>): scaffold <name> via <generator>` commit before making manual edits:
     - **Official OOTB Nx Generators (Use Whenever Applicable)**: `@nx/js:library`, `@nx/react:{application,library,component}`, `@nx/angular:{application,library,component}`, `@nx/vue:{application,library,component}`, `@nx/storybook:{configuration,stories}`, `@nx/plugin:{plugin,generator}`.
-    - **First-Party `@mono-magic/workspace-plugin` (`tools/workspace-plugin`)**:
-      - Expo SDK 56 + `expo-router` apps (replaces legacy `@nx/expo` `App.tsx`): `pnpm nx g @mono-magic/workspace-plugin:expo-app <dir>`
+    - **First-Party `@mm/*` (`tools/plugins/*`)**:
+      - Expo SDK 56 + `expo-router` apps (replaces legacy `@nx/expo` `App.tsx`): `pnpm nx g @mm/expo:app <dir>`
       - Polyglot libraries & services: `py-lib`, `py-service` (`uv`), `go-lib`, `go-app` (`go.work`), `rs-lib`, `rs-app` (`Cargo`), `svelte-lib`, `svelte-app`, `fl-app`, `proto-lib` (`buf`).
       - Atomic Design UI components & 7-Category stories: `ui-component` (delegating internally to `@nx/react:component`, `@nx/angular:component`, `@nx/vue:component`, `svelte-component`, and `fl-component`).
 - **Git, Agile Project #3 Task Lifecycle, Branching (`main -> dev`), Micro-Atomic Commits ([`git-workflow`](.gemini/skills/git-workflow/SKILL.md)) & `/teamwork` Token-Budget Discipline (All Agents)**:
