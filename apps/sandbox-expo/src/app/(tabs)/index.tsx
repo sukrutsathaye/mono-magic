@@ -1,8 +1,8 @@
-import { SandboxExpoWelcome } from '../../components/welcome';
+import { AtomsPlayground } from '../../components/atoms-playground';
 
 /**
- * Primary home tab route (`/`).
+ * Atoms tab route (`/(tabs)/index`).
  */
-export default function HomeTabScreen() {
-  return <SandboxExpoWelcome />;
+export default function AtomsTabScreen() {
+  return <AtomsPlayground />;
 }
