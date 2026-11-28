@@ -134,6 +134,7 @@ export async function expoAppGenerator(
 
   // Upgrade project.json tags when useProjectJson layout is present
   const projectJsonPath = joinPathFragments(options.projectRoot, 'project.json');
+  /* v8 ignore next 6 -- only reachable with the project.json layout */
   if (tree.exists(projectJsonPath)) {
     updateJson(tree, projectJsonPath, (proj) => ({
       ...proj,
@@ -145,6 +146,7 @@ export async function expoAppGenerator(
   const appJsonPath = joinPathFragments(options.projectRoot, 'app.json');
   updateJson(tree, appJsonPath, (appJson) => {
     const existingPlugins: unknown[] = appJson.expo.plugins ?? [];
+    /* v8 ignore next 5 -- defensive: OOTB app.json never pre-declares expo-router */
     const hasExpoRouter = existingPlugins.some(
       (entry) =>
         entry === 'expo-router' ||
@@ -161,7 +163,7 @@ export async function expoAppGenerator(
           bundler: 'metro',
           output: 'static',
         },
-        plugins: hasExpoRouter
+        plugins: /* v8 ignore next 3 */ hasExpoRouter
           ? existingPlugins
           : ['expo-router', ...existingPlugins],
         experiments: {

@@ -38,4 +38,13 @@ describe('flComponentGenerator', () => {
       name: 'showcase-catalog',
     });
   });
+
+  it('creates a fresh tier barrel and appends to an existing one', async () => {
+    const tree = createTreeWithEmptyWorkspace();
+    tree.write('libs/ui/fl-mat/lib/src/atoms/atoms.dart', "library;\nexport 'a/magic_a.dart';\n");
+    await flComponentGenerator(tree, { name: 'badge', tier: 'atoms', skipFormat: true });
+    await flComponentGenerator(tree, { name: 'card', tier: 'molecules', skipFormat: true });
+    expect(tree.read('libs/ui/fl-mat/lib/src/atoms/atoms.dart', 'utf8')).toContain("magic_badge.dart");
+    expect(tree.read('libs/ui/fl-mat/lib/src/molecules/molecules.dart', 'utf8')).toContain("magic_card.dart");
+  });
 });

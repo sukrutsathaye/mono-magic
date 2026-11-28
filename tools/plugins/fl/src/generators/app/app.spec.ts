@@ -35,4 +35,12 @@ describe('flAppGenerator', () => {
     });
     expect(readProjectConfiguration(tree, 'mobile').root).toBe('apps/mobile');
   });
+
+  it('does not duplicate the pnpm exclusion when the generator runs against an already excluded app', async () => {
+    const tree = createTreeWithEmptyWorkspace();
+    tree.write('pnpm-workspace.yaml', 'packages:\n  - "!apps/pre-fl"\n');
+    await flAppGenerator(tree, { name: 'pre-fl', skipFormat: true });
+    const yaml = tree.read('pnpm-workspace.yaml', 'utf8') ?? '';
+    expect(yaml.match(/!apps\/pre-fl/g)).toHaveLength(1);
+  });
 });

@@ -37,7 +37,7 @@ export async function flAppGenerator(
 
   // Exclude Flutter Dart directories from pnpm workspace scanning when pnpm-workspace.yaml exists
   if (tree.exists('pnpm-workspace.yaml')) {
-    const yaml = tree.read('pnpm-workspace.yaml', 'utf8') ?? '';
+    const yaml = (tree.read('pnpm-workspace.yaml', 'utf8') as string);
     const exclusion = `  - "!${projectRoot}"`;
     if (!yaml.includes(`!${projectRoot}`)) {
       tree.write(

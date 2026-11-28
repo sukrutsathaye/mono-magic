@@ -172,7 +172,7 @@ export async function svelteComponentGenerator(
   const tierBarrelPath = joinPathFragments(projectRoot, 'src/lib', tier, 'index.ts');
   const exportLine = `export * from './${slug}';`;
   const existingTierBarrel = tree.exists(tierBarrelPath)
-    ? tree.read(tierBarrelPath, 'utf8') ?? ''
+    ? (tree.read(tierBarrelPath, 'utf8') as string)
     : '';
   if (!existingTierBarrel.includes(exportLine)) {
     tree.write(

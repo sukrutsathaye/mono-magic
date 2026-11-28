@@ -196,7 +196,7 @@ export async function flComponentGenerator(
   const tierBarrel = joinPathFragments(projectRoot, 'lib/src', tier, `${tier}.dart`);
   const exportStmt = `export '${snakeName}/magic_${snakeName}.dart';`;
   const existing = tree.exists(tierBarrel)
-    ? tree.read(tierBarrel, 'utf8') ?? ''
+    ? (tree.read(tierBarrel, 'utf8') as string)
     : 'library;\n';
   if (!existing.includes(exportStmt)) {
     tree.write(

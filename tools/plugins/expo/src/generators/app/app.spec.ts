@@ -94,4 +94,13 @@ describe('expoAppGenerator', () => {
     const rootPkg = readJson(tree, 'package.json');
     expect(rootPkg.dependencies['expo-router']).toBeUndefined();
   });
+
+  it('derives the app directory from the name when directory is blank', async () => {
+    await expoAppGenerator(tree, {
+      directory: '/',
+      name: 'from-name',
+      skipFormat: true,
+    });
+    expect(tree.exists('apps/from-name/app.json')).toBe(true);
+  });
 });

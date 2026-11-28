@@ -52,4 +52,16 @@ describe('svelteComponentGenerator', () => {
       )
     ).toBe(true);
   });
+
+  it('appends to an existing tier barrel and does not duplicate exports', async () => {
+    const tree = createTreeWithEmptyWorkspace();
+    tree.write('libs/ui/svelte-tw/src/lib/atoms/index.ts', "export * from './other';\n");
+    await svelteComponentGenerator(tree, { name: 'magic-chip', tier: 'atoms', skipFormat: true });
+    await svelteComponentGenerator(tree, { name: 'magic-chip', tier: 'atoms', skipFormat: true });
+    await svelteComponentGenerator(tree, { name: 'magic-tag', tier: 'molecules', skipFormat: true });
+    const barrel = tree.read('libs/ui/svelte-tw/src/lib/atoms/index.ts', 'utf8') ?? '';
+    expect(barrel).toContain("./other");
+    expect(barrel.match(/chip/g)).toHaveLength(1);
+    expect(tree.exists('libs/ui/svelte-tw/src/lib/molecules/index.ts')).toBe(true);
+  });
 });
