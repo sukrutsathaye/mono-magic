@@ -9,9 +9,16 @@ import MagicButton from '../../atoms/button/MagicButton.vue';
 
 /**
  * Vue 3 / Vuetify 3 props for {@link MagicDialog}.
+ *
+ * Composes Vuetify `v-dialog`, `v-card`, `v-card-title`, `v-card-text`, and
+ * `v-card-actions` with {@link MagicButton} close and footer actions, supporting
+ * `sm`..`fullscreen` widths, persistent/dismissible modes, scrollable bodies,
+ * and `#default` / `#footer` slots.
  */
 export interface MagicDialogProps extends DialogMoleculeProps {
-  /** `v-model` alias for `open`. */
+  /**
+   * Two-way `v-model` alias for `open`, controlling whether the modal overlay is visible.
+   */
   modelValue?: boolean;
 }
 
@@ -30,13 +37,13 @@ const props = withDefaults(defineProps<MagicDialogProps>(), {
 });
 
 const emit = defineEmits<{
-  /** Emitted when `v-model` changes. */
+  /** Emitted to synchronize standard `v-model` open state changes. */
   'update:modelValue': [open: boolean];
-  /** Emitted when `v-model:open` changes. */
+  /** Emitted to synchronize named `v-model:open` state changes. */
   'update:open': [open: boolean];
-  /** Emitted when the dialog is closed. */
+  /** Emitted whenever the dialog transitions from open to closed. */
   close: [];
-  /** Emitted when a dialog footer action is clicked. */
+  /** Emitted with the clicked {@link DialogActionItem} when a footer action button is activated. */
   actionClick: [action: DialogActionItem];
 }>();
 
