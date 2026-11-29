@@ -61,6 +61,8 @@ export interface MagicButtonProps
   style?: StyleProp<ViewStyle>;
   /** Inner content style override (applicable to `default` and `icon` kinds). */
   contentStyle?: StyleProp<ViewStyle>;
+  /** Optional foreground (text/icon) color override for text/icon buttons placed on colored surfaces. */
+  foregroundColor?: string;
   /** React 19 ref forwarded directly to the underlying button surface. */
   ref?: Ref<View>;
 }
@@ -150,6 +152,7 @@ export function MagicButton({
   onClick,
   style,
   contentStyle,
+  foregroundColor: foregroundColorOverride,
   ref,
 }: MagicButtonProps) {
   const theme = useTheme<MD3Theme>();
@@ -240,7 +243,7 @@ export function MagicButton({
       iconColor = intent.main;
     } else {
       containerColor = variant === 'outlined' ? 'transparent' : undefined;
-      iconColor = intent.main;
+      iconColor = foregroundColorOverride ?? intent.main;
     }
 
     const outlineStyle: ViewStyle | undefined =
@@ -421,7 +424,7 @@ export function MagicButton({
         : intent.main;
   } else {
     buttonColor = 'transparent';
-    textColor = intent.main;
+    textColor = foregroundColorOverride ?? intent.main;
   }
 
   const hasLeading = Boolean(leadingIcon);

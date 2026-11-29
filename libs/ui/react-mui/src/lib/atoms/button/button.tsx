@@ -66,6 +66,8 @@ export interface MagicButtonProps
   trailingIcon?: string | ReactNode;
   /** Click handler invoked when the button is activated and not disabled or loading. */
   onClick?: MouseEventHandler<HTMLButtonElement>;
+  /** Optional destination URL; renders the default button as an anchor (`<a>`) when enabled. */
+  href?: string;
   /** Optional MUI `sx` overrides. */
   sx?: SxProps<Theme>;
   /** Optional slot-level attribute overrides forwarded to the root button element. */
@@ -237,6 +239,7 @@ export function MagicButton({
   trailingIcon,
   type = 'button',
   onClick,
+  href,
   sx,
   slotProps,
   className,
@@ -402,7 +405,8 @@ export function MagicButton({
       aria-label={ariaLabel}
       aria-disabled={isAriaDisabled}
       aria-busy={loading || undefined}
-      type={type}
+      href={isNativeDisabled ? undefined : href}
+      type={!isNativeDisabled && href ? undefined : type}
       variant={MUI_BUTTON_VARIANT_MAP[variant]}
       color={color}
       size={MUI_BUTTON_SIZE_MAP[size]}

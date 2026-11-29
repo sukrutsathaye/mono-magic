@@ -9,6 +9,7 @@ import {
   DATE_PICKER_MODES,
   DIALOG_SIZES,
   LIST_ITEM_APPEARANCES,
+  NAVBAR_THEME_MODES,
   PAGINATION_SHAPES,
   PAGINATION_VARIANTS,
   RATING_PRECISIONS,
@@ -46,13 +47,17 @@ import {
   type MagicDatePickerProps,
   type MagicDialogProps,
   type MagicListItemProps,
+  type MagicNavbarProps,
+  type MagicNavItem,
   type MagicPaginationProps,
   type MagicRatingProps,
   type MagicStepItem,
   type MagicStepperProps,
   type MagicTabsProps,
+  type MagicThemeMode,
   type MagicToastProps,
   type MenuMoleculeProps,
+  type NavbarOrganismProps,
   type PaginationMoleculeProps,
   type ProgressIndicatorAtomProps,
   type RadioButtonAtomProps,
@@ -491,5 +496,48 @@ describe('atomic-design-interfaces', () => {
     expect(datePickerAsFormField.label).toBe('Booking dates');
     expect(magicRating.precision).toBe(0.5);
     expect(magicRating.reviewCount).toBe(128);
+  });
+
+  it('supports compliant MagicNavbar organism contract and theme mode constants', () => {
+    expect(NAVBAR_THEME_MODES).toEqual(['light', 'dark', 'system']);
+
+    const navItem: MagicNavItem = {
+      id: 'showcases',
+      label: 'Showcases',
+      href: '#/showcases',
+      icon: 'apps',
+      badgeCount: 4,
+      active: true,
+      disabled: false,
+    };
+    const mode: MagicThemeMode = 'system';
+    const navbar: NavbarOrganismProps = {
+      id: 'portal-navbar',
+      testId: 'portal-navbar',
+      ariaLabel: 'Primary navigation',
+      brandTitle: 'mono-magic',
+      items: [navItem],
+      searchable: true,
+      searchQuery: 'button',
+      searchPlaceholder: 'Search components...',
+      themeMode: mode,
+      sticky: true,
+      elevated: true,
+      notificationCount: 3,
+      userName: 'Ada Lovelace',
+      userAvatarSrc: 'https://example.com/ada.png',
+      userMenuItems: [{ id: 'profile', label: 'Profile', icon: 'person' }],
+      color: 'primary',
+      size: 'md',
+      disabled: false,
+      loading: false,
+    };
+    const magicNavbar: MagicNavbarProps = navbar;
+
+    expect(magicNavbar.brandTitle).toBe('mono-magic');
+    expect(magicNavbar.items?.[0]?.badgeCount).toBe(4);
+    expect(magicNavbar.themeMode).toBe('system');
+    expect(magicNavbar.notificationCount).toBe(3);
+    expect(magicNavbar.userMenuItems).toHaveLength(1);
   });
 });
