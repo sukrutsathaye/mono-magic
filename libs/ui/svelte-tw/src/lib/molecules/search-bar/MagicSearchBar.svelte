@@ -1,54 +1,97 @@
-<script lang="ts" module>
-  import type { Snippet } from 'svelte';
+<script lang="ts">
   import type { HTMLAttributes } from 'svelte/elements';
+  import type { SearchBarMoleculeProps } from '@mono-magic/atomic-design-interfaces';
+  import { MagicButton, MagicTextInput } from '../../atoms';
+  import { cn } from '../../theme';
 
-  /** Root Bits UI / HTML superset props for `MagicSearchBar`. */
-  export interface MagicSearchBarProps extends HTMLAttributes<HTMLDivElement> {
-    /** Primary accessible text or heading label. */
-    label?: string;
-    /** Visual style variant. */
-    variant?: 'filled' | 'tonal' | 'outlined' | 'elevated' | 'text';
-    /** Semantic size token. */
-    size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
-    /** Disables interactive activation. */
-    disabled?: boolean;
-    /** Keeps disabled element focusable for tooltips/a11y. */
-    disabledInteractive?: boolean;
-    /** Displays inline busy state. */
-    loading?: boolean;
-    /** Two-way bindable value state. */
-    value?: string;
-    /** Optional default content snippet. */
-    children?: Snippet;
+  export interface MagicSearchBarProps
+    extends SearchBarMoleculeProps,
+      Omit<HTMLAttributes<HTMLFormElement>, 'id' | 'placeholder'> {
+    onquerychange?: (query: string) => void;
+    onsearch?: (query: string) => void;
+    onclear?: () => void;
+  }
+
+  let {
+    id,
+    testId = 'magic-search-bar',
+    ariaLabel = 'Search',
+    class: classProp,
+    query = $bindable(''),
+    placeholder = 'Search...',
+    label,
+    submitLabel = 'Search',
+    buttonVariant = 'filled',
+    buttonColor = 'primary',
+    size = 'md',
+    disabled = false,
+    loading = false,
+    onquerychange,
+    onsearch,
+    onclear,
+    ...restProps
+  }: MagicSearchBarProps = $props();
+
+  function handleQueryInput(next: string): void {
+    query = next;
+    onquerychange?.(next);
+  }
+
+  function handleSubmit(event: SubmitEvent): void {
+    event.preventDefault();
+    if (disabled || loading) return;
+    onsearch?.(query);
+  }
+
+  function handleClear(): void {
+    query = '';
+    onquerychange?.('');
+    onclear?.();
   }
 </script>
 
-<script lang="ts">
-  let {
-    label = 'MagicSearchBar',
-    variant = 'filled',
-    size = 'md',
-    disabled = false,
-    disabledInteractive = false,
-    loading = false,
-    value = $bindable(''),
-    children,
-    class: className = "",
-    ...restProps
-  }: MagicSearchBarProps = $props();
-</script>
-
-<div
+<form
+  {id}
+  role="search"
+  aria-label={ariaLabel}
+  data-testid={testId}
+  class={cn('magic-search-bar flex w-full items-end gap-2', classProp as string | undefined)}
+  onsubmit={handleSubmit}
   {...restProps}
-  data-variant={variant}
-  data-size={size}
-  aria-disabled={disabled || disabledInteractive || undefined}
-  aria-busy={loading || undefined}
-  class={`magic-search-bar ${className}`.trim()}
 >
-  {#if children}
-    {@render children()}
-  {:else}
-    <span>{label}</span>
-  {/if}
-</div>
+  <div class="relative min-w-0 flex-1">
+    <MagicTextInput
+      testId={`${testId}-input`}
+      label={label ?? ''}
+      {placeholder}
+      {size}
+      {disabled}
+      type="search"
+      ariaLabel={label ?? ariaLabel}
+      bind:value={query}
+      oninput={handleQueryInput}
+    />
+    {#if query && query.length > 0 && !disabled}
+      <button
+        type="button"
+        aria-label="Clear search"
+        data-testid={`${testId}-clear`}
+        class="absolute right-2.5 top-1/2 -translate-y-1/2 rounded px-1.5 py-0.5 text-xs text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-700"
+        onclick={handleClear}
+      >
+        ✕
+      </button>
+    {/if}
+  </div>
+
+  <MagicButton
+    type="submit"
+    label={submitLabel}
+    variant={buttonVariant}
+    color={buttonColor}
+    {size}
+    {disabled}
+    {loading}
+    testId={`${testId}-submit`}
+  />
+</form>
