@@ -133,6 +133,9 @@ export default defineConfig(() => ({
             'vuetify/components/VPagination',
             'vuetify/components/VRating',
             'vuetify/components/VDivider',
+            'vuetify/components/VToolbar',
+            'vuetify/components/VTable',
+            'vuetify/components/VGrid',
           ],
         },
         test: {
