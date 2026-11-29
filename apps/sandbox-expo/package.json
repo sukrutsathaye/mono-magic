@@ -1,0 +1,43 @@
+{
+  "name": "sandbox-expo",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "eas-build-pre-install": "cd ../../ && node tools/scripts/eas-build-pre-install.mjs . apps/sandbox-expo",
+    "eas-build-post-install": "cd ../../ && node tools/scripts/eas-build-post-install.mjs . apps/sandbox-expo"
+  },
+  "dependencies": {
+    "@expo/metro": "*",
+    "@expo/metro-runtime": "*",
+    "@expo/vector-icons": "*",
+    "@mono-magic/rn-paper": "workspace:*",
+    "@testing-library/react-native": "*",
+    "expo": "*",
+    "expo-constants": "*",
+    "expo-linking": "*",
+    "expo-router": "*",
+    "expo-splash-screen": "*",
+    "expo-status-bar": "*",
+    "expo-system-ui": "*",
+    "jest-expo": "~56.0.6",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "react-native": "0.85.3",
+    "react-native-paper": "^5.15.4",
+    "react-native-safe-area-context": "~5.7.0",
+    "react-native-svg": "15.15.4",
+    "react-native-svg-transformer": "*",
+    "react-native-web": "*"
+  },
+  "main": "expo-router/entry",
+  "nx": {
+    "name": "sandbox-expo",
+    "tags": [
+      "scope:app",
+      "type:app",
+      "lang:ts",
+      "framework:expo",
+      "ds:paper"
+    ]
+  }
+}

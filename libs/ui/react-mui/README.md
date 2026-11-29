@@ -228,5 +228,5 @@ pnpm exec nx run react-mui:test-storybook
 
 | Project | Runner | Lines | Statements | Functions | Branches | Threshold | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `react-mui` | Vitest V8 + Storybook Vitest | **80.0%** | **80.0%** | **80.0%** | **80.0%** | `>= 80%` | Passing |
+| `react-mui` | Vitest V8 + Storybook Vitest | **96.0%** | **95.7%** | **98.0%** | **89.5%** | `>= 80%` | Passing |
 <!-- COVERAGE_TABLE_END -->

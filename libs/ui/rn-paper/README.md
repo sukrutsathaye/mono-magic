@@ -187,5 +187,5 @@ pnpm exec nx run rn-paper:test-storybook
 
 | Project | Runner | Lines | Statements | Functions | Branches | Threshold | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `rn-paper` | Vitest V8 + Storybook Vitest | **80.0%** | **80.0%** | **80.0%** | **80.0%** | `>= 80%` | Passing |
+| `rn-paper` | Vitest V8 + Storybook Vitest | **95.4%** | **94.9%** | **95.3%** | **86.6%** | `>= 80%` | Passing |
 <!-- COVERAGE_TABLE_END -->

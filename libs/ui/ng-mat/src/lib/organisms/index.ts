@@ -1,2 +1,4 @@
-// Add Organism-level Angular Material components (e.g., Card, Navbar, Modal) here.
-export {};
+// Organism-level Angular Material components
+export * from './navbar';
+export * from './data-table';
+export * from './showcase-catalog';

@@ -28,6 +28,9 @@ import 'package:fl_mat/widgetbook/molecules/select_use_cases.dart';
 import 'package:fl_mat/widgetbook/molecules/stepper_use_cases.dart';
 import 'package:fl_mat/widgetbook/molecules/tabs_use_cases.dart';
 import 'package:fl_mat/widgetbook/molecules/toast_use_cases.dart';
+import 'package:fl_mat/widgetbook/organisms/data_table_use_cases.dart';
+import 'package:fl_mat/widgetbook/organisms/navbar_use_cases.dart';
+import 'package:fl_mat/widgetbook/organisms/showcase_catalog_use_cases.dart';
 import 'package:fl_mat/widgetbook/widgetbook_helpers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -164,6 +167,7 @@ void main() {
       expect(find.byType(MagicWidgetbookApp), findsOneWidget);
       expect(find.text('Atoms'), findsWidgets);
       expect(find.text('Molecules'), findsWidgets);
+      expect(find.text('Organisms'), findsWidgets);
     });
 
     testWidgets('renders all 11 atom use cases cleanly', (tester) async {
@@ -226,6 +230,31 @@ void main() {
       ];
 
       for (final comp in moleculeComponents) {
+        for (final useCase in comp.useCases) {
+          await tester.pumpWidget(_wrapUseCase(useCase.builder));
+          await tester.pump();
+          expect(
+            tester.takeException(),
+            isNull,
+            reason: '${comp.name} / ${useCase.name} threw an exception',
+          );
+        }
+      }
+    });
+
+    testWidgets('renders all organism use cases cleanly', (tester) async {
+      tester.view.physicalSize = const Size(1280, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final organismComponents = <WidgetbookComponent>[
+        buildMagicDataTableComponent(),
+        buildMagicNavbarComponent(),
+        buildMagicShowcaseCatalogComponent(),
+      ];
+
+      for (final comp in organismComponents) {
         for (final useCase in comp.useCases) {
           await tester.pumpWidget(_wrapUseCase(useCase.builder));
           await tester.pump();

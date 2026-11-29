@@ -11,6 +11,7 @@ import {
 import { MatIcon } from '@angular/material/icon';
 import type {
   AlertSeverity,
+  ColorIntent,
   ToastMoleculeProps,
   ToastPosition,
 } from '@mono-magic/atomic-design-interfaces';
@@ -89,6 +90,10 @@ export class MagicToastComponent implements SignalProps<ToastMoleculeProps> {
   protected readonly resolvedIcon = computed(
     () => DEFAULT_ICON_BY_SEVERITY[this.severity()],
   );
+  protected readonly actionColor = computed<ColorIntent>(() => {
+    const current = this.severity();
+    return current === 'info' ? 'primary' : current;
+  });
   protected readonly liveRole = computed<'alert' | 'status'>(() =>
     this.severity() === 'error' || this.severity() === 'warning'
       ? 'alert'

@@ -49,6 +49,7 @@ class MagicButton extends StatelessWidget {
     this.id,
     this.testId,
     this.ariaLabel,
+    this.foregroundColor,
     this.onPressed,
   });
 
@@ -128,6 +129,10 @@ class MagicButton extends StatelessWidget {
 
   /// Optional accessible semantics label (and tooltip on icon/FAB buttons).
   final String? ariaLabel;
+
+  /// Optional foreground (text/icon) color override for buttons placed on
+  /// colored surfaces (e.g. inactive navigation items inside [MagicNavbar]).
+  final Color? foregroundColor;
 
   /// Callback invoked when the button is pressed while enabled and not loading.
   final VoidCallback? onPressed;
@@ -223,13 +228,15 @@ class MagicButton extends StatelessWidget {
     final disabledBg = scheme.onSurface.withValues(alpha: 0.12);
     final outlineColor = _outlineBorderColor(scheme, intentColors);
 
-    final Color normalForeground = switch (variant) {
-      ButtonVariant.filled => intentColors.onMain,
-      ButtonVariant.tonal => intentColors.onContainer,
-      ButtonVariant.outlined ||
-      ButtonVariant.elevated ||
-      ButtonVariant.text => intentColors.main,
-    };
+    final Color normalForeground =
+        foregroundColor ??
+        switch (variant) {
+          ButtonVariant.filled => intentColors.onMain,
+          ButtonVariant.tonal => intentColors.onContainer,
+          ButtonVariant.outlined ||
+          ButtonVariant.elevated ||
+          ButtonVariant.text => intentColors.main,
+        };
 
     final Color? normalBackground = switch (variant) {
       ButtonVariant.filled => intentColors.main,

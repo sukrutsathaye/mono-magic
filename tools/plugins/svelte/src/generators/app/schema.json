@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/schema",
+  "$id": "MonoMagicSvelteApp",
+  "title": "Create a Svelte 5 Runes + Vite 8 + Tailwind v4 Application",
+  "description": "Scaffolds a Svelte 5 Vite SPA under apps/<name> consuming @mono-magic/svelte-tw.",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "$default": { "$source": "argv", "index": 0 },
+      "x-prompt": "What is the name of the Svelte 5 application?"
+    },
+    "port": { "type": "number", "default": 4205 },
+    "tags": { "type": "string" },
+    "skipFormat": { "type": "boolean", "default": false }
+  },
+  "required": ["name"]
+}

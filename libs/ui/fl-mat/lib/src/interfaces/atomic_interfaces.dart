@@ -2535,3 +2535,492 @@ class MagicRatingProps implements BaseAtomicProps {
   /// Optional visible or accessible label describing what is being rated.
   final String? label;
 }
+
+/// Supported color-scheme modes for the `MagicNavbar` theme switcher.
+///
+/// Mirrors `MagicThemeMode` from `@mono-magic/atomic-design-interfaces`.
+enum MagicThemeMode {
+  /// Explicit light color scheme.
+  light,
+
+  /// Explicit dark color scheme.
+  dark,
+
+  /// Follow operating system color scheme preference.
+  system,
+}
+
+/// Navigation link or action item rendered inside `MagicNavbar`.
+///
+/// Mirrors `MagicNavItem` from `@mono-magic/atomic-design-interfaces`.
+@immutable
+class MagicNavItem {
+  /// Creates a navigation item descriptor.
+  const MagicNavItem({
+    required this.id,
+    required this.label,
+    this.href,
+    this.icon,
+    this.badgeCount,
+    this.active = false,
+    this.disabled = false,
+  });
+
+  /// Unique stable identifier for the navigation item.
+  final String id;
+
+  /// Visible navigation label.
+  final String label;
+
+  /// Optional target URL or route path.
+  final String? href;
+
+  /// Optional Material icon string name.
+  final String? icon;
+
+  /// Optional numeric badge count displayed on the item.
+  final int? badgeCount;
+
+  /// Marks the navigation item as currently active.
+  final bool active;
+
+  /// Disables interaction on the navigation item when true.
+  final bool disabled;
+}
+
+/// Property contract for `MagicNavbar` (Organism).
+///
+/// Mirrors `NavbarOrganismProps` / `MagicNavbarProps` from
+/// `@mono-magic/atomic-design-interfaces`.
+@immutable
+class MagicNavbarProps implements BaseAtomicProps {
+  /// Creates a navbar property contract instance.
+  const MagicNavbarProps({
+    this.id,
+    this.testId,
+    this.ariaLabel,
+    this.disabled = false,
+    this.brandTitle,
+    this.items = const <MagicNavItem>[],
+    this.searchable = false,
+    this.searchQuery,
+    this.searchPlaceholder,
+    this.themeMode,
+    this.sticky = false,
+    this.elevated = true,
+    this.notificationCount,
+    this.userName,
+    this.userAvatarSrc,
+    this.userMenuItems = const <MenuItemData>[],
+    this.color = ColorIntent.primary,
+    this.size = AtomicSize.md,
+    this.loading = false,
+  });
+
+  @override
+  final String? id;
+
+  @override
+  final String? testId;
+
+  @override
+  final String? ariaLabel;
+
+  @override
+  final bool disabled;
+
+  /// Brand or application title displayed in the leading slot.
+  final String? brandTitle;
+
+  /// Primary navigation items displayed in the bar.
+  final List<MagicNavItem> items;
+
+  /// Renders an integrated `MagicSearchBar` when true.
+  final bool searchable;
+
+  /// Controlled search query string.
+  final String? searchQuery;
+
+  /// Optional placeholder text for the integrated search bar.
+  final String? searchPlaceholder;
+
+  /// Current theme mode (`light`, `dark`, or `system`).
+  final MagicThemeMode? themeMode;
+
+  /// Fixes the navbar to the top of the scroll container when true.
+  final bool sticky;
+
+  /// Applies elevation shadow styling when true.
+  final bool elevated;
+
+  /// Optional unread notification badge count.
+  final int? notificationCount;
+
+  /// Optional signed-in user display name for the profile avatar/menu trigger.
+  final String? userName;
+
+  /// Optional user profile avatar image URL.
+  final String? userAvatarSrc;
+
+  /// Optional menu items rendered in the user profile `MagicMenu`.
+  final List<MenuItemData> userMenuItems;
+
+  /// Semantic color intent applied to the navbar surface/accents.
+  final ColorIntent color;
+
+  /// Standardized component density/size preset.
+  final AtomicSize size;
+
+  /// Displays a loading indicator inside the navbar when true.
+  final bool loading;
+}
+
+/// Supported sort directions for `MagicDataTable`.
+///
+/// Mirrors `MagicSortDirection` from `@mono-magic/atomic-design-interfaces`.
+enum MagicSortDirection {
+  /// Ascending sort order (`'asc'`).
+  asc,
+
+  /// Descending sort order (`'desc'`).
+  desc,
+}
+
+/// Supported horizontal cell alignments for `MagicDataTable` columns.
+///
+/// Mirrors `MagicDataTableAlign` from `@mono-magic/atomic-design-interfaces`.
+enum MagicDataTableAlign {
+  /// Align content to the leading/left edge.
+  left,
+
+  /// Center content horizontally.
+  center,
+
+  /// Align content to the trailing/right edge.
+  right,
+}
+
+/// Column descriptor rendered inside `MagicDataTable`.
+///
+/// Mirrors `MagicDataTableColumn<T>` from `@mono-magic/atomic-design-interfaces`.
+@immutable
+class MagicDataTableColumn<T> {
+  /// Creates a typed data table column descriptor.
+  const MagicDataTableColumn({
+    required this.id,
+    required this.header,
+    this.accessorKey,
+    this.valueGetter,
+    this.align = MagicDataTableAlign.left,
+    this.sortable = false,
+    this.width,
+  });
+
+  /// Unique stable identifier for the column.
+  final String id;
+
+  /// Visible column header label.
+  final String header;
+
+  /// Optional map key used when `T` is a `Map<String, dynamic>`.
+  final String? accessorKey;
+
+  /// Optional typed value extractor for arbitrary row objects.
+  final Object? Function(T row)? valueGetter;
+
+  /// Horizontal alignment for header and body cells in this column.
+  final MagicDataTableAlign align;
+
+  /// Enables interactive sorting on this column when true.
+  final bool sortable;
+
+  /// Optional preferred column width in logical pixels.
+  final double? width;
+}
+
+/// Property contract for `MagicDataTable` (Organism).
+///
+/// Mirrors `DataTableOrganismProps<T>` / `MagicDataTableProps<T>` from
+/// `@mono-magic/atomic-design-interfaces`.
+@immutable
+class MagicDataTableProps<T> implements BaseAtomicProps {
+  /// Creates a data table property contract instance.
+  const MagicDataTableProps({
+    required this.columns,
+    required this.rows,
+    this.id,
+    this.testId,
+    this.ariaLabel,
+    this.disabled = false,
+    this.sortBy,
+    this.sortDirection = MagicSortDirection.asc,
+    this.searchable = false,
+    this.searchQuery,
+    this.searchPlaceholder,
+    this.paginated = false,
+    this.page = 1,
+    this.pageSize = 10,
+    this.totalItems,
+    this.selectable = false,
+    this.selectedRowKeys = const <String>[],
+    this.expandable = false,
+    this.expandedRowKeys = const <String>[],
+    this.loading = false,
+    this.emptyMessage = 'No data available',
+    this.dense = false,
+    this.color = ColorIntent.primary,
+    this.size = AtomicSize.md,
+    this.caption,
+  });
+
+  @override
+  final String? id;
+
+  @override
+  final String? testId;
+
+  @override
+  final String? ariaLabel;
+
+  @override
+  final bool disabled;
+
+  /// Column definitions rendered in the table header and body.
+  final List<MagicDataTableColumn<T>> columns;
+
+  /// Data rows rendered in the table body.
+  final List<T> rows;
+
+  /// Controlled active sort column ID.
+  final String? sortBy;
+
+  /// Controlled active sort direction.
+  final MagicSortDirection sortDirection;
+
+  /// Renders an integrated `MagicSearchBar` toolbar when true.
+  final bool searchable;
+
+  /// Controlled search query string.
+  final String? searchQuery;
+
+  /// Optional placeholder text for the integrated search bar.
+  final String? searchPlaceholder;
+
+  /// Enables pagination footer (`MagicPagination`) when true.
+  final bool paginated;
+
+  /// Controlled 1-indexed active page number.
+  final int page;
+
+  /// Number of rows displayed per page.
+  final int pageSize;
+
+  /// Optional total row count for server-side pagination.
+  final int? totalItems;
+
+  /// Enables row selection checkboxes when true.
+  final bool selectable;
+
+  /// Controlled list of selected row keys.
+  final List<String> selectedRowKeys;
+
+  /// Enables expandable row toggle controls and detail panels when true.
+  final bool expandable;
+
+  /// Controlled list of currently expanded row keys.
+  final List<String> expandedRowKeys;
+
+  /// Displays a loading indicator when true.
+  final bool loading;
+
+  /// Message displayed when no rows match or the dataset is empty.
+  final String emptyMessage;
+
+  /// Reduces vertical cell padding for compact data density when true.
+  final bool dense;
+
+  /// Semantic color intent applied to accents, active sorts, and selections.
+  final ColorIntent color;
+
+  /// Standardized component density/size preset.
+  final AtomicSize size;
+
+  /// Optional accessible caption or toolbar title describing the dataset.
+  final String? caption;
+}
+
+/// Status indicator for `MagicShowcaseItem` cards.
+enum MagicShowcaseStatus {
+  /// Healthy / passing build or coverage threshold.
+  passing,
+
+  /// Caution / degraded metric state.
+  warning,
+
+  /// Failing build or below-threshold metric state.
+  failing,
+
+  /// Pending / not-yet-measured state.
+  pending,
+}
+
+/// Percentage metric bar descriptor rendered inside a `MagicShowcaseItem` card.
+@immutable
+class MagicShowcaseMetric {
+  /// Creates a showcase metric descriptor.
+  const MagicShowcaseMetric({
+    required this.label,
+    required this.value,
+    this.threshold,
+  });
+
+  /// Human-readable metric label (e.g., `'Lines'`).
+  final String label;
+
+  /// Metric percentage value in the range `0`–`100`.
+  final double value;
+
+  /// Optional minimum passing threshold (`0`–`100`) for semantic color feedback.
+  final double? threshold;
+}
+
+/// Catalog item card descriptor rendered inside `MagicShowcaseCatalog`.
+@immutable
+class MagicShowcaseItem {
+  /// Creates a showcase catalog item descriptor.
+  const MagicShowcaseItem({
+    required this.id,
+    required this.title,
+    required this.category,
+    this.packageName,
+    this.framework,
+    this.description,
+    this.tags = const <String>[],
+    this.primaryHref,
+    this.primaryLabel,
+    this.secondaryHref,
+    this.secondaryLabel,
+    this.metrics = const <MagicShowcaseMetric>[],
+    this.status,
+  });
+
+  /// Unique stable identifier for the catalog item.
+  final String id;
+
+  /// Primary display title for the showcase card.
+  final String title;
+
+  /// Optional monorepo or package name (e.g., `'@mono-magic/fl-mat'`).
+  final String? packageName;
+
+  /// Category key used for filter chips (e.g., `'storybook'`, `'widgetbook'`).
+  final String category;
+
+  /// Optional framework or runtime label (e.g., `'Flutter >=3.50'`).
+  final String? framework;
+
+  /// Optional concise summary describing the showcase item.
+  final String? description;
+
+  /// Optional keyword tags displayed as compact chips on the card.
+  final List<String> tags;
+
+  /// Optional URL for the primary card action link.
+  final String? primaryHref;
+
+  /// Optional label for the primary card action button.
+  final String? primaryLabel;
+
+  /// Optional URL for the secondary card action link.
+  final String? secondaryHref;
+
+  /// Optional label for the secondary card action button.
+  final String? secondaryLabel;
+
+  /// Optional percentage metrics rendered as progress indicators.
+  final List<MagicShowcaseMetric> metrics;
+
+  /// Optional health/build status badge displayed on the card.
+  final MagicShowcaseStatus? status;
+}
+
+/// Property contract for `MagicShowcaseCatalog`.
+///
+/// Mirrors `MagicShowcaseCatalogProps` from `@mono-magic/atomic-design-interfaces`.
+@immutable
+class MagicShowcaseCatalogProps implements BaseAtomicProps {
+  /// Creates a showcase catalog property contract instance.
+  const MagicShowcaseCatalogProps({
+    required this.items,
+    this.id,
+    this.testId,
+    this.ariaLabel,
+    this.disabled = false,
+    this.title,
+    this.subtitle,
+    this.categories,
+    this.selectedCategory,
+    this.searchable = false,
+    this.searchQuery,
+    this.searchPlaceholder,
+    this.columns = 3,
+    this.emptyMessage = 'No showcase items found',
+    this.loading = false,
+    this.color = ColorIntent.primary,
+    this.size = AtomicSize.md,
+  });
+
+  @override
+  final String? id;
+
+  @override
+  final String? testId;
+
+  @override
+  final String? ariaLabel;
+
+  @override
+  final bool disabled;
+
+  /// Optional catalog section heading displayed above the filter toolbar.
+  final String? title;
+
+  /// Optional descriptive subtitle rendered beneath [title].
+  final String? subtitle;
+
+  /// Catalog items rendered as showcase cards in the responsive grid.
+  final List<MagicShowcaseItem> items;
+
+  /// Optional explicit list of category filter chip labels.
+  final List<String>? categories;
+
+  /// Controlled active category filter (`'All'` or null shows all items).
+  final String? selectedCategory;
+
+  /// Renders an integrated `MagicSearchBar` filter toolbar when true.
+  final bool searchable;
+
+  /// Controlled search query string.
+  final String? searchQuery;
+
+  /// Optional placeholder text for the integrated search bar.
+  final String? searchPlaceholder;
+
+  /// Maximum number of grid columns on wide viewports (`1`–`4`).
+  final int columns;
+
+  /// Message displayed when no catalog items match or [items] is empty.
+  final String emptyMessage;
+
+  /// Displays a loading indicator when true.
+  final bool loading;
+
+  /// Semantic color intent applied to active filters and primary accents.
+  final ColorIntent color;
+
+  /// Standardized component density/size preset.
+  final AtomicSize size;
+}
+
+
+

@@ -1,0 +1,9 @@
+{
+  "name": "@mono-magic/sandbox-ng",
+  "version": "0.0.1",
+  "private": true,
+  "dependencies": {
+    "@mono-magic/atomic-design-interfaces": "workspace:*",
+    "@mono-magic/ng-mat": "workspace:*"
+  }
+}

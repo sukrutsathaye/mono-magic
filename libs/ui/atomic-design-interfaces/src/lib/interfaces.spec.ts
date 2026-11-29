@@ -6,12 +6,17 @@ import {
   AVATAR_GROUP_SPACINGS,
   AVATAR_SHAPES,
   AVATAR_STATUSES,
+  DATA_TABLE_COLUMN_ALIGNS,
+  DATA_TABLE_SORT_DIRECTIONS,
   DATE_PICKER_MODES,
   DIALOG_SIZES,
   LIST_ITEM_APPEARANCES,
+  NAVBAR_THEME_MODES,
   PAGINATION_SHAPES,
   PAGINATION_VARIANTS,
   RATING_PRECISIONS,
+  SHOWCASE_COLUMNS,
+  SHOWCASE_STATUSES,
   STEP_STATUSES,
   STEPPER_ORIENTATIONS,
   TABS_ORIENTATIONS,
@@ -31,6 +36,7 @@ import {
   type CardMoleculeProps,
   type CheckBoxAtomProps,
   type ChipAtomProps,
+  type DataTableOrganismProps,
   type DatePickerMoleculeProps,
   type DateRangeValue,
   type DialogActionItem,
@@ -43,22 +49,36 @@ import {
   type MagicAvatarProps,
   type MagicBreadcrumbItem,
   type MagicBreadcrumbsProps,
+  type MagicDataTableAlign,
+  type MagicDataTableColumn,
+  type MagicDataTableProps,
   type MagicDatePickerProps,
   type MagicDialogProps,
   type MagicListItemProps,
+  type MagicNavbarProps,
+  type MagicNavItem,
   type MagicPaginationProps,
   type MagicRatingProps,
+  type MagicShowcaseCatalogProps,
+  type MagicShowcaseColumns,
+  type MagicShowcaseItem,
+  type MagicShowcaseMetric,
+  type MagicShowcaseStatus,
+  type MagicSortDirection,
   type MagicStepItem,
   type MagicStepperProps,
   type MagicTabsProps,
+  type MagicThemeMode,
   type MagicToastProps,
   type MenuMoleculeProps,
+  type NavbarOrganismProps,
   type PaginationMoleculeProps,
   type ProgressIndicatorAtomProps,
   type RadioButtonAtomProps,
   type RatingMoleculeProps,
   type SearchBarMoleculeProps,
   type SelectMoleculeProps,
+  type ShowcaseCatalogOrganismProps,
   type SlideToggleAtomProps,
   type SliderAtomProps,
   type StepItem,
@@ -491,5 +511,172 @@ describe('atomic-design-interfaces', () => {
     expect(datePickerAsFormField.label).toBe('Booking dates');
     expect(magicRating.precision).toBe(0.5);
     expect(magicRating.reviewCount).toBe(128);
+  });
+
+  it('supports compliant MagicNavbar organism contract and theme mode constants', () => {
+    expect(NAVBAR_THEME_MODES).toEqual(['light', 'dark', 'system']);
+
+    const navItem: MagicNavItem = {
+      id: 'showcases',
+      label: 'Showcases',
+      href: '#/showcases',
+      icon: 'apps',
+      badgeCount: 4,
+      active: true,
+      disabled: false,
+    };
+    const mode: MagicThemeMode = 'system';
+    const navbar: NavbarOrganismProps = {
+      id: 'portal-navbar',
+      testId: 'portal-navbar',
+      ariaLabel: 'Primary navigation',
+      brandTitle: 'mono-magic',
+      items: [navItem],
+      searchable: true,
+      searchQuery: 'button',
+      searchPlaceholder: 'Search components...',
+      themeMode: mode,
+      sticky: true,
+      elevated: true,
+      notificationCount: 3,
+      userName: 'Ada Lovelace',
+      userAvatarSrc: 'https://example.com/ada.png',
+      userMenuItems: [{ id: 'profile', label: 'Profile', icon: 'person' }],
+      color: 'primary',
+      size: 'md',
+      disabled: false,
+      loading: false,
+    };
+    const magicNavbar: MagicNavbarProps = navbar;
+
+    expect(magicNavbar.brandTitle).toBe('mono-magic');
+    expect(magicNavbar.items?.[0]?.badgeCount).toBe(4);
+    expect(magicNavbar.themeMode).toBe('system');
+    expect(magicNavbar.notificationCount).toBe(3);
+    expect(magicNavbar.userMenuItems).toHaveLength(1);
+  });
+
+  it('supports compliant MagicDataTable organism contract and sort/align constants', () => {
+    expect(DATA_TABLE_SORT_DIRECTIONS).toEqual(['asc', 'desc']);
+    expect(DATA_TABLE_COLUMN_ALIGNS).toEqual(['left', 'center', 'right']);
+
+    interface CoverageRow {
+      id: string;
+      project: string;
+      lines: number;
+    }
+
+    const direction: MagicSortDirection = 'desc';
+    const align: MagicDataTableAlign = 'right';
+    const columns: readonly MagicDataTableColumn<CoverageRow>[] = [
+      { id: 'project', header: 'Project', accessorKey: 'project', sortable: true },
+      {
+        id: 'lines',
+        header: 'Lines %',
+        accessorKey: 'lines',
+        align,
+        sortable: true,
+        width: 120,
+      },
+    ];
+    const rows: readonly CoverageRow[] = [
+      { id: 'react-mui', project: 'react-mui', lines: 92.4 },
+    ];
+
+    const dataTable: DataTableOrganismProps<CoverageRow> = {
+      id: 'coverage-table',
+      testId: 'coverage-table',
+      ariaLabel: 'Coverage metrics table',
+      columns,
+      rows,
+      rowKey: (row) => row.id,
+      sortBy: 'lines',
+      sortDirection: direction,
+      searchable: true,
+      searchQuery: 'react',
+      searchPlaceholder: 'Filter projects...',
+      paginated: true,
+      page: 1,
+      pageSize: 10,
+      totalItems: 1,
+      selectable: true,
+      selectedRowKeys: ['react-mui'],
+      expandable: true,
+      expandedRowKeys: ['react-mui'],
+      loading: false,
+      emptyMessage: 'No projects found',
+      dense: true,
+      disabled: false,
+      color: 'primary',
+      size: 'md',
+      caption: 'Monorepo Coverage',
+    };
+    const magicDataTable: MagicDataTableProps<CoverageRow> = dataTable;
+
+    expect(magicDataTable.columns).toHaveLength(2);
+    expect(magicDataTable.rows[0]?.project).toBe('react-mui');
+    expect(magicDataTable.sortDirection).toBe('desc');
+    expect(magicDataTable.expandedRowKeys).toEqual(['react-mui']);
+    expect(magicDataTable.selectedRowKeys).toEqual(['react-mui']);
+  });
+
+  it('supports compliant MagicShowcaseCatalog organism contract and status/column constants', () => {
+    expect(SHOWCASE_STATUSES).toEqual([
+      'passing',
+      'warning',
+      'failing',
+      'pending',
+    ]);
+    expect(SHOWCASE_COLUMNS).toEqual([1, 2, 3, 4]);
+
+    const status: MagicShowcaseStatus = 'passing';
+    const columns: MagicShowcaseColumns = 3;
+    const metrics: readonly MagicShowcaseMetric[] = [
+      { label: 'Lines', value: 92.4, threshold: 80 },
+      { label: 'Branches', value: 84.1, threshold: 80 },
+    ];
+    const items: readonly MagicShowcaseItem[] = [
+      {
+        id: 'react-mui',
+        title: 'React + MUI v9',
+        packageName: '@mono-magic/react-mui',
+        category: 'storybook',
+        framework: 'React 19',
+        description: 'Material 3 React component library.',
+        tags: ['react', 'mui', 'storybook'],
+        primaryHref: './react-mui/',
+        primaryLabel: 'Open Storybook',
+        secondaryHref: './coverage/react-mui/',
+        secondaryLabel: 'Coverage',
+        metrics,
+        status,
+      },
+    ];
+
+    const catalog: MagicShowcaseCatalogProps = {
+      id: 'showcase-catalog',
+      testId: 'showcase-catalog',
+      ariaLabel: 'Monorepo showcases',
+      title: 'UI Showcases',
+      subtitle: 'Interactive component libraries and coverage reports.',
+      items,
+      categories: ['storybook', 'widgetbook', 'utils'],
+      selectedCategory: 'storybook',
+      searchable: true,
+      searchQuery: 'react',
+      searchPlaceholder: 'Search showcases...',
+      columns,
+      emptyMessage: 'No showcases matched.',
+      loading: false,
+      disabled: false,
+      color: 'primary',
+      size: 'md',
+    };
+    const organismAlias: ShowcaseCatalogOrganismProps = catalog;
+
+    expect(organismAlias.items).toHaveLength(1);
+    expect(organismAlias.items[0]?.metrics?.[0]?.value).toBe(92.4);
+    expect(organismAlias.items[0]?.status).toBe('passing');
+    expect(organismAlias.columns).toBe(3);
   });
 });

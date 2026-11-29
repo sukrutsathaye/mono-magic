@@ -1,0 +1,23 @@
+{
+  "generators": {
+    "lib": {
+      "factory": "./dist/generators/lib/lib",
+      "schema": "./dist/generators/lib/schema.json",
+      "aliases": [
+        "library"
+      ],
+      "x-type": "library",
+      "description": "Scaffold a Python >=3.12 uv workspace library under libs/<domain>/py-<name>"
+    },
+    "app": {
+      "factory": "./dist/generators/app/app",
+      "schema": "./dist/generators/app/schema.json",
+      "aliases": [
+        "service",
+        "application"
+      ],
+      "x-type": "application",
+      "description": "Scaffold a FastAPI microservice under apps/api-<name> with lifespan singletons"
+    }
+  }
+}

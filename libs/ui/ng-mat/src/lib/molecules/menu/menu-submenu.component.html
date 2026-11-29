@@ -6,9 +6,9 @@
   [hasBackdrop]="hasBackdrop()"
   [backdropClass]="backdropClass()"
   [classList]="panelClass()"
-  [aria-label]="ariaLabel() || null"
-  [aria-labelledby]="ariaLabelledby() || null"
-  [aria-describedby]="ariaDescribedby() || null"
+  [aria-label]="ariaLabel() || ''"
+  [aria-labelledby]="ariaLabelledby() || ''"
+  [aria-describedby]="ariaDescribedby() || ''"
   (closed)="closed.emit($event)"
 >
   @for (item of items(); track itemKey(item, $index)) {

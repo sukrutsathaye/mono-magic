@@ -6,10 +6,33 @@
       "dependsOn": [
         "^build"
       ]
+    },
+    "@nx/js:tsc": {
+      "cache": true,
+      "dependsOn": [
+        "^build"
+      ],
+      "inputs": [
+        "default",
+        "^default"
+      ]
+    },
+    "@angular/build:application": {
+      "cache": true,
+      "dependsOn": [
+        "^build"
+      ],
+      "inputs": [
+        "default",
+        "^default"
+      ]
     }
   },
   "nxCloudId": "6af8ddb703faf02b9ab768ec",
   "analytics": false,
+  "cli": {
+    "defaultCollection": "@mm/ui"
+  },
   "plugins": [
     {
       "plugin": "@nx/eslint/plugin",
@@ -65,7 +88,10 @@
           "watchDepsName": "watch-deps"
         }
       }
-    }
+    },
+    "./tools/plugins/py/src/index.ts",
+    "./tools/plugins/go/src/index.ts",
+    "./tools/plugins/rs/src/index.ts"
   ],
   "generators": {
     "@nx/react": {
@@ -79,6 +105,22 @@
     },
     "@nx/angular:component": {
       "style": "scss"
+    },
+    "@nx/vue": {
+      "library": {
+        "linter": "eslint",
+        "unitTestRunner": "vitest"
+      },
+      "application": {
+        "linter": "eslint",
+        "unitTestRunner": "vitest"
+      }
+    },
+    "@nx/angular:application": {
+      "e2eTestRunner": "none",
+      "linter": "eslint",
+      "style": "scss",
+      "unitTestRunner": "vitest-analog"
     }
   }
 }

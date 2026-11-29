@@ -38,6 +38,42 @@
     },
     {
       "path": "./libs/ui/svelte-tw"
+    },
+    {
+      "path": "./tools/plugins/devkit"
+    },
+    {
+      "path": "./tools/plugins/py"
+    },
+    {
+      "path": "./tools/plugins/go"
+    },
+    {
+      "path": "./tools/plugins/rs"
+    },
+    {
+      "path": "./tools/plugins/fl"
+    },
+    {
+      "path": "./tools/plugins/svelte"
+    },
+    {
+      "path": "./tools/plugins/expo"
+    },
+    {
+      "path": "./tools/plugins/proto"
+    },
+    {
+      "path": "./tools/plugins/ui"
+    },
+    {
+      "path": "./apps/sandbox-expo"
+    },
+    {
+      "path": "./apps/sandbox-ng"
+    },
+    {
+      "path": "./apps/showcase-portal"
     }
   ]
 }

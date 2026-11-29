@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/schema",
+  "$id": "MonoMagicPyLib",
+  "title": "Create a Python >=3.12 uv Workspace Library",
+  "description": "Scaffolds a Python >=3.12 library under libs/<domain>/py-<name> with hatchling, ruff, pyright, pytest-cov, PEP 561 py.typed, and canonical Nx tags.",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Library name (e.g., telemetry or py-telemetry).",
+      "$default": {
+        "$source": "argv",
+        "index": 0
+      },
+      "x-prompt": "What is the name of the Python library?"
+    },
+    "domain": {
+      "type": "string",
+      "enum": ["utils", "data-access", "features"],
+      "default": "utils",
+      "description": "Architectural domain under libs/."
+    },
+    "type": {
+      "type": "string",
+      "enum": ["interfaces", "util", "data-access", "feature"],
+      "description": "Optional override for the canonical type:* tag."
+    },
+    "description": {
+      "type": "string",
+      "description": "Package summary written to pyproject.toml and README.md."
+    },
+    "tags": {
+      "type": "string",
+      "description": "Additional comma-separated Nx tags."
+    },
+    "skipFormat": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "required": ["name"]
+}

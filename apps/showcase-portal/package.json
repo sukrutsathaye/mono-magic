@@ -1,0 +1,25 @@
+{
+  "name": "@mono-magic/showcase-portal",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "serve": "vite"
+  },
+  "dependencies": {
+    "@mono-magic/atomic-design-interfaces": "workspace:*",
+    "@mono-magic/react-mui": "workspace:*"
+  },
+  "nx": {
+    "name": "showcase-portal",
+    "projectType": "application",
+    "tags": [
+      "scope:app",
+      "type:app",
+      "lang:ts",
+      "framework:react",
+      "ds:material"
+    ]
+  }
+}
