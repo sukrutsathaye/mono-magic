@@ -8,10 +8,18 @@
   } from '@mono-magic/atomic-design-interfaces';
   import { cn, getColorIntentClasses } from '../../theme';
 
+  /**
+   * Props for the `MagicPagination` page navigation molecule.
+   *
+   * Extends `PaginationMoleculeProps` with Svelte 5 bindable `page` / `pageSize`
+   * state and typed page and page-size change callbacks.
+   */
   export interface MagicPaginationProps
     extends PaginationMoleculeProps,
       Omit<HTMLAttributes<HTMLElement>, 'id' | 'color'> {
+    /** Callback invoked when the user navigates to a new 1-indexed page. */
     onpagechange?: (page: number) => void;
+    /** Callback invoked when the user selects a new page size from the selector. */
     onpagesizechange?: (pageSize: number) => void;
   }
 
