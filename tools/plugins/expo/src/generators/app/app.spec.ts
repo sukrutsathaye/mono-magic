@@ -76,9 +76,13 @@ describe('expoAppGenerator', () => {
     expect(appPkg.main).toBe('expo-router/entry');
     expect(appPkg.dependencies['@mono-magic/rn-paper']).toBe('workspace:*');
     expect(appPkg.dependencies['expo-router']).toBe('*');
-    expect(appPkg.dependencies['react-native-paper']).toBe('*');
-    expect(appPkg.dependencies['react-native-safe-area-context']).toBe('*');
-    expect(appPkg.dependencies['react-dom']).toBe('*');
+    expect(appPkg.dependencies['react']).toBe('19.2.3');
+    expect(appPkg.dependencies['react-dom']).toBe('19.2.3');
+    expect(appPkg.dependencies['react-native']).toBe('0.85.3');
+    expect(appPkg.dependencies['react-native-paper']).toBe('^5.15.4');
+    expect(appPkg.dependencies['react-native-safe-area-context']).toBe('~5.7.0');
+    expect(appPkg.dependencies['react-native-svg']).toBe('15.15.4');
+    expect(appPkg.dependencies['jest-expo']).toBe('~56.0.6');
     expect(appPkg.dependencies['@expo/metro-runtime']).toBe('*');
     expect(appPkg.nx.tags).toEqual([
       'scope:app',
