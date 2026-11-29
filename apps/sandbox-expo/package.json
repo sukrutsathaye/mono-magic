@@ -7,20 +7,27 @@
     "eas-build-post-install": "cd ../../ && node tools/scripts/eas-build-post-install.mjs . apps/sandbox-expo"
   },
   "dependencies": {
-    "@expo/vector-icons": "*",
     "@expo/metro": "*",
+    "@expo/metro-runtime": "*",
+    "@expo/vector-icons": "*",
+    "@mono-magic/rn-paper": "workspace:*",
     "@testing-library/react-native": "*",
     "expo": "*",
+    "expo-constants": "*",
+    "expo-linking": "*",
+    "expo-router": "*",
     "expo-splash-screen": "*",
     "expo-status-bar": "*",
     "expo-system-ui": "*",
     "jest-expo": "*",
     "react": "*",
+    "react-dom": "*",
     "react-native": "*",
+    "react-native-paper": "*",
+    "react-native-safe-area-context": "*",
     "react-native-svg": "*",
     "react-native-svg-transformer": "*",
-    "react-native-web": "*",
-    "@mono-magic/rn-paper": "workspace:*"
+    "react-native-web": "*"
   },
   "main": "expo-router/entry",
   "nx": {

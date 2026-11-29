@@ -12,6 +12,14 @@ Expo SDK 56 universal application (`iOS`, `Android`, `Web`) scaffolded via `@mm/
 - [Expo Router (File-Based Navigation)](https://docs.expo.dev/router/introduction/)
 - [React Native Paper v5](https://callstack.github.io/react-native-paper/)
 
+## Metro & Monorepo Resolution
+
+`metro.config.js` wraps `@nx/expo`'s `withNxMetro` resolver to:
+
+- Rewrite TypeScript `moduleResolution: "nodenext"` relative `.js`/`.jsx`/`.mjs`/`.cjs` specifiers inside `.ts`/`.tsx` workspace libraries (`@mono-magic/atomic-design-interfaces`, `@mono-magic/proto-ui-contracts`, `@mono-magic/utils-*`, `@mono-magic/data-access-*`) so Metro resolves `.ts`/`.tsx` and platform-specific `.web.tsx`/`.android.tsx`/`.ios.tsx` sources natively on Android, iOS, and Web.
+- Enable `mono-magic` and `import` `package.json#exports` custom conditions across pnpm workspace symlinks.
+- Keep `tsconfig.json` (`src/env.d.ts`, `.expo/types/**/*.ts`, `expo-env.d.ts`) and `.gitignore` pre-aligned with Expo Router `typedRoutes` and `@nx/js:typescript-sync`.
+
 ## Nx Targets
 
 ```bash
