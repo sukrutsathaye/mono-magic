@@ -383,7 +383,6 @@ export class MagicNavbarComponent implements SignalProps<NavbarSignalInputs> {
 
   readonly navigated = output<MagicNavItem>();
   readonly searchChange = output<string>();
-  readonly themeModeChange = output<MagicThemeMode>();
   readonly notificationClick = output<void>();
   readonly userMenuSelect = output<MenuItem>();
 
@@ -461,7 +460,6 @@ export class MagicNavbarComponent implements SignalProps<NavbarSignalInputs> {
         (NAVBAR_THEME_MODES.indexOf(current) + 1) % NAVBAR_THEME_MODES.length
       ];
     this.themeMode.set(next);
-    this.themeModeChange.emit(next);
   }
 
   protected handleNotificationClick(): void {

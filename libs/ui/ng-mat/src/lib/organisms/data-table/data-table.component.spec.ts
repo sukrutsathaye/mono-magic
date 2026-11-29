@@ -117,7 +117,7 @@ describe('MagicDataTableComponent (ng-mat)', () => {
     fixture.componentRef.setInput('columns', COLUMNS);
     fixture.componentRef.setInput('rows', ROWS.slice(0, 2));
     fixture.componentRef.setInput('expandable', true);
-    fixture.componentInstance.expandedRowKeysChange.subscribe(expandSpy);
+    fixture.componentInstance.expandedRowKeys.subscribe(expandSpy);
     fixture.detectChanges();
 
     const expandBtn = fixture.nativeElement.querySelector(
@@ -140,7 +140,7 @@ describe('MagicDataTableComponent (ng-mat)', () => {
     fixture.componentRef.setInput('rows', ROWS);
     fixture.componentRef.setInput('paginated', true);
     fixture.componentRef.setInput('pageSize', 2);
-    fixture.componentInstance.pageChange.subscribe(pageSpy);
+    fixture.componentInstance.page.subscribe(pageSpy);
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).toContain('react-mui');

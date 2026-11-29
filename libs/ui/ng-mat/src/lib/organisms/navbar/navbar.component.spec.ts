@@ -51,7 +51,7 @@ describe('MagicNavbarComponent (ng-mat)', () => {
 
     fixture.componentRef.setInput('brandTitle', 'mono-magic');
     fixture.componentRef.setInput('themeMode', 'light');
-    fixture.componentInstance.themeModeChange.subscribe(themeSpy);
+    fixture.componentInstance.themeMode.subscribe(themeSpy);
     fixture.detectChanges();
 
     const toggle = fixture.nativeElement.querySelector(
