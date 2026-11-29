@@ -2849,4 +2849,178 @@ class MagicDataTableProps<T> implements BaseAtomicProps {
   final String? caption;
 }
 
+/// Status indicator for `MagicShowcaseItem` cards.
+enum MagicShowcaseStatus {
+  /// Healthy / passing build or coverage threshold.
+  passing,
+
+  /// Caution / degraded metric state.
+  warning,
+
+  /// Failing build or below-threshold metric state.
+  failing,
+
+  /// Pending / not-yet-measured state.
+  pending,
+}
+
+/// Percentage metric bar descriptor rendered inside a `MagicShowcaseItem` card.
+@immutable
+class MagicShowcaseMetric {
+  /// Creates a showcase metric descriptor.
+  const MagicShowcaseMetric({
+    required this.label,
+    required this.value,
+    this.threshold,
+  });
+
+  /// Human-readable metric label (e.g., `'Lines'`).
+  final String label;
+
+  /// Metric percentage value in the range `0`–`100`.
+  final double value;
+
+  /// Optional minimum passing threshold (`0`–`100`) for semantic color feedback.
+  final double? threshold;
+}
+
+/// Catalog item card descriptor rendered inside `MagicShowcaseCatalog`.
+@immutable
+class MagicShowcaseItem {
+  /// Creates a showcase catalog item descriptor.
+  const MagicShowcaseItem({
+    required this.id,
+    required this.title,
+    required this.category,
+    this.packageName,
+    this.framework,
+    this.description,
+    this.tags = const <String>[],
+    this.primaryHref,
+    this.primaryLabel,
+    this.secondaryHref,
+    this.secondaryLabel,
+    this.metrics = const <MagicShowcaseMetric>[],
+    this.status,
+  });
+
+  /// Unique stable identifier for the catalog item.
+  final String id;
+
+  /// Primary display title for the showcase card.
+  final String title;
+
+  /// Optional monorepo or package name (e.g., `'@mono-magic/fl-mat'`).
+  final String? packageName;
+
+  /// Category key used for filter chips (e.g., `'storybook'`, `'widgetbook'`).
+  final String category;
+
+  /// Optional framework or runtime label (e.g., `'Flutter >=3.50'`).
+  final String? framework;
+
+  /// Optional concise summary describing the showcase item.
+  final String? description;
+
+  /// Optional keyword tags displayed as compact chips on the card.
+  final List<String> tags;
+
+  /// Optional URL for the primary card action link.
+  final String? primaryHref;
+
+  /// Optional label for the primary card action button.
+  final String? primaryLabel;
+
+  /// Optional URL for the secondary card action link.
+  final String? secondaryHref;
+
+  /// Optional label for the secondary card action button.
+  final String? secondaryLabel;
+
+  /// Optional percentage metrics rendered as progress indicators.
+  final List<MagicShowcaseMetric> metrics;
+
+  /// Optional health/build status badge displayed on the card.
+  final MagicShowcaseStatus? status;
+}
+
+/// Property contract for `MagicShowcaseCatalog`.
+///
+/// Mirrors `MagicShowcaseCatalogProps` from `@mono-magic/atomic-design-interfaces`.
+@immutable
+class MagicShowcaseCatalogProps implements BaseAtomicProps {
+  /// Creates a showcase catalog property contract instance.
+  const MagicShowcaseCatalogProps({
+    required this.items,
+    this.id,
+    this.testId,
+    this.ariaLabel,
+    this.disabled = false,
+    this.title,
+    this.subtitle,
+    this.categories,
+    this.selectedCategory,
+    this.searchable = false,
+    this.searchQuery,
+    this.searchPlaceholder,
+    this.columns = 3,
+    this.emptyMessage = 'No showcase items found',
+    this.loading = false,
+    this.color = ColorIntent.primary,
+    this.size = AtomicSize.md,
+  });
+
+  @override
+  final String? id;
+
+  @override
+  final String? testId;
+
+  @override
+  final String? ariaLabel;
+
+  @override
+  final bool disabled;
+
+  /// Optional catalog section heading displayed above the filter toolbar.
+  final String? title;
+
+  /// Optional descriptive subtitle rendered beneath [title].
+  final String? subtitle;
+
+  /// Catalog items rendered as showcase cards in the responsive grid.
+  final List<MagicShowcaseItem> items;
+
+  /// Optional explicit list of category filter chip labels.
+  final List<String>? categories;
+
+  /// Controlled active category filter (`'All'` or null shows all items).
+  final String? selectedCategory;
+
+  /// Renders an integrated `MagicSearchBar` filter toolbar when true.
+  final bool searchable;
+
+  /// Controlled search query string.
+  final String? searchQuery;
+
+  /// Optional placeholder text for the integrated search bar.
+  final String? searchPlaceholder;
+
+  /// Maximum number of grid columns on wide viewports (`1`–`4`).
+  final int columns;
+
+  /// Message displayed when no catalog items match or [items] is empty.
+  final String emptyMessage;
+
+  /// Displays a loading indicator when true.
+  final bool loading;
+
+  /// Semantic color intent applied to active filters and primary accents.
+  final ColorIntent color;
+
+  /// Standardized component density/size preset.
+  final AtomicSize size;
+}
+
+
 
