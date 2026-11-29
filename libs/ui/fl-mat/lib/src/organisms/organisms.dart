@@ -3,3 +3,4 @@
 library;
 export 'navbar/magic_navbar.dart';
 export 'data_table/magic_data_table.dart';
+export 'showcase_catalog/magic_showcase_catalog.dart';
