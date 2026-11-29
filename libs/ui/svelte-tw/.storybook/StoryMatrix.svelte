@@ -10,8 +10,7 @@
 
   interface StoryMatrixProps {
     /** Svelte 5 component constructor to render for each entry. */
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    component: Component<any>;
+    component: Component<any, any, any>;
     /** Array of prop configurations rendered side-by-side or stacked. */
     items: readonly StoryMatrixEntry[];
     /** Arrangement layout (`row` flex-wrap, `column` stack, or 2-col `grid`). */
