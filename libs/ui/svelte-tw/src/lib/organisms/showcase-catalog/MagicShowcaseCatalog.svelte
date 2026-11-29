@@ -10,6 +10,12 @@
   import MagicSearchBar from '../../molecules/search-bar/MagicSearchBar.svelte';
   import { cn } from '../../theme';
 
+  /**
+   * Props for the `MagicShowcaseCatalog` filterable portfolio & showcase grid organism.
+   *
+   * Composes `MagicCard`, `MagicSearchBar`, `MagicButton`, `MagicBadge`, and
+   * `MagicProgressIndicator` with Svelte 5 bindable category and search filters.
+   */
   export interface MagicShowcaseCatalogProps
     extends MagicShowcaseCatalogContractProps,
       Omit<HTMLAttributes<HTMLElement>, 'id' | 'color' | 'title'> {}
