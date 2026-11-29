@@ -231,14 +231,23 @@ export async function uiComponentGenerator(
       name: `${magicName}`,
       selector: `magic-${slug}`,
       standalone: true,
-      inlineTemplate: true,
-      inlineStyle: true,
-      style: 'none',
+      inlineTemplate: false,
+      inlineStyle: false,
+      style: 'scss',
+      changeDetection: 'OnPush',
       type: 'component',
       skipTests: true,
       skipFormat: true,
     });
     const ngCompName = `${magicName}Component`;
+    tree.write(
+      joinPathFragments(dir, `${slug}.component.html`),
+      `<span class="magic-${slug}">{{ label() }}</span>\n`
+    );
+    tree.write(
+      joinPathFragments(dir, `${slug}.component.scss`),
+      `:host {\n  display: inline-flex;\n}\n`
+    );
     tree.write(
       joinPathFragments(dir, `${slug}.component.ts`),
       [
@@ -248,12 +257,13 @@ export async function uiComponentGenerator(
         '@Component({',
         `  selector: 'magic-${slug}',`,
         '  standalone: true,',
+        `  templateUrl: './${slug}.component.html',`,
+        `  styleUrl: './${slug}.component.scss',`,
         '  changeDetection: ChangeDetectionStrategy.OnPush,',
         '  host: {',
         "    '[attr.aria-disabled]': 'disabled() || null',",
         "    '[attr.aria-busy]': 'loading() || null',",
         '  },',
-        '  template: `<span>{{ label() }}</span>`,',
         '})',
         `export class ${ngCompName} {`,
         `  readonly label = input<string>('${magicName}');`,
