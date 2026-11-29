@@ -1,12 +1,28 @@
-import { render, screen } from '@testing-library/svelte';
-import { describe, expect, it } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/svelte';
+import { describe, expect, it, vi } from 'vitest';
 import MagicBreadcrumbs from './MagicBreadcrumbs.svelte';
 
 describe('MagicBreadcrumbs', () => {
-  it("renders label and forwards ARIA/data attributes", () => {
-    render(MagicBreadcrumbs, { props: { label: 'Hello', variant: 'tonal', loading: true } });
-    const el = screen.getByText('Hello').closest('div');
-    expect(el?.getAttribute('data-variant')).toBe('tonal');
-    expect(el?.getAttribute('aria-busy')).toBe('true');
+  const items = [
+    { id: 'home', label: 'Home', href: '/' },
+    { id: 'libs', label: 'Libs', href: '/libs' },
+    { id: 'ui', label: 'UI', href: '/libs/ui' },
+    { id: 'svelte', label: 'Svelte', current: true },
+  ];
+
+  it('collapses middle items with maxItems and expands on ellipsis click', async () => {
+    const onitemclick = vi.fn();
+    render(MagicBreadcrumbs, {
+      props: { items, maxItems: 2, onitemclick },
+    });
+
+    expect(screen.getByTestId('magic-breadcrumbs-ellipsis')).toBeInTheDocument();
+    expect(screen.queryByTestId('magic-breadcrumbs-item-libs')).not.toBeInTheDocument();
+
+    await fireEvent.click(screen.getByTestId('magic-breadcrumbs-ellipsis'));
+    expect(screen.getByTestId('magic-breadcrumbs-item-libs')).toBeInTheDocument();
+
+    await fireEvent.click(screen.getByTestId('magic-breadcrumbs-item-home'));
+    expect(onitemclick).toHaveBeenCalledWith(items[0], 0);
   });
 });

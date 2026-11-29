@@ -1,12 +1,31 @@
-import { render, screen } from '@testing-library/svelte';
-import { describe, expect, it } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/svelte';
+import { describe, expect, it, vi } from 'vitest';
 import MagicDatePicker from './MagicDatePicker.svelte';
 
 describe('MagicDatePicker', () => {
-  it("renders label and forwards ARIA/data attributes", () => {
-    render(MagicDatePicker, { props: { label: 'Hello', variant: 'tonal', loading: true } });
-    const el = screen.getByText('Hello').closest('div');
-    expect(el?.getAttribute('data-variant')).toBe('tonal');
-    expect(el?.getAttribute('aria-busy')).toBe('true');
+  it('updates single date value and clears it', async () => {
+    const onchange = vi.fn();
+    render(MagicDatePicker, {
+      props: { label: 'Start Date', clearable: true, value: '2026-11-29', onchange },
+    });
+
+    const input = screen.getByTestId('magic-date-picker-input') as HTMLInputElement;
+    await fireEvent.input(input, { target: { value: '2026-12-01' } });
+    expect(onchange).toHaveBeenCalledWith('2026-12-01');
+
+    await fireEvent.click(screen.getByTestId('magic-date-picker-clear'));
+    expect(onchange).toHaveBeenCalledWith(null);
+  });
+
+  it('supports range mode', async () => {
+    const onrangechange = vi.fn();
+    render(MagicDatePicker, {
+      props: { mode: 'range', label: 'Window', onrangechange },
+    });
+
+    await fireEvent.input(screen.getByTestId('magic-date-picker-start'), {
+      target: { value: '2026-11-01' },
+    });
+    expect(onrangechange).toHaveBeenCalledWith({ start: '2026-11-01', end: null });
   });
 });
