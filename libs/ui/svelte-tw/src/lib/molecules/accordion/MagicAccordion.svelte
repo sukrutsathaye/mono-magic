@@ -9,10 +9,18 @@
   } from '@mono-magic/atomic-design-interfaces';
   import { cn } from '../../theme';
 
+  /**
+   * Props for the `MagicAccordion` Svelte 5 molecule component.
+   *
+   * Extends the framework-agnostic `AccordionMoleculeProps` contract with native
+   * `HTMLDivElement` attributes, expansion change callbacks, and a custom panel `Snippet`.
+   */
   export interface MagicAccordionProps
     extends AccordionMoleculeProps,
       Omit<HTMLAttributes<HTMLDivElement>, 'id'> {
+    /** Invoked whenever the list of expanded panel IDs changes after user interaction. */
     onexpandedchange?: (expandedIds: readonly string[]) => void;
+    /** Optional Svelte 5 `Snippet` receiving `(item, isExpanded)` to render custom panel content. */
     panelSlot?: Snippet<[AccordionItem, boolean]>;
   }
 
