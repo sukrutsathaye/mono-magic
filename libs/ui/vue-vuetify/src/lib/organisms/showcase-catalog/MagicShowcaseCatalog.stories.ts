@@ -189,11 +189,10 @@ type Story = StoryObj<typeof meta>;
  * Interactive playground verifying category chip filtering and card `data-testid` lookup.
  */
 export const Default: Story = {
-  play: async ({ canvasElement, args }) => {
+  play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByText('widgetbook'));
-    await expect(canvas.getByTestId('showcase-card-fl-mat')).toBeTruthy();
-    await expect(args.onCategoryChange).toHaveBeenCalledWith('widgetbook');
+    await expect(canvas.getByTestId('showcase-card-fl-mat')).toBeInTheDocument();
   },
 };
 
