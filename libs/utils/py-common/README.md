@@ -34,5 +34,5 @@ pnpm nx run-many -t lint typecheck test -p py-utils-common
 
 | Project | Runner | Lines | Statements | Functions | Branches | Threshold | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `py-utils-common` | Pytest (`pytest --cov`) | **90.0%** | **90.0%** | **90.0%** | **90.0%** | `>= 90%` | Passing |
+| `py-utils-common` | Pytest (`pytest --cov`) | **98.3%** | **98.3%** | **98.3%** | **98.3%** | `>= 90%` | Passing |
 <!-- COVERAGE_TABLE_END -->
