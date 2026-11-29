@@ -123,6 +123,12 @@ export default defineConfig(() => ({
             'vuetify/components/VList',
             'vuetify/components/VMenu',
             'vuetify/components/VSelect',
+            'vuetify/components/VExpansionPanel',
+            'vuetify/components/VAlert',
+            'vuetify/components/VDialog',
+            'vuetify/components/VTabs',
+            'vuetify/components/VWindow',
+            'vuetify/components/VSnackbar',
           ],
         },
         test: {
