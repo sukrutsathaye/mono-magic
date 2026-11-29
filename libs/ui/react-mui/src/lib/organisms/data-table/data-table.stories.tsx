@@ -73,10 +73,14 @@ const ROWS: readonly CoverageRow[] = [
   },
 ];
 
+function CoverageDataTable(props: MagicDataTableProps<CoverageRow>) {
+  return <MagicDataTable<CoverageRow> {...props} />;
+}
+
 /** Canonical 7-Category State Matrix stories for `MagicDataTable`. */
-const meta: Meta<MagicDataTableProps<CoverageRow>> = {
+const meta: Meta<typeof CoverageDataTable> = {
   title: 'Organisms/DataTable',
-  component: MagicDataTable<CoverageRow>,
+  component: CoverageDataTable,
   tags: ['autodocs', 'snapshot'],
   args: {
     caption: 'Monorepo Coverage Matrix',
