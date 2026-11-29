@@ -6,8 +6,13 @@ import type {
 } from '@mono-magic/atomic-design-interfaces';
 import { mapColorIntentToVuetify } from '../../theme';
 
+/**
+ * Vue 3 / Vuetify 3 props for `MagicSlider`, extending {@link SliderAtomProps}
+ * to polymorphically switch between single-thumb `v-slider` and dual-thumb `v-range-slider`
+ * with discrete thumb labels, tick marks, and custom `displayWith` formatters.
+ */
 export interface MagicSliderProps extends SliderAtomProps {
-  /** Vue v-model binding alias for `value` (or `[startValue, endValue]` in range mode). */
+  /** Vue `v-model` binding alias for `value` (or `[startValue, endValue]` in `range` mode). */
   modelValue?: number | readonly [number, number];
 }
 
@@ -33,7 +38,9 @@ const props = withDefaults(defineProps<MagicSliderProps>(), {
 });
 
 const emit = defineEmits<{
+  /** Emitted for Vue `v-model` synchronization when the slider value or `[start, end]` range updates. */
   'update:modelValue': [value: number | [number, number]];
+  /** Emitted whenever the single thumb value or dual-thumb range tuple changes. */
   change: [value: number | [number, number]];
 }>();
 
