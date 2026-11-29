@@ -119,6 +119,10 @@ export default defineConfig(() => ({
             'vuetify/components/VRangeSlider',
             'vuetify/components/VSlider',
             'vuetify/components/VSwitch',
+            'vuetify/components/VCard',
+            'vuetify/components/VList',
+            'vuetify/components/VMenu',
+            'vuetify/components/VSelect',
           ],
         },
         test: {
