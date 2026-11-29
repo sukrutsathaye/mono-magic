@@ -1,54 +1,145 @@
-<script lang="ts" module>
+<script lang="ts">
   import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
+  import type {
+    ColorIntent,
+    ListItemAppearance,
+    ListItemMoleculeProps,
+  } from '@mono-magic/atomic-design-interfaces';
+  import { MagicBadge } from '../../atoms';
+  import MagicAvatar from '../avatar/MagicAvatar.svelte';
+  import { cn, getColorIntentClasses } from '../../theme';
 
-  /** Root Bits UI / HTML superset props for `MagicListItem`. */
-  export interface MagicListItemProps extends HTMLAttributes<HTMLDivElement> {
-    /** Primary accessible text or heading label. */
-    label?: string;
-    /** Visual style variant. */
-    variant?: 'filled' | 'tonal' | 'outlined' | 'elevated' | 'text';
-    /** Semantic size token. */
-    size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
-    /** Disables interactive activation. */
-    disabled?: boolean;
-    /** Keeps disabled element focusable for tooltips/a11y. */
-    disabledInteractive?: boolean;
-    /** Displays inline busy state. */
-    loading?: boolean;
-    /** Two-way bindable value state. */
-    value?: string;
-    /** Optional default content snippet. */
-    children?: Snippet;
+  export interface MagicListItemProps
+    extends ListItemMoleculeProps,
+      Omit<HTMLAttributes<HTMLDivElement>, 'id' | 'color'> {
+    onclick?: (event: MouseEvent) => void;
+    leadingSlot?: Snippet;
+    trailingSlot?: Snippet;
+  }
+
+  let {
+    id,
+    testId = 'magic-list-item',
+    ariaLabel,
+    class: classProp,
+    primaryText,
+    secondaryText,
+    overlineText,
+    leadingIcon,
+    leadingAvatarText,
+    leadingAvatarSrc,
+    trailingIcon,
+    trailingText,
+    trailingBadge,
+    interactive = false,
+    selectable = false,
+    selected = $bindable(false),
+    disabled = false,
+    divider = false,
+    dense = false,
+    color = 'primary',
+    size = 'md',
+    appearance = 'standard',
+    onclick,
+    leadingSlot,
+    trailingSlot,
+    ...restProps
+  }: MagicListItemProps = $props();
+
+  const colorClasses = $derived(getColorIntentClasses(color as ColorIntent));
+  const isClickable = $derived((interactive || selectable) && !disabled);
+
+  const APPEARANCE_CLASSES: Readonly<Record<ListItemAppearance, string>> = {
+    standard: 'bg-transparent',
+    outlined: 'rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900',
+    filled: 'rounded-xl bg-slate-100 dark:bg-slate-800/80',
+  };
+
+  function handleActivate(event: MouseEvent): void {
+    if (disabled) return;
+    if (selectable) {
+      selected = !selected;
+    }
+    onclick?.(event);
   }
 </script>
 
-<script lang="ts">
-  let {
-    label = 'MagicListItem',
-    variant = 'filled',
-    size = 'md',
-    disabled = false,
-    disabledInteractive = false,
-    loading = false,
-    value = $bindable(''),
-    children,
-    class: className = "",
-    ...restProps
-  }: MagicListItemProps = $props();
-</script>
-
+<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <div
-  {...restProps}
-  data-variant={variant}
+  {id}
+  role={selectable ? 'option' : interactive ? 'button' : 'listitem'}
+  aria-selected={selectable ? selected : undefined}
+  aria-disabled={disabled ? 'true' : undefined}
+  aria-label={ariaLabel ?? primaryText}
+  tabindex={isClickable ? 0 : undefined}
+  data-testid={testId}
+  data-selected={selected ? 'true' : 'false'}
   data-size={size}
-  aria-disabled={disabled || disabledInteractive || undefined}
-  aria-busy={loading || undefined}
-  class={`magic-list-item ${className}`.trim()}
+  class={cn(
+    'magic-list-item flex w-full items-center gap-3 px-4 transition-colors',
+    dense ? 'py-2' : 'py-3',
+    APPEARANCE_CLASSES[appearance as ListItemAppearance],
+    divider && 'border-b border-slate-200 dark:border-slate-800',
+    selected && colorClasses.soft,
+    isClickable && 'cursor-pointer hover:bg-slate-100/80 dark:hover:bg-slate-800/60',
+    disabled && 'cursor-not-allowed opacity-45',
+    classProp as string | undefined,
+  )}
+  onclick={handleActivate}
+  onkeydown={(event) => {
+    if (isClickable && (event.key === 'Enter' || event.key === ' ')) {
+      event.preventDefault();
+      handleActivate(event as unknown as MouseEvent);
+    }
+  }}
+  {...restProps}
 >
-  {#if children}
-    {@render children()}
+  {#if leadingSlot}
+    <div class="shrink-0" data-testid={`${testId}-leading`}>{@render leadingSlot()}</div>
+  {:else if leadingAvatarSrc || leadingAvatarText}
+    <MagicAvatar
+      src={leadingAvatarSrc}
+      initials={leadingAvatarText}
+      size={dense ? 'sm' : 'md'}
+      {color}
+      testId={`${testId}-avatar`}
+    />
+  {:else if leadingIcon}
+    <span aria-hidden="true" class="shrink-0 text-lg" data-testid={`${testId}-leading-icon`}>
+      {leadingIcon}
+    </span>
+  {/if}
+
+  <div class="min-w-0 flex-1">
+    {#if overlineText}
+      <div class="text-[11px] font-medium uppercase tracking-wider text-slate-400">
+        {overlineText}
+      </div>
+    {/if}
+    <div class="truncate text-sm font-medium text-slate-900 dark:text-slate-100" data-testid={`${testId}-primary`}>
+      {primaryText}
+    </div>
+    {#if secondaryText}
+      <div class="truncate text-xs text-slate-500 dark:text-slate-400" data-testid={`${testId}-secondary`}>
+        {secondaryText}
+      </div>
+    {/if}
+  </div>
+
+  {#if trailingSlot}
+    <div class="shrink-0" data-testid={`${testId}-trailing`}>{@render trailingSlot()}</div>
   {:else}
-    <span>{label}</span>
+    <div class="flex shrink-0 items-center gap-2">
+      {#if trailingText}
+        <span class="text-xs text-slate-500 dark:text-slate-400">{trailingText}</span>
+      {/if}
+      {#if trailingBadge !== undefined}
+        <MagicBadge content={trailingBadge} {color} size="xs" />
+      {/if}
+      {#if trailingIcon}
+        <span aria-hidden="true" class="text-slate-400">{trailingIcon}</span>
+      {/if}
+    </div>
   {/if}
 </div>
