@@ -134,7 +134,7 @@ flowchart TD
     - Complete inline docs: add missing TSDoc on top-level exports (`atomic-design-interfaces`, `rn-paper`, `ng-mat`, `react-mui`), add `# Examples` doc-tests (`cargo test --doc`) to `rs-pose-math` and `rs-design-tokens`, add `//!` to `rs-design-tokens/src/main.rs` and `#[repr(C)]` to `ContrastReport`/`WcagLevel`, and add `%w` wrapping (`retry.Do`) + table-driven `t.Run` tests in `go-core`.
     - Complete per-package `README.md` standards: add Public API Tables (`libs/utils/*` [7/7], `libs/data-access/*` [4/7]), Usage Examples (all missing libs), Architecture sections (`vue-vuetify`, `svelte-tw`), update `ts-interfaces/README.md` with `reflective` exports, and fix stale `"all 5 molecules"` in `libs/ui/fl-mat/README.md`.
     - Replace flat placeholder `80`/`90` entries in `tools/ci/coverage-metrics.json` with measured coverage across all 21 libraries, enforce automated `>=80%`/`>=90%` coverage gates for `fl-mat`, `rs-*`, and `go-core`, and re-sync via `node tools/ci/sync-readmes-and-coverage.mjs`.
-    - Implement all **17 Molecules** in `libs/ui/vue-vuetify` and `libs/ui/svelte-tw` (with unit tests `>=80%`, 7-Category stories, and `__vis__/` baselines) to achieve 1:1 parity across all 6 UI frameworks.
+    - [x] Implement all **17 Molecules** and **3 Organisms** in `libs/ui/vue-vuetify` (`#107`) and `libs/ui/svelte-tw` (`#108`) (with unit tests `>=80%`, 7-Category stories, and `__vis__/` baselines) to achieve 1:1 parity across all 6 UI frameworks.
 
 #### Nx Plugins, Polyglot Workspace Generators, Sandboxes & Showcase Portal (`Phase 1C` — `#138`)
 - [x] **`[1C.1]` Official Plugins & `@mm/*` (`#139`)**: Install `@nx/plugin@24.0.6`, `@nx/vue@24.0.6`, and `@nx/vite@24.0.6` and scaffold `tools/plugins/*` (`>=90%` Vitest V8 coverage).

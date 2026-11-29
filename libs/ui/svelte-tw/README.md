@@ -20,6 +20,36 @@ Svelte 5 (`5.x` runes) + Tailwind CSS v4 + Bits UI Material-inspired design-syst
 | `MagicTextInput` | `TextInputAtomProps` | Bare input control supporting `text`, `email`, `password`, `number`, `search`, `tel`, `url`, and multiline mode. |
 | `MagicToolTip` | `ToolTipAtomProps` | Accessible tooltip wrapper supporting 6 placements, show/hide delays, and standalone fallback trigger. |
 
+### Molecules (17)
+
+| Component | Contract | Description |
+| --- | --- | --- |
+| `MagicAccordion` | `AccordionMoleculeProps` | Expandable accordion panels supporting single/multi expand, icons, and disabled items. |
+| `MagicAlert` | `AlertMoleculeProps` | Contextual alert banner with 4 intents, dismissible close button, and action slot. |
+| `MagicAvatar` | `AvatarMoleculeProps` | User avatar supporting image, initials fallback, status indicator, and shape presets. |
+| `MagicBreadcrumbs` | `BreadcrumbsMoleculeProps` | Hierarchical breadcrumb navigation with custom separators and overflow collapsing. |
+| `MagicCard` | `CardMoleculeProps` | Surface card supporting `raised` and `outlined` appearances, media, chips, and action slots. |
+| `MagicDatePicker` | `DatePickerMoleculeProps` | Date input and range picker supporting min/max bounds, datetime mode, and clearable state. |
+| `MagicDialog` | `DialogMoleculeProps` | Modal dialog supporting sizes, backdrop/Escape dismissal, and header/footer slots. |
+| `MagicFormField` | `FormFieldMoleculeProps` | Form field wrapper with label, required marker, helper/error text, and prefix/suffix slots. |
+| `MagicListItem` | `ListItemMoleculeProps` | Interactive list row with leading/trailing slots, metadata, and active/disabled states. |
+| `MagicMenu` | `MenuMoleculeProps` | Contextual dropdown menu supporting links, icons, backdrop, and Escape dismissal. |
+| `MagicPagination` | `PaginationMoleculeProps` | Page navigation bar with boundary buttons, sibling counts, and page-size selector. |
+| `MagicRating` | `RatingMoleculeProps` | Interactive star rating control supporting read-only mode, custom icons, and review count. |
+| `MagicSearchBar` | `SearchBarMoleculeProps` | Search input with clear button, query binding, and submit/loading support. |
+| `MagicSelect` | `SelectMoleculeProps` | Single/multi-select dropdown with option groups, custom trigger summary, and ARIA listbox. |
+| `MagicStepper` | `StepperMoleculeProps` | Multi-step wizard supporting horizontal/vertical orientation, linear mode, and error states. |
+| `MagicTabs` | `TabsMoleculeProps` | Tabbed navigation bar with icons, badges, lazy panels, and vertical orientation. |
+| `MagicToast` | `ToastMoleculeProps` | Transient notification toast supporting 4 severities, auto-dismiss duration, and action button. |
+
+### Organisms (3)
+
+| Component | Contract | Description |
+| --- | --- | --- |
+| `MagicNavbar` | `NavbarOrganismProps` | Responsive top navigation bar with brand slot, nav items, search, theme toggle, notifications, and user menu. |
+| `MagicDataTable` | `DataTableOrganismProps` | Sortable, filterable, selectable, expandable, paginated data table with sticky header and striped/dense modes. |
+| `MagicShowcaseCatalog` | `MagicShowcaseCatalogProps` | Filterable multi-column showcase grid with category buttons, search bar, metrics, and status badges. |
+
 ---
 
 ## Development & Verification Commands
