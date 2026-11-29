@@ -71,6 +71,9 @@
     },
     {
       "path": "./apps/sandbox-ng"
+    },
+    {
+      "path": "./apps/showcase-portal"
     }
   ]
 }

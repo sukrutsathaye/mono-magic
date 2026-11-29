@@ -588,6 +588,15 @@ importers:
         specifier: workspace:*
         version: link:../../libs/ui/ng-mat
 
+  apps/showcase-portal:
+    dependencies:
+      '@mono-magic/atomic-design-interfaces':
+        specifier: workspace:*
+        version: link:../../libs/ui/atomic-design-interfaces
+      '@mono-magic/react-mui':
+        specifier: workspace:*
+        version: link:../../libs/ui/react-mui
+
   libs/data-access/proto-contracts:
     dependencies:
       '@bufbuild/protobuf':
