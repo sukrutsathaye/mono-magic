@@ -124,12 +124,12 @@ export const Default: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.getByTestId('showcase-card-react-mui')).toBeTruthy();
 
-    await userEvent.click(canvas.getByText('widgetbook'));
+    await userEvent.click(canvas.getByRole('button', { name: 'widgetbook' }));
     await expect(args.onCategoryChange).toHaveBeenCalledWith('widgetbook');
     await expect(canvas.getByTestId('showcase-card-fl-mat')).toBeTruthy();
     await expect(canvas.queryByTestId('showcase-card-react-mui')).toBeNull();
 
-    await userEvent.click(canvas.getByText('All'));
+    await userEvent.click(canvas.getByRole('button', { name: 'All' }));
     await expect(canvas.getByTestId('showcase-card-react-mui')).toBeTruthy();
   },
 };
