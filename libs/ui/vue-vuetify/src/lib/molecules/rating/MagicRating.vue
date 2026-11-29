@@ -4,10 +4,11 @@ import type { RatingMoleculeProps } from '@mono-magic/atomic-design-interfaces';
 import { mapColorIntentToVuetify, normalizeMdiIcon } from '../../theme';
 
 /**
- * Vue 3 / Vuetify 3 props for {@link MagicRating}.
+ * Vue 3 / Vuetify 3 props for {@link MagicRating}, extending {@link RatingMoleculeProps}
+ * with standard `v-model` rating binding.
  */
 export interface MagicRatingProps extends RatingMoleculeProps {
-  /** `v-model` alias for `value`. */
+  /** Two-way `v-model` alias for the numeric rating `value`. */
   modelValue?: number;
 }
 
@@ -29,9 +30,9 @@ const props = withDefaults(defineProps<MagicRatingProps>(), {
 });
 
 const emit = defineEmits<{
-  /** Emitted for `v-model` rating updates. */
+  /** Emitted when the rating score updates (`v-model`). */
   'update:modelValue': [value: number];
-  /** Emitted when rating changes. */
+  /** Emitted when the user selects a new rating value. */
   change: [value: number];
 }>();
 
