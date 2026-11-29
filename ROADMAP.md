@@ -56,7 +56,7 @@ flowchart TD
 | **Phase 0** | Monorepo Foundation, 4 UI Libraries (11 Atoms + 5 Molecules), GH Pages Portal | `libs/ui/*`, `tools/ci/*`, `.github/workflows/*` | — | Completed |
 | **Phase 1** | Docs, `.gemini/` Orchestration, Strict Boundaries, Committed Visual Baselines & Coverage Portal | `README.md`, `ROADMAP.md`, `.gemini/*`, `eslint.config.mjs`, `libs/ui/*` | Phase 0 | Completed |
 | **Phase 1B** | Skills Compliance & Cross-Library Remediation (Waves 1–4: Tags/Hygiene, Data-Access Parity, UI Superset & 7-Category Stories, Docs/Coverage & Vue/Svelte Molecules) | `libs/ui/*`, `libs/data-access/*`, `libs/utils/*`, `tools/ci/*` | Phase 1, 2A, 3A, 3B | Planned |
-| **Phase 1C** | Nx Plugins (`@nx/plugin`, `@nx/vue`, `@nx/vite`), `@mm/*` (14 Generators + `expo-router` Override + Polyglot Graph), Sandboxes & `apps/showcase-portal` | `tools/plugins/*`, `apps/sandbox-*`, `apps/showcase-portal`, `.gemini/*` | Phase 1 | In Progress |
+| **Phase 1C** | Nx Plugins (`@nx/plugin`, `@nx/vue`, `@nx/vite`), `@mm/*` (14 Generators + `expo-router` Override + Polyglot Graph), Sandboxes & `apps/showcase-portal` | `tools/plugins/*`, `apps/sandbox-*`, `apps/showcase-portal`, `.gemini/*` | Phase 1 | Completed |
 | **Phase 2A** | Atomic Design Expansion — Wave 2 Molecules (Batch 1: 5 + Batch 2: 5 × 4 UI Libs) | `libs/ui/atomic-design-interfaces`, `libs/ui/{react-mui,ng-mat,rn-paper,fl-mat}` | Phase 1 | Completed |
 | **Phase 2B** | Atomic Design Expansion — Wave 1 Core Organisms (5 Organisms × 4 UI Libs) | `libs/ui/atomic-design-interfaces`, `libs/ui/{react-mui,ng-mat,rn-paper,fl-mat}` | Phase 2A | Planned |
 | **Phase 2C** | Atomic Design Expansion — Wave 2 Domain Organisms (Commerce, Live Conferencing, Reflective Learning) & Templates | `libs/ui/atomic-design-interfaces`, `libs/ui/{react-mui,ng-mat,rn-paper,fl-mat}` | Phase 2B | Planned |
@@ -145,7 +145,7 @@ flowchart TD
 - [x] **`[1C.5]` Generator-First & Project #3 Lifecycle Enforcement (`#143`)**: Mandate OOTB + `@mm/*` scaffolding and `Backlog -> In progress -> In review (PR to dev) -> Done (dev -> main)` across `AGENTS.md`, `GEMINI.md`, and `.gemini/`.
 - [x] **`[1C.6]` Expo & Angular Sandbox Apps (`#144`)**: Scaffold `apps/sandbox-expo` (`expo-router` + `rn-paper`) and `apps/sandbox-ng` (`@nx/angular:application` + `ng-mat`).
 - [x] **`[2B.6]` `MagicShowcaseCatalog` Organism (`#145`)**: Contract-first showcase & coverage card catalog organism across `react-mui`, `ng-mat`, `rn-paper`, and `fl-mat`.
-- [ ] **`[1C.7]` Migrate GitHub Pages Portal to `apps/showcase-portal` (`#146`)**: React 19 + `@mono-magic/react-mui` portal app with Light/Dark/System theme switching and real per-file coverage tables (`MagicDataTable` `#52` + `#106`).
+- [x] **`[1C.7]` Migrate GitHub Pages Portal to `apps/showcase-portal` (`#146`)**: React 19 + `@mono-magic/react-mui` portal app with Light/Dark/System theme switching and real per-file coverage tables (`MagicDataTable` `#52` + `#106`).
 
 ---
 

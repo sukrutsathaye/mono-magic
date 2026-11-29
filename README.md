@@ -32,7 +32,8 @@ mono-magic/
 ├── .gemini/                          # Primary AI orchestrator (skills, slash commands, agent profiles, settings)
 ├── apps/                             # Deployable applications & polyglot microservices
 │   ├── sandbox-expo/                 # Expo SDK 56 (expo-router) kitchen-sink sandbox for @mono-magic/rn-paper
-│   └── sandbox-ng/                   # Angular 22 standalone kitchen-sink sandbox for @mono-magic/ng-mat
+│   ├── sandbox-ng/                   # Angular 22 standalone kitchen-sink sandbox for @mono-magic/ng-mat
+│   └── showcase-portal/              # React 19 + @mono-magic/react-mui GitHub Pages showcase & coverage portal
 ├── libs/                             # Strictly 4 domain directories:
 │   ├── data-access/                  # Contract-first Protobuf/TS/Py interfaces & BaaS/domain providers
 │   │   ├── proto-contracts/          # Canonical Protobuf (buf) wire schemas & DTOs
