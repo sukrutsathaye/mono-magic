@@ -69,5 +69,5 @@ pnpm nx emulator-down data-access-ts-firebase
 
 | Project | Runner | Lines | Statements | Functions | Branches | Threshold | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `data-access-ts-firebase` | Vitest V8 + Contract Compliance Suite | **91.8%** | **91.6%** | **98.9%** | **81.9%** | `>= 80%` | Passing |
+| `data-access-ts-firebase` | Vitest V8 + Contract Compliance Suite | **91.9%** | **91.7%** | **98.9%** | **81.9%** | `>= 80%` | Passing |
 <!-- COVERAGE_TABLE_END -->
