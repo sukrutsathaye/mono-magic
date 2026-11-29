@@ -453,9 +453,6 @@ export class MagicDataTableComponent<T = Record<string, unknown>>
 
   readonly sortChange = output<MagicDataTableSortEvent>();
   readonly searchChange = output<string>();
-  readonly pageChange = output<number>();
-  readonly selectedRowKeysChange = output<string[]>();
-  readonly expandedRowKeysChange = output<string[]>();
   readonly rowClick = output<MagicDataTableRowClickEvent<T>>();
 
   private readonly localExpanded = signal<readonly string[] | null>(null);
@@ -604,7 +601,6 @@ export class MagicDataTableComponent<T = Record<string, unknown>>
 
   protected onPageUpdated(nextPage: number): void {
     this.page.set(nextPage);
-    this.pageChange.emit(nextPage);
   }
 
   protected toggleSelectAll(): void {
@@ -615,7 +611,6 @@ export class MagicDataTableComponent<T = Record<string, unknown>>
       ? current.filter((k) => !keys.includes(k))
       : Array.from(new Set([...current, ...keys]));
     this.selectedRowKeys.set(next);
-    this.selectedRowKeysChange.emit(next);
   }
 
   protected toggleSelectRow(row: T, index: number): void {
@@ -626,7 +621,6 @@ export class MagicDataTableComponent<T = Record<string, unknown>>
       ? current.filter((k) => k !== key)
       : [...current, key];
     this.selectedRowKeys.set(next);
-    this.selectedRowKeysChange.emit(next);
   }
 
   protected toggleExpand(row: T, index: number, event: Event): void {
@@ -639,7 +633,6 @@ export class MagicDataTableComponent<T = Record<string, unknown>>
       : [...current, key];
     this.localExpanded.set(next);
     this.expandedRowKeys.set(next);
-    this.expandedRowKeysChange.emit(next);
   }
 
   protected onRowActivated(row: T, index: number): void {
