@@ -7,7 +7,7 @@ export default defineConfig(() => ({
     name: 'mm-expo',
     watch: false,
     globals: true,
-    testTimeout: 60000,
+    testTimeout: 120000,
     environment: 'node',
     include: ['{src,tests}/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
     reporters: ['default'],

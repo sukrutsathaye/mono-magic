@@ -103,6 +103,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+      - name: Setup Node and pnpm
+        uses: ./.github/actions/setup-pnpm
       - name: Restore previously deployed Pages site cache
         if: ${{ needs.discover.outputs.full_rebuild != 'true' }}
         uses: actions/cache/restore@v4

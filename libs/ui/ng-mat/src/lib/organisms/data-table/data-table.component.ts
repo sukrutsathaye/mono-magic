@@ -4,9 +4,9 @@ import {
   Component,
   computed,
   input,
-  linkedSignal,
   model,
   output,
+  signal,
   type TemplateRef,
 } from '@angular/core';
 import { MatIconButton } from '@angular/material/button';
@@ -429,13 +429,13 @@ export class MagicDataTableComponent<T = Record<string, unknown>>
   readonly searchQuery = model<string>('');
   readonly searchPlaceholder = input<string>('Filter rows...');
   readonly paginated = input<boolean>(false);
-  readonly page = input<number>(1);
+  readonly page = model<number>(1);
   readonly pageSize = input<number>(10);
   readonly totalItems = input<number | undefined>(undefined);
   readonly selectable = input<boolean>(false);
-  readonly selectedRowKeys = input<readonly string[]>([]);
+  readonly selectedRowKeys = model<readonly string[]>([]);
   readonly expandable = input<boolean>(false);
-  readonly expandedRowKeys = input<readonly string[]>([]);
+  readonly expandedRowKeys = model<readonly string[]>([]);
   readonly loading = input<boolean>(false);
   readonly emptyMessage = input<string>('No matching records found.');
   readonly dense = input<boolean>(false);
@@ -453,23 +453,14 @@ export class MagicDataTableComponent<T = Record<string, unknown>>
 
   readonly sortChange = output<MagicDataTableSortEvent>();
   readonly searchChange = output<string>();
-  readonly pageChange = output<number>();
-  readonly selectedRowKeysChange = output<string[]>();
-  readonly expandedRowKeysChange = output<string[]>();
   readonly rowClick = output<MagicDataTableRowClickEvent<T>>();
 
-  private readonly localPage = linkedSignal<number>(() => this.page());
-  private readonly localSelectedRowKeys = linkedSignal<readonly string[]>(() =>
-    this.selectedRowKeys(),
-  );
-  private readonly localExpandedRowKeys = linkedSignal<readonly string[]>(() =>
-    this.expandedRowKeys(),
-  );
+  private readonly localExpanded = signal<readonly string[] | null>(null);
 
   protected readonly activeSortBy = computed(() => this.sortBy());
   protected readonly activeSortDir = computed(() => this.sortDirection());
   protected readonly activeQuery = computed(() => this.searchQuery());
-  protected readonly activePage = computed(() => this.localPage());
+  protected readonly activePage = computed(() => this.page());
 
   protected readonly displayedColumns = computed(() => {
     const ids: string[] = [];
@@ -534,13 +525,13 @@ export class MagicDataTableComponent<T = Record<string, unknown>>
   protected readonly allVisibleSelected = computed(() => {
     const rows = this.visibleRows();
     if (rows.length === 0) return false;
-    const selected = new Set(this.localSelectedRowKeys());
+    const selected = new Set(this.selectedRowKeys());
     return rows.every((r, idx) => selected.has(this.getRowKey(r, idx)));
   });
 
   protected readonly someVisibleSelected = computed(() => {
     const rows = this.visibleRows();
-    const selected = new Set(this.localSelectedRowKeys());
+    const selected = new Set(this.selectedRowKeys());
     return rows.some((r, idx) => selected.has(this.getRowKey(r, idx))) && !this.allVisibleSelected();
   });
 
@@ -583,11 +574,12 @@ export class MagicDataTableComponent<T = Record<string, unknown>>
   }
 
   protected isRowSelected(row: T, index: number): boolean {
-    return this.localSelectedRowKeys().includes(this.getRowKey(row, index));
+    return this.selectedRowKeys().includes(this.getRowKey(row, index));
   }
 
   protected isRowExpanded(row: T, index: number): boolean {
-    return this.localExpandedRowKeys().includes(this.getRowKey(row, index));
+    const list = this.localExpanded() ?? this.expandedRowKeys();
+    return list.includes(this.getRowKey(row, index));
   }
 
   protected toggleSort(columnId: string): void {
@@ -603,47 +595,44 @@ export class MagicDataTableComponent<T = Record<string, unknown>>
 
   protected onSearchInput(query: string): void {
     this.searchQuery.set(query);
-    this.localPage.set(1);
+    this.page.set(1);
     this.searchChange.emit(query);
   }
 
   protected onPageUpdated(nextPage: number): void {
-    this.localPage.set(nextPage);
-    this.pageChange.emit(nextPage);
+    this.page.set(nextPage);
   }
 
   protected toggleSelectAll(): void {
     if (this.disabled()) return;
     const keys = this.visibleRows().map((r, idx) => this.getRowKey(r, idx));
-    const current = this.localSelectedRowKeys();
+    const current = this.selectedRowKeys();
     const next = this.allVisibleSelected()
       ? current.filter((k) => !keys.includes(k))
       : Array.from(new Set([...current, ...keys]));
-    this.localSelectedRowKeys.set(next);
-    this.selectedRowKeysChange.emit(next);
+    this.selectedRowKeys.set(next);
   }
 
   protected toggleSelectRow(row: T, index: number): void {
     if (this.disabled()) return;
     const key = this.getRowKey(row, index);
-    const current = this.localSelectedRowKeys();
+    const current = this.selectedRowKeys();
     const next = current.includes(key)
       ? current.filter((k) => k !== key)
       : [...current, key];
-    this.localSelectedRowKeys.set(next);
-    this.selectedRowKeysChange.emit(next);
+    this.selectedRowKeys.set(next);
   }
 
   protected toggleExpand(row: T, index: number, event: Event): void {
     event.stopPropagation();
     if (this.disabled()) return;
     const key = this.getRowKey(row, index);
-    const current = this.localExpandedRowKeys();
+    const current = this.localExpanded() ?? this.expandedRowKeys();
     const next = current.includes(key)
       ? current.filter((k) => k !== key)
       : [...current, key];
-    this.localExpandedRowKeys.set(next);
-    this.expandedRowKeysChange.emit(next);
+    this.localExpanded.set(next);
+    this.expandedRowKeys.set(next);
   }
 
   protected onRowActivated(row: T, index: number): void {
