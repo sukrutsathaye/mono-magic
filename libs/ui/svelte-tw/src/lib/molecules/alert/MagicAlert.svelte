@@ -10,11 +10,20 @@
   import { MagicButton } from '../../atoms';
   import { cn } from '../../theme';
 
+  /**
+   * Props for the `MagicAlert` Svelte 5 molecule component.
+   *
+   * Extends `AlertMoleculeProps` with native `HTMLDivElement` attributes, action/dismiss
+   * event callbacks, and an optional custom `actionSlot` `Snippet`.
+   */
   export interface MagicAlertProps
     extends AlertMoleculeProps,
       Omit<HTMLAttributes<HTMLDivElement>, 'id' | 'title'> {
+    /** Invoked when the user clicks the dismiss (`✕`) button on a `dismissible` alert. */
     ondismiss?: () => void;
+    /** Invoked when the user activates the built-in `actionLabel` button. */
     onaction?: () => void;
+    /** Optional Svelte 5 `Snippet` replacing the default `MagicButton` action control. */
     actionSlot?: Snippet;
   }
 

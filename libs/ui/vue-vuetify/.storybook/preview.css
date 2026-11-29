@@ -1,0 +1,6 @@
+/* Override Vuetify's default 100vh v-app wrapper so Storybook canvases fit component height */
+.magic-storybook-app.v-application,
+.magic-storybook-app.v-application > .v-application__wrap {
+  min-height: 0 !important;
+  flex: 0 1 auto !important;
+}

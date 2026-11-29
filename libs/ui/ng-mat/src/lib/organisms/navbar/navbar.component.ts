@@ -6,6 +6,7 @@ import {
   input,
   model,
   output,
+  type OutputRef,
 } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
@@ -385,6 +386,11 @@ export class MagicNavbarComponent implements SignalProps<NavbarSignalInputs> {
   readonly searchChange = output<string>();
   readonly notificationClick = output<void>();
   readonly userMenuSelect = output<MenuItem>();
+
+  /** Programmatic `OutputRef` alias for `themeMode` without registering a duplicate `NG1054` output. */
+  get themeModeChange(): OutputRef<MagicThemeMode | undefined> {
+    return this.themeMode;
+  }
 
   protected readonly isNeutral = computed(() => this.color() === 'neutral');
 

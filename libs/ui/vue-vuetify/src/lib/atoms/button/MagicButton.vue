@@ -12,8 +12,13 @@ import {
   normalizeMdiIcon,
 } from '../../theme';
 
+/**
+ * Vue 3 / Vuetify 3 props for `MagicButton`, extending {@link ButtonAtomProps}
+ * across all 5 Material 3 variants, 5 button kinds (`default`, `icon`, `fab`,
+ * `mini-fab`, `extended-fab`), 4 corner shapes, and 7 semantic color intents.
+ */
 export interface MagicButtonProps extends ButtonAtomProps {
-  /** Native button type attribute. Defaults to `button`. */
+  /** Native HTML button `type` attribute (`button`, `submit`, or `reset`). Defaults to `button`. */
   type?: ButtonType;
 }
 
@@ -37,6 +42,7 @@ const props = withDefaults(defineProps<MagicButtonProps>(), {
 });
 
 const emit = defineEmits<{
+  /** Emitted when an enabled, non-loading button is activated via click or keyboard. */
   click: [event: MouseEvent];
 }>();
 

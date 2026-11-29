@@ -1,7 +1,18 @@
 import { readJson, updateJson, type Tree } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { expoAppGenerator } from './app';
+
+vi.mock('@nx/devkit', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@nx/devkit')>();
+  return {
+    ...actual,
+    createProjectGraphAsync: vi.fn().mockResolvedValue({
+      nodes: {},
+      dependencies: {},
+    }),
+  };
+});
 
 describe('expoAppGenerator', () => {
   let tree: Tree;

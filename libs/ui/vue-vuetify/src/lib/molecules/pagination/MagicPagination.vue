@@ -7,10 +7,11 @@ import {
 } from '../../theme';
 
 /**
- * Vue 3 / Vuetify 3 props for {@link MagicPagination}.
+ * Vue 3 / Vuetify 3 props for {@link MagicPagination}, extending {@link PaginationMoleculeProps}
+ * with standard `v-model` page binding.
  */
 export interface MagicPaginationProps extends PaginationMoleculeProps {
-  /** `v-model` alias for `page`. */
+  /** Two-way `v-model` alias for the 1-indexed active `page`. */
   modelValue?: number;
 }
 
@@ -35,13 +36,13 @@ const props = withDefaults(defineProps<MagicPaginationProps>(), {
 });
 
 const emit = defineEmits<{
-  /** Emitted when `v-model` page changes. */
+  /** Emitted when the active 1-indexed page changes (`v-model`). */
   'update:modelValue': [page: number];
-  /** Emitted when `v-model:page` changes. */
+  /** Emitted when the active 1-indexed page changes (`v-model:page`). */
   'update:page': [page: number];
-  /** Emitted when active page changes. */
+  /** Emitted when the user navigates to a new page. */
   pageChange: [page: number];
-  /** Emitted when page size changes. */
+  /** Emitted when the user selects a new items-per-page size. */
   pageSizeChange: [pageSize: number];
 }>();
 

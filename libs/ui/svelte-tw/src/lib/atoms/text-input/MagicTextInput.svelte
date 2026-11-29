@@ -6,13 +6,24 @@
   } from '@mono-magic/atomic-design-interfaces';
   import { cn, getAtomicSizeClasses } from '../../theme';
 
+  /**
+   * Svelte 5 + Tailwind CSS v4 props for `MagicTextInput`, extending {@link TextInputAtomProps}
+   * with native HTML `<input>` attributes, `$bindable()` value, and string value callbacks.
+   */
   export interface MagicTextInputProps extends TextInputAtomProps {
+    /** Native HTML `<input>` type (`text`, `email`, `password`, `search`, `tel`, `url`, `number`). */
     type?: TextInputType;
+    /** Form field `name` submitted with native HTML forms. */
     name?: string;
+    /** Browser autofill hint token forwarded to the native `autocomplete` attribute. */
     autocomplete?: string;
+    /** Minimum character length constraint forwarded to `minlength`. */
     minLength?: number;
+    /** Maximum character length constraint forwarded to `maxlength`. */
     maxLength?: number;
+    /** Invoked on every keystroke (`input` event) with the current string value. */
     oninput?: (value: string) => void;
+    /** Invoked when input value is committed (`change` event) with the current string value. */
     onchange?: (value: string) => void;
   }
 

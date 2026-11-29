@@ -10,11 +10,20 @@
   import MagicAvatar from '../avatar/MagicAvatar.svelte';
   import { cn, getColorIntentClasses } from '../../theme';
 
+  /**
+   * Props for the `MagicListItem` Svelte 5 molecule component.
+   *
+   * Extends `ListItemMoleculeProps` with native `HTMLDivElement` attributes, click activation
+   * handling, and leading/trailing Svelte 5 `Snippet` slots.
+   */
   export interface MagicListItemProps
     extends ListItemMoleculeProps,
       Omit<HTMLAttributes<HTMLDivElement>, 'id' | 'color'> {
+    /** Invoked on pointer click or keyboard `Enter`/`Space` activation when not `disabled`. */
     onclick?: (event: MouseEvent) => void;
+    /** Optional Svelte 5 `Snippet` overriding the built-in leading avatar or icon. */
     leadingSlot?: Snippet;
+    /** Optional Svelte 5 `Snippet` overriding the built-in trailing text, badge, and icon. */
     trailingSlot?: Snippet;
   }
 

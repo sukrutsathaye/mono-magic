@@ -9,10 +9,18 @@
   import { MagicBadge } from '../../atoms';
   import { cn, getColorIntentClasses } from '../../theme';
 
+  /**
+   * Props for the `MagicTabs` tabbed navigation and content panel molecule.
+   *
+   * Composes `MagicBadge` counters inside an ARIA `tablist` / `tabpanel` layout
+   * with Svelte 5 bindable `activeTabId`, typed `ontabchange`, and custom `panelSlot`.
+   */
   export interface MagicTabsProps
     extends TabsMoleculeProps,
       Omit<HTMLAttributes<HTMLDivElement>, 'id' | 'color'> {
+    /** Callback invoked with `(tabId, item)` when an enabled tab is activated. */
     ontabchange?: (tabId: string, item: TabItem) => void;
+    /** Optional Svelte 5 `Snippet<[TabItem]>` rendering custom panel content for each tab. */
     panelSlot?: Snippet<[TabItem]>;
   }
 

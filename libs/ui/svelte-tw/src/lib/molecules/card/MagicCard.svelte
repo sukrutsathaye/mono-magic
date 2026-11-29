@@ -11,15 +11,29 @@
   import { MagicButton, MagicChip } from '../../atoms';
   import { cn } from '../../theme';
 
+  /**
+   * Props for the `MagicCard` Svelte 5 molecule component.
+   *
+   * Extends `CardMoleculeProps` with native `HTMLDivElement` attributes, action/chip click
+   * callbacks, and five composable Svelte 5 `Snippet` slots (`headerSlot`, `mediaSlot`,
+   * `children`, `actionsSlot`, `footerSlot`).
+   */
   export interface MagicCardProps
     extends CardMoleculeProps,
       Omit<HTMLAttributes<HTMLDivElement>, 'id' | 'title'> {
+    /** Invoked with the `CardActionItem` and its index when a built-in action button is clicked. */
     onactionclick?: (action: CardActionItem, index: number) => void;
+    /** Invoked with the chip label and its index when a card metadata chip is clicked. */
     onchipclick?: (label: string, index: number) => void;
+    /** Optional Svelte 5 `Snippet` overriding the default `title` / `subtitle` header block. */
     headerSlot?: Snippet;
+    /** Optional Svelte 5 `Snippet` overriding the top `imageSrc` media region. */
     mediaSlot?: Snippet;
+    /** Optional Svelte 5 `Snippet` overriding the default `content` body paragraph. */
     children?: Snippet;
+    /** Optional Svelte 5 `Snippet` overriding the built-in `actions` button row. */
     actionsSlot?: Snippet;
+    /** Optional Svelte 5 `Snippet` rendered inside a bordered footer region below actions. */
     footerSlot?: Snippet;
   }
 

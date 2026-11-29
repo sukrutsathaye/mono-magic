@@ -8,10 +8,11 @@ import {
 } from '../../theme';
 
 /**
- * Vue 3 / Vuetify 3 props for {@link MagicTabs}.
+ * Vue 3 / Vuetify 3 props for {@link MagicTabs}, extending {@link TabsMoleculeProps}
+ * with standard `v-model` active tab ID binding.
  */
 export interface MagicTabsProps extends TabsMoleculeProps {
-  /** `v-model` alias for `activeTabId`. */
+  /** Two-way `v-model` alias for `activeTabId`. */
   modelValue?: string;
 }
 
@@ -30,11 +31,11 @@ const props = withDefaults(defineProps<MagicTabsProps>(), {
 });
 
 const emit = defineEmits<{
-  /** Emitted when `v-model` changes. */
+  /** Emitted when the active tab ID updates (`v-model`). */
   'update:modelValue': [tabId: string];
-  /** Emitted when `v-model:activeTabId` changes. */
+  /** Emitted when the active tab ID updates (`v-model:activeTabId`). */
   'update:activeTabId': [tabId: string];
-  /** Emitted when the active tab changes. */
+  /** Emitted when the user switches to a different tab. */
   change: [tabId: string];
 }>();
 

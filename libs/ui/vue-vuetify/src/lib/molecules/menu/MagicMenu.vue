@@ -12,10 +12,11 @@ import {
 } from '../../theme';
 
 /**
- * Vue 3 / Vuetify 3 props for {@link MagicMenu}.
+ * Vue 3 / Vuetify 3 props for {@link MagicMenu}, extending {@link MenuMoleculeProps}
+ * with two-way `v-model:open` visibility binding.
  */
 export interface MagicMenuProps extends MenuMoleculeProps {
-  /** Controlled open state (`v-model:open`). */
+  /** Controlled open visibility state (`v-model:open`). */
   open?: boolean;
 }
 
@@ -36,9 +37,9 @@ const props = withDefaults(defineProps<MagicMenuProps>(), {
 });
 
 const emit = defineEmits<{
-  /** Emitted when controlled `v-model:open` changes. */
+  /** Emitted when the menu open visibility changes (`v-model:open`). */
   'update:open': [open: boolean];
-  /** Emitted when a menu item is selected. */
+  /** Emitted when an enabled menu item is activated. */
   itemClick: [item: MenuItem];
 }>();
 

@@ -1,5 +1,4 @@
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
-import { Platform, StyleSheet, Text } from 'react-native';
 import {
   MD3DarkTheme,
   MD3LightTheme,
@@ -13,6 +12,7 @@ import type {
   ButtonShape,
   ColorIntent,
 } from '@mono-magic/atomic-design-interfaces';
+import { ensureWebMaterialIconsFont, MagicIcon } from '../core/icon';
 
 export type MagicPaperPaletteName =
   | 'azure-blue'
@@ -445,43 +445,18 @@ export function useMagicPaperColors(): MagicPaperColorTokens {
   );
 }
 
-const iconStyles = StyleSheet.create({
-  base: {
-    textAlign: 'center',
-    includeFontPadding: false,
-  },
-  webMaterialIcons: {
-    fontFamily: '"Material Icons"',
-    fontWeight: 'normal',
-    fontStyle: 'normal',
-  },
-});
-
 function createDefaultPaperSettings(
   fallbackColor: string
 ): NonNullable<ProviderProps['settings']> {
   return {
-    icon: ({ name, color, size, testID }) => {
-      const iconSize = size ?? 18;
-      return (
-        <Text
-          testID={testID}
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-          style={[
-            iconStyles.base,
-            Platform.OS === 'web' ? iconStyles.webMaterialIcons : undefined,
-            {
-              color: color ?? fallbackColor,
-              fontSize: iconSize,
-              lineHeight: iconSize,
-            },
-          ]}
-        >
-          {typeof name === 'string' ? name : '•'}
-        </Text>
-      );
-    },
+    icon: ({ name, color, size, testID }) => (
+      <MagicIcon
+        icon={typeof name === 'string' ? name : '•'}
+        color={color ?? fallbackColor}
+        size={size ?? 18}
+        testID={testID}
+      />
+    ),
   };
 }
 
@@ -501,6 +476,7 @@ export function MagicPaperProvider({
   theme,
   settings,
 }: MagicPaperProviderProps) {
+  ensureWebMaterialIconsFont();
   const resolvedTheme = theme ?? createMagicPaperTheme(palette);
   const semanticColors = getMagicPaperSemanticColors(resolvedTheme.dark);
   const mergedSettings = useMemo(() => {

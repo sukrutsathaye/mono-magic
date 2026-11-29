@@ -6,8 +6,14 @@
   } from '@mono-magic/atomic-design-interfaces';
   import { cn } from '../../theme';
 
+  /**
+   * Svelte 5 + Tailwind CSS v4 props for `MagicSlider`, extending {@link SliderAtomProps}
+   * with `$bindable()` single/dual-thumb values and change callbacks.
+   */
   export interface MagicSliderProps extends SliderAtomProps {
+    /** Invoked with the clamped numeric value when single-thumb slider input changes. */
     onchange?: (value: number) => void;
+    /** Invoked with `{ startValue, endValue }` when either thumb moves in `range` mode. */
     onrangechange?: (range: { startValue: number; endValue: number }) => void;
   }
 

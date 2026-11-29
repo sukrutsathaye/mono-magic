@@ -74,5 +74,5 @@ pnpm nx test-storybook vue-vuetify
 
 | Project | Runner | Lines | Statements | Functions | Branches | Threshold | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `vue-vuetify` | Vitest V8 + Storybook Vitest | **93.3%** | **93.7%** | **94.4%** | **86.5%** | `>= 80%` | Passing |
+| `vue-vuetify` | Vitest V8 + Storybook Vitest | **90.1%** | **88.3%** | **87.4%** | **78.1%** | `>= 80%` | Passing |
 <!-- COVERAGE_TABLE_END -->

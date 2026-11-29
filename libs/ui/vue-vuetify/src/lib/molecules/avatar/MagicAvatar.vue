@@ -10,6 +10,10 @@ import { mapColorIntentToVuetify, normalizeMdiIcon } from '../../theme';
 
 /**
  * Vue 3 / Vuetify 3 props for {@link MagicAvatar}.
+ *
+ * Composes Vuetify `v-avatar`, `v-badge`, and `v-icon` with an automatic
+ * fallback chain (`src` image -> default `<slot>` -> `icon` -> `initials` / derived `name` initials),
+ * `AtomicSize` pixel scaling (`24px`..`64px`), geometric `shape` presets, and presence `status` dots.
  */
 export type MagicAvatarProps = AvatarMoleculeProps;
 

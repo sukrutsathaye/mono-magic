@@ -4,10 +4,11 @@ import type { StepItem, StepperMoleculeProps } from '@mono-magic/atomic-design-i
 import { mapColorIntentToVuetify, normalizeMdiIcon } from '../../theme';
 
 /**
- * Vue 3 / Vuetify 3 props for {@link MagicStepper}.
+ * Vue 3 / Vuetify 3 props for {@link MagicStepper}, extending {@link StepperMoleculeProps}
+ * with standard `v-model` step index binding.
  */
 export interface MagicStepperProps extends StepperMoleculeProps {
-  /** `v-model` alias for `activeStep`. */
+  /** Two-way `v-model` alias for the 0-indexed `activeStep`. */
   modelValue?: number;
 }
 
@@ -24,9 +25,9 @@ const props = withDefaults(defineProps<MagicStepperProps>(), {
 });
 
 const emit = defineEmits<{
-  /** Emitted for `v-model` step index updates. */
+  /** Emitted when the 0-indexed active step updates (`v-model`). */
   'update:modelValue': [stepIndex: number];
-  /** Emitted when the active step index changes. */
+  /** Emitted when the user activates an enabled step. */
   stepChange: [stepIndex: number];
 }>();
 

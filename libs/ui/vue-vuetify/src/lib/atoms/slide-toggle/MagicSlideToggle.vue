@@ -6,8 +6,12 @@ import {
   mapColorIntentToVuetify,
 } from '../../theme';
 
+/**
+ * Vue 3 / Vuetify 3 props for `MagicSlideToggle`, extending {@link SlideToggleAtomProps}
+ * to render Material 3 inset switches via `v-switch` with optional state icons (`mdi-check` / `mdi-close`).
+ */
 export interface MagicSlideToggleProps extends SlideToggleAtomProps {
-  /** Vue v-model binding alias for `checked`. */
+  /** Vue `v-model` binding alias for `checked`. */
   modelValue?: boolean;
 }
 
@@ -30,7 +34,9 @@ const props = withDefaults(defineProps<MagicSlideToggleProps>(), {
 });
 
 const emit = defineEmits<{
+  /** Emitted for Vue `v-model` synchronization when the switch state toggles. */
   'update:modelValue': [checked: boolean];
+  /** Emitted when the user toggles the switch on or off. */
   change: [checked: boolean];
 }>();
 

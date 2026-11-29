@@ -7,9 +7,16 @@
   import MagicFormField from '../form-field/MagicFormField.svelte';
   import { cn } from '../../theme';
 
+  /**
+   * Props for the `MagicSelect` single- and multi-select combobox molecule.
+   *
+   * Composes `MagicFormField` with an accessible `role="combobox"` trigger and
+   * `role="listbox"` floating panel supporting Svelte 5 bindable `value` state.
+   */
   export interface MagicSelectProps<T = string | number>
     extends SelectMoleculeProps<T>,
       Omit<HTMLAttributes<HTMLDivElement>, 'id' | 'placeholder' | 'onchange'> {
+    /** Callback invoked with the selected value (or value array when `multiple` is true). */
     onchange?: (value: T | readonly T[] | null) => void;
   }
 

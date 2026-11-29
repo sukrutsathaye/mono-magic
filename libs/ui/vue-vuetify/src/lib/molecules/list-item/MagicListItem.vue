@@ -4,6 +4,11 @@ import { mapColorIntentToVuetify, normalizeMdiIcon } from '../../theme';
 
 /**
  * Vue 3 / Vuetify 3 props for {@link MagicListItem}.
+ *
+ * Composes Vuetify `v-list-item`, `v-list-item-title`, `v-list-item-subtitle`,
+ * `v-avatar`, `v-badge`, `v-icon`, and `v-divider` across 1–3 text lines
+ * (`overlineText`, `primaryText`, `secondaryText`), `standard` / `outlined` / `filled`
+ * appearances, `interactive` and `selectable` modes, and `#leading` / `#trailing` slots.
  */
 export type MagicListItemProps = ListItemMoleculeProps;
 
@@ -22,9 +27,9 @@ const props = withDefaults(defineProps<MagicListItemProps>(), {
 });
 
 const emit = defineEmits<{
-  /** Emitted when an interactive or selectable list item is clicked. */
+  /** Emitted when an enabled `interactive` or `selectable` row is clicked. */
   click: [];
-  /** Emitted when selection toggles in `selectable` mode. */
+  /** Emitted with the next boolean selection state when a `selectable` row toggles. */
   selectedChange: [selected: boolean];
 }>();
 

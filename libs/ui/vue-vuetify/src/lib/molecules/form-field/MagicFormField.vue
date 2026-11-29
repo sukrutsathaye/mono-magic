@@ -7,9 +7,18 @@ import type {
 
 /**
  * Vue 3 / Vuetify 3 props for {@link MagicFormField}.
+ *
+ * Wraps any form control atom in a consistent vertical layout providing an
+ * accessible `<label>` with optional required indicator (`*`), a projected
+ * control slot, and a `fixed` or `dynamic` subscript region displaying either
+ * `errorText` (`role="alert"`) or helper `hint` copy, plus `#label`, `#default`,
+ * `#hint`, and `#error` slots.
  */
 export interface MagicFormFieldProps extends FormFieldMoleculeProps {
-  /** Marks the wrapped control as required when `hideRequiredMarker` is false. */
+  /**
+   * Appends a visual `*` (`aria-hidden="true"`) next to `label` when `true`
+   * and `hideRequiredMarker` is `false`.
+   */
   required?: boolean;
 }
 
