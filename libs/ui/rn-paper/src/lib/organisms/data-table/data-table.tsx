@@ -16,6 +16,7 @@ import type {
 import { MagicProgressIndicator } from '../../atoms/progress-indicator/progress-indicator';
 import { MagicIcon } from '../../core/icon';
 import { useControllableState } from '../../core/use-controllable-state';
+import { MagicPagination } from '../../molecules/pagination/pagination';
 import { MagicSearchBar } from '../../molecules/search-bar/search-bar';
 import { useMagicPaperColors } from '../../theme/paper-theme';
 
@@ -88,9 +89,25 @@ const styles = StyleSheet.create({
     minWidth: '100%',
   },
   iconCell: {
-    flex: 0,
-    width: 44,
+    flexGrow: 0,
+    flexShrink: 0,
+    flexBasis: 48,
+    minWidth: 48,
+    maxWidth: 48,
     justifyContent: 'center',
+    alignItems: 'center',
+  },
+  dataCell: {
+    paddingHorizontal: 10,
+  },
+  numericCell: {
+    paddingHorizontal: 10,
+    paddingRight: 18,
+  },
+  sortHeaderInner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
   },
   expandBtn: {
     padding: 4,
@@ -107,6 +124,12 @@ const styles = StyleSheet.create({
     paddingVertical: 28,
     paddingHorizontal: 16,
     alignItems: 'center',
+  },
+  footer: {
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderTopWidth: 1,
+    alignItems: 'flex-end',
   },
 });
 
@@ -271,8 +294,6 @@ export function MagicDataTable<T = Record<string, unknown>>({
     setExpandedKeys(next);
   };
 
-  const rangeFrom = effectiveTotal === 0 ? 0 : zeroBasedPage * safePageSize + 1;
-  const rangeTo = Math.min((zeroBasedPage + 1) * safePageSize, effectiveTotal);
   const showToolbar = Boolean(caption || searchable || toolbarActions);
 
   return (
@@ -357,16 +378,33 @@ export function MagicDataTable<T = Record<string, unknown>>({
                 <DataTable.Title
                   key={col.id}
                   numeric={col.align === 'right'}
-                  sortDirection={
-                    isSorted
-                      ? activeSortDir === 'asc'
-                        ? 'ascending'
-                        : 'descending'
-                      : undefined
-                  }
+                  style={col.align === 'right' ? styles.numericCell : styles.dataCell}
                   onPress={col.sortable && !disabled ? () => handleSort(col.id) : undefined}
                 >
-                  {col.header}
+                  <View style={styles.sortHeaderInner}>
+                    <Text
+                      style={{
+                        fontWeight: '600',
+                        fontSize: 13,
+                        color: isSorted ? colors.primary : colors.onSurface,
+                      }}
+                    >
+                      {col.header}
+                    </Text>
+                    {col.sortable && (
+                      <MagicIcon
+                        icon={
+                          isSorted
+                            ? activeSortDir === 'asc'
+                              ? 'arrow_upward'
+                              : 'arrow_downward'
+                            : 'unfold_more'
+                        }
+                        size={14}
+                        color={isSorted ? colors.primary : colors.onSurfaceVariant}
+                      />
+                    )}
+                  </View>
                 </DataTable.Title>
               );
             })}
@@ -428,7 +466,11 @@ export function MagicDataTable<T = Record<string, unknown>>({
                           ? String(raw)
                           : '—';
                       return (
-                        <DataTable.Cell key={col.id} numeric={col.align === 'right'}>
+                        <DataTable.Cell
+                          key={col.id}
+                          numeric={col.align === 'right'}
+                          style={col.align === 'right' ? styles.numericCell : styles.dataCell}
+                        >
                           {cellNode}
                         </DataTable.Cell>
                       );
@@ -458,22 +500,23 @@ export function MagicDataTable<T = Record<string, unknown>>({
               );
             })
           )}
-
-          {paginated && (
-            <DataTable.Pagination
-              page={zeroBasedPage}
-              numberOfPages={totalPages}
-              onPageChange={(nextZeroBased) => {
-                if (!disabled) {
-                  setActivePage(nextZeroBased + 1);
-                }
-              }}
-              label={`${rangeFrom}-${rangeTo} of ${effectiveTotal}`}
-              showFastPaginationControls
-            />
-          )}
         </DataTable>
       </ScrollView>
+
+      {paginated && (
+        <View style={[styles.footer, { borderTopColor: colors.outlineVariant }]}>
+          <MagicPagination
+            page={activePage}
+            totalItems={effectiveTotal}
+            pageSize={safePageSize}
+            showTotalCount
+            color={color}
+            size={size === 'xl' ? 'lg' : size}
+            disabled={disabled}
+            onPageChange={(nextPage) => setActivePage(nextPage)}
+          />
+        </View>
+      )}
     </View>
   );
 }
