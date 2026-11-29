@@ -12,4 +12,4 @@ export interface CardOrganismProps extends BaseOrganismProps {
 }
 export * from './navbar.interface.js';
 export * from './data-table.interface.js';
-export * from './showcase-catalog.interface';
+export * from './showcase-catalog.interface.js';
