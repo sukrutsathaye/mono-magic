@@ -104,7 +104,11 @@
       "unitTestRunner": "vitest-analog"
     },
     "@nx/angular:component": {
-      "style": "scss"
+      "style": "scss",
+      "standalone": true,
+      "inlineTemplate": false,
+      "inlineStyle": false,
+      "changeDetection": "OnPush"
     },
     "@nx/vue": {
       "library": {
