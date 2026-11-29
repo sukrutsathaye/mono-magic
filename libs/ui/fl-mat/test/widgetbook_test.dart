@@ -30,6 +30,7 @@ import 'package:fl_mat/widgetbook/molecules/tabs_use_cases.dart';
 import 'package:fl_mat/widgetbook/molecules/toast_use_cases.dart';
 import 'package:fl_mat/widgetbook/organisms/data_table_use_cases.dart';
 import 'package:fl_mat/widgetbook/organisms/navbar_use_cases.dart';
+import 'package:fl_mat/widgetbook/organisms/showcase_catalog_use_cases.dart';
 import 'package:fl_mat/widgetbook/widgetbook_helpers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -250,6 +251,7 @@ void main() {
       final organismComponents = <WidgetbookComponent>[
         buildMagicDataTableComponent(),
         buildMagicNavbarComponent(),
+        buildMagicShowcaseCatalogComponent(),
       ];
 
       for (final comp in organismComponents) {
