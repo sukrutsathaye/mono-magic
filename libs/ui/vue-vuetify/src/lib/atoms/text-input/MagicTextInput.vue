@@ -8,8 +8,12 @@ import type {
 } from '@mono-magic/atomic-design-interfaces';
 import { mapAtomicSizeToDensity } from '../../theme';
 
+/**
+ * Vue 3 / Vuetify 3 props for `MagicTextInput`, extending {@link TextInputAtomProps}
+ * with `v-model` binding, HTML input attributes, clearable support, and inner MDI icons.
+ */
 export interface MagicTextInputProps extends TextInputAtomProps {
-  /** Vue v-model binding alias for `value`. */
+  /** Vue `v-model` binding alias for `value`. */
   modelValue?: string;
   /** Native HTML input type. Defaults to `'text'`. */
   type?: TextInputType;
@@ -57,12 +61,19 @@ const props = withDefaults(defineProps<MagicTextInputProps>(), {
 });
 
 const emit = defineEmits<{
+  /** Emitted on every value update for Vue `v-model` synchronization. */
   'update:modelValue': [value: string];
+  /** Emitted synchronously on user typing or clearing. */
   input: [value: string];
+  /** Emitted when the input value changes. */
   change: [value: string];
+  /** Emitted when the user presses Enter inside the input. */
   submit: [value: string];
+  /** Emitted when the input receives focus. */
   focus: [event: FocusEvent];
+  /** Emitted when the input loses focus. */
   blur: [event: FocusEvent];
+  /** Emitted when the clearable icon is clicked. */
   clear: [];
 }>();
 
