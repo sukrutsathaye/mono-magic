@@ -12,7 +12,12 @@
     getColorIntentClasses,
   } from '../../theme';
 
+  /**
+   * Svelte 5 / Bits UI + Tailwind CSS v4 props for `MagicButtonToggle`, extending
+   * {@link ButtonToggleAtomProps} with reactive `$bindable()` selection and change callback.
+   */
   export interface MagicButtonToggleProps extends ButtonToggleAtomProps<string> {
+    /** Invoked when single or multi-select toggle state changes via user interaction. */
     onchange?: (value: string | readonly string[] | undefined) => void;
   }
 
