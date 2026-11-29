@@ -4,6 +4,10 @@ import { Icon as PaperIcon, PaperProvider } from 'react-native-paper';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ColorIntent } from '@mono-magic/atomic-design-interfaces';
 import {
+  normalizeMaterialIconLigature,
+  normalizeNativeMaterialIconName,
+} from '../core/icon';
+import {
   createMagicPaperTheme,
   getMagicPaperSemanticColors,
   MAGIC_PAPER_PALETTE_OPTIONS,
@@ -277,5 +281,23 @@ describe('paper-theme (Material 3 palettes & semantic tokens)', () => {
     expect(screen.getByTestId('custom-settings-icon').textContent).toBe(
       'custom:home'
     );
+  });
+
+  it('normalizes Paper icon aliases for both web ligatures and native MaterialIcons', () => {
+    expect(normalizeMaterialIconLigature('magnify')).toBe('search');
+    expect(normalizeMaterialIconLigature('touch-app')).toBe('touch_app');
+    expect(normalizeMaterialIconLigature('star_border')).toBe('star_border');
+    expect(normalizeNativeMaterialIconName('magnify')).toBe('search');
+    expect(normalizeNativeMaterialIconName('star_border')).toBe('star-border');
+
+    render(
+      <MagicPaperProvider palette="azure-blue">
+        <PaperIcon source="magnify" size={18} testID="paper-magnify-icon" />
+      </MagicPaperProvider>
+    );
+    expect(screen.getByTestId('paper-magnify-icon').textContent).toBe('search');
+    if (Platform.OS === 'web') {
+      expect(document.getElementById('magic-material-icons-font')).toBeTruthy();
+    }
   });
 });
