@@ -13,6 +13,7 @@
 
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { collectProjectCoverage } from './coverage-parsers.mjs';
 
 const ROOT = resolve(import.meta.dirname, '../..');
 const METRICS_PATH = join(ROOT, 'tools/ci/coverage-metrics.json');
@@ -208,109 +209,19 @@ function readJsonIfExists(filePath) {
   }
 }
 
-function parseLcov(lcovText) {
-  let lf = 0;
-  let lh = 0;
-  let fnf = 0;
-  let fnh = 0;
-  let brf = 0;
-  let brh = 0;
-  for (const raw of lcovText.split('\n')) {
-    const line = raw.trim();
-    if (line.startsWith('LF:')) lf += Number(line.slice(3)) || 0;
-    else if (line.startsWith('LH:')) lh += Number(line.slice(3)) || 0;
-    else if (line.startsWith('FNF:')) fnf += Number(line.slice(4)) || 0;
-    else if (line.startsWith('FNH:')) fnh += Number(line.slice(4)) || 0;
-    else if (line.startsWith('BRF:')) brf += Number(line.slice(4)) || 0;
-    else if (line.startsWith('BRH:')) brh += Number(line.slice(4)) || 0;
-  }
-  const pct = (hit, found) =>
-    found > 0 ? Number(((hit / found) * 100).toFixed(1)) : 100.0;
-  const linePct = pct(lh, lf);
-  return {
-    lines: linePct,
-    statements: linePct,
-    functions: fnf > 0 ? pct(fnh, fnf) : linePct,
-    branches: brf > 0 ? pct(brh, brf) : linePct,
-  };
-}
-
-function parseGoCoverProfile(coverText) {
-  let totalStmts = 0;
-  let coveredStmts = 0;
-  for (const raw of coverText.split('\n')) {
-    const line = raw.trim();
-    if (!line || line.startsWith('mode:')) continue;
-    const parts = line.split(/\s+/);
-    if (parts.length >= 3) {
-      const stmts = Number(parts[1]) || 0;
-      const count = Number(parts[2]) || 0;
-      totalStmts += stmts;
-      if (count > 0) coveredStmts += stmts;
-    }
-  }
-  const pct =
-    totalStmts > 0 ? Number(((coveredStmts / totalStmts) * 100).toFixed(1)) : null;
-  if (pct === null) return null;
-  return {
-    lines: pct,
-    statements: pct,
-    functions: pct,
-    branches: pct,
-  };
-}
-
 /**
  * Attempts to read fresh coverage output from disk for a library if present.
  */
 function collectDiskCoverage(lib) {
   const absRoot = join(ROOT, lib.root);
-  if (lib.kind === 'vitest') {
-    const summaryPath = join(
-      absRoot,
-      'test-output/vitest/coverage/coverage-summary.json'
-    );
-    const data = readJsonIfExists(summaryPath);
-    if (data?.total) {
-      return {
-        lines: Number((data.total.lines?.pct ?? 0).toFixed(1)),
-        statements: Number((data.total.statements?.pct ?? 0).toFixed(1)),
-        functions: Number((data.total.functions?.pct ?? 0).toFixed(1)),
-        branches: Number((data.total.branches?.pct ?? 0).toFixed(1)),
-      };
-    }
-  } else if (lib.kind === 'lcov') {
-    const lcovPath = join(absRoot, 'coverage/lcov.info');
-    if (existsSync(lcovPath)) {
-      return parseLcov(readFileSync(lcovPath, 'utf8'));
-    }
-  } else if (lib.kind === 'pytest') {
-    const pyCovPath = join(absRoot, 'coverage.json');
-    const data = readJsonIfExists(pyCovPath);
-    if (data?.totals) {
-      const linePct = Number((data.totals.percent_covered ?? 0).toFixed(1));
-      return {
-        lines: linePct,
-        statements: linePct,
-        functions: linePct,
-        branches:
-          data.totals.num_branches > 0
-            ? Number(
-                (
-                  (data.totals.covered_branches / data.totals.num_branches) *
-                  100
-                ).toFixed(1)
-              )
-            : linePct,
-      };
-    }
-  } else if (lib.kind === 'go') {
-    const goCovPath = join(absRoot, 'coverage.out');
-    if (existsSync(goCovPath)) {
-      return parseGoCoverProfile(readFileSync(goCovPath, 'utf8'));
-    }
-  }
-  return null;
+  const parsed = collectProjectCoverage(absRoot, lib.kind, lib.root);
+  if (!parsed?.summary) return null;
+  return {
+    lines: Number(parsed.summary.lines.toFixed(1)),
+    statements: Number(parsed.summary.statements.toFixed(1)),
+    functions: Number(parsed.summary.functions.toFixed(1)),
+    branches: Number(parsed.summary.branches.toFixed(1)),
+  };
 }
 
 /**
