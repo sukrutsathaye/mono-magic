@@ -1,44 +1,66 @@
 import type { Meta, StoryObj } from '@storybook/svelte-vite';
-import { expect, within } from 'storybook/test';
+import { expect, fn, userEvent, within } from 'storybook/test';
 import MagicAccordion from './MagicAccordion.svelte';
 
-/** Canonical 7-Category State Matrix stories for `MagicAccordion`. */
-const meta = {
-  title: 'Molecules/MagicAccordion',
+const ITEMS = [
+  { id: 'overview', title: 'Overview', summary: 'Core architecture', content: 'Contract-first Atomic Design.' },
+  { id: 'tokens', title: 'Design Tokens', content: 'Material 3 semantic color tokens.' },
+  { id: 'locked', title: 'Enterprise', content: 'Restricted section.', disabled: true },
+];
+
+const meta: Meta<typeof MagicAccordion> = {
+  title: 'Molecules/Accordion',
   component: MagicAccordion,
   tags: ['autodocs', 'snapshot'],
   argTypes: {
-    label: { control: 'text', table: { category: 'Content' } },
-    variant: { control: 'select', options: ['filled', 'tonal', 'outlined', 'elevated', 'text'], table: { category: 'Appearance' } },
-    size: { control: 'select', options: ['xs', 'sm', 'md', 'lg', 'xl'], table: { category: 'Appearance' } },
-    disabled: { control: 'boolean', table: { category: 'State' } },
-    disabledInteractive: { control: 'boolean', table: { category: 'State' } },
-    loading: { control: 'boolean', table: { category: 'State' } },
+    appearance: { control: 'select', options: ['outlined', 'raised'], table: { category: 'Appearance' } },
+    size: { control: 'select', options: ['xs', 'sm', 'md', 'lg', 'xl'], table: { category: 'Sizing' } },
+    multiple: { control: 'boolean', table: { category: 'Behavior' } },
   },
   args: {
-    label: 'MagicAccordion',
-    variant: 'filled',
+    items: ITEMS,
+    defaultExpandedIds: ['overview'],
+    appearance: 'outlined',
     size: 'md',
-    disabled: false,
-    loading: false,
+    onexpandedchange: fn(),
   },
-} satisfies Meta<typeof MagicAccordion>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
-  play: async ({ canvasElement }) => {
+  play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText('MagicAccordion')).toBeTruthy();
+    await userEvent.click(canvas.getByTestId('magic-accordion-trigger-tokens'));
+    await expect(args.onexpandedchange).toHaveBeenCalledWith(['tokens']);
   },
 };
 
-export const Variants: Story = { args: { variant: 'outlined' } };
-export const SizesAndColors: Story = { args: { size: 'lg', variant: 'tonal' } };
-export const DisabledAndLoading: Story = { args: { disabled: true, loading: true } };
-export const ErrorAndEdgeCases: Story = { args: { label: 'Edge case overflow label' } };
-export const CustomSlotsAndComposition: Story = { args: { variant: 'elevated' } };
+export const Variants: Story = {
+  args: { appearance: 'raised' },
+};
+
+export const SizesAndColors: Story = {
+  args: { size: 'lg' },
+};
+
+export const InteractiveStates: Story = {
+  args: { multiple: true, defaultExpandedIds: ['overview', 'tokens'] },
+};
+
+export const DisabledAndLoading: Story = {
+  args: { items: ITEMS.map((i) => ({ ...i, disabled: true })) },
+};
+
+export const ErrorAndEdgeCases: Story = {
+  args: { items: [{ id: 'single', title: 'Single Item', content: 'Only one item.' }] },
+};
+
+export const CustomSlotsAndComposition: Story = {
+  args: { appearance: 'raised', size: 'sm' },
+};
+
 export const DarkTheme: Story = {
-  parameters: { backgrounds: { default: 'dark' } },
+  globals: { theme: 'dark' },
 };

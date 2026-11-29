@@ -1,44 +1,63 @@
 import type { Meta, StoryObj } from '@storybook/svelte-vite';
-import { expect, within } from 'storybook/test';
+import { expect, fn, userEvent, within } from 'storybook/test';
 import MagicToast from './MagicToast.svelte';
 
-/** Canonical 7-Category State Matrix stories for `MagicToast`. */
-const meta = {
-  title: 'Molecules/MagicToast',
+const meta: Meta<typeof MagicToast> = {
+  title: 'Molecules/Toast',
   component: MagicToast,
   tags: ['autodocs', 'snapshot'],
   argTypes: {
-    label: { control: 'text', table: { category: 'Content' } },
-    variant: { control: 'select', options: ['filled', 'tonal', 'outlined', 'elevated', 'text'], table: { category: 'Appearance' } },
-    size: { control: 'select', options: ['xs', 'sm', 'md', 'lg', 'xl'], table: { category: 'Appearance' } },
-    disabled: { control: 'boolean', table: { category: 'State' } },
-    disabledInteractive: { control: 'boolean', table: { category: 'State' } },
-    loading: { control: 'boolean', table: { category: 'State' } },
+    severity: { control: 'select', options: ['info', 'success', 'warning', 'error'], table: { category: 'Appearance' } },
+    position: { control: 'select', options: ['top-left', 'top-center', 'top-right', 'bottom-left', 'bottom-center', 'bottom-right'], table: { category: 'Positioning' } },
+    open: { control: 'boolean', table: { category: 'State' } },
   },
   args: {
-    label: 'MagicToast',
-    variant: 'filled',
-    size: 'md',
-    disabled: false,
-    loading: false,
+    open: true,
+    severity: 'success',
+    title: 'Saved',
+    message: 'Changes persisted to dev.',
+    position: 'bottom-right',
+    dismissible: true,
+    actionLabel: 'Undo',
+    onaction: fn(),
   },
-} satisfies Meta<typeof MagicToast>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
-  play: async ({ canvasElement }) => {
+  play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText('MagicToast')).toBeTruthy();
+    await userEvent.click(canvas.getByTestId('magic-toast-action'));
+    await expect(args.onaction).toHaveBeenCalledTimes(1);
   },
 };
 
-export const Variants: Story = { args: { variant: 'outlined' } };
-export const SizesAndColors: Story = { args: { size: 'lg', variant: 'tonal' } };
-export const DisabledAndLoading: Story = { args: { disabled: true, loading: true } };
-export const ErrorAndEdgeCases: Story = { args: { label: 'Edge case overflow label' } };
-export const CustomSlotsAndComposition: Story = { args: { variant: 'elevated' } };
+export const Variants: Story = {
+  args: { severity: 'warning', position: 'top-right' },
+};
+
+export const SizesAndColors: Story = {
+  args: { severity: 'info', position: 'top-center' },
+};
+
+export const InteractiveStates: Story = {
+  args: { position: 'bottom-left' },
+};
+
+export const DisabledAndLoading: Story = {
+  args: { dismissible: false, actionLabel: undefined },
+};
+
+export const ErrorAndEdgeCases: Story = {
+  args: { severity: 'error', title: 'Sync Error', message: 'Network timeout.' },
+};
+
+export const CustomSlotsAndComposition: Story = {
+  args: { title: undefined, message: 'Compact toast.' },
+};
+
 export const DarkTheme: Story = {
-  parameters: { backgrounds: { default: 'dark' } },
+  globals: { theme: 'dark' },
 };

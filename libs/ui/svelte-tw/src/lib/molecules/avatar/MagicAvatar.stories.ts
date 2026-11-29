@@ -2,27 +2,24 @@ import type { Meta, StoryObj } from '@storybook/svelte-vite';
 import { expect, within } from 'storybook/test';
 import MagicAvatar from './MagicAvatar.svelte';
 
-/** Canonical 7-Category State Matrix stories for `MagicAvatar`. */
-const meta = {
-  title: 'Molecules/MagicAvatar',
+const meta: Meta<typeof MagicAvatar> = {
+  title: 'Molecules/Avatar',
   component: MagicAvatar,
   tags: ['autodocs', 'snapshot'],
   argTypes: {
-    label: { control: 'text', table: { category: 'Content' } },
-    variant: { control: 'select', options: ['filled', 'tonal', 'outlined', 'elevated', 'text'], table: { category: 'Appearance' } },
-    size: { control: 'select', options: ['xs', 'sm', 'md', 'lg', 'xl'], table: { category: 'Appearance' } },
-    disabled: { control: 'boolean', table: { category: 'State' } },
-    disabledInteractive: { control: 'boolean', table: { category: 'State' } },
-    loading: { control: 'boolean', table: { category: 'State' } },
+    shape: { control: 'select', options: ['circle', 'rounded', 'square'], table: { category: 'Appearance' } },
+    size: { control: 'select', options: ['xs', 'sm', 'md', 'lg', 'xl'], table: { category: 'Sizing' } },
+    color: { control: 'select', options: ['primary', 'secondary', 'tertiary', 'success', 'warning', 'error', 'neutral'], table: { category: 'Color' } },
+    status: { control: 'select', options: ['online', 'busy', 'offline'], table: { category: 'Status' } },
   },
   args: {
-    label: 'MagicAvatar',
-    variant: 'filled',
+    name: 'Ada Lovelace',
     size: 'md',
-    disabled: false,
-    loading: false,
+    color: 'primary',
+    shape: 'circle',
+    status: 'online',
   },
-} satisfies Meta<typeof MagicAvatar>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -30,15 +27,34 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText('MagicAvatar')).toBeTruthy();
+    await expect(canvas.getByTestId('magic-avatar-initials')).toHaveTextContent('AL');
   },
 };
 
-export const Variants: Story = { args: { variant: 'outlined' } };
-export const SizesAndColors: Story = { args: { size: 'lg', variant: 'tonal' } };
-export const DisabledAndLoading: Story = { args: { disabled: true, loading: true } };
-export const ErrorAndEdgeCases: Story = { args: { label: 'Edge case overflow label' } };
-export const CustomSlotsAndComposition: Story = { args: { variant: 'elevated' } };
+export const Variants: Story = {
+  args: { shape: 'rounded', color: 'secondary' },
+};
+
+export const SizesAndColors: Story = {
+  args: { size: 'xl', color: 'tertiary' },
+};
+
+export const InteractiveStates: Story = {
+  args: { status: 'busy', name: 'Grace Hopper' },
+};
+
+export const DisabledAndLoading: Story = {
+  args: { status: 'offline', color: 'neutral' },
+};
+
+export const ErrorAndEdgeCases: Story = {
+  args: { name: undefined, initials: undefined, icon: '⚡' },
+};
+
+export const CustomSlotsAndComposition: Story = {
+  args: { shape: 'square', initials: 'MM' },
+};
+
 export const DarkTheme: Story = {
-  parameters: { backgrounds: { default: 'dark' } },
+  globals: { theme: 'dark' },
 };

@@ -1,44 +1,65 @@
 import type { Meta, StoryObj } from '@storybook/svelte-vite';
-import { expect, within } from 'storybook/test';
+import { expect, fn, userEvent, within } from 'storybook/test';
 import MagicDialog from './MagicDialog.svelte';
 
-/** Canonical 7-Category State Matrix stories for `MagicDialog`. */
-const meta = {
-  title: 'Molecules/MagicDialog',
+const meta: Meta<typeof MagicDialog> = {
+  title: 'Molecules/Dialog',
   component: MagicDialog,
   tags: ['autodocs', 'snapshot'],
   argTypes: {
-    label: { control: 'text', table: { category: 'Content' } },
-    variant: { control: 'select', options: ['filled', 'tonal', 'outlined', 'elevated', 'text'], table: { category: 'Appearance' } },
-    size: { control: 'select', options: ['xs', 'sm', 'md', 'lg', 'xl'], table: { category: 'Appearance' } },
-    disabled: { control: 'boolean', table: { category: 'State' } },
-    disabledInteractive: { control: 'boolean', table: { category: 'State' } },
-    loading: { control: 'boolean', table: { category: 'State' } },
+    size: { control: 'select', options: ['sm', 'md', 'lg', 'fullscreen'], table: { category: 'Sizing' } },
+    open: { control: 'boolean', table: { category: 'State' } },
+    dismissible: { control: 'boolean', table: { category: 'Behavior' } },
   },
   args: {
-    label: 'MagicDialog',
-    variant: 'filled',
+    open: true,
+    title: 'Publish Release',
+    subtitle: 'Confirm production rollout',
+    content: 'This will publish the verified packages to the registry.',
     size: 'md',
-    disabled: false,
-    loading: false,
+    actions: [
+      { label: 'Cancel', variant: 'text', color: 'neutral' },
+      { label: 'Publish', variant: 'filled', color: 'primary' },
+    ],
+    onactionclick: fn(),
   },
-} satisfies Meta<typeof MagicDialog>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
-  play: async ({ canvasElement }) => {
+  play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText('MagicDialog')).toBeTruthy();
+    await userEvent.click(canvas.getByTestId('magic-dialog-action-1'));
+    await expect(args.onactionclick).toHaveBeenCalledTimes(1);
   },
 };
 
-export const Variants: Story = { args: { variant: 'outlined' } };
-export const SizesAndColors: Story = { args: { size: 'lg', variant: 'tonal' } };
-export const DisabledAndLoading: Story = { args: { disabled: true, loading: true } };
-export const ErrorAndEdgeCases: Story = { args: { label: 'Edge case overflow label' } };
-export const CustomSlotsAndComposition: Story = { args: { variant: 'elevated' } };
+export const Variants: Story = {
+  args: { size: 'sm', alignActions: 'start' },
+};
+
+export const SizesAndColors: Story = {
+  args: { size: 'lg' },
+};
+
+export const InteractiveStates: Story = {
+  args: { scrollable: true },
+};
+
+export const DisabledAndLoading: Story = {
+  args: { dismissible: false, actions: [{ label: 'Locked', disabled: true }] },
+};
+
+export const ErrorAndEdgeCases: Story = {
+  args: { open: false },
+};
+
+export const CustomSlotsAndComposition: Story = {
+  args: { showCloseButton: false },
+};
+
 export const DarkTheme: Story = {
-  parameters: { backgrounds: { default: 'dark' } },
+  globals: { theme: 'dark' },
 };
