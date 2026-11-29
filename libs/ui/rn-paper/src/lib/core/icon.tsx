@@ -4,6 +4,7 @@ import {
   Platform,
   StyleSheet,
   Text,
+  type ColorValue,
   type StyleProp,
   type TextStyle,
 } from 'react-native';
@@ -19,7 +20,7 @@ export interface MagicIconProps {
   /** Icon size in logical pixels. Defaults to `18`. */
   size?: number;
   /** Explicit foreground color override; defaults to `theme.colors.onSurface`. */
-  color?: string;
+  color?: ColorValue;
   /** Accessible label; when omitted, the icon is treated as decorative. */
   accessibilityLabel?: string;
   /** Deterministic test selector forwarded to the rendered element. */
