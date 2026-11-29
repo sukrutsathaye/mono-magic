@@ -9,6 +9,7 @@
   </nav>
   <magic-button
     [label]="darkMode() ? 'Light Mode' : 'Dark Mode'"
+    [leadingIcon]="darkMode() ? 'light_mode' : 'dark_mode'"
     variant="outlined"
     color="primary"
     (clicked)="toggleDarkMode()"
