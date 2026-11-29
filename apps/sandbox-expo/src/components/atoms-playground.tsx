@@ -41,6 +41,7 @@ export function AtomsPlayground() {
         <View style={styles.row}>
           <MagicButton
             label="Primary Action"
+            leadingIcon="touch_app"
             variant="filled"
             color="primary"
             onClick={() => setTapCount((count) => count + 1)}
@@ -48,6 +49,7 @@ export function AtomsPlayground() {
           />
           <MagicButton
             label="Reset"
+            leadingIcon="restart_alt"
             variant="outlined"
             color="secondary"
             onClick={() => setTapCount(0)}
@@ -77,6 +79,7 @@ export function AtomsPlayground() {
             {
               id: 'filter',
               label: selectedChip ? 'Selected Chip' : 'Filter Chip',
+              leadingIcon: 'filter_list',
               selected: selectedChip,
             },
           ]}
