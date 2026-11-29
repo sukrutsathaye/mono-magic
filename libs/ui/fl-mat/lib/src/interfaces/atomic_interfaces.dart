@@ -2675,3 +2675,178 @@ class MagicNavbarProps implements BaseAtomicProps {
   final bool loading;
 }
 
+/// Supported sort directions for `MagicDataTable`.
+///
+/// Mirrors `MagicSortDirection` from `@mono-magic/atomic-design-interfaces`.
+enum MagicSortDirection {
+  /// Ascending sort order (`'asc'`).
+  asc,
+
+  /// Descending sort order (`'desc'`).
+  desc,
+}
+
+/// Supported horizontal cell alignments for `MagicDataTable` columns.
+///
+/// Mirrors `MagicDataTableAlign` from `@mono-magic/atomic-design-interfaces`.
+enum MagicDataTableAlign {
+  /// Align content to the leading/left edge.
+  left,
+
+  /// Center content horizontally.
+  center,
+
+  /// Align content to the trailing/right edge.
+  right,
+}
+
+/// Column descriptor rendered inside `MagicDataTable`.
+///
+/// Mirrors `MagicDataTableColumn<T>` from `@mono-magic/atomic-design-interfaces`.
+@immutable
+class MagicDataTableColumn<T> {
+  /// Creates a typed data table column descriptor.
+  const MagicDataTableColumn({
+    required this.id,
+    required this.header,
+    this.accessorKey,
+    this.valueGetter,
+    this.align = MagicDataTableAlign.left,
+    this.sortable = false,
+    this.width,
+  });
+
+  /// Unique stable identifier for the column.
+  final String id;
+
+  /// Visible column header label.
+  final String header;
+
+  /// Optional map key used when `T` is a `Map<String, dynamic>`.
+  final String? accessorKey;
+
+  /// Optional typed value extractor for arbitrary row objects.
+  final Object? Function(T row)? valueGetter;
+
+  /// Horizontal alignment for header and body cells in this column.
+  final MagicDataTableAlign align;
+
+  /// Enables interactive sorting on this column when true.
+  final bool sortable;
+
+  /// Optional preferred column width in logical pixels.
+  final double? width;
+}
+
+/// Property contract for `MagicDataTable` (Organism).
+///
+/// Mirrors `DataTableOrganismProps<T>` / `MagicDataTableProps<T>` from
+/// `@mono-magic/atomic-design-interfaces`.
+@immutable
+class MagicDataTableProps<T> implements BaseAtomicProps {
+  /// Creates a data table property contract instance.
+  const MagicDataTableProps({
+    required this.columns,
+    required this.rows,
+    this.id,
+    this.testId,
+    this.ariaLabel,
+    this.disabled = false,
+    this.sortBy,
+    this.sortDirection = MagicSortDirection.asc,
+    this.searchable = false,
+    this.searchQuery,
+    this.searchPlaceholder,
+    this.paginated = false,
+    this.page = 1,
+    this.pageSize = 10,
+    this.totalItems,
+    this.selectable = false,
+    this.selectedRowKeys = const <String>[],
+    this.expandable = false,
+    this.expandedRowKeys = const <String>[],
+    this.loading = false,
+    this.emptyMessage = 'No data available',
+    this.dense = false,
+    this.color = ColorIntent.primary,
+    this.size = AtomicSize.md,
+    this.caption,
+  });
+
+  @override
+  final String? id;
+
+  @override
+  final String? testId;
+
+  @override
+  final String? ariaLabel;
+
+  @override
+  final bool disabled;
+
+  /// Column definitions rendered in the table header and body.
+  final List<MagicDataTableColumn<T>> columns;
+
+  /// Data rows rendered in the table body.
+  final List<T> rows;
+
+  /// Controlled active sort column ID.
+  final String? sortBy;
+
+  /// Controlled active sort direction.
+  final MagicSortDirection sortDirection;
+
+  /// Renders an integrated `MagicSearchBar` toolbar when true.
+  final bool searchable;
+
+  /// Controlled search query string.
+  final String? searchQuery;
+
+  /// Optional placeholder text for the integrated search bar.
+  final String? searchPlaceholder;
+
+  /// Enables pagination footer (`MagicPagination`) when true.
+  final bool paginated;
+
+  /// Controlled 1-indexed active page number.
+  final int page;
+
+  /// Number of rows displayed per page.
+  final int pageSize;
+
+  /// Optional total row count for server-side pagination.
+  final int? totalItems;
+
+  /// Enables row selection checkboxes when true.
+  final bool selectable;
+
+  /// Controlled list of selected row keys.
+  final List<String> selectedRowKeys;
+
+  /// Enables expandable row toggle controls and detail panels when true.
+  final bool expandable;
+
+  /// Controlled list of currently expanded row keys.
+  final List<String> expandedRowKeys;
+
+  /// Displays a loading indicator when true.
+  final bool loading;
+
+  /// Message displayed when no rows match or the dataset is empty.
+  final String emptyMessage;
+
+  /// Reduces vertical cell padding for compact data density when true.
+  final bool dense;
+
+  /// Semantic color intent applied to accents, active sorts, and selections.
+  final ColorIntent color;
+
+  /// Standardized component density/size preset.
+  final AtomicSize size;
+
+  /// Optional accessible caption or toolbar title describing the dataset.
+  final String? caption;
+}
+
+
