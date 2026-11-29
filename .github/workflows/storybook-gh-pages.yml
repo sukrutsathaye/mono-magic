@@ -122,14 +122,14 @@ jobs:
           pattern: showcase-*
           merge-multiple: true
           path: dist/storybook-pages
-      - name: Assemble GitHub Pages portal
+      - name: Assemble GitHub Pages portal (apps/showcase-portal)
         run: |
           if [ "${{ needs.discover.outputs.full_rebuild }}" = "true" ]; then
-            node tools/ci/storybook-pages.mjs assemble
+            pnpm nx run showcase-portal:assemble-pages
           elif [ -n "${{ needs.discover.outputs.coverage_libs }}" ]; then
-            node tools/ci/storybook-pages.mjs assemble --only "${{ needs.discover.outputs.coverage_libs }}"
+            pnpm nx run showcase-portal:assemble-pages --args="--only ${{ needs.discover.outputs.coverage_libs }}"
           else
-            node tools/ci/storybook-pages.mjs assemble --only "__none__"
+            pnpm nx run showcase-portal:assemble-pages --args="--only __none__"
           fi
       - name: Save updated Pages site cache
         uses: actions/cache/save@v4

@@ -56,6 +56,18 @@ export function App({
   const [themeMode, setThemeMode] = useState<MagicThemeMode>(readInitialThemeMode);
 
   useEffect(() => {
+    const syncViewFromHash = () => {
+      setActiveView(
+        window.location.hash.startsWith('#/coverage') ? 'coverage' : 'showcases'
+      );
+    };
+    window.addEventListener('hashchange', syncViewFromHash);
+    return () => {
+      window.removeEventListener('hashchange', syncViewFromHash);
+    };
+  }, []);
+
+  useEffect(() => {
     if (initialManifest) return;
     let active = true;
     fetch('./portal-manifest.json')

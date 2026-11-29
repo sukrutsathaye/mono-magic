@@ -20,6 +20,29 @@
       "lang:ts",
       "framework:react",
       "ds:material"
-    ]
+    ],
+    "targets": {
+      "discover-pages": {
+        "executor": "nx:run-commands",
+        "options": {
+          "command": "node tools/ci/storybook-pages.mjs discover"
+        }
+      },
+      "assemble-pages": {
+        "executor": "nx:run-commands",
+        "dependsOn": ["build"],
+        "outputs": ["{workspaceRoot}/dist/storybook-pages"],
+        "options": {
+          "command": "node tools/ci/storybook-pages.mjs assemble"
+        }
+      },
+      "preview-pages": {
+        "executor": "nx:run-commands",
+        "options": {
+          "cwd": "apps/showcase-portal",
+          "command": "vite preview --outDir ../../dist/storybook-pages"
+        }
+      }
+    }
   }
 }
