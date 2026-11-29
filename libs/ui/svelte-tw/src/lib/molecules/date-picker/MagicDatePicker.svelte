@@ -7,10 +7,18 @@
   import MagicFormField from '../form-field/MagicFormField.svelte';
   import { cn } from '../../theme';
 
+  /**
+   * Props for the `MagicDatePicker` Svelte 5 molecule component.
+   *
+   * Extends `DatePickerMoleculeProps` with native `HTMLDivElement` attributes and typed
+   * single-date (`onchange`) and date-range (`onrangechange`) callbacks.
+   */
   export interface MagicDatePickerProps
     extends DatePickerMoleculeProps,
       Omit<HTMLAttributes<HTMLDivElement>, 'id' | 'color' | 'placeholder' | 'onchange'> {
+    /** Invoked with the ISO date/datetime string (or `null` when cleared) in `single` mode. */
     onchange?: (value: string | null) => void;
+    /** Invoked with the updated `{ start, end }` `DateRangeValue` in `range` mode. */
     onrangechange?: (range: DateRangeValue) => void;
   }
 
