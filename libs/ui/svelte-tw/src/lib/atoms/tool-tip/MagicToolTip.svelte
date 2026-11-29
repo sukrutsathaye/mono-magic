@@ -7,9 +7,16 @@
   } from '@mono-magic/atomic-design-interfaces';
   import { cn } from '../../theme';
 
+  /**
+   * Svelte 5 / Bits UI + Tailwind CSS v4 props for `MagicToolTip`, extending
+   * {@link ToolTipAtomProps} with `$bindable()` open state, change handler, and trigger `Snippet`.
+   */
   export interface MagicToolTipProps extends ToolTipAtomProps {
+    /** Controlled or `$bindable()` open visibility state of the tooltip popup. */
     open?: boolean;
+    /** Invoked whenever tooltip visibility changes via hover, focus, dismiss, or controlled toggle. */
     onOpenChange?: (open: boolean) => void;
+    /** Optional Svelte 5 `Snippet` rendered inside `Tooltip.Trigger` instead of `label`. */
     children?: Snippet;
   }
 
