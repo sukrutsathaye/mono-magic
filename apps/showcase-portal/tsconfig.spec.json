@@ -1,0 +1,16 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "./out-tsc/vitest",
+    "types": ["vitest/globals", "vite/client", "node"]
+  },
+  "include": ["vite.config.mts", "src/**/*.ts", "src/**/*.tsx"],
+  "references": [
+    {
+      "path": "../../libs/ui/react-mui/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/ui/atomic-design-interfaces/tsconfig.lib.json"
+    }
+  ]
+}
