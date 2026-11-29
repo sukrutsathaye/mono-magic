@@ -1,44 +1,77 @@
 import type { Meta, StoryObj } from '@storybook/svelte-vite';
-import { expect, within } from 'storybook/test';
+import { expect, fn, userEvent, within } from 'storybook/test';
 import MagicDataTable from './MagicDataTable.svelte';
 
-/** Canonical 7-Category State Matrix stories for `MagicDataTable`. */
-const meta = {
-  title: 'Organisms/MagicDataTable',
+const COLUMNS = [
+  { id: 'name', header: 'Library', accessorKey: 'name', sortable: true },
+  { id: 'framework', header: 'Framework', accessorKey: 'framework', sortable: true },
+  { id: 'coverage', header: 'Coverage', accessorKey: 'coverage', align: 'right' as const },
+];
+
+const ROWS = [
+  { id: 'react', name: 'react-mui', framework: 'React 19', coverage: '94%' },
+  { id: 'svelte', name: 'svelte-tw', framework: 'Svelte 5', coverage: '97%' },
+  { id: 'vue', name: 'vue-vuetify', framework: 'Vue 3', coverage: '93%' },
+];
+
+const meta: Meta<typeof MagicDataTable> = {
+  title: 'Organisms/DataTable',
   component: MagicDataTable,
   tags: ['autodocs', 'snapshot'],
   argTypes: {
-    label: { control: 'text', table: { category: 'Content' } },
-    variant: { control: 'select', options: ['filled', 'tonal', 'outlined', 'elevated', 'text'], table: { category: 'Appearance' } },
-    size: { control: 'select', options: ['xs', 'sm', 'md', 'lg', 'xl'], table: { category: 'Appearance' } },
-    disabled: { control: 'boolean', table: { category: 'State' } },
-    disabledInteractive: { control: 'boolean', table: { category: 'State' } },
+    dense: { control: 'boolean', table: { category: 'Layout' } },
+    striped: { control: 'boolean', table: { category: 'Appearance' } },
+    searchable: { control: 'boolean', table: { category: 'Features' } },
+    paginated: { control: 'boolean', table: { category: 'Features' } },
     loading: { control: 'boolean', table: { category: 'State' } },
   },
   args: {
-    label: 'MagicDataTable',
-    variant: 'filled',
-    size: 'md',
-    disabled: false,
-    loading: false,
+    columns: COLUMNS,
+    rows: ROWS,
+    searchable: true,
+    selectable: true,
+    expandable: true,
+    paginated: true,
+    striped: true,
+    onSortChange: fn(),
   },
-} satisfies Meta<typeof MagicDataTable>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
-  play: async ({ canvasElement }) => {
+  play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText('MagicDataTable')).toBeTruthy();
+    await userEvent.click(canvas.getByTestId('magic-data-table-sort-name'));
+    await expect(args.onSortChange).toHaveBeenCalledWith('name', 'asc');
   },
 };
 
-export const Variants: Story = { args: { variant: 'outlined' } };
-export const SizesAndColors: Story = { args: { size: 'lg', variant: 'tonal' } };
-export const DisabledAndLoading: Story = { args: { disabled: true, loading: true } };
-export const ErrorAndEdgeCases: Story = { args: { label: 'Edge case overflow label' } };
-export const CustomSlotsAndComposition: Story = { args: { variant: 'elevated' } };
+export const Variants: Story = {
+  args: { dense: true, striped: false },
+};
+
+export const SizesAndColors: Story = {
+  args: { size: 'lg', color: 'secondary' },
+};
+
+export const InteractiveStates: Story = {
+  args: { selectedRowKeys: ['svelte'], expandedRowKeys: ['svelte'] },
+};
+
+export const DisabledAndLoading: Story = {
+  args: { loading: true },
+};
+
+export const ErrorAndEdgeCases: Story = {
+  args: { rows: [], emptyMessage: 'No libraries found.' },
+};
+
+export const CustomSlotsAndComposition: Story = {
+  args: { stickyHeader: true },
+};
+
 export const DarkTheme: Story = {
-  parameters: { backgrounds: { default: 'dark' } },
+  globals: { theme: 'dark' },
 };

@@ -1,44 +1,73 @@
 import type { Meta, StoryObj } from '@storybook/svelte-vite';
-import { expect, within } from 'storybook/test';
+import { expect, fn, userEvent, within } from 'storybook/test';
 import MagicNavbar from './MagicNavbar.svelte';
 
-/** Canonical 7-Category State Matrix stories for `MagicNavbar`. */
-const meta = {
-  title: 'Organisms/MagicNavbar',
+const ITEMS = [
+  { id: 'overview', label: 'Overview', active: true },
+  { id: 'components', label: 'Components', badgeCount: 31 },
+  { id: 'tokens', label: 'Tokens' },
+];
+
+const meta: Meta<typeof MagicNavbar> = {
+  title: 'Organisms/Navbar',
   component: MagicNavbar,
   tags: ['autodocs', 'snapshot'],
   argTypes: {
-    label: { control: 'text', table: { category: 'Content' } },
-    variant: { control: 'select', options: ['filled', 'tonal', 'outlined', 'elevated', 'text'], table: { category: 'Appearance' } },
-    size: { control: 'select', options: ['xs', 'sm', 'md', 'lg', 'xl'], table: { category: 'Appearance' } },
-    disabled: { control: 'boolean', table: { category: 'State' } },
-    disabledInteractive: { control: 'boolean', table: { category: 'State' } },
+    color: { control: 'select', options: ['primary', 'secondary', 'tertiary', 'neutral'], table: { category: 'Color' } },
+    themeMode: { control: 'select', options: ['light', 'dark', 'system'], table: { category: 'Appearance' } },
+    searchable: { control: 'boolean', table: { category: 'Features' } },
     loading: { control: 'boolean', table: { category: 'State' } },
+    disabled: { control: 'boolean', table: { category: 'State' } },
   },
   args: {
-    label: 'MagicNavbar',
-    variant: 'filled',
-    size: 'md',
-    disabled: false,
-    loading: false,
+    brandTitle: 'Mono-Magic',
+    brandLogo: '✨',
+    items: ITEMS,
+    searchable: true,
+    themeMode: 'light',
+    notificationCount: 4,
+    userName: 'Ada Lovelace',
+    onNavigate: fn(),
+    onThemeModeChange: fn(),
+    onNotificationClick: fn(),
   },
-} satisfies Meta<typeof MagicNavbar>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
-  play: async ({ canvasElement }) => {
+  play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText('MagicNavbar')).toBeTruthy();
+    await userEvent.click(canvas.getByTestId('magic-navbar-item-components'));
+    await expect(args.onNavigate).toHaveBeenCalledTimes(1);
   },
 };
 
-export const Variants: Story = { args: { variant: 'outlined' } };
-export const SizesAndColors: Story = { args: { size: 'lg', variant: 'tonal' } };
-export const DisabledAndLoading: Story = { args: { disabled: true, loading: true } };
-export const ErrorAndEdgeCases: Story = { args: { label: 'Edge case overflow label' } };
-export const CustomSlotsAndComposition: Story = { args: { variant: 'elevated' } };
+export const Variants: Story = {
+  args: { elevated: false, sticky: true },
+};
+
+export const SizesAndColors: Story = {
+  args: { color: 'secondary', size: 'lg' },
+};
+
+export const InteractiveStates: Story = {
+  args: { userMenuItems: [{ id: 'profile', label: 'Profile' }, { id: 'logout', label: 'Sign out' }] },
+};
+
+export const DisabledAndLoading: Story = {
+  args: { loading: true, disabled: true },
+};
+
+export const ErrorAndEdgeCases: Story = {
+  args: { items: [], searchable: false, notificationCount: undefined, userName: undefined },
+};
+
+export const CustomSlotsAndComposition: Story = {
+  args: { themeMode: 'dark' },
+};
+
 export const DarkTheme: Story = {
-  parameters: { backgrounds: { default: 'dark' } },
+  globals: { theme: 'dark' },
 };
