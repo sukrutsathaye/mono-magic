@@ -4,9 +4,9 @@ import {
   Component,
   computed,
   input,
-  linkedSignal,
   model,
   output,
+  type OutputRef,
 } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
@@ -370,7 +370,7 @@ export class MagicNavbarComponent implements SignalProps<NavbarSignalInputs> {
   readonly searchable = input<boolean>(false);
   readonly searchQuery = model<string>('');
   readonly searchPlaceholder = input<string>('Search...');
-  readonly themeMode = input<MagicThemeMode | undefined>(undefined);
+  readonly themeMode = model<MagicThemeMode | undefined>(undefined);
   readonly sticky = input<boolean>(false);
   readonly elevated = input<boolean>(true);
   readonly notificationCount = input<number | undefined>(undefined);
@@ -384,13 +384,13 @@ export class MagicNavbarComponent implements SignalProps<NavbarSignalInputs> {
 
   readonly navigated = output<MagicNavItem>();
   readonly searchChange = output<string>();
-  readonly themeModeChange = output<MagicThemeMode>();
   readonly notificationClick = output<void>();
   readonly userMenuSelect = output<MenuItem>();
 
-  private readonly localThemeMode = linkedSignal<MagicThemeMode | undefined>(
-    () => this.themeMode(),
-  );
+  /** Programmatic `OutputRef` alias for `themeMode` without registering a duplicate `NG1054` output. */
+  get themeModeChange(): OutputRef<MagicThemeMode | undefined> {
+    return this.themeMode;
+  }
 
   protected readonly isNeutral = computed(() => this.color() === 'neutral');
 
@@ -402,7 +402,7 @@ export class MagicNavbarComponent implements SignalProps<NavbarSignalInputs> {
   });
 
   protected readonly resolvedThemeMode = computed<MagicThemeMode>(
-    () => this.localThemeMode() ?? 'system',
+    () => this.themeMode() ?? 'system',
   );
 
   protected readonly themeModeIcon = computed(
@@ -410,7 +410,7 @@ export class MagicNavbarComponent implements SignalProps<NavbarSignalInputs> {
   );
 
   protected readonly showThemeSwitcher = computed(
-    () => this.localThemeMode() !== undefined,
+    () => this.themeMode() !== undefined,
   );
 
   protected readonly showNotifications = computed(
@@ -465,8 +465,7 @@ export class MagicNavbarComponent implements SignalProps<NavbarSignalInputs> {
       NAVBAR_THEME_MODES[
         (NAVBAR_THEME_MODES.indexOf(current) + 1) % NAVBAR_THEME_MODES.length
       ];
-    this.localThemeMode.set(next);
-    this.themeModeChange.emit(next);
+    this.themeMode.set(next);
   }
 
   protected handleNotificationClick(): void {
