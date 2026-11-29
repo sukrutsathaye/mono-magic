@@ -12,9 +12,16 @@ import MagicChip from '../../atoms/chip/MagicChip.vue';
 
 /**
  * Vue 3 / Vuetify 3 props for {@link MagicCard}.
+ *
+ * Composes Vuetify `v-card`, `v-img`, `v-card-title`, `v-card-subtitle`,
+ * `v-card-text`, and `v-card-actions` with {@link MagicChip} and {@link MagicButton}
+ * atoms, plus `#media`, `#header`, `#default`, and `#footer` slots.
  */
 export interface MagicCardProps extends CardMoleculeProps {
-  /** Optional custom elevation override (`0`..`24`). */
+  /**
+   * Optional Material 3 / Vuetify shadow elevation override (`0`..`24`) applied
+   * when `appearance` is `'raised'`.
+   */
   elevation?: number;
 }
 
@@ -29,7 +36,7 @@ const props = withDefaults(defineProps<MagicCardProps>(), {
 });
 
 const emit = defineEmits<{
-  /** Emitted when a card action button is clicked. */
+  /** Emitted with the clicked {@link CardActionItem} when a footer action button is activated. */
   actionClick: [action: CardActionItem];
 }>();
 
