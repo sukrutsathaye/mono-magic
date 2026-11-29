@@ -2,3 +2,4 @@
 // MagicDialog) in this barrel library.
 library;
 export 'navbar/magic_navbar.dart';
+export 'data_table/magic_data_table.dart';

@@ -11,3 +11,4 @@ export interface CardOrganismProps extends BaseOrganismProps {
   elevated?: boolean;
 }
 export * from './navbar.interface.js';
+export * from './data-table.interface';
