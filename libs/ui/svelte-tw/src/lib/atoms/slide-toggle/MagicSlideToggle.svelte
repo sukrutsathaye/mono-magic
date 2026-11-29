@@ -7,7 +7,12 @@
   } from '@mono-magic/atomic-design-interfaces';
   import { cn, getColorIntentClasses } from '../../theme';
 
+  /**
+   * Svelte 5 / Bits UI + Tailwind CSS v4 props for `MagicSlideToggle`, extending
+   * {@link SlideToggleAtomProps} with `$bindable()` switch state and change callback.
+   */
   export interface MagicSlideToggleProps extends SlideToggleAtomProps {
+    /** Invoked with the next boolean switch state when toggled by the user. */
     onchange?: (checked: boolean) => void;
   }
 

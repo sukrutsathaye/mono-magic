@@ -34,9 +34,11 @@ Every `Magic<Component>Component` (`selector: 'magic-<kebab>'`) in `@mono-magic/
 
 ## 2. File Structure & Implementation Steps
 
+Always scaffold first via `pnpm nx g @mm/ui:component` (or `pnpm nx g @nx/angular:component`), which enforces `standalone: true`, `inlineTemplate: false`, `inlineStyle: false`, `style: 'scss'`, and `changeDetection: 'OnPush'`. Never inline HTML templates or CSS/SCSS inside `.component.ts` files.
+
 Create `libs/ui/ng-mat/src/lib/<tier>/<kebab-name>/` with separate standalone files:
 1. **`<kebab-name>.component.ts`**:
-   - Standalone component with `ChangeDetectionStrategy.OnPush`.
+   - Explicit `standalone: true`, `templateUrl: './<kebab-name>.component.html'`, `styleUrl: './<kebab-name>.component.scss'`, and `ChangeDetectionStrategy.OnPush`.
    - Document every class, directive, `input()`, `model()`, and `output()` with TSDoc comments (used by Compodoc for Storybook Autodocs).
 2. **`<kebab-name>.component.html` & `<kebab-name>.component.scss`**:
    - Use Angular `@if`, `@for`, `@switch` control flow and Material 3 CSS token classes (`magic-size-${size()}`, `magic-color-${color()}`, `magic-shape-${shape()}`).

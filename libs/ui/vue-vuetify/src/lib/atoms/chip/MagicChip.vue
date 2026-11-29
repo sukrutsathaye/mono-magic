@@ -10,6 +10,11 @@ import {
   normalizeMdiIcon,
 } from '../../theme';
 
+/**
+ * Vue 3 / Vuetify 3 props for `MagicChip`, extending {@link ChipAtomProps}
+ * to support standalone `v-chip` pills as well as selectable `v-chip-group` filters,
+ * inline tag-entry inputs, and HTML5 drag-and-drop reorderable chip lists.
+ */
 export type MagicChipProps = ChipAtomProps;
 
 const props = withDefaults(defineProps<MagicChipProps>(), {
@@ -33,11 +38,17 @@ const props = withDefaults(defineProps<MagicChipProps>(), {
 });
 
 const emit = defineEmits<{
+  /** Emitted with the active chip labels whenever `selectable` group selection changes. */
   select: [selectedLabels: string[]];
+  /** Emitted when a removable chip's close icon is clicked. */
   remove: [chip: ChipItem, index: number];
+  /** Emitted when the user submits a new chip label via Enter in `input` mode. */
   add: [label: string];
+  /** Emitted when an editable chip's label is modified. */
   edit: [chip: ChipItem, newLabel: string, index: number];
+  /** Emitted with the reordered `ChipItem[]` list after a drag-and-drop operation. */
   reorder: [chips: ChipItem[]];
+  /** Emitted when an enabled chip is clicked. */
   click: [chip: ChipItem];
 }>();
 

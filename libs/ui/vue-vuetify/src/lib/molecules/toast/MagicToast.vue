@@ -8,10 +8,11 @@ import type {
 import MagicButton from '../../atoms/button/MagicButton.vue';
 
 /**
- * Vue 3 / Vuetify 3 props for {@link MagicToast}.
+ * Vue 3 / Vuetify 3 props for {@link MagicToast}, extending {@link ToastMoleculeProps}
+ * with standard `v-model` open visibility binding.
  */
 export interface MagicToastProps extends ToastMoleculeProps {
-  /** `v-model` alias for `open`. */
+  /** Two-way `v-model` alias for the toast `open` state. */
   modelValue?: boolean;
 }
 
@@ -27,13 +28,13 @@ const props = withDefaults(defineProps<MagicToastProps>(), {
 });
 
 const emit = defineEmits<{
-  /** Emitted when `v-model` changes. */
+  /** Emitted when the toast open visibility changes (`v-model`). */
   'update:modelValue': [open: boolean];
-  /** Emitted when `v-model:open` changes. */
+  /** Emitted when the toast open visibility changes (`v-model:open`). */
   'update:open': [open: boolean];
-  /** Emitted when the toast closes. */
+  /** Emitted when the toast is dismissed or closes. */
   close: [];
-  /** Emitted when the inline action button is clicked. */
+  /** Emitted when the optional inline action button is clicked. */
   actionClick: [];
 }>();
 

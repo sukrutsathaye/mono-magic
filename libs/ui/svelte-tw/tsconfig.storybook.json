@@ -13,7 +13,8 @@
     "src/**/*.stories.svelte",
     "src/**/*.stories.mdx",
     ".storybook/*.d.ts",
-    ".storybook/*.ts"
+    ".storybook/*.ts",
+    ".storybook/*.svelte"
   ],
   "references": [
     {

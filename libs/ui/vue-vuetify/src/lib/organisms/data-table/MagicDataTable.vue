@@ -12,7 +12,8 @@ import MagicPagination from '../../molecules/pagination/MagicPagination.vue';
 import MagicSearchBar from '../../molecules/search-bar/MagicSearchBar.vue';
 
 /**
- * Vue 3 / Vuetify 3 props for {@link MagicDataTable}.
+ * Vue 3 / Vuetify 3 props for {@link MagicDataTable}, extending {@link DataTableOrganismProps}
+ * with striped row shading and sticky header scrolling options.
  */
 export interface MagicDataTableProps<R extends Record<string, unknown> = Record<string, unknown>>
   extends DataTableOrganismProps<R> {
@@ -48,11 +49,17 @@ const props = withDefaults(defineProps<MagicDataTableProps<T>>(), {
 });
 
 const emit = defineEmits<{
+  /** Emitted when a sortable column header toggles sort column or direction. */
   sortChange: [columnId: string, direction: MagicSortDirection];
+  /** Emitted when the integrated search bar query updates or submits. */
   searchChange: [query: string];
+  /** Emitted when the active pagination page changes. */
   pageChange: [page: number];
+  /** Emitted when row selection checkboxes change the selected key set. */
   selectedRowKeysChange: [keys: string[]];
+  /** Emitted when a row expansion toggle updates the expanded key set. */
   expandedRowKeysChange: [keys: string[]];
+  /** Emitted when a table body row is clicked. */
   rowClick: [row: T, index: number];
 }>();
 

@@ -28,12 +28,14 @@ import {
         <div class="row">
           <magic-button
             label="Primary Action"
+            leadingIcon="touch_app"
             variant="filled"
             color="primary"
             (clicked)="increment()"
           />
           <magic-button
             label="Reset"
+            leadingIcon="restart_alt"
             variant="outlined"
             color="secondary"
             (clicked)="reset()"

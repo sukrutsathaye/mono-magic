@@ -9,8 +9,13 @@ import {
   mapColorIntentToVuetify,
 } from '../../theme';
 
+/**
+ * Vue 3 / Vuetify 3 props for `MagicCheckBox`, extending {@link CheckBoxAtomProps}
+ * to support both standalone tri-state checkboxes (`checked` / `indeterminate`)
+ * and hierarchical parent-subtask trees (`tasks`) via `v-checkbox`.
+ */
 export interface MagicCheckBoxProps extends CheckBoxAtomProps {
-  /** Vue v-model binding alias for `checked`. */
+  /** Vue `v-model` binding alias for `checked`. */
   modelValue?: boolean;
 }
 
@@ -35,8 +40,11 @@ const props = withDefaults(defineProps<MagicCheckBoxProps>(), {
 });
 
 const emit = defineEmits<{
+  /** Emitted for Vue `v-model` synchronization when the checked state toggles. */
   'update:modelValue': [checked: boolean];
+  /** Emitted when the user toggles the checkbox or updates overall task-tree completion. */
   change: [checked: boolean];
+  /** Emitted with a cloned task tree whenever a parent or leaf task is toggled. */
   'update:tasks': [tasks: CheckBoxTask[]];
 }>();
 

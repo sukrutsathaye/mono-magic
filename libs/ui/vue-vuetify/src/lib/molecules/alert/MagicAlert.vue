@@ -10,6 +10,10 @@ import { mapAtomicSizeToDensity, normalizeMdiIcon } from '../../theme';
 
 /**
  * Vue 3 / Vuetify 3 props for {@link MagicAlert}.
+ *
+ * Composes Vuetify `v-alert` and {@link MagicButton} across `info`, `success`,
+ * `warning`, and `error` severities with `standard` (`tonal`), `filled` (`flat`),
+ * and `outlined` surface variants, dismissible close controls, and `#default` / `#action` slots.
  */
 export type MagicAlertProps = AlertMoleculeProps;
 
@@ -24,9 +28,9 @@ const props = withDefaults(defineProps<MagicAlertProps>(), {
 });
 
 const emit = defineEmits<{
-  /** Emitted when the user dismisses the alert. */
+  /** Emitted when the user clicks the dismiss (`closable`) icon button. */
   close: [];
-  /** Emitted when the inline action button is clicked. */
+  /** Emitted when the inline `actionLabel` {@link MagicButton} is clicked. */
   actionClick: [];
 }>();
 

@@ -1,13 +1,44 @@
 import { Tabs } from 'expo-router';
+import { MagicIcon, useMagicPaperColors } from '@mono-magic/rn-paper';
 
 /**
  * Primary tab navigator for `<%= displayName %>` (`src/app/(tabs)/`).
  */
 export default function TabLayout() {
+  const { colors } = useMagicPaperColors();
+
   return (
-    <Tabs screenOptions={{ headerShown: true }}>
-      <Tabs.Screen name="index" options={{ title: 'Home' }} />
-      <Tabs.Screen name="explore" options={{ title: 'Explore' }} />
+    <Tabs
+      screenOptions={{
+        headerShown: true,
+        headerStyle: { backgroundColor: colors.surface },
+        headerTintColor: colors.onSurface,
+        tabBarStyle: {
+          backgroundColor: colors.surface,
+          borderTopColor: colors.surfaceVariant,
+        },
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: colors.onSurfaceVariant,
+      }}
+    >
+      <Tabs.Screen
+        name="index"
+        options={{
+          title: 'Home',
+          tabBarIcon: ({ color, size }) => (
+            <MagicIcon icon="home" color={color} size={size} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="explore"
+        options={{
+          title: 'Explore',
+          tabBarIcon: ({ color, size }) => (
+            <MagicIcon icon="explore" color={color} size={size} />
+          ),
+        }}
+      />
     </Tabs>
   );
 }

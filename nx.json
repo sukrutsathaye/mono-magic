@@ -52,7 +52,7 @@
       "plugin": "@nx/expo/plugin",
       "options": {
         "startTargetName": "start",
-        "buildTargetName": "build",
+        "buildTargetName": "eas-build",
         "prebuildTargetName": "prebuild",
         "serveTargetName": "serve",
         "installTargetName": "install",
@@ -104,7 +104,11 @@
       "unitTestRunner": "vitest-analog"
     },
     "@nx/angular:component": {
-      "style": "scss"
+      "style": "scss",
+      "standalone": true,
+      "inlineTemplate": false,
+      "inlineStyle": false,
+      "changeDetection": "OnPush"
     },
     "@nx/vue": {
       "library": {

@@ -5,9 +5,16 @@ import { normalizeMdiIcon } from '../../theme';
 
 /**
  * Vue 3 / Vuetify 3 props for {@link MagicAccordion}.
+ *
+ * Wraps Vuetify `v-expansion-panels` (`default` and `popout` variants) with
+ * controlled/uncontrolled expansion state (`v-model`, `v-model:expandedIds`,
+ * or `defaultExpandedIds`) and a customizable `#panel` scoped slot.
  */
 export interface MagicAccordionProps extends AccordionMoleculeProps {
-  /** `v-model` alias for `expandedIds`. */
+  /**
+   * Two-way `v-model` alias for `expandedIds`, holding the currently expanded
+   * panel identifier(s).
+   */
   modelValue?: readonly string[];
 }
 
@@ -25,9 +32,9 @@ const props = withDefaults(defineProps<MagicAccordionProps>(), {
 const emit = defineEmits<{
   /** Emitted when expanded panel IDs change (`v-model:expandedIds`). */
   'update:expandedIds': [ids: string[]];
-  /** Emitted for `v-model` two-way binding. */
+  /** Emitted for standard Vue `v-model` two-way expansion binding. */
   'update:modelValue': [ids: string[]];
-  /** Emitted when expansion changes. */
+  /** Emitted whenever the active set of expanded panel IDs changes. */
   change: [ids: string[]];
 }>();
 

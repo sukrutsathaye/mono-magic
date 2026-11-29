@@ -7,9 +7,16 @@
   } from '@mono-magic/atomic-design-interfaces';
   import { cn, getColorIntentClasses } from '../../theme';
 
+  /**
+   * Props for the `MagicRating` star/glyph rating molecule.
+   *
+   * Extends `RatingMoleculeProps` with Svelte 5 bindable `value` state and a
+   * typed numeric `onchange` callback.
+   */
   export interface MagicRatingProps
     extends RatingMoleculeProps,
       Omit<HTMLAttributes<HTMLDivElement>, 'id' | 'color' | 'onchange'> {
+    /** Callback invoked with the selected numeric score when an enabled star is clicked. */
     onchange?: (value: number) => void;
   }
 

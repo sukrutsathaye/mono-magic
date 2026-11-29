@@ -13,7 +13,8 @@ import MagicCard from '../../molecules/card/MagicCard.vue';
 import MagicSearchBar from '../../molecules/search-bar/MagicSearchBar.vue';
 
 /**
- * Vue 3 / Vuetify 3 props for {@link MagicShowcaseCatalog}.
+ * Vue 3 / Vuetify 3 props for {@link MagicShowcaseCatalog}, re-exporting
+ * {@link BaseShowcaseCatalogProps} for category-filtered showcase grids.
  */
 export type MagicShowcaseCatalogProps = BaseShowcaseCatalogProps;
 
@@ -31,8 +32,11 @@ const props = withDefaults(defineProps<MagicShowcaseCatalogProps>(), {
 });
 
 const emit = defineEmits<{
+  /** Emitted when the active category filter chip changes. */
   categoryChange: [category: string];
+  /** Emitted when the catalog search query updates or submits. */
   searchChange: [query: string];
+  /** Emitted when a showcase card is clicked. */
   selectItem: [item: MagicShowcaseItem];
 }>();
 

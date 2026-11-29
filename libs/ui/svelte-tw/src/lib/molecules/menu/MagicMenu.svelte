@@ -9,12 +9,22 @@
   import { MagicButton } from '../../atoms';
   import { cn } from '../../theme';
 
+  /**
+   * Props for the `MagicMenu` contextual action menu molecule.
+   *
+   * Extends `MenuMoleculeProps` with Svelte 5 bindable `open` state, typed
+   * item/open-change callbacks, and an optional `triggerSlot` snippet.
+   */
   export interface MagicMenuProps
     extends MenuMoleculeProps,
       Omit<HTMLAttributes<HTMLDivElement>, 'id' | 'color'> {
+    /** Whether the floating menu panel is currently open (`$bindable`). */
     open?: boolean;
+    /** Callback invoked when an enabled menu item is activated. */
     onitemclick?: (item: MenuItem, index: number) => void;
+    /** Callback invoked whenever the menu open state changes, with an optional close reason. */
     onopenchange?: (open: boolean, reason?: MenuCloseReason) => void;
+    /** Optional Svelte 5 `Snippet` replacing the default `MagicButton` trigger. */
     triggerSlot?: Snippet;
   }
 

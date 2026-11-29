@@ -6,8 +6,12 @@ import {
   mapColorIntentToVuetify,
 } from '../../theme';
 
+/**
+ * Vue 3 / Vuetify 3 props for `MagicRadioButton`, extending {@link RadioButtonAtomProps}
+ * to render accessible `role="radiogroup"` exclusive choice lists via `v-radio-group` and `v-radio`.
+ */
 export interface MagicRadioButtonProps extends RadioButtonAtomProps<string> {
-  /** Vue v-model binding alias for `value`. */
+  /** Vue `v-model` binding alias for `value`. */
   modelValue?: string;
 }
 
@@ -29,7 +33,9 @@ const props = withDefaults(defineProps<MagicRadioButtonProps>(), {
 });
 
 const emit = defineEmits<{
+  /** Emitted for Vue `v-model` synchronization when a radio option is selected. */
   'update:modelValue': [value: string];
+  /** Emitted when the user changes the selected radio option. */
   change: [value: string];
 }>();
 

@@ -56,6 +56,23 @@ describe('uiComponentGenerator', () => {
     ).toBe(true);
     expect(
       tree.exists(
+        'libs/ui/ng-mat/src/lib/organisms/showcase-catalog/showcase-catalog.component.html'
+      )
+    ).toBe(true);
+    expect(
+      tree.exists(
+        'libs/ui/ng-mat/src/lib/organisms/showcase-catalog/showcase-catalog.component.scss'
+      )
+    ).toBe(true);
+    const ngCompTs = tree.read(
+      'libs/ui/ng-mat/src/lib/organisms/showcase-catalog/showcase-catalog.component.ts',
+      'utf-8'
+    );
+    expect(ngCompTs).toContain('standalone: true');
+    expect(ngCompTs).toContain("templateUrl: './showcase-catalog.component.html'");
+    expect(ngCompTs).toContain("styleUrl: './showcase-catalog.component.scss'");
+    expect(
+      tree.exists(
         'libs/ui/rn-paper/src/lib/organisms/showcase-catalog/showcase-catalog.stories.tsx'
       )
     ).toBe(true);

@@ -8,8 +8,15 @@
   } from '@mono-magic/atomic-design-interfaces';
   import { cn, getColorIntentClasses } from '../../theme';
 
+  /**
+   * Svelte 5 / Bits UI + Tailwind CSS v4 props for `MagicCheckBox`, extending
+   * {@link CheckBoxAtomProps} with reactive `$bindable()` checked/indeterminate state
+   * and task-tree callbacks.
+   */
   export interface MagicCheckBoxProps extends CheckBoxAtomProps {
+    /** Invoked whenever the root checkbox checked state changes. */
     onchange?: (checked: boolean) => void;
+    /** Invoked with the updated immutable task hierarchy when any task or subtask is toggled. */
     ontaskschange?: (tasks: readonly CheckBoxTask[]) => void;
   }
 

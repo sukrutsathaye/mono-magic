@@ -1,0 +1,168 @@
+<ng-template #navControl let-item>
+  @if (item.href && !disabled() && !item.disabled) {
+    <a
+      class="magic-navbar-link"
+      [matButton]="item.active ? 'tonal' : 'text'"
+      [href]="item.href"
+      [attr.aria-label]="item.label"
+      [attr.aria-current]="item.active ? 'page' : null"
+      (click)="handleNavClick(item)"
+    >
+      @if (item.icon) {
+        <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
+      }
+      {{ item.label }}
+    </a>
+  } @else {
+    <magic-button
+      [label]="item.label"
+      [leadingIcon]="item.icon"
+      [variant]="item.active ? 'tonal' : 'text'"
+      [color]="color() === 'neutral' ? 'primary' : color()"
+      size="sm"
+      [disabled]="disabled() || !!item.disabled"
+      [ariaLabel]="item.label"
+      [attr.aria-current]="item.active ? 'page' : null"
+      [style.--magic-intent]="!isNeutral() && !item.active ? 'var(--magic-navbar-fg)' : null"
+      [style.--mat-button-text-label-text-color]="!isNeutral() && !item.active ? 'var(--magic-navbar-fg)' : null"
+      [style.--mat-button-text-state-layer-color]="!isNeutral() && !item.active ? 'var(--magic-navbar-fg)' : null"
+      (clicked)="handleNavClick(item)"
+    />
+  }
+</ng-template>
+
+<mat-toolbar
+  class="magic-navbar-toolbar"
+  role="banner"
+  [attr.id]="id() || null"
+  [attr.data-testid]="testId() || null"
+  [attr.aria-disabled]="disabled() || null"
+  [attr.aria-busy]="loading() || null"
+>
+  <div class="magic-navbar-brand">
+    @if (brandLogoString()) {
+      <mat-icon aria-hidden="true">{{ brandLogoString() }}</mat-icon>
+    }
+    <ng-content select="[magicNavbarBrand]" />
+    @if (brandTitle()) {
+      <span class="magic-navbar-title">{{ brandTitle() }}</span>
+    }
+  </div>
+
+  @if (items().length > 0) {
+    <nav
+      class="magic-navbar-nav"
+      [attr.aria-label]="ariaLabel() || 'Primary navigation'"
+    >
+      @for (item of items(); track item.id) {
+        @if (item.badgeCount && item.badgeCount > 0) {
+          <magic-badge [content]="item.badgeCount" color="error" size="sm">
+            <ng-container
+              [ngTemplateOutlet]="navControl"
+              [ngTemplateOutletContext]="{ $implicit: item }"
+            />
+          </magic-badge>
+        } @else {
+          <ng-container
+            [ngTemplateOutlet]="navControl"
+            [ngTemplateOutletContext]="{ $implicit: item }"
+          />
+        }
+      }
+    </nav>
+  }
+
+  <div class="magic-navbar-actions">
+    @if (searchable()) {
+      <div class="magic-navbar-search">
+        <magic-search-bar
+          [query]="searchQuery()"
+          [placeholder]="searchPlaceholder()"
+          label=""
+          ariaLabel="Search navigation"
+          submitLabel="Go"
+          size="sm"
+          [disabled]="disabled()"
+          (queryChange)="handleSearchChange($event)"
+          (searched)="handleSearchChange($event)"
+        />
+      </div>
+    }
+
+    @if (loading()) {
+      <magic-progress-indicator
+        type="spinner"
+        mode="indeterminate"
+        size="xs"
+        [color]="color() === 'neutral' ? 'primary' : 'neutral'"
+        ariaLabel="Loading"
+      />
+    }
+
+    @if (showThemeSwitcher()) {
+      <magic-button
+        kind="icon"
+        variant="text"
+        [leadingIcon]="themeModeIcon()"
+        size="sm"
+        [disabled]="disabled()"
+        [ariaLabel]="'Theme mode: ' + resolvedThemeMode()"
+        [style.--magic-intent]="!isNeutral() ? 'var(--magic-navbar-fg)' : null"
+        [style.--mat-icon-button-icon-color]="!isNeutral() ? 'var(--magic-navbar-fg)' : null"
+        [style.--mat-icon-button-state-layer-color]="!isNeutral() ? 'var(--magic-navbar-fg)' : null"
+        (clicked)="handleThemeCycle()"
+      />
+    }
+
+    @if (showNotifications()) {
+      <magic-badge
+        [content]="notificationCount() && notificationCount()! > 0 ? notificationCount() : undefined"
+        [hidden]="!notificationCount() || notificationCount()! <= 0"
+        color="error"
+        size="sm"
+      >
+        <magic-button
+          kind="icon"
+          variant="text"
+          leadingIcon="notifications"
+          size="sm"
+          [disabled]="disabled()"
+          [ariaLabel]="notificationAriaLabel()"
+          [style.--magic-intent]="!isNeutral() ? 'var(--magic-navbar-fg)' : null"
+          [style.--mat-icon-button-icon-color]="!isNeutral() ? 'var(--magic-navbar-fg)' : null"
+          [style.--mat-icon-button-state-layer-color]="!isNeutral() ? 'var(--magic-navbar-fg)' : null"
+          (clicked)="handleNotificationClick()"
+        />
+      </magic-badge>
+    }
+
+    @if (showUserSection()) {
+      @if (userMenuItems().length > 0) {
+        <magic-menu
+          [items]="userMenuItems()"
+          [triggerLabel]="userName() || 'User menu'"
+          [disabled]="disabled()"
+          (itemSelected)="userMenuSelect.emit($event)"
+        >
+          <span magicMenuTrigger>
+            <magic-avatar
+              [name]="userName()"
+              [src]="userAvatarSrc()"
+              size="sm"
+              color="secondary"
+            />
+          </span>
+        </magic-menu>
+      } @else {
+        <magic-avatar
+          [name]="userName()"
+          [src]="userAvatarSrc()"
+          size="sm"
+          color="secondary"
+        />
+      }
+    }
+
+    <ng-content select="[magicNavbarActions]" />
+  </div>
+</mat-toolbar>

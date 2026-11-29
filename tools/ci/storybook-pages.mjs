@@ -255,60 +255,6 @@ function parseLcovContent(lcovText) {
 }
 
 /**
- * Render a standalone HTML coverage report from parsed LCOV data (used for Flutter `lcov.info`).
- */
-function renderLcovHtmlReport(projectName, parsedLcov) {
-  const rows = parsedLcov.files
-    .map((f) => {
-      const linePct = f.lf > 0 ? ((f.lh / f.lf) * 100).toFixed(1) : '100.0';
-      return `        <tr>
-          <td class="file">${escapeHtml(f.file)}</td>
-          <td>${linePct}%</td>
-          <td>${f.lh} / ${f.lf}</td>
-        </tr>`;
-    })
-    .join('\n');
-
-  return `<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>${escapeHtml(projectName)} Coverage Report</title>
-    <style>
-      body { font-family: system-ui, -apple-system, sans-serif; margin: 2rem; color: #111827; background: #f9fafb; }
-      h1 { margin-bottom: 0.25rem; }
-      .summary { display: flex; gap: 1rem; margin: 1rem 0 1.5rem; flex-wrap: wrap; }
-      .stat { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 0.75rem 1rem; }
-      table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden; }
-      th, td { text-align: left; padding: 0.6rem 0.85rem; border-bottom: 1px solid #e5e7eb; font-size: 0.9rem; }
-      th { background: #f3f4f6; }
-      .file { font-family: ui-monospace, SFMono-Regular, monospace; }
-    </style>
-  </head>
-  <body>
-    <h1>${escapeHtml(projectName)} — Unit &amp; Widget Coverage</h1>
-    <div class="summary">
-      <div class="stat"><strong>Lines:</strong> ${parsedLcov.lines.pct}% (${parsedLcov.lines.covered}/${parsedLcov.lines.total})</div>
-    </div>
-    <table>
-      <thead>
-        <tr>
-          <th>File</th>
-          <th>Line Coverage</th>
-          <th>Covered / Total</th>
-        </tr>
-      </thead>
-      <tbody>
-${rows}
-      </tbody>
-    </table>
-  </body>
-</html>
-`;
-}
-
-/**
  * Read unit or storybook coverage summary for a project and stage its HTML report
  * into `<destDir>/coverage/<kind>/` when present.
  */
@@ -350,22 +296,18 @@ function stageProjectCoverage(project, destDir) {
     mkdirSync(unitDest, { recursive: true });
     cpSync(flutterLcovPath, join(unitDest, 'lcov.info'));
     const existingHtml = join(projectAbsDir, 'coverage/html/index.html');
-    if (existsSync(existingHtml)) {
+    const hasNativeHtml = existsSync(existingHtml);
+    if (hasNativeHtml) {
       cpSync(join(projectAbsDir, 'coverage/html'), unitDest, {
         recursive: true,
       });
-    } else {
-      writeFileSync(
-        join(unitDest, 'index.html'),
-        renderLcovHtmlReport(project.name, parsed),
-      );
     }
     coverageMeta.unit = {
       linesPct: parsed.lines.pct,
       statementsPct: parsed.statements.pct,
       functionsPct: parsed.functions.pct,
       branchesPct: parsed.branches.pct,
-      reportPath: `./${project.name}/coverage/unit/`,
+      reportPath: hasNativeHtml ? `./${project.name}/coverage/unit/` : null,
     };
   }
 
@@ -506,57 +448,6 @@ function summarizeSite(projectDir, type) {
   return 'Storybook';
 }
 
-function escapeHtml(value) {
-  return String(value)
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
-}
-
-function formatCoverageBadgeClass(pct) {
-  if (pct >= 90) return 'cov-badge cov-high';
-  if (pct >= 80) return 'cov-badge cov-pass';
-  return 'cov-badge cov-low';
-}
-
-function renderCoverageBadgesHtml(site) {
-  const items = [];
-  const unit = site.coverage?.unit;
-  const sb = site.coverage?.storybook;
-
-  if (unit && typeof unit.linesPct === 'number') {
-    const cls = formatCoverageBadgeClass(unit.linesPct);
-    const label = `Unit Coverage: ${unit.linesPct}%`;
-    if (unit.reportPath) {
-      items.push(
-        `<a class="${cls}" href="${escapeHtml(unit.reportPath)}" title="View Unit Test Coverage Report">${escapeHtml(label)}</a>`,
-      );
-    } else {
-      items.push(`<span class="${cls}">${escapeHtml(label)}</span>`);
-    }
-  }
-
-  if (sb && typeof sb.linesPct === 'number') {
-    const cls = formatCoverageBadgeClass(sb.linesPct);
-    const label = `Storybook Coverage: ${sb.linesPct}%`;
-    if (sb.reportPath) {
-      items.push(
-        `<a class="${cls}" href="${escapeHtml(sb.reportPath)}" title="View Storybook Browser Coverage Report">${escapeHtml(label)}</a>`,
-      );
-    } else {
-      items.push(`<span class="${cls}">${escapeHtml(label)}</span>`);
-    }
-  }
-
-  if (items.length === 0) {
-    return '';
-  }
-
-  return `<div class="coverage-badges">${items.join('')}</div>`;
-}
-
 const NON_SHOWCASE_LIBRARIES = [
   {
     name: 'atomic-design-interfaces',
@@ -665,47 +556,24 @@ const NON_SHOWCASE_LIBRARIES = [
   },
 ];
 
-function renderStandaloneCoverageHtml(lib, metrics) {
-  return `<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>${escapeHtml(lib.name)} — Coverage Summary</title>
-    <style>
-      body { font-family: system-ui, -apple-system, sans-serif; margin: 2rem; color: #111827; background: #f9fafb; }
-      main { max-width: 820px; margin: 0 auto; }
-      h1 { margin-bottom: 0.25rem; }
-      p.pkg { color: #6b7280; font-family: ui-monospace, SFMono-Regular, monospace; margin-top: 0; }
-      table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden; margin-top: 1.25rem; }
-      th, td { text-align: left; padding: 0.75rem 1rem; border-bottom: 1px solid #e5e7eb; }
-      th { background: #f3f4f6; }
-      a { color: #2563eb; text-decoration: none; }
-    </style>
-  </head>
-  <body>
-    <main>
-      <p><a href="../../">← Back to mono-magic Portal</a></p>
-      <h1>${escapeHtml(lib.name)} — Unit Test Coverage</h1>
-      <p class="pkg">${escapeHtml(lib.packageName)} (${escapeHtml(lib.root)})</p>
-      <table>
-        <thead>
-          <tr>
-            <th>Metric</th>
-            <th>Coverage</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td>Lines</td><td><strong>${metrics.lines}%</strong></td></tr>
-          <tr><td>Statements</td><td><strong>${metrics.statements}%</strong></td></tr>
-          <tr><td>Functions</td><td><strong>${metrics.functions}%</strong></td></tr>
-          <tr><td>Branches</td><td><strong>${metrics.branches}%</strong></td></tr>
-        </tbody>
-      </table>
-    </main>
-  </body>
-</html>
-`;
+function resolveLibraryLang(lib) {
+  const langTag = (lib.tags ?? []).find((t) => t.startsWith('lang:'));
+  return langTag ? langTag.slice('lang:'.length) : 'ts';
+}
+
+function resolveLibraryRunner(lang) {
+  switch (lang) {
+    case 'py':
+      return 'pytest-cov';
+    case 'rust':
+      return 'cargo-llvm-cov';
+    case 'go':
+      return 'go test -cover';
+    case 'proto':
+      return 'buf lint';
+    default:
+      return 'Vitest V8';
+  }
 }
 
 function buildNonShowcaseCoverage(outDir, onlyLibs = null) {
@@ -755,20 +623,13 @@ function buildNonShowcaseCoverage(outDir, onlyLibs = null) {
       };
     }
 
-    if (!existsSync(join(destDir, 'index.html'))) {
-      writeFileSync(
-        join(destDir, 'index.html'),
-        renderStandaloneCoverageHtml(lib, metrics),
-      );
-    }
-
     writeFileSync(
       join(destDir, 'coverage-metadata.json'),
       JSON.stringify({ ...lib, metrics }, null, 2),
     );
   }
   console.log(
-    `Staged ${NON_SHOWCASE_LIBRARIES.length} non-UI library coverage reports in ${covRootDir}`,
+    `Staged ${NON_SHOWCASE_LIBRARIES.length} non-UI library coverage metadata files in ${covRootDir}`,
   );
 }
 
@@ -777,11 +638,12 @@ function buildPortalManifest(outDir, sites, libraryCards, projectMap) {
     readJsonIfExists(join(WORKSPACE_ROOT, 'tools/ci/coverage-metrics.json')) ?? {};
 
   const showcases = sites.map((site) => {
-    const type = site.summary?.type === 'widgetbook' ? 'widgetbook' : 'storybook';
+    const isWidgetbook = site.summary?.startsWith('Widgetbook') || projectMap.get(site.name)?.type === 'widgetbook';
+    const type = isWidgetbook ? 'widgetbook' : 'storybook';
     const m = metricsManifest[site.name];
-    const unitLines = site.coverage?.unit?.lines ?? m?.lines ?? null;
-    const unitBranches = site.coverage?.unit?.branches ?? m?.branches ?? null;
-    const sbLines = site.coverage?.storybook?.lines ?? null;
+    const unitLines = site.coverage?.unit?.linesPct ?? m?.lines ?? null;
+    const unitBranches = site.coverage?.unit?.branchesPct ?? m?.branches ?? null;
+    const sbLines = site.coverage?.storybook?.linesPct ?? null;
     const metrics = [];
     if (typeof unitLines === 'number') {
       metrics.push({ label: 'Unit Lines', value: unitLines, threshold: 80 });
@@ -793,20 +655,20 @@ function buildPortalManifest(outDir, sites, libraryCards, projectMap) {
       metrics.push({ label: 'Storybook', value: sbLines, threshold: 80 });
     }
 
+    const unitReportHref = site.coverage?.unit?.reportPath ?? '#/coverage';
+
     return {
       id: site.name,
       title: site.name,
       packageName: site.packageName,
       category: type,
       framework: site.tags.find((t) => t.startsWith('framework:'))?.split(':')[1] ?? type,
-      description: `${site.packageName} (${type === 'widgetbook' ? 'Flutter Widgetbook' : 'Storybook'})`,
+      description: `${site.packageName} · ${site.summary ?? (type === 'widgetbook' ? 'Flutter Widgetbook' : 'Storybook')}`,
       tags: site.tags,
       primaryHref: `./${site.name}/`,
       primaryLabel: type === 'widgetbook' ? 'Open Widgetbook' : 'Open Storybook',
-      secondaryHref: site.coverage?.unit?.path
-        ? `./${site.name}/${site.coverage.unit.path}`
-        : undefined,
-      secondaryLabel: site.coverage?.unit?.path ? 'Unit Coverage' : undefined,
+      secondaryHref: unitReportHref,
+      secondaryLabel: site.coverage?.unit?.reportPath ? 'Unit Coverage' : 'Coverage',
       status: unitLines === null || unitLines >= 80 ? 'passing' : 'warning',
       metrics,
     };
@@ -827,6 +689,7 @@ function buildPortalManifest(outDir, sites, libraryCards, projectMap) {
       lines: fallback?.lines ?? 0,
     };
     const unitHtml = join(outDir, name, 'coverage/unit/index.html');
+    const sbHtml = join(outDir, name, 'coverage/storybook/index.html');
     coverage.push({
       project: name,
       domain: 'ui',
@@ -834,6 +697,9 @@ function buildPortalManifest(outDir, sites, libraryCards, projectMap) {
       runner: info.type === 'widgetbook' ? 'Flutter Test' : 'Vitest V8',
       threshold: 80,
       reportHref: existsSync(unitHtml) ? `./${name}/coverage/unit/index.html` : undefined,
+      storybookReportHref: existsSync(sbHtml)
+        ? `./${name}/coverage/storybook/index.html`
+        : undefined,
       summary,
       files: disk?.files ?? [],
     });
@@ -842,12 +708,13 @@ function buildPortalManifest(outDir, sites, libraryCards, projectMap) {
   for (const lib of NON_SHOWCASE_LIBRARIES) {
     if (seenProjects.has(lib.name)) continue;
     seenProjects.add(lib.name);
+    const lang = resolveLibraryLang(lib);
     const kind =
-      lib.lang === 'py'
+      lang === 'py'
         ? 'pytest'
-        : lib.lang === 'go'
+        : lang === 'go'
           ? 'go'
-          : lib.lang === 'rust'
+          : lang === 'rust'
             ? 'rust'
             : 'vitest';
     const disk = collectProjectCoverage(join(WORKSPACE_ROOT, lib.root), kind, lib.root);
@@ -863,9 +730,9 @@ function buildPortalManifest(outDir, sites, libraryCards, projectMap) {
     coverage.push({
       project: lib.name,
       domain: lib.domain,
-      lang: lib.lang,
-      runner: lib.runner,
-      threshold: lib.threshold ?? 80,
+      lang,
+      runner: resolveLibraryRunner(lang),
+      threshold: lib.domain === 'utils' ? 90 : 80,
       reportHref: existsSync(htmlPath) ? `./coverage/${lib.name}/index.html` : undefined,
       summary,
       files: disk?.files ?? [],
@@ -930,8 +797,13 @@ function assemblePages(outDir, onlyLibs = null) {
     : [];
 
   // Build and copy the React 19 + @mono-magic/react-mui showcase portal SPA
-  runCommand('pnpm', ['nx', 'build', 'showcase-portal']);
   const portalDistDir = join(WORKSPACE_ROOT, 'dist/apps/showcase-portal');
+  if (
+    process.env['NX_TASK_TARGET_PROJECT'] !== 'showcase-portal' ||
+    !existsSync(join(portalDistDir, 'index.html'))
+  ) {
+    runCommand('pnpm', ['nx', 'build', 'showcase-portal']);
+  }
   if (!existsSync(join(portalDistDir, 'index.html'))) {
     console.error(`Expected built portal at "${portalDistDir}/index.html"`);
     process.exit(1);

@@ -10,7 +10,11 @@ import {
   mapColorIntentToVuetify,
   normalizeMdiIcon,
 } from './theme';
-import { createMagicVuetify } from './vuetify';
+import {
+  createMagicVuetify,
+  MAGIC_VUETIFY_PALETTES,
+  resolveMagicVuetifyTheme,
+} from './vuetify';
 
 describe('vue-vuetify theme helpers', () => {
   it('maps every AtomicSize to a Vuetify size token', () => {
@@ -69,6 +73,18 @@ describe('vue-vuetify theme helpers', () => {
     const vuetify = createMagicVuetify();
     expect(vuetify).toBeDefined();
     expect(typeof vuetify.install).toBe('function');
+  });
+
+  it('resolves dark, light, named Material 3 palettes, and unknown fallback themes', () => {
+    expect(resolveMagicVuetifyTheme('dark')).toBe('magicDark');
+    expect(resolveMagicVuetifyTheme('magicDark')).toBe('magicDark');
+    expect(resolveMagicVuetifyTheme('light')).toBe('magicLight');
+    expect(resolveMagicVuetifyTheme('magicLight')).toBe('magicLight');
+    for (const palette of Object.keys(MAGIC_VUETIFY_PALETTES)) {
+      expect(resolveMagicVuetifyTheme(palette)).toBe(palette);
+    }
+    expect(resolveMagicVuetifyTheme('unknown-palette')).toBe('magicLight');
+    expect(resolveMagicVuetifyTheme(undefined)).toBe('magicLight');
   });
 });
 

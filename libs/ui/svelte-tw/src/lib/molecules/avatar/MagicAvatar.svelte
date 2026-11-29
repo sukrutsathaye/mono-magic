@@ -9,6 +9,12 @@
   } from '@mono-magic/atomic-design-interfaces';
   import { cn, getColorIntentClasses } from '../../theme';
 
+  /**
+   * Props for the `MagicAvatar` Svelte 5 molecule component.
+   *
+   * Extends `AvatarMoleculeProps` with native `HTMLDivElement` attributes while preserving
+   * contract-first `id` and `ColorIntent` `color` typing.
+   */
   export interface MagicAvatarProps
     extends AvatarMoleculeProps,
       Omit<HTMLAttributes<HTMLDivElement>, 'id' | 'color'> {}

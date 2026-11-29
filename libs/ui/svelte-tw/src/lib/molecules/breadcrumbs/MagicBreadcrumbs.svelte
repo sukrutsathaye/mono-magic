@@ -8,9 +8,16 @@
   } from '@mono-magic/atomic-design-interfaces';
   import { cn, getColorIntentClasses } from '../../theme';
 
+  /**
+   * Props for the `MagicBreadcrumbs` Svelte 5 molecule component.
+   *
+   * Extends `BreadcrumbsMoleculeProps` with native `<nav>` HTML attributes and an item
+   * activation callback while preserving contract-first `id` and `ColorIntent` `color` typing.
+   */
   export interface MagicBreadcrumbsProps
     extends BreadcrumbsMoleculeProps,
       Omit<HTMLAttributes<HTMLElement>, 'id' | 'color'> {
+    /** Invoked with the activated `BreadcrumbItem` and its zero-based index when a trail item is clicked. */
     onitemclick?: (item: BreadcrumbItem, index: number) => void;
   }
 

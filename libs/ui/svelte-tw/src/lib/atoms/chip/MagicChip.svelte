@@ -7,12 +7,22 @@
   } from '@mono-magic/atomic-design-interfaces';
   import { cn, getColorIntentClasses } from '../../theme';
 
+  /**
+   * Svelte 5 + Tailwind CSS v4 props for `MagicChip`, extending {@link ChipAtomProps}
+   * with callbacks for chip removal, entry creation, selection, inline editing, and drag reordering.
+   */
   export interface MagicChipProps extends ChipAtomProps {
+    /** Invoked when a removable chip's dismiss button is activated. */
     onremove?: (chip: ChipItem, index: number) => void;
+    /** Invoked when a new chip is committed in `input` variant mode (`Enter` or `,`). */
     onadd?: (chip: ChipItem) => void;
+    /** Invoked with the currently selected chips whenever selection changes in `selectable` mode. */
     onselect?: (selected: readonly ChipItem[]) => void;
+    /** Invoked when an inline-edited chip label is committed. */
     onedit?: (chip: ChipItem, index: number) => void;
+    /** Invoked with the reordered chip array after drag-and-drop completion in `draggable` mode. */
     onreorder?: (chips: readonly ChipItem[]) => void;
+    /** Invoked with the full updated chip collection after add, remove, select, edit, or reorder. */
     onchange?: (chips: readonly ChipItem[]) => void;
   }
 

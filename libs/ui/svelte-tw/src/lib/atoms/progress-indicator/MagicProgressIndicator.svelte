@@ -7,6 +7,10 @@
   } from '@mono-magic/atomic-design-interfaces';
   import { cn } from '../../theme';
 
+  /**
+   * Svelte 5 / Bits UI + Tailwind CSS v4 props for `MagicProgressIndicator`, implementing
+   * {@link ProgressIndicatorAtomProps} across linear bar (`Progress.Root`) and SVG circular spinner modes.
+   */
   export type MagicProgressIndicatorProps = ProgressIndicatorAtomProps;
 
   let {

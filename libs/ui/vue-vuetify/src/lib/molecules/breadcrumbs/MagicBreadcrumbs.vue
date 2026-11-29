@@ -8,6 +8,10 @@ import { mapColorIntentToVuetify, normalizeMdiIcon } from '../../theme';
 
 /**
  * Vue 3 / Vuetify 3 props for {@link MagicBreadcrumbs}.
+ *
+ * Renders an accessible `<nav aria-label="Breadcrumb"><ol>` trail with Vuetify
+ * `v-icon` glyphs, automatic `maxItems` ellipsis collapsing (`itemsBeforeCollapse`
+ * and `itemsAfterCollapse`), polymorphic `<a>` / `<button>` items, and `aria-current="page"`.
  */
 export type MagicBreadcrumbsProps = BreadcrumbsMoleculeProps;
 
@@ -24,7 +28,7 @@ const props = withDefaults(defineProps<MagicBreadcrumbsProps>(), {
 });
 
 const emit = defineEmits<{
-  /** Emitted when a non-disabled breadcrumb item is clicked. */
+  /** Emitted with the clicked {@link BreadcrumbItem} when an interactive ancestor crumb is activated. */
   itemClick: [item: BreadcrumbItem];
 }>();
 

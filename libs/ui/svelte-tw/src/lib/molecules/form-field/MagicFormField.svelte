@@ -8,14 +8,27 @@
   } from '@mono-magic/atomic-design-interfaces';
   import { cn } from '../../theme';
 
+  /**
+   * Props for the `MagicFormField` Svelte 5 molecule component.
+   *
+   * Extends `FormFieldMoleculeProps` with native `HTMLDivElement` attributes, control state
+   * flags (`required`, `disabled`, `controlId`), and Svelte 5 `Snippet` slots (`prefixSlot`,
+   * `suffixSlot`, `children`).
+   */
   export interface MagicFormFieldProps
     extends FormFieldMoleculeProps,
       Omit<HTMLAttributes<HTMLDivElement>, 'id'> {
+    /** Appends a visual `*` required indicator to `label` unless `hideRequiredMarker` is set. */
     required?: boolean;
+    /** Dims the field container (`opacity-60`) when the wrapped control is disabled. */
     disabled?: boolean;
+    /** Explicit `id` bound to `<label for={controlId}>` and subscript description IDs. */
     controlId?: string;
+    /** Optional Svelte 5 `Snippet` rendered before the input control inside the field shell. */
     prefixSlot?: Snippet;
+    /** Optional Svelte 5 `Snippet` rendered after the input control inside the field shell. */
     suffixSlot?: Snippet;
+    /** Primary Svelte 5 `Snippet` rendering the interactive form control (`<input>`, `<select>`, etc.). */
     children?: Snippet;
   }
 

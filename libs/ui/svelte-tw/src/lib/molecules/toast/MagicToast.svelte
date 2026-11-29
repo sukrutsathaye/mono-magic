@@ -8,10 +8,18 @@
   import { MagicButton } from '../../atoms';
   import { cn } from '../../theme';
 
+  /**
+   * Props for the `MagicToast` transient status notification molecule.
+   *
+   * Composes `MagicButton` for inline actions with Svelte 5 bindable `open` state,
+   * optional auto-dismiss timer, and typed action/dismiss callbacks.
+   */
   export interface MagicToastProps
     extends ToastMoleculeProps,
       Omit<HTMLAttributes<HTMLDivElement>, 'id' | 'title'> {
+    /** Callback invoked when the toast is dismissed manually or via auto-dismiss timer. */
     ondismiss?: () => void;
+    /** Callback invoked when the optional inline action button is clicked. */
     onaction?: () => void;
   }
 

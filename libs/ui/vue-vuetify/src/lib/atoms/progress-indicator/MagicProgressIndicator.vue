@@ -6,6 +6,11 @@ import type {
 } from '@mono-magic/atomic-design-interfaces';
 import { mapColorIntentToVuetify } from '../../theme';
 
+/**
+ * Vue 3 / Vuetify 3 props for `MagicProgressIndicator`, extending {@link ProgressIndicatorAtomProps}
+ * to switch polymorphically between linear `v-progress-linear` (`type="bar"`) and circular
+ * `v-progress-circular` (`type="spinner"`) across determinate, indeterminate, buffer, and query modes.
+ */
 export type MagicProgressIndicatorProps = ProgressIndicatorAtomProps;
 
 const props = withDefaults(defineProps<MagicProgressIndicatorProps>(), {

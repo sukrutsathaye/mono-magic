@@ -8,7 +8,12 @@
   } from '@mono-magic/atomic-design-interfaces';
   import { cn, getColorIntentClasses } from '../../theme';
 
+  /**
+   * Svelte 5 + Tailwind CSS v4 props for `MagicBadge`, extending {@link BadgeAtomProps}
+   * with an optional `children` `Snippet` slot for wrapping arbitrary anchor elements.
+   */
   export interface MagicBadgeProps extends BadgeAtomProps {
+    /** Optional Svelte 5 `Snippet` rendered as the anchored host element beneath the badge indicator. */
     children?: Snippet;
   }
 

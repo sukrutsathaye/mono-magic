@@ -8,9 +8,16 @@ import { mapAtomicSizeToDensity, mapColorIntentToVuetify } from '../../theme';
 
 /**
  * Vue 3 / Vuetify 3 props for {@link MagicDatePicker}.
+ *
+ * Wraps Vuetify `v-text-field` with native ISO `date` and `datetime-local` inputs
+ * across `single` and `range` selection modes, enforcing mutual `minDate` / `maxDate`
+ * bounds, validation `errorText`, clearable controls, and `v-model` synchronization.
  */
 export interface MagicDatePickerProps extends DatePickerMoleculeProps {
-  /** `v-model` alias for single `value`. */
+  /**
+   * Two-way `v-model` alias for the single-mode ISO date/datetime string (`YYYY-MM-DD`
+   * or `YYYY-MM-DDTHH:mm`), or `null` when cleared.
+   */
   modelValue?: string | null;
 }
 
@@ -34,11 +41,11 @@ const props = withDefaults(defineProps<MagicDatePickerProps>(), {
 });
 
 const emit = defineEmits<{
-  /** Emitted for `v-model` single date updates. */
+  /** Emitted to synchronize two-way `v-model` updates in `single` mode. */
   'update:modelValue': [value: string | null];
-  /** Emitted when single date value changes. */
+  /** Emitted when the `single` mode date/datetime value changes or clears. */
   change: [value: string | null];
-  /** Emitted when range value changes. */
+  /** Emitted with `{ start, end }` when either endpoint changes in `range` mode. */
   rangeChange: [range: DateRangeValue];
 }>();
 

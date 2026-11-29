@@ -10,6 +10,11 @@ import {
   normalizeMdiIcon,
 } from '../../theme';
 
+/**
+ * Vue 3 / Vuetify 3 props for `MagicBadge`, extending {@link BadgeAtomProps}
+ * to render numeric/text counters or status dots via `v-badge` across all 8 anchor
+ * positions, overlap/inline modes, 5 atomic sizes, and 7 semantic color intents.
+ */
 export type MagicBadgeProps = BadgeAtomProps;
 
 const props = withDefaults(defineProps<MagicBadgeProps>(), {

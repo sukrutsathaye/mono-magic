@@ -1,0 +1,235 @@
+<section
+  class="magic-showcase-catalog"
+  [attr.id]="id() ?? null"
+  [attr.data-testid]="testId() ?? 'magic-showcase-catalog'"
+  [attr.aria-label]="ariaLabel() ?? title() ?? 'Showcase catalog'"
+  [style.--magic-catalog-gap.px]="gapPx()"
+  [style.--magic-catalog-cols]="columns()"
+>
+  @if (title() || subtitle()) {
+    <header class="magic-showcase-catalog__header">
+      <div>
+        @if (title()) {
+          <h2 class="magic-showcase-catalog__title">{{ title() }}</h2>
+        }
+        @if (subtitle()) {
+          <p class="magic-showcase-catalog__subtitle">{{ subtitle() }}</p>
+        }
+      </div>
+      <ng-content select="[magicCatalogHeaderActions]"></ng-content>
+    </header>
+  }
+
+  @if (resolvedCategories().length > 1 || searchable()) {
+    <div class="magic-showcase-catalog__toolbar">
+      @if (resolvedCategories().length > 1) {
+        <magic-chip
+          testId="showcase-catalog-categories"
+          ariaLabel="Filter by category"
+          variant="selectable"
+          [multiple]="false"
+          [color]="color()"
+          size="sm"
+          [disabled]="disabled()"
+          [chips]="categoryChips()"
+          (selectionChanged)="handleCategoryChipChanged($event)"
+        />
+      }
+
+      @if (searchable()) {
+        <div class="magic-showcase-catalog__search">
+          <magic-search-bar
+            testId="showcase-catalog-search"
+            label=""
+            [ariaLabel]="searchPlaceholder()"
+            [placeholder]="searchPlaceholder()"
+            [query]="searchQuery()"
+            [disabled]="disabled()"
+            [size]="searchBarSize()"
+            [buttonColor]="color()"
+            (queryChange)="handleSearchChange($event)"
+            (searched)="handleSearchChange($event)"
+          />
+        </div>
+      }
+    </div>
+  }
+
+  @if (loading()) {
+    <magic-progress-indicator
+      testId="showcase-catalog-loading"
+      type="bar"
+      mode="indeterminate"
+      [color]="color()"
+      size="sm"
+      ariaLabel="Loading showcase catalog"
+    />
+  }
+
+  @if (filteredItems().length === 0) {
+    <div
+      class="magic-showcase-catalog__empty"
+      data-testid="showcase-catalog-empty"
+    >
+      {{ emptyMessage() }}
+    </div>
+  } @else {
+    <div
+      class="magic-showcase-catalog__grid"
+      data-testid="showcase-catalog-grid"
+    >
+      @for (item of filteredItems(); track item.id) {
+        <magic-card
+          class="magic-showcase-catalog__card"
+          [class.magic-showcase-catalog__card--disabled]="disabled()"
+          [testId]="'showcase-card-' + item.id"
+          appearance="outlined"
+        >
+          <div magicCardHeader class="magic-showcase-catalog__card-header">
+            <div class="magic-showcase-catalog__card-heading">
+              <h3 class="magic-showcase-catalog__card-title">
+                {{ item.title }}
+              </h3>
+              @if (item.packageName || item.framework) {
+                <p class="magic-showcase-catalog__card-meta">
+                  {{ formatItemMeta(item) }}
+                </p>
+              }
+            </div>
+
+            @if (item.status) {
+              <span
+                class="magic-showcase-catalog__status"
+                [attr.data-testid]="'showcase-status-' + item.id"
+              >
+                <magic-badge
+                  [color]="resolveStatusColor(item.status)"
+                  size="sm"
+                  [ariaLabel]="
+                    item.title + ' status: ' + formatStatusLabel(item.status)
+                  "
+                >
+                  <span class="magic-showcase-catalog__status-anchor"></span>
+                </magic-badge>
+                <span class="magic-showcase-catalog__status-text">
+                  {{ formatStatusLabel(item.status) }}
+                </span>
+              </span>
+            }
+          </div>
+
+          <div class="magic-showcase-catalog__body">
+            @if (item.description) {
+              <p class="magic-showcase-catalog__description">
+                {{ item.description }}
+              </p>
+            }
+
+            @if (item.tags && item.tags.length > 0) {
+              <magic-chip
+                variant="basic"
+                size="xs"
+                [disabled]="disabled()"
+                [chips]="toTagChips(item)"
+              />
+            }
+
+            @if (item.metrics && item.metrics.length > 0) {
+              <div class="magic-showcase-catalog__metrics">
+                @for (metric of item.metrics; track metric.label) {
+                  <div>
+                    <div class="magic-showcase-catalog__metric-header">
+                      <span class="magic-showcase-catalog__metric-label">
+                        {{ metric.label }}
+                      </span>
+                      <span class="magic-showcase-catalog__metric-value">
+                        {{ roundMetric(metric.value) }}%
+                      </span>
+                    </div>
+                    <magic-progress-indicator
+                      type="bar"
+                      mode="determinate"
+                      [value]="clampMetric(metric.value)"
+                      [color]="resolveMetricColor(metric)"
+                      size="sm"
+                      [ariaLabel]="
+                        item.title +
+                        ' ' +
+                        metric.label +
+                        ' ' +
+                        roundMetric(metric.value) +
+                        '%'
+                      "
+                    />
+                  </div>
+                }
+              </div>
+            }
+          </div>
+
+          @if (hasPrimaryAction(item) || hasSecondaryAction(item)) {
+            <div magicCardFooter class="magic-showcase-catalog__actions">
+              @if (hasPrimaryAction(item)) {
+                @if (item.primaryHref && !disabled()) {
+                  <a
+                    class="magic-showcase-catalog__link"
+                    [href]="item.primaryHref"
+                    [attr.data-testid]="'showcase-primary-link-' + item.id"
+                  >
+                    <magic-button
+                      [testId]="'showcase-primary-' + item.id"
+                      variant="filled"
+                      [color]="color()"
+                      size="sm"
+                      [disabled]="disabled()"
+                      [label]="item.primaryLabel ?? 'Open'"
+                      (clicked)="handleSelectItem(item)"
+                    />
+                  </a>
+                } @else {
+                  <magic-button
+                    [testId]="'showcase-primary-' + item.id"
+                    variant="filled"
+                    [color]="color()"
+                    size="sm"
+                    [disabled]="disabled()"
+                    [label]="item.primaryLabel ?? 'Open'"
+                    (clicked)="handleSelectItem(item)"
+                  />
+                }
+              }
+
+              @if (hasSecondaryAction(item)) {
+                @if (item.secondaryHref && !disabled()) {
+                  <a
+                    class="magic-showcase-catalog__link"
+                    [href]="item.secondaryHref"
+                    [attr.data-testid]="'showcase-secondary-link-' + item.id"
+                  >
+                    <magic-button
+                      [testId]="'showcase-secondary-' + item.id"
+                      variant="outlined"
+                      [color]="color()"
+                      size="sm"
+                      [disabled]="disabled()"
+                      [label]="item.secondaryLabel ?? 'Details'"
+                    />
+                  </a>
+                } @else {
+                  <magic-button
+                    [testId]="'showcase-secondary-' + item.id"
+                    variant="outlined"
+                    [color]="color()"
+                    size="sm"
+                    [disabled]="disabled()"
+                    [label]="item.secondaryLabel ?? 'Details'"
+                  />
+                }
+              }
+            </div>
+          }
+        </magic-card>
+      }
+    </div>
+  }
+</section>

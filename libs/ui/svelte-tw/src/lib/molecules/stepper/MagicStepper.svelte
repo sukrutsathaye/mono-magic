@@ -7,9 +7,16 @@
   } from '@mono-magic/atomic-design-interfaces';
   import { cn, getColorIntentClasses } from '../../theme';
 
+  /**
+   * Props for the `MagicStepper` multi-step workflow progress molecule.
+   *
+   * Extends `StepperMoleculeProps` with Svelte 5 bindable `activeStep` state
+   * and a typed `onstepchange` callback.
+   */
   export interface MagicStepperProps
     extends StepperMoleculeProps,
       Omit<HTMLAttributes<HTMLDivElement>, 'id' | 'color'> {
+    /** Callback invoked with `(index, step)` when a selectable step header is clicked. */
     onstepchange?: (index: number, step: StepItem) => void;
   }
 

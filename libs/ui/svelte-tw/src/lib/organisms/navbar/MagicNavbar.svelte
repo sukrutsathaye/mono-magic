@@ -13,10 +13,18 @@
   import MagicSearchBar from '../../molecules/search-bar/MagicSearchBar.svelte';
   import { cn, getColorIntentClasses } from '../../theme';
 
+  /**
+   * Props for the `MagicNavbar` responsive application header organism.
+   *
+   * Composes `MagicBadge`, `MagicButton`, `MagicProgressIndicator`, `MagicAvatar`,
+   * `MagicMenu`, and `MagicSearchBar` with custom Svelte 5 `brandSlot` and `actionsSlot` snippets.
+   */
   export interface MagicNavbarProps
     extends NavbarOrganismProps,
       Omit<HTMLAttributes<HTMLElement>, 'id' | 'color'> {
+    /** Optional Svelte 5 `Snippet` overriding the default logo + `brandTitle` lockup. */
     brandSlot?: Snippet;
+    /** Optional Svelte 5 `Snippet` appended to the right-hand utility actions cluster. */
     actionsSlot?: Snippet;
   }
 
