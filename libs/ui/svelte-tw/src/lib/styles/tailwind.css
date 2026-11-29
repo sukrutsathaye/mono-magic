@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
+
 @theme {
   --color-magic-primary: #1976d2;
   --color-magic-primary-hover: #1565c0;
@@ -28,4 +30,78 @@
   --color-magic-neutral: #616161;
   --color-magic-neutral-hover: #424242;
   --color-magic-neutral-soft: #f5f5f5;
+}
+
+.dark,
+[data-theme="dark"] {
+  --color-magic-primary: #64b5f6;
+  --color-magic-primary-hover: #42a5f5;
+  --color-magic-primary-soft: rgba(100, 181, 246, 0.18);
+
+  --color-magic-secondary: #80cbc4;
+  --color-magic-secondary-hover: #4db6ac;
+  --color-magic-secondary-soft: rgba(128, 203, 196, 0.18);
+
+  --color-magic-tertiary: #b39ddb;
+  --color-magic-tertiary-hover: #9575cd;
+  --color-magic-tertiary-soft: rgba(179, 157, 219, 0.18);
+
+  --color-magic-success: #81c784;
+  --color-magic-success-hover: #66bb6a;
+  --color-magic-success-soft: rgba(129, 199, 132, 0.18);
+
+  --color-magic-warning: #ffb74d;
+  --color-magic-warning-hover: #ffa726;
+  --color-magic-warning-soft: rgba(255, 183, 77, 0.18);
+
+  --color-magic-error: #e57373;
+  --color-magic-error-hover: #ef5350;
+  --color-magic-error-soft: rgba(229, 115, 115, 0.18);
+
+  --color-magic-neutral: #bdbdbd;
+  --color-magic-neutral-hover: #e0e0e0;
+  --color-magic-neutral-soft: rgba(189, 189, 189, 0.16);
+}
+
+[data-palette="light-theme"] {
+  --color-magic-primary: #7d00fa;
+  --color-magic-primary-hover: #6500ca;
+  --color-magic-primary-soft: #ecdcff;
+  --color-magic-secondary: #645b70;
+  --color-magic-tertiary: #964900;
+}
+
+[data-palette="dark-theme"] {
+  --color-magic-primary: #4ade80;
+  --color-magic-primary-hover: #22c55e;
+  --color-magic-primary-soft: rgba(74, 222, 128, 0.18);
+  --color-magic-tertiary: #ffb787;
+}
+
+[data-palette="rose-red"] {
+  --color-magic-primary: #ba005c;
+  --color-magic-primary-hover: #900047;
+  --color-magic-primary-soft: #ffd9e1;
+  --color-magic-tertiary: #c00100;
+}
+
+[data-palette="cyan-orange"] {
+  --color-magic-primary: #00dddd;
+  --color-magic-primary-hover: #00b8b8;
+  --color-magic-primary-soft: rgba(0, 221, 221, 0.18);
+  --color-magic-tertiary: #ffb787;
+}
+
+[data-palette="orange-red"] {
+  --color-magic-primary: #964900;
+  --color-magic-primary-hover: #753900;
+  --color-magic-primary-soft: #ffdcc7;
+  --color-magic-tertiary: #c00100;
+}
+
+[data-palette="magenta-violet"] {
+  --color-magic-primary: #ffabf3;
+  --color-magic-primary-hover: #f48fb1;
+  --color-magic-primary-soft: rgba(255, 171, 243, 0.18);
+  --color-magic-tertiary: #d5baff;
 }
