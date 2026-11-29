@@ -41,11 +41,45 @@ describe('expoAppGenerator', () => {
     );
     expect(tree.exists('apps/sandbox-expo/vitest.config.mts')).toBe(true);
     expect(tree.exists('apps/sandbox-expo/README.md')).toBe(true);
+    expect(tree.exists('apps/sandbox-expo/src/env.d.ts')).toBe(true);
+    expect(tree.exists('apps/sandbox-expo/.gitignore')).toBe(true);
 
-    // package.json must use expo-router/entry and link @mono-magic/rn-paper
+    // metro.config.js must rewrite NodeNext .js/.mjs/.cjs relative TS specifiers
+    const metroConfig = tree.read('apps/sandbox-expo/metro.config.js', 'utf-8');
+    expect(metroConfig).toContain('rewriteNodeNextRelativeSpecifier');
+    expect(metroConfig).toContain("exportsConditionNames: ['mono-magic', 'import']");
+    expect(metroConfig).toContain("cacheVersion: 'sandbox-expo'");
+
+    // .gitignore and tsconfig files must align with Expo typedRoutes + @nx/js:typescript-sync
+    const appGitignore = tree.read('apps/sandbox-expo/.gitignore', 'utf-8');
+    expect(appGitignore).toContain('expo-env.d.ts');
+
+    const tsConfig = readJson(tree, 'apps/sandbox-expo/tsconfig.json');
+    expect(tsConfig.compilerOptions.moduleResolution).toBe('bundler');
+    expect(tsConfig.include).toEqual([
+      'src/env.d.ts',
+      '.expo/types/**/*.ts',
+      'expo-env.d.ts',
+    ]);
+    expect(tsConfig.references).toEqual([
+      { path: '../../libs/ui/rn-paper' },
+      { path: './tsconfig.app.json' },
+    ]);
+
+    const tsConfigApp = readJson(tree, 'apps/sandbox-expo/tsconfig.app.json');
+    expect(tsConfigApp.references).toContainEqual({
+      path: '../../libs/ui/rn-paper/tsconfig.lib.json',
+    });
+
+    // package.json must use expo-router/entry and link @mono-magic/rn-paper + runtime deps
     const appPkg = readJson(tree, 'apps/sandbox-expo/package.json');
     expect(appPkg.main).toBe('expo-router/entry');
     expect(appPkg.dependencies['@mono-magic/rn-paper']).toBe('workspace:*');
+    expect(appPkg.dependencies['expo-router']).toBe('*');
+    expect(appPkg.dependencies['react-native-paper']).toBe('*');
+    expect(appPkg.dependencies['react-native-safe-area-context']).toBe('*');
+    expect(appPkg.dependencies['react-dom']).toBe('*');
+    expect(appPkg.dependencies['@expo/metro-runtime']).toBe('*');
     expect(appPkg.nx.tags).toEqual([
       'scope:app',
       'type:app',
