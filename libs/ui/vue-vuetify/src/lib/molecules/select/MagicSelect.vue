@@ -7,11 +7,12 @@ import type {
 import { mapAtomicSizeToDensity } from '../../theme';
 
 /**
- * Vue 3 / Vuetify 3 props for {@link MagicSelect}.
+ * Vue 3 / Vuetify 3 props for {@link MagicSelect}, extending {@link SelectMoleculeProps}
+ * with generic two-way `v-model` selection binding.
  */
 export interface MagicSelectProps<V extends string | number = string | number>
   extends SelectMoleculeProps<V> {
-  /** `v-model` alias for `value`. */
+  /** Two-way `v-model` alias for the selected single or multi-select `value`. */
   modelValue?: V | readonly V[] | null;
 }
 
@@ -31,9 +32,9 @@ const props = withDefaults(defineProps<MagicSelectProps<T>>(), {
 });
 
 const emit = defineEmits<{
-  /** Emitted for `v-model` two-way binding. */
+  /** Emitted when the selected option value(s) update (`v-model`). */
   'update:modelValue': [value: T | T[] | null];
-  /** Emitted when the selected value(s) change. */
+  /** Emitted when the user changes the selected option value(s). */
   change: [value: T | T[] | null];
 }>();
 
