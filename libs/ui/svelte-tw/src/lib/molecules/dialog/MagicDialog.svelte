@@ -9,13 +9,24 @@
   import { MagicButton } from '../../atoms';
   import { cn } from '../../theme';
 
+  /**
+   * Props for the `MagicDialog` Svelte 5 molecule component.
+   *
+   * Extends `DialogMoleculeProps` with native `HTMLDivElement` attributes, open-state and
+   * action callbacks, and composable Svelte 5 `Snippet` regions (`headerSlot`, `children`, `footerSlot`).
+   */
   export interface MagicDialogProps
     extends DialogMoleculeProps,
       Omit<HTMLAttributes<HTMLDivElement>, 'id' | 'title'> {
+    /** Invoked with the next boolean `open` state when dismissed via close button, backdrop, or Escape. */
     onopenchange?: (open: boolean) => void;
+    /** Invoked with the `DialogActionItem` and its index when a footer action button is clicked. */
     onactionclick?: (action: DialogActionItem, index: number) => void;
+    /** Optional Svelte 5 `Snippet` overriding the default `title` / `subtitle` header content. */
     headerSlot?: Snippet;
+    /** Optional Svelte 5 `Snippet` overriding the default `content` dialog body. */
     children?: Snippet;
+    /** Optional Svelte 5 `Snippet` overriding the default `actions` footer bar. */
     footerSlot?: Snippet;
   }
 
