@@ -11,12 +11,23 @@
   import MagicSearchBar from '../../molecules/search-bar/MagicSearchBar.svelte';
   import { cn } from '../../theme';
 
+  /**
+   * Props for the `MagicDataTable` feature-complete data grid organism.
+   *
+   * Composes `MagicSearchBar`, `MagicPagination`, `MagicCheckBox`, and
+   * `MagicProgressIndicator` with Svelte 5 bindable sort, search, pagination,
+   * selection, and expansion states plus custom cell and expanded-row snippets.
+   */
   export interface MagicDataTableProps<Row extends Record<string, unknown> = Record<string, unknown>>
     extends DataTableOrganismProps<Row>,
       Omit<HTMLAttributes<HTMLDivElement>, 'id' | 'color'> {
+    /** Alternates subtle zebra-stripe row backgrounds when enabled. */
     striped?: boolean;
+    /** Pins the `<thead>` element to the top of scrollable table containers. */
     stickyHeader?: boolean;
+    /** Optional Svelte 5 `Snippet<[Row, MagicDataTableColumn<Row>, number]>` for custom cell markup. */
     cellSlot?: Snippet<[Row, MagicDataTableColumn<Row>, number]>;
+    /** Optional Svelte 5 `Snippet<[Row, number]>` rendered inside expanded detail rows. */
     expandedRowSlot?: Snippet<[Row, number]>;
   }
 
