@@ -5,6 +5,10 @@ import type {
   ToolTipPosition,
 } from '@mono-magic/atomic-design-interfaces';
 
+/**
+ * Vue 3 / Vuetify 3 props for `MagicToolTip`, extending {@link ToolTipAtomProps}
+ * with controlled `v-model` open state across all 6 Material 3 placements.
+ */
 export interface MagicToolTipProps extends ToolTipAtomProps {
   /** Controlled open visibility state (`v-model`). */
   modelValue?: boolean;
@@ -24,8 +28,11 @@ const props = withDefaults(defineProps<MagicToolTipProps>(), {
 });
 
 const emit = defineEmits<{
+  /** Emitted whenever tooltip visibility changes for Vue `v-model` binding. */
   'update:modelValue': [open: boolean];
+  /** Emitted when the tooltip transitions from closed to open. */
   open: [];
+  /** Emitted when the tooltip transitions from open to closed. */
   close: [];
 }>();
 
