@@ -8,8 +8,12 @@ import {
   normalizeMdiIcon,
 } from '../../theme';
 
+/**
+ * Vue 3 / Vuetify 3 props for `MagicButtonToggle`, extending {@link ButtonToggleAtomProps}
+ * to provide single and multi-select segmented button groups via `v-btn-toggle`.
+ */
 export interface MagicButtonToggleProps extends ButtonToggleAtomProps<string> {
-  /** Vue v-model binding alias for `value`. */
+  /** Vue `v-model` binding alias for `value` (single string or string array in `multiple` mode). */
   modelValue?: string | readonly string[];
 }
 
@@ -32,7 +36,9 @@ const props = withDefaults(defineProps<MagicButtonToggleProps>(), {
 });
 
 const emit = defineEmits<{
+  /** Emitted for Vue `v-model` synchronization whenever the active toggle selection changes. */
   'update:modelValue': [value: string | string[] | undefined];
+  /** Emitted when the user selects or deselects a toggle button option. */
   change: [value: string | string[] | undefined];
 }>();
 
