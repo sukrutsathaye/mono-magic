@@ -6,18 +6,18 @@ import MagicButton from '../../atoms/button/MagicButton.vue';
 import MagicBreadcrumbs from './MagicBreadcrumbs.vue';
 
 const ITEMS: readonly BreadcrumbItem[] = [
-  { id: 'home', label: 'Home', href: '#/', icon: 'home' },
-  { id: 'ui', label: 'UI', href: '#/ui' },
-  { id: 'molecules', label: 'Molecules', href: '#/ui/molecules' },
+  { id: 'home', label: 'Home', icon: 'home' },
+  { id: 'ui', label: 'UI' },
+  { id: 'molecules', label: 'Molecules' },
   { id: 'current', label: 'Breadcrumbs', current: true },
 ];
 
 const DEEP_ITEMS: readonly BreadcrumbItem[] = [
-  { id: 'root', label: 'Workspace', href: '#/', icon: 'folder-home-outline' },
-  { id: 'libs', label: 'libs', href: '#/libs' },
-  { id: 'ui', label: 'ui', href: '#/libs/ui' },
-  { id: 'vue', label: 'vue-vuetify', href: '#/libs/ui/vue-vuetify' },
-  { id: 'molecules', label: 'molecules', href: '#/libs/ui/vue-vuetify/molecules' },
+  { id: 'root', label: 'Workspace', icon: 'folder-home-outline' },
+  { id: 'libs', label: 'libs' },
+  { id: 'ui', label: 'ui' },
+  { id: 'vue', label: 'vue-vuetify' },
+  { id: 'molecules', label: 'molecules' },
   { id: 'leaf', label: 'MagicBreadcrumbs.vue', icon: 'vuejs', current: true },
 ];
 
