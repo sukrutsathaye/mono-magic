@@ -16,9 +16,16 @@
     getColorIntentClasses,
   } from '../../theme';
 
+  /**
+   * Svelte 5 / Bits UI + Tailwind CSS v4 props for `MagicButton`, extending
+   * {@link ButtonAtomProps} with native click callback and default `Snippet` slot.
+   */
   export interface MagicButtonProps extends ButtonAtomProps {
+    /** Native HTML button `type` attribute (`button`, `submit`, or `reset`). */
     type?: ButtonType;
+    /** Click handler invoked when the button is neither `disabled` nor `loading`. */
     onclick?: (event: MouseEvent) => void;
+    /** Optional custom Svelte 5 `Snippet` overriding the `label` prop. */
     children?: Snippet;
   }
 
