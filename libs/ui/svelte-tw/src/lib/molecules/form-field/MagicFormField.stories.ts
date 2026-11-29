@@ -2,27 +2,26 @@ import type { Meta, StoryObj } from '@storybook/svelte-vite';
 import { expect, within } from 'storybook/test';
 import MagicFormField from './MagicFormField.svelte';
 
-/** Canonical 7-Category State Matrix stories for `MagicFormField`. */
-const meta = {
-  title: 'Molecules/MagicFormField',
+const meta: Meta<typeof MagicFormField> = {
+  title: 'Molecules/FormField',
   component: MagicFormField,
   tags: ['autodocs', 'snapshot'],
   argTypes: {
-    label: { control: 'text', table: { category: 'Content' } },
-    variant: { control: 'select', options: ['filled', 'tonal', 'outlined', 'elevated', 'text'], table: { category: 'Appearance' } },
-    size: { control: 'select', options: ['xs', 'sm', 'md', 'lg', 'xl'], table: { category: 'Appearance' } },
+    appearance: { control: 'select', options: ['outlined', 'filled'], table: { category: 'Appearance' } },
+    size: { control: 'select', options: ['xs', 'sm', 'md', 'lg', 'xl'], table: { category: 'Sizing' } },
+    floatLabel: { control: 'select', options: ['auto', 'always'], table: { category: 'Behavior' } },
+    subscriptSizing: { control: 'select', options: ['fixed', 'dynamic'], table: { category: 'Layout' } },
+    required: { control: 'boolean', table: { category: 'Validation' } },
     disabled: { control: 'boolean', table: { category: 'State' } },
-    disabledInteractive: { control: 'boolean', table: { category: 'State' } },
-    loading: { control: 'boolean', table: { category: 'State' } },
   },
   args: {
-    label: 'MagicFormField',
-    variant: 'filled',
+    label: 'Workspace Email',
+    hint: 'Used for CI notifications',
+    appearance: 'outlined',
     size: 'md',
-    disabled: false,
-    loading: false,
+    required: true,
   },
-} satisfies Meta<typeof MagicFormField>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -30,15 +29,34 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText('MagicFormField')).toBeTruthy();
+    await expect(canvas.getByTestId('magic-form-field-label')).toHaveTextContent('Workspace Email');
   },
 };
 
-export const Variants: Story = { args: { variant: 'outlined' } };
-export const SizesAndColors: Story = { args: { size: 'lg', variant: 'tonal' } };
-export const DisabledAndLoading: Story = { args: { disabled: true, loading: true } };
-export const ErrorAndEdgeCases: Story = { args: { label: 'Edge case overflow label' } };
-export const CustomSlotsAndComposition: Story = { args: { variant: 'elevated' } };
+export const Variants: Story = {
+  args: { appearance: 'filled', label: 'Filled Field' },
+};
+
+export const SizesAndColors: Story = {
+  args: { size: 'lg', label: 'Large Field' },
+};
+
+export const InteractiveStates: Story = {
+  args: { floatLabel: 'always', subscriptSizing: 'dynamic' },
+};
+
+export const DisabledAndLoading: Story = {
+  args: { disabled: true, label: 'Disabled Field' },
+};
+
+export const ErrorAndEdgeCases: Story = {
+  args: { errorText: 'Please enter a valid email address.' },
+};
+
+export const CustomSlotsAndComposition: Story = {
+  args: { hideRequiredMarker: true, label: 'Optional Marker Hidden' },
+};
+
 export const DarkTheme: Story = {
-  parameters: { backgrounds: { default: 'dark' } },
+  globals: { theme: 'dark' },
 };

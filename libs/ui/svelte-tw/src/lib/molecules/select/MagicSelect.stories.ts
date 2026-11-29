@@ -1,44 +1,76 @@
 import type { Meta, StoryObj } from '@storybook/svelte-vite';
-import { expect, within } from 'storybook/test';
+import { expect, fn, userEvent, within } from 'storybook/test';
 import MagicSelect from './MagicSelect.svelte';
 
-/** Canonical 7-Category State Matrix stories for `MagicSelect`. */
-const meta = {
-  title: 'Molecules/MagicSelect',
+const OPTIONS = [
+  { value: 'svelte', label: 'Svelte 5' },
+  { value: 'vue', label: 'Vue 3' },
+  { value: 'react', label: 'React 19' },
+  { value: 'angular', label: 'Angular 22', disabled: true },
+];
+
+const meta: Meta<typeof MagicSelect> = {
+  title: 'Molecules/Select',
   component: MagicSelect,
   tags: ['autodocs', 'snapshot'],
   argTypes: {
-    label: { control: 'text', table: { category: 'Content' } },
-    variant: { control: 'select', options: ['filled', 'tonal', 'outlined', 'elevated', 'text'], table: { category: 'Appearance' } },
-    size: { control: 'select', options: ['xs', 'sm', 'md', 'lg', 'xl'], table: { category: 'Appearance' } },
+    appearance: { control: 'select', options: ['outlined', 'filled'], table: { category: 'Appearance' } },
+    size: { control: 'select', options: ['xs', 'sm', 'md', 'lg', 'xl'], table: { category: 'Sizing' } },
+    multiple: { control: 'boolean', table: { category: 'Behavior' } },
     disabled: { control: 'boolean', table: { category: 'State' } },
-    disabledInteractive: { control: 'boolean', table: { category: 'State' } },
-    loading: { control: 'boolean', table: { category: 'State' } },
+    required: { control: 'boolean', table: { category: 'Validation' } },
   },
   args: {
-    label: 'MagicSelect',
-    variant: 'filled',
+    label: 'UI Framework',
+    placeholder: 'Choose framework',
+    options: OPTIONS,
+    appearance: 'outlined',
     size: 'md',
-    disabled: false,
-    loading: false,
+    onchange: fn(),
   },
-} satisfies Meta<typeof MagicSelect>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
-  play: async ({ canvasElement }) => {
+  play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText('MagicSelect')).toBeTruthy();
+    await userEvent.click(canvas.getByRole('combobox'));
+    await userEvent.click(canvas.getByTestId('magic-select-option-svelte'));
+    await expect(args.onchange).toHaveBeenCalledWith('svelte');
   },
 };
 
-export const Variants: Story = { args: { variant: 'outlined' } };
-export const SizesAndColors: Story = { args: { size: 'lg', variant: 'tonal' } };
-export const DisabledAndLoading: Story = { args: { disabled: true, loading: true } };
-export const ErrorAndEdgeCases: Story = { args: { label: 'Edge case overflow label' } };
-export const CustomSlotsAndComposition: Story = { args: { variant: 'elevated' } };
+export const Variants: Story = {
+  args: { appearance: 'filled', value: 'vue' },
+};
+
+export const SizesAndColors: Story = {
+  args: { size: 'lg', value: 'react' },
+};
+
+export const InteractiveStates: Story = {
+  args: { multiple: true, customTriggerSummary: true, value: ['svelte', 'vue'] },
+};
+
+export const DisabledAndLoading: Story = {
+  args: { disabled: true, value: 'svelte' },
+};
+
+export const ErrorAndEdgeCases: Story = {
+  args: { errorText: 'Please select at least one framework.', required: true },
+};
+
+export const CustomSlotsAndComposition: Story = {
+  args: {
+    optionGroups: [
+      { label: 'Web', options: [{ value: 'svelte', label: 'Svelte 5' }, { value: 'vue', label: 'Vue 3' }] },
+    ],
+    options: [],
+  },
+};
+
 export const DarkTheme: Story = {
-  parameters: { backgrounds: { default: 'dark' } },
+  globals: { theme: 'dark' },
 };

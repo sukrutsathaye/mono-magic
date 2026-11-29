@@ -1,44 +1,70 @@
 import type { Meta, StoryObj } from '@storybook/svelte-vite';
-import { expect, within } from 'storybook/test';
+import { expect, fn, userEvent, within } from 'storybook/test';
 import MagicMenu from './MagicMenu.svelte';
 
-/** Canonical 7-Category State Matrix stories for `MagicMenu`. */
-const meta = {
-  title: 'Molecules/MagicMenu',
+const ITEMS = [
+  { id: 'view', label: 'View Details', icon: '👁️' },
+  { id: 'duplicate', label: 'Duplicate', icon: '📄' },
+  { id: 'archive', label: 'Archive', icon: '📦', disabled: true },
+];
+
+const meta: Meta<typeof MagicMenu> = {
+  title: 'Molecules/Menu',
   component: MagicMenu,
   tags: ['autodocs', 'snapshot'],
   argTypes: {
-    label: { control: 'text', table: { category: 'Content' } },
-    variant: { control: 'select', options: ['filled', 'tonal', 'outlined', 'elevated', 'text'], table: { category: 'Appearance' } },
-    size: { control: 'select', options: ['xs', 'sm', 'md', 'lg', 'xl'], table: { category: 'Appearance' } },
+    triggerType: { control: 'select', options: ['button', 'icon'], table: { category: 'Trigger' } },
+    xPosition: { control: 'select', options: ['before', 'after'], table: { category: 'Positioning' } },
+    yPosition: { control: 'select', options: ['above', 'below'], table: { category: 'Positioning' } },
+    size: { control: 'select', options: ['xs', 'sm', 'md', 'lg', 'xl'], table: { category: 'Sizing' } },
     disabled: { control: 'boolean', table: { category: 'State' } },
-    disabledInteractive: { control: 'boolean', table: { category: 'State' } },
-    loading: { control: 'boolean', table: { category: 'State' } },
   },
   args: {
-    label: 'MagicMenu',
-    variant: 'filled',
+    items: ITEMS,
+    triggerLabel: 'Options',
+    triggerType: 'button',
+    color: 'primary',
     size: 'md',
-    disabled: false,
-    loading: false,
+    onitemclick: fn(),
   },
-} satisfies Meta<typeof MagicMenu>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
-  play: async ({ canvasElement }) => {
+  play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText('MagicMenu')).toBeTruthy();
+    await userEvent.click(canvas.getByTestId('magic-menu-trigger'));
+    await userEvent.click(canvas.getByTestId('magic-menu-item-0'));
+    await expect(args.onitemclick).toHaveBeenCalledTimes(1);
   },
 };
 
-export const Variants: Story = { args: { variant: 'outlined' } };
-export const SizesAndColors: Story = { args: { size: 'lg', variant: 'tonal' } };
-export const DisabledAndLoading: Story = { args: { disabled: true, loading: true } };
-export const ErrorAndEdgeCases: Story = { args: { label: 'Edge case overflow label' } };
-export const CustomSlotsAndComposition: Story = { args: { variant: 'elevated' } };
+export const Variants: Story = {
+  args: { triggerType: 'icon', triggerIcon: '⋮' },
+};
+
+export const SizesAndColors: Story = {
+  args: { size: 'lg', color: 'secondary' },
+};
+
+export const InteractiveStates: Story = {
+  args: { open: true, hasBackdrop: false },
+};
+
+export const DisabledAndLoading: Story = {
+  args: { disabled: true },
+};
+
+export const ErrorAndEdgeCases: Story = {
+  args: { xPosition: 'before', yPosition: 'above' },
+};
+
+export const CustomSlotsAndComposition: Story = {
+  args: { triggerLabel: 'Workspace Menu', overlapTrigger: true },
+};
+
 export const DarkTheme: Story = {
-  parameters: { backgrounds: { default: 'dark' } },
+  globals: { theme: 'dark' },
 };

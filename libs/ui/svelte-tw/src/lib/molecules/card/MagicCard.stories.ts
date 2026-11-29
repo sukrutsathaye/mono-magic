@@ -1,44 +1,73 @@
 import type { Meta, StoryObj } from '@storybook/svelte-vite';
-import { expect, within } from 'storybook/test';
+import { expect, fn, userEvent, within } from 'storybook/test';
 import MagicCard from './MagicCard.svelte';
 
-/** Canonical 7-Category State Matrix stories for `MagicCard`. */
-const meta = {
-  title: 'Molecules/MagicCard',
+const meta: Meta<typeof MagicCard> = {
+  title: 'Molecules/Card',
   component: MagicCard,
   tags: ['autodocs', 'snapshot'],
   argTypes: {
-    label: { control: 'text', table: { category: 'Content' } },
-    variant: { control: 'select', options: ['filled', 'tonal', 'outlined', 'elevated', 'text'], table: { category: 'Appearance' } },
-    size: { control: 'select', options: ['xs', 'sm', 'md', 'lg', 'xl'], table: { category: 'Appearance' } },
-    disabled: { control: 'boolean', table: { category: 'State' } },
-    disabledInteractive: { control: 'boolean', table: { category: 'State' } },
-    loading: { control: 'boolean', table: { category: 'State' } },
+    appearance: { control: 'select', options: ['raised', 'outlined'], table: { category: 'Appearance' } },
+    variant: { control: 'select', options: ['basic', 'with-actions', 'with-chips'], table: { category: 'Appearance' } },
+    imageSize: { control: 'select', options: ['small', 'medium', 'large', 'extra-large', 'full'], table: { category: 'Media' } },
+    alignActions: { control: 'select', options: ['start', 'end'], table: { category: 'Layout' } },
   },
   args: {
-    label: 'MagicCard',
-    variant: 'filled',
-    size: 'md',
-    disabled: false,
-    loading: false,
+    title: 'Mono-Magic UI Card',
+    subtitle: 'Svelte 5 + Tailwind v4',
+    content: 'Contract-first Material 3 card supporting actions, chips, and media.',
+    appearance: 'raised',
+    variant: 'with-actions',
+    width: '360px',
+    actions: [
+      { label: 'Cancel', variant: 'text', color: 'neutral' },
+      { label: 'Explore', variant: 'filled', color: 'primary' },
+    ],
+    chips: [
+      { label: 'Svelte 5', selected: true },
+      { label: 'Tailwind v4' },
+    ],
+    onactionclick: fn(),
   },
-} satisfies Meta<typeof MagicCard>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
-  play: async ({ canvasElement }) => {
+  play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText('MagicCard')).toBeTruthy();
+    await userEvent.click(canvas.getByTestId('magic-card-action-1'));
+    await expect(args.onactionclick).toHaveBeenCalledTimes(1);
   },
 };
 
-export const Variants: Story = { args: { variant: 'outlined' } };
-export const SizesAndColors: Story = { args: { size: 'lg', variant: 'tonal' } };
-export const DisabledAndLoading: Story = { args: { disabled: true, loading: true } };
-export const ErrorAndEdgeCases: Story = { args: { label: 'Edge case overflow label' } };
-export const CustomSlotsAndComposition: Story = { args: { variant: 'elevated' } };
+export const Variants: Story = {
+  args: { appearance: 'outlined', variant: 'with-chips' },
+};
+
+export const SizesAndColors: Story = {
+  args: { width: '440px', alignActions: 'start' },
+};
+
+export const InteractiveStates: Story = {
+  args: { variant: 'with-actions' },
+};
+
+export const DisabledAndLoading: Story = {
+  args: {
+    actions: [{ label: 'Locked Action', disabled: true, variant: 'filled' }],
+  },
+};
+
+export const ErrorAndEdgeCases: Story = {
+  args: { title: 'Minimal Card', subtitle: undefined, content: 'No actions or chips.', actions: [], chips: [] },
+};
+
+export const CustomSlotsAndComposition: Story = {
+  args: { appearance: 'outlined', variant: 'with-actions' },
+};
+
 export const DarkTheme: Story = {
-  parameters: { backgrounds: { default: 'dark' } },
+  globals: { theme: 'dark' },
 };

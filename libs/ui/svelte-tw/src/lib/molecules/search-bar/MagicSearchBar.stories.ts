@@ -1,44 +1,65 @@
 import type { Meta, StoryObj } from '@storybook/svelte-vite';
-import { expect, within } from 'storybook/test';
+import { expect, fn, userEvent, within } from 'storybook/test';
 import MagicSearchBar from './MagicSearchBar.svelte';
 
-/** Canonical 7-Category State Matrix stories for `MagicSearchBar`. */
-const meta = {
-  title: 'Molecules/MagicSearchBar',
+const meta: Meta<typeof MagicSearchBar> = {
+  title: 'Molecules/SearchBar',
   component: MagicSearchBar,
   tags: ['autodocs', 'snapshot'],
   argTypes: {
-    label: { control: 'text', table: { category: 'Content' } },
-    variant: { control: 'select', options: ['filled', 'tonal', 'outlined', 'elevated', 'text'], table: { category: 'Appearance' } },
-    size: { control: 'select', options: ['xs', 'sm', 'md', 'lg', 'xl'], table: { category: 'Appearance' } },
+    buttonVariant: { control: 'select', options: ['filled', 'tonal', 'outlined', 'elevated', 'text'], table: { category: 'Button' } },
+    buttonColor: { control: 'select', options: ['primary', 'secondary', 'tertiary', 'success', 'warning', 'error', 'neutral'], table: { category: 'Button' } },
+    size: { control: 'select', options: ['xs', 'sm', 'md', 'lg', 'xl'], table: { category: 'Sizing' } },
     disabled: { control: 'boolean', table: { category: 'State' } },
-    disabledInteractive: { control: 'boolean', table: { category: 'State' } },
     loading: { control: 'boolean', table: { category: 'State' } },
   },
   args: {
-    label: 'MagicSearchBar',
-    variant: 'filled',
+    placeholder: 'Search components...',
+    submitLabel: 'Search',
+    buttonVariant: 'filled',
+    buttonColor: 'primary',
     size: 'md',
-    disabled: false,
-    loading: false,
+    onsearch: fn(),
   },
-} satisfies Meta<typeof MagicSearchBar>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
-  play: async ({ canvasElement }) => {
+  play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText('MagicSearchBar')).toBeTruthy();
+    const input = canvas.getByTestId('magic-search-bar-input-input');
+    await userEvent.type(input, 'button');
+    await userEvent.click(canvas.getByTestId('magic-search-bar-submit'));
+    await expect(args.onsearch).toHaveBeenCalledWith('button');
   },
 };
 
-export const Variants: Story = { args: { variant: 'outlined' } };
-export const SizesAndColors: Story = { args: { size: 'lg', variant: 'tonal' } };
-export const DisabledAndLoading: Story = { args: { disabled: true, loading: true } };
-export const ErrorAndEdgeCases: Story = { args: { label: 'Edge case overflow label' } };
-export const CustomSlotsAndComposition: Story = { args: { variant: 'elevated' } };
+export const Variants: Story = {
+  args: { buttonVariant: 'tonal', buttonColor: 'secondary' },
+};
+
+export const SizesAndColors: Story = {
+  args: { size: 'lg', buttonColor: 'tertiary' },
+};
+
+export const InteractiveStates: Story = {
+  args: { query: 'svelte-tw', label: 'Filter' },
+};
+
+export const DisabledAndLoading: Story = {
+  args: { loading: true, query: 'Searching...' },
+};
+
+export const ErrorAndEdgeCases: Story = {
+  args: { disabled: true, placeholder: 'Search unavailable' },
+};
+
+export const CustomSlotsAndComposition: Story = {
+  args: { label: 'Catalog Query', submitLabel: 'Go', buttonVariant: 'outlined' },
+};
+
 export const DarkTheme: Story = {
-  parameters: { backgrounds: { default: 'dark' } },
+  globals: { theme: 'dark' },
 };
