@@ -6,6 +6,8 @@ import {
   AVATAR_GROUP_SPACINGS,
   AVATAR_SHAPES,
   AVATAR_STATUSES,
+  DATA_TABLE_COLUMN_ALIGNS,
+  DATA_TABLE_SORT_DIRECTIONS,
   DATE_PICKER_MODES,
   DIALOG_SIZES,
   LIST_ITEM_APPEARANCES,
@@ -32,6 +34,7 @@ import {
   type CardMoleculeProps,
   type CheckBoxAtomProps,
   type ChipAtomProps,
+  type DataTableOrganismProps,
   type DatePickerMoleculeProps,
   type DateRangeValue,
   type DialogActionItem,
@@ -44,6 +47,9 @@ import {
   type MagicAvatarProps,
   type MagicBreadcrumbItem,
   type MagicBreadcrumbsProps,
+  type MagicDataTableAlign,
+  type MagicDataTableColumn,
+  type MagicDataTableProps,
   type MagicDatePickerProps,
   type MagicDialogProps,
   type MagicListItemProps,
@@ -51,6 +57,7 @@ import {
   type MagicNavItem,
   type MagicPaginationProps,
   type MagicRatingProps,
+  type MagicSortDirection,
   type MagicStepItem,
   type MagicStepperProps,
   type MagicTabsProps,
@@ -539,5 +546,69 @@ describe('atomic-design-interfaces', () => {
     expect(magicNavbar.themeMode).toBe('system');
     expect(magicNavbar.notificationCount).toBe(3);
     expect(magicNavbar.userMenuItems).toHaveLength(1);
+  });
+
+  it('supports compliant MagicDataTable organism contract and sort/align constants', () => {
+    expect(DATA_TABLE_SORT_DIRECTIONS).toEqual(['asc', 'desc']);
+    expect(DATA_TABLE_COLUMN_ALIGNS).toEqual(['left', 'center', 'right']);
+
+    interface CoverageRow {
+      id: string;
+      project: string;
+      lines: number;
+    }
+
+    const direction: MagicSortDirection = 'desc';
+    const align: MagicDataTableAlign = 'right';
+    const columns: readonly MagicDataTableColumn<CoverageRow>[] = [
+      { id: 'project', header: 'Project', accessorKey: 'project', sortable: true },
+      {
+        id: 'lines',
+        header: 'Lines %',
+        accessorKey: 'lines',
+        align,
+        sortable: true,
+        width: 120,
+      },
+    ];
+    const rows: readonly CoverageRow[] = [
+      { id: 'react-mui', project: 'react-mui', lines: 92.4 },
+    ];
+
+    const dataTable: DataTableOrganismProps<CoverageRow> = {
+      id: 'coverage-table',
+      testId: 'coverage-table',
+      ariaLabel: 'Coverage metrics table',
+      columns,
+      rows,
+      rowKey: (row) => row.id,
+      sortBy: 'lines',
+      sortDirection: direction,
+      searchable: true,
+      searchQuery: 'react',
+      searchPlaceholder: 'Filter projects...',
+      paginated: true,
+      page: 1,
+      pageSize: 10,
+      totalItems: 1,
+      selectable: true,
+      selectedRowKeys: ['react-mui'],
+      expandable: true,
+      expandedRowKeys: ['react-mui'],
+      loading: false,
+      emptyMessage: 'No projects found',
+      dense: true,
+      disabled: false,
+      color: 'primary',
+      size: 'md',
+      caption: 'Monorepo Coverage',
+    };
+    const magicDataTable: MagicDataTableProps<CoverageRow> = dataTable;
+
+    expect(magicDataTable.columns).toHaveLength(2);
+    expect(magicDataTable.rows[0]?.project).toBe('react-mui');
+    expect(magicDataTable.sortDirection).toBe('desc');
+    expect(magicDataTable.expandedRowKeys).toEqual(['react-mui']);
+    expect(magicDataTable.selectedRowKeys).toEqual(['react-mui']);
   });
 });

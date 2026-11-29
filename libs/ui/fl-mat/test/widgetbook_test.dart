@@ -28,6 +28,7 @@ import 'package:fl_mat/widgetbook/molecules/select_use_cases.dart';
 import 'package:fl_mat/widgetbook/molecules/stepper_use_cases.dart';
 import 'package:fl_mat/widgetbook/molecules/tabs_use_cases.dart';
 import 'package:fl_mat/widgetbook/molecules/toast_use_cases.dart';
+import 'package:fl_mat/widgetbook/organisms/data_table_use_cases.dart';
 import 'package:fl_mat/widgetbook/organisms/navbar_use_cases.dart';
 import 'package:fl_mat/widgetbook/widgetbook_helpers.dart';
 import 'package:flutter/material.dart';
@@ -247,6 +248,7 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
 
       final organismComponents = <WidgetbookComponent>[
+        buildMagicDataTableComponent(),
         buildMagicNavbarComponent(),
       ];
 
