@@ -144,7 +144,7 @@ flowchart TD
 - [x] **`[1C.8]` Modular `@mm/<tech>` Plugins (`#152`)**: Split the monolithic workspace plugin into `@mm/{devkit,py,go,rs,fl,svelte,expo,proto,ui}` under `tools/plugins/*` (`>=90%` coverage, `@mm/<tech>:<generator>` ergonomics).
 - [x] **`[1C.5]` Generator-First & Project #3 Lifecycle Enforcement (`#143`)**: Mandate OOTB + `@mm/*` scaffolding and `Backlog -> In progress -> In review (PR to dev) -> Done (dev -> main)` across `AGENTS.md`, `GEMINI.md`, and `.gemini/`.
 - [x] **`[1C.6]` Expo & Angular Sandbox Apps (`#144`)**: Scaffold `apps/sandbox-expo` (`expo-router` + `rn-paper`) and `apps/sandbox-ng` (`@nx/angular:application` + `ng-mat`).
-- [ ] **`[2B.6]` `MagicShowcaseCatalog` Organism (`#145`)**: Contract-first showcase & coverage card catalog organism across `react-mui`, `ng-mat`, `rn-paper`, and `fl-mat`.
+- [x] **`[2B.6]` `MagicShowcaseCatalog` Organism (`#145`)**: Contract-first showcase & coverage card catalog organism across `react-mui`, `ng-mat`, `rn-paper`, and `fl-mat`.
 - [ ] **`[1C.7]` Migrate GitHub Pages Portal to `apps/showcase-portal` (`#146`)**: React 19 + `@mono-magic/react-mui` portal app with Light/Dark/System theme switching and real per-file coverage tables (`MagicDataTable` `#52` + `#106`).
 
 ---
