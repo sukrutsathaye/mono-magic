@@ -4,6 +4,7 @@ import {
   Component,
   computed,
   input,
+  linkedSignal,
   model,
   output,
 } from '@angular/core';
@@ -369,7 +370,7 @@ export class MagicNavbarComponent implements SignalProps<NavbarSignalInputs> {
   readonly searchable = input<boolean>(false);
   readonly searchQuery = model<string>('');
   readonly searchPlaceholder = input<string>('Search...');
-  readonly themeMode = model<MagicThemeMode | undefined>(undefined);
+  readonly themeMode = input<MagicThemeMode | undefined>(undefined);
   readonly sticky = input<boolean>(false);
   readonly elevated = input<boolean>(true);
   readonly notificationCount = input<number | undefined>(undefined);
@@ -387,6 +388,10 @@ export class MagicNavbarComponent implements SignalProps<NavbarSignalInputs> {
   readonly notificationClick = output<void>();
   readonly userMenuSelect = output<MenuItem>();
 
+  private readonly localThemeMode = linkedSignal<MagicThemeMode | undefined>(
+    () => this.themeMode(),
+  );
+
   protected readonly isNeutral = computed(() => this.color() === 'neutral');
 
   protected readonly brandLogoString = computed(() => {
@@ -397,7 +402,7 @@ export class MagicNavbarComponent implements SignalProps<NavbarSignalInputs> {
   });
 
   protected readonly resolvedThemeMode = computed<MagicThemeMode>(
-    () => this.themeMode() ?? 'system',
+    () => this.localThemeMode() ?? 'system',
   );
 
   protected readonly themeModeIcon = computed(
@@ -405,7 +410,7 @@ export class MagicNavbarComponent implements SignalProps<NavbarSignalInputs> {
   );
 
   protected readonly showThemeSwitcher = computed(
-    () => this.themeMode() !== undefined,
+    () => this.localThemeMode() !== undefined,
   );
 
   protected readonly showNotifications = computed(
@@ -460,7 +465,7 @@ export class MagicNavbarComponent implements SignalProps<NavbarSignalInputs> {
       NAVBAR_THEME_MODES[
         (NAVBAR_THEME_MODES.indexOf(current) + 1) % NAVBAR_THEME_MODES.length
       ];
-    this.themeMode.set(next);
+    this.localThemeMode.set(next);
     this.themeModeChange.emit(next);
   }
 
