@@ -30,16 +30,16 @@
     "branches": 94.5
   },
   "vue-vuetify": {
-    "lines": 90.1,
-    "statements": 88.3,
-    "functions": 87.4,
-    "branches": 78.1
+    "lines": 94.4,
+    "statements": 93.7,
+    "functions": 93.4,
+    "branches": 84.4
   },
   "svelte-tw": {
-    "lines": 97.5,
-    "statements": 96,
-    "functions": 98.2,
-    "branches": 86.7
+    "lines": 96.5,
+    "statements": 94.2,
+    "functions": 93.1,
+    "branches": 84.2
   },
   "proto-contracts": {
     "lines": 100,

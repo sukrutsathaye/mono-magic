@@ -32,5 +32,26 @@ describe('MagicRating', () => {
     await wrapper.vm.$nextTick();
     expect(wrapper.emitted('update:modelValue')?.[0]).toEqual([5]);
     expect(wrapper.emitted('change')?.[0]).toEqual([5]);
+
+    // Non-numeric update falls back to 0
+    vRating.vm.$emit('update:modelValue', '');
+    await wrapper.vm.$nextTick();
+    expect(wrapper.emitted('change')?.[1]).toEqual([0]);
+
+    // Reactive prop sync
+    await wrapper.setProps({ modelValue: 3.5 });
+    expect(wrapper.text()).toContain('3.5');
+  });
+
+  it('renders default ariaLabel and integer precision formatting', () => {
+    const wrapper = mountRating({
+      defaultValue: 3,
+      precision: 1,
+      showValue: true,
+      readOnly: true,
+    });
+
+    expect(wrapper.find('.magic-rating').attributes('aria-label')).toBe('Rating');
+    expect(wrapper.text()).toContain('3');
   });
 });
