@@ -38,6 +38,10 @@ const config: StorybookConfig = {
   framework: {
     name: '@storybook/vue3-vite',
     options: {
+      docgen: {
+        plugin: 'vue-component-meta',
+        tsconfig: 'tsconfig.lib.json',
+      },
       builder: {
         viteConfigPath: 'vite.config.mts',
       },
