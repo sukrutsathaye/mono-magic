@@ -1,12 +1,30 @@
-import { render, screen } from '@testing-library/svelte';
-import { describe, expect, it } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/svelte';
+import { describe, expect, it, vi } from 'vitest';
 import MagicToast from './MagicToast.svelte';
 
 describe('MagicToast', () => {
-  it("renders label and forwards ARIA/data attributes", () => {
-    render(MagicToast, { props: { label: 'Hello', variant: 'tonal', loading: true } });
-    const el = screen.getByText('Hello').closest('div');
-    expect(el?.getAttribute('data-variant')).toBe('tonal');
-    expect(el?.getAttribute('aria-busy')).toBe('true');
+  it('renders toast notification, triggers action, and dismisses', async () => {
+    const onaction = vi.fn();
+    const ondismiss = vi.fn();
+
+    render(MagicToast, {
+      props: {
+        open: true,
+        severity: 'success',
+        title: 'Saved',
+        message: 'Settings updated.',
+        actionLabel: 'Undo',
+        onaction,
+        ondismiss,
+      },
+    });
+
+    expect(screen.getByRole('status')).toHaveTextContent('Settings updated.');
+    await fireEvent.click(screen.getByTestId('magic-toast-action'));
+    expect(onaction).toHaveBeenCalledTimes(1);
+
+    await fireEvent.click(screen.getByTestId('magic-toast-dismiss'));
+    expect(ondismiss).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 });
