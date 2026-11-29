@@ -93,6 +93,7 @@ export default defineConfig(() => ({
         optimizeDeps: {
           exclude: ['storybook-addon-vis', 'vitest-plugin-vis'],
           include: [
+            '@angular/material/table',
             'storybook-addon-vis > vitest-plugin-vis > ssim.js',
             'storybook-addon-vis > vitest-plugin-vis > pngjs',
           ],
