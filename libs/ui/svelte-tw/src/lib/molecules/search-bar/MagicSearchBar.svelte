@@ -4,11 +4,20 @@
   import { MagicButton, MagicTextInput } from '../../atoms';
   import { cn } from '../../theme';
 
+  /**
+   * Props for the `MagicSearchBar` composite search form molecule.
+   *
+   * Composes `MagicTextInput` and `MagicButton` inside a `role="search"` landmark
+   * with Svelte 5 bindable `query` state and typed query, submit, and clear callbacks.
+   */
   export interface MagicSearchBarProps
     extends SearchBarMoleculeProps,
       Omit<HTMLAttributes<HTMLFormElement>, 'id' | 'placeholder'> {
+    /** Callback invoked whenever the search query text changes or is cleared. */
     onquerychange?: (query: string) => void;
+    /** Callback invoked when the search form is submitted while enabled and not loading. */
     onsearch?: (query: string) => void;
+    /** Callback invoked when the inline clear (`✕`) button is clicked. */
     onclear?: () => void;
   }
 
