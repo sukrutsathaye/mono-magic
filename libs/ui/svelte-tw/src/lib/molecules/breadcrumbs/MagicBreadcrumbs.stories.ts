@@ -1,44 +1,67 @@
 import type { Meta, StoryObj } from '@storybook/svelte-vite';
-import { expect, within } from 'storybook/test';
+import { expect, fn, userEvent, within } from 'storybook/test';
 import MagicBreadcrumbs from './MagicBreadcrumbs.svelte';
 
-/** Canonical 7-Category State Matrix stories for `MagicBreadcrumbs`. */
-const meta = {
-  title: 'Molecules/MagicBreadcrumbs',
+const ITEMS = [
+  { id: 'home', label: 'Home' },
+  { id: 'libs', label: 'Libraries', href: '#libs' },
+  { id: 'ui', label: 'UI', href: '#ui' },
+  { id: 'svelte', label: 'Svelte TW', current: true },
+];
+
+const meta: Meta<typeof MagicBreadcrumbs> = {
+  title: 'Molecules/Breadcrumbs',
   component: MagicBreadcrumbs,
   tags: ['autodocs', 'snapshot'],
   argTypes: {
-    label: { control: 'text', table: { category: 'Content' } },
-    variant: { control: 'select', options: ['filled', 'tonal', 'outlined', 'elevated', 'text'], table: { category: 'Appearance' } },
-    size: { control: 'select', options: ['xs', 'sm', 'md', 'lg', 'xl'], table: { category: 'Appearance' } },
+    size: { control: 'select', options: ['xs', 'sm', 'md', 'lg', 'xl'], table: { category: 'Sizing' } },
+    color: { control: 'select', options: ['primary', 'secondary', 'tertiary', 'neutral'], table: { category: 'Color' } },
     disabled: { control: 'boolean', table: { category: 'State' } },
-    disabledInteractive: { control: 'boolean', table: { category: 'State' } },
-    loading: { control: 'boolean', table: { category: 'State' } },
   },
   args: {
-    label: 'MagicBreadcrumbs',
-    variant: 'filled',
+    items: ITEMS,
+    separator: '/',
+    color: 'primary',
     size: 'md',
-    disabled: false,
-    loading: false,
+    onitemclick: fn(),
   },
-} satisfies Meta<typeof MagicBreadcrumbs>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
-  play: async ({ canvasElement }) => {
+  play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText('MagicBreadcrumbs')).toBeTruthy();
+    await userEvent.click(canvas.getByTestId('magic-breadcrumbs-item-home'));
+    await expect(args.onitemclick).toHaveBeenCalledTimes(1);
   },
 };
 
-export const Variants: Story = { args: { variant: 'outlined' } };
-export const SizesAndColors: Story = { args: { size: 'lg', variant: 'tonal' } };
-export const DisabledAndLoading: Story = { args: { disabled: true, loading: true } };
-export const ErrorAndEdgeCases: Story = { args: { label: 'Edge case overflow label' } };
-export const CustomSlotsAndComposition: Story = { args: { variant: 'elevated' } };
+export const Variants: Story = {
+  args: { separator: '›' },
+};
+
+export const SizesAndColors: Story = {
+  args: { size: 'lg', color: 'secondary' },
+};
+
+export const InteractiveStates: Story = {
+  args: { maxItems: 2 },
+};
+
+export const DisabledAndLoading: Story = {
+  args: { disabled: true },
+};
+
+export const ErrorAndEdgeCases: Story = {
+  args: { items: [{ id: 'root', label: 'Root', current: true }] },
+};
+
+export const CustomSlotsAndComposition: Story = {
+  args: { separator: '•', items: ITEMS.map((i) => ({ ...i, icon: '📁' })) },
+};
+
 export const DarkTheme: Story = {
-  parameters: { backgrounds: { default: 'dark' } },
+  globals: { theme: 'dark' },
 };

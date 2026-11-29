@@ -1,44 +1,64 @@
 import type { Meta, StoryObj } from '@storybook/svelte-vite';
-import { expect, within } from 'storybook/test';
+import { expect, fn, userEvent, within } from 'storybook/test';
 import MagicPagination from './MagicPagination.svelte';
 
-/** Canonical 7-Category State Matrix stories for `MagicPagination`. */
-const meta = {
-  title: 'Molecules/MagicPagination',
+const meta: Meta<typeof MagicPagination> = {
+  title: 'Molecules/Pagination',
   component: MagicPagination,
   tags: ['autodocs', 'snapshot'],
   argTypes: {
-    label: { control: 'text', table: { category: 'Content' } },
-    variant: { control: 'select', options: ['filled', 'tonal', 'outlined', 'elevated', 'text'], table: { category: 'Appearance' } },
-    size: { control: 'select', options: ['xs', 'sm', 'md', 'lg', 'xl'], table: { category: 'Appearance' } },
+    variant: { control: 'select', options: ['text', 'outlined', 'filled'], table: { category: 'Appearance' } },
+    shape: { control: 'select', options: ['rounded', 'circular'], table: { category: 'Appearance' } },
+    color: { control: 'select', options: ['primary', 'secondary', 'tertiary'], table: { category: 'Color' } },
     disabled: { control: 'boolean', table: { category: 'State' } },
-    disabledInteractive: { control: 'boolean', table: { category: 'State' } },
-    loading: { control: 'boolean', table: { category: 'State' } },
   },
   args: {
-    label: 'MagicPagination',
-    variant: 'filled',
-    size: 'md',
-    disabled: false,
-    loading: false,
+    totalItems: 95,
+    pageSize: 10,
+    defaultPage: 2,
+    showFirstLast: true,
+    showTotalCount: true,
+    variant: 'outlined',
+    shape: 'rounded',
+    onpagechange: fn(),
   },
-} satisfies Meta<typeof MagicPagination>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
-  play: async ({ canvasElement }) => {
+  play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText('MagicPagination')).toBeTruthy();
+    await userEvent.click(canvas.getByTestId('magic-pagination-next'));
+    await expect(args.onpagechange).toHaveBeenCalledWith(3);
   },
 };
 
-export const Variants: Story = { args: { variant: 'outlined' } };
-export const SizesAndColors: Story = { args: { size: 'lg', variant: 'tonal' } };
-export const DisabledAndLoading: Story = { args: { disabled: true, loading: true } };
-export const ErrorAndEdgeCases: Story = { args: { label: 'Edge case overflow label' } };
-export const CustomSlotsAndComposition: Story = { args: { variant: 'elevated' } };
+export const Variants: Story = {
+  args: { variant: 'filled', shape: 'circular' },
+};
+
+export const SizesAndColors: Story = {
+  args: { color: 'secondary', size: 'lg' },
+};
+
+export const InteractiveStates: Story = {
+  args: { showPageSizeSelector: true, defaultPage: 5 },
+};
+
+export const DisabledAndLoading: Story = {
+  args: { disabled: true },
+};
+
+export const ErrorAndEdgeCases: Story = {
+  args: { totalItems: 0, showTotalCount: true },
+};
+
+export const CustomSlotsAndComposition: Story = {
+  args: { siblingCount: 2, boundaryCount: 2, defaultPage: 5 },
+};
+
 export const DarkTheme: Story = {
-  parameters: { backgrounds: { default: 'dark' } },
+  globals: { theme: 'dark' },
 };

@@ -1,44 +1,64 @@
 import type { Meta, StoryObj } from '@storybook/svelte-vite';
-import { expect, within } from 'storybook/test';
+import { expect, fn, userEvent, within } from 'storybook/test';
 import MagicListItem from './MagicListItem.svelte';
 
-/** Canonical 7-Category State Matrix stories for `MagicListItem`. */
-const meta = {
-  title: 'Molecules/MagicListItem',
+const meta: Meta<typeof MagicListItem> = {
+  title: 'Molecules/ListItem',
   component: MagicListItem,
   tags: ['autodocs', 'snapshot'],
   argTypes: {
-    label: { control: 'text', table: { category: 'Content' } },
-    variant: { control: 'select', options: ['filled', 'tonal', 'outlined', 'elevated', 'text'], table: { category: 'Appearance' } },
-    size: { control: 'select', options: ['xs', 'sm', 'md', 'lg', 'xl'], table: { category: 'Appearance' } },
+    appearance: { control: 'select', options: ['standard', 'outlined', 'filled'], table: { category: 'Appearance' } },
+    color: { control: 'select', options: ['primary', 'secondary', 'tertiary', 'neutral'], table: { category: 'Color' } },
+    selectable: { control: 'boolean', table: { category: 'Behavior' } },
     disabled: { control: 'boolean', table: { category: 'State' } },
-    disabledInteractive: { control: 'boolean', table: { category: 'State' } },
-    loading: { control: 'boolean', table: { category: 'State' } },
+    dense: { control: 'boolean', table: { category: 'Layout' } },
   },
   args: {
-    label: 'MagicListItem',
-    variant: 'filled',
-    size: 'md',
-    disabled: false,
-    loading: false,
+    primaryText: 'Svelte 5 Runes',
+    secondaryText: 'Tailwind v4 + Bits UI',
+    leadingAvatarText: 'S5',
+    trailingBadge: 12,
+    selectable: true,
+    appearance: 'outlined',
+    onclick: fn(),
   },
-} satisfies Meta<typeof MagicListItem>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
-  play: async ({ canvasElement }) => {
+  play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText('MagicListItem')).toBeTruthy();
+    await userEvent.click(canvas.getByTestId('magic-list-item'));
+    await expect(args.onclick).toHaveBeenCalledTimes(1);
   },
 };
 
-export const Variants: Story = { args: { variant: 'outlined' } };
-export const SizesAndColors: Story = { args: { size: 'lg', variant: 'tonal' } };
-export const DisabledAndLoading: Story = { args: { disabled: true, loading: true } };
-export const ErrorAndEdgeCases: Story = { args: { label: 'Edge case overflow label' } };
-export const CustomSlotsAndComposition: Story = { args: { variant: 'elevated' } };
+export const Variants: Story = {
+  args: { appearance: 'filled', selected: true },
+};
+
+export const SizesAndColors: Story = {
+  args: { dense: true, color: 'secondary' },
+};
+
+export const InteractiveStates: Story = {
+  args: { interactive: true, trailingIcon: '›' },
+};
+
+export const DisabledAndLoading: Story = {
+  args: { disabled: true },
+};
+
+export const ErrorAndEdgeCases: Story = {
+  args: { overlineText: 'DEPRECATED', trailingText: 'v1.0' },
+};
+
+export const CustomSlotsAndComposition: Story = {
+  args: { divider: true, leadingIcon: '⚡', leadingAvatarText: undefined },
+};
+
 export const DarkTheme: Story = {
-  parameters: { backgrounds: { default: 'dark' } },
+  globals: { theme: 'dark' },
 };

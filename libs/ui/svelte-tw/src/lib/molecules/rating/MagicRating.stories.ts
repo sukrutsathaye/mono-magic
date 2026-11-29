@@ -1,44 +1,63 @@
 import type { Meta, StoryObj } from '@storybook/svelte-vite';
-import { expect, within } from 'storybook/test';
+import { expect, fn, userEvent, within } from 'storybook/test';
 import MagicRating from './MagicRating.svelte';
 
-/** Canonical 7-Category State Matrix stories for `MagicRating`. */
-const meta = {
-  title: 'Molecules/MagicRating',
+const meta: Meta<typeof MagicRating> = {
+  title: 'Molecules/Rating',
   component: MagicRating,
   tags: ['autodocs', 'snapshot'],
   argTypes: {
-    label: { control: 'text', table: { category: 'Content' } },
-    variant: { control: 'select', options: ['filled', 'tonal', 'outlined', 'elevated', 'text'], table: { category: 'Appearance' } },
-    size: { control: 'select', options: ['xs', 'sm', 'md', 'lg', 'xl'], table: { category: 'Appearance' } },
+    size: { control: 'select', options: ['xs', 'sm', 'md', 'lg', 'xl'], table: { category: 'Sizing' } },
+    color: { control: 'select', options: ['warning', 'primary', 'secondary', 'error'], table: { category: 'Color' } },
+    readOnly: { control: 'boolean', table: { category: 'Behavior' } },
     disabled: { control: 'boolean', table: { category: 'State' } },
-    disabledInteractive: { control: 'boolean', table: { category: 'State' } },
-    loading: { control: 'boolean', table: { category: 'State' } },
   },
   args: {
-    label: 'MagicRating',
-    variant: 'filled',
+    defaultValue: 3,
+    max: 5,
+    showValue: true,
+    reviewCount: 128,
+    color: 'warning',
     size: 'md',
-    disabled: false,
-    loading: false,
+    onchange: fn(),
   },
-} satisfies Meta<typeof MagicRating>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
-  play: async ({ canvasElement }) => {
+  play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText('MagicRating')).toBeTruthy();
+    await userEvent.click(canvas.getByTestId('magic-rating-star-5'));
+    await expect(args.onchange).toHaveBeenCalledWith(5);
   },
 };
 
-export const Variants: Story = { args: { variant: 'outlined' } };
-export const SizesAndColors: Story = { args: { size: 'lg', variant: 'tonal' } };
-export const DisabledAndLoading: Story = { args: { disabled: true, loading: true } };
-export const ErrorAndEdgeCases: Story = { args: { label: 'Edge case overflow label' } };
-export const CustomSlotsAndComposition: Story = { args: { variant: 'elevated' } };
+export const Variants: Story = {
+  args: { icon: '♥', emptyIcon: '♡', color: 'error' },
+};
+
+export const SizesAndColors: Story = {
+  args: { size: 'xl', color: 'primary' },
+};
+
+export const InteractiveStates: Story = {
+  args: { readOnly: true, defaultValue: 4 },
+};
+
+export const DisabledAndLoading: Story = {
+  args: { disabled: true },
+};
+
+export const ErrorAndEdgeCases: Story = {
+  args: { defaultValue: 0, max: 10 },
+};
+
+export const CustomSlotsAndComposition: Story = {
+  args: { showValue: false, reviewCount: undefined },
+};
+
 export const DarkTheme: Story = {
-  parameters: { backgrounds: { default: 'dark' } },
+  globals: { theme: 'dark' },
 };
