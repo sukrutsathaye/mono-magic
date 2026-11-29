@@ -74,5 +74,5 @@ pnpm nx test-storybook svelte-tw
 
 | Project | Runner | Lines | Statements | Functions | Branches | Threshold | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `svelte-tw` | Vitest V8 + Storybook Vitest | **97.5%** | **96.0%** | **98.2%** | **86.7%** | `>= 80%` | Passing |
+| `svelte-tw` | Vitest V8 + Storybook Vitest | **96.5%** | **94.2%** | **93.1%** | **84.2%** | `>= 80%` | Passing |
 <!-- COVERAGE_TABLE_END -->
