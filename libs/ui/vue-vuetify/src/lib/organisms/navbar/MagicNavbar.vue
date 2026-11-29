@@ -15,10 +15,11 @@ import MagicSearchBar from '../../molecules/search-bar/MagicSearchBar.vue';
 import { mapColorIntentToVuetify } from '../../theme';
 
 /**
- * Vue 3 / Vuetify 3 props for {@link MagicNavbar}.
+ * Vue 3 / Vuetify 3 props for {@link MagicNavbar}, extending {@link NavbarOrganismProps}
+ * with custom Vuetify toolbar elevation control.
  */
 export interface MagicNavbarProps extends NavbarOrganismProps {
-  /** Optional custom elevation override. */
+  /** Optional custom Vuetify elevation level when `elevated` is true. */
   elevation?: number;
 }
 
@@ -39,15 +40,15 @@ const props = withDefaults(defineProps<MagicNavbarProps>(), {
 });
 
 const emit = defineEmits<{
-  /** Emitted when a navigation item is activated. */
+  /** Emitted when an enabled primary navigation item is clicked. */
   navigate: [item: MagicNavItem];
-  /** Emitted when the integrated search query changes. */
+  /** Emitted when the integrated search bar query updates or submits. */
   searchChange: [query: string];
-  /** Emitted when the theme mode is cycled. */
+  /** Emitted when the theme mode toggle cycles through `light`, `dark`, and `system`. */
   themeModeChange: [mode: MagicThemeMode];
-  /** Emitted when the notification button is clicked. */
+  /** Emitted when the notification bell button is clicked. */
   notificationClick: [];
-  /** Emitted when a user profile menu item is selected. */
+  /** Emitted when an item inside the user avatar dropdown menu is selected. */
   userMenuSelect: [item: MenuItem];
 }>();
 
