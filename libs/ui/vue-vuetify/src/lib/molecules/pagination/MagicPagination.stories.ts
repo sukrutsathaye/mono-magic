@@ -187,7 +187,7 @@ export const Default: Story = {
   }),
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole('button', { name: 'Goto Page 3' }));
+    await userEvent.click(canvas.getByRole('button', { name: /Next page/i }));
     await expect(args.onPageChange).toHaveBeenCalledWith(3);
   },
 };
