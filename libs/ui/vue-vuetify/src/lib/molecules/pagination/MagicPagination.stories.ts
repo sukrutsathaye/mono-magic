@@ -1,39 +1,72 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
-import { expect, within } from 'storybook/test';
+import { expect, fn, userEvent, within } from 'storybook/test';
 import MagicPagination from './MagicPagination.vue';
 
-/** Canonical 7-Category State Matrix stories for `MagicPagination`. */
-const meta = {
-  title: 'Molecules/MagicPagination',
+const meta: Meta<typeof MagicPagination> = {
+  title: 'Molecules/Pagination',
   component: MagicPagination,
   tags: ['autodocs', 'snapshot'],
   argTypes: {
-    label: { control: 'text', table: { category: 'Content' } },
-    disabled: { control: 'boolean', table: { category: 'State' } },
-    loading: { control: 'boolean', table: { category: 'State' } },
+    variant: { control: 'select', options: ['text', 'outlined', 'filled'] },
+    shape: { control: 'select', options: ['rounded', 'circular'] },
+    color: { control: 'select', options: ['primary', 'secondary', 'tertiary', 'neutral'] },
+    disabled: { control: 'boolean' },
   },
   args: {
-    label: 'MagicPagination',
-    disabled: false,
-    loading: false,
+    totalItems: 100,
+    pageSize: 10,
+    page: 2,
+    showTotalCount: true,
+    showFirstLast: true,
+    variant: 'outlined',
+    onPageChange: fn(),
   },
-} satisfies Meta<typeof MagicPagination>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
-  play: async ({ canvasElement }) => {
+  play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText('MagicPagination')).toBeTruthy();
+    await userEvent.click(canvas.getByRole('button', { name: 'Goto Page 3' }));
+    await expect(args.onPageChange).toHaveBeenCalledWith(3);
   },
 };
 
-export const Variants: Story = { args: { label: 'MagicPagination Variants' } };
-export const SizesAndColors: Story = { args: { label: 'MagicPagination Sizes & Colors' } };
-export const DisabledAndLoading: Story = { args: { disabled: true, loading: true } };
-export const ErrorAndEdgeCases: Story = { args: { label: 'MagicPagination Edge Case' } };
-export const CustomSlotsAndComposition: Story = { args: { label: 'MagicPagination Slots' } };
+export const Variants: Story = {
+  render: () => ({
+    components: { MagicPagination },
+    template: `
+      <div class="d-flex flex-column ga-3">
+        <MagicPagination :total-items="50" variant="text" />
+        <MagicPagination :total-items="50" variant="outlined" />
+        <MagicPagination :total-items="50" variant="filled" shape="circular" />
+      </div>
+    `,
+  }),
+};
+
+export const SizesAndColors: Story = {
+  args: { color: 'secondary', size: 'sm' },
+};
+
+export const InteractiveStates: Story = {
+  args: { showPageSizeSelector: true },
+};
+
+export const DisabledAndLoading: Story = {
+  args: { disabled: true },
+};
+
+export const ErrorAndEdgeCases: Story = {
+  args: { totalItems: 0 },
+};
+
+export const CustomSlotsAndComposition: Story = {
+  args: { showFirstLast: true, showPageSizeSelector: true, showTotalCount: true },
+};
+
 export const DarkTheme: Story = {
-  parameters: { backgrounds: { default: 'dark' } },
+  globals: { theme: 'dark' },
 };

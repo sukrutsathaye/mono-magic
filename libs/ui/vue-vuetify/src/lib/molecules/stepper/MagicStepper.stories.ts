@@ -1,39 +1,79 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
-import { expect, within } from 'storybook/test';
+import { expect, fn, userEvent, within } from 'storybook/test';
 import MagicStepper from './MagicStepper.vue';
 
-/** Canonical 7-Category State Matrix stories for `MagicStepper`. */
-const meta = {
-  title: 'Molecules/MagicStepper',
+const STEPS = [
+  { id: 'plan', label: 'Plan', description: 'Define contracts', completed: true },
+  { id: 'build', label: 'Implement', description: 'Write components' },
+  { id: 'verify', label: 'Verify', description: 'Run tests & baselines', optional: true },
+];
+
+const meta: Meta<typeof MagicStepper> = {
+  title: 'Molecules/Stepper',
   component: MagicStepper,
   tags: ['autodocs', 'snapshot'],
   argTypes: {
-    label: { control: 'text', table: { category: 'Content' } },
-    disabled: { control: 'boolean', table: { category: 'State' } },
-    loading: { control: 'boolean', table: { category: 'State' } },
+    orientation: { control: 'select', options: ['horizontal', 'vertical'] },
+    linear: { control: 'boolean' },
+    color: { control: 'select', options: ['primary', 'secondary', 'tertiary'] },
   },
   args: {
-    label: 'MagicStepper',
-    disabled: false,
-    loading: false,
+    steps: STEPS,
+    defaultActiveStep: 1,
+    orientation: 'horizontal',
+    color: 'primary',
+    onStepChange: fn(),
   },
-} satisfies Meta<typeof MagicStepper>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
-  play: async ({ canvasElement }) => {
+  play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText('MagicStepper')).toBeTruthy();
+    const buttons = canvas.getAllByRole('button');
+    await userEvent.click(buttons[2]);
+    await expect(args.onStepChange).toHaveBeenCalledWith(2);
   },
 };
 
-export const Variants: Story = { args: { label: 'MagicStepper Variants' } };
-export const SizesAndColors: Story = { args: { label: 'MagicStepper Sizes & Colors' } };
-export const DisabledAndLoading: Story = { args: { disabled: true, loading: true } };
-export const ErrorAndEdgeCases: Story = { args: { label: 'MagicStepper Edge Case' } };
-export const CustomSlotsAndComposition: Story = { args: { label: 'MagicStepper Slots' } };
+export const Variants: Story = {
+  args: { orientation: 'vertical' },
+};
+
+export const SizesAndColors: Story = {
+  args: { color: 'secondary', size: 'lg' },
+};
+
+export const InteractiveStates: Story = {
+  args: { linear: true, defaultActiveStep: 0 },
+};
+
+export const DisabledAndLoading: Story = {
+  args: {
+    steps: [
+      { id: 'a', label: 'Ready' },
+      { id: 'b', label: 'Locked', disabled: true },
+    ],
+  },
+};
+
+export const ErrorAndEdgeCases: Story = {
+  args: {
+    steps: [
+      { id: 'a', label: 'Setup', completed: true },
+      { id: 'b', label: 'Deploy', error: true, errorMessage: 'Missing token' },
+    ],
+  },
+};
+
+export const CustomSlotsAndComposition: Story = {
+  args: {
+    steps: [{ id: 'a', label: 'Launch', icon: 'rocket_launch' }],
+  },
+};
+
 export const DarkTheme: Story = {
-  parameters: { backgrounds: { default: 'dark' } },
+  globals: { theme: 'dark' },
 };

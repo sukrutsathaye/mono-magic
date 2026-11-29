@@ -1,39 +1,63 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
-import { expect, within } from 'storybook/test';
+import { expect, fn, userEvent, within } from 'storybook/test';
 import MagicBreadcrumbs from './MagicBreadcrumbs.vue';
 
-/** Canonical 7-Category State Matrix stories for `MagicBreadcrumbs`. */
-const meta = {
-  title: 'Molecules/MagicBreadcrumbs',
+const ITEMS = [
+  { id: 'home', label: 'Home', href: '#/', icon: 'home' },
+  { id: 'ui', label: 'UI', href: '#/ui' },
+  { id: 'molecules', label: 'Molecules', href: '#/ui/molecules' },
+  { id: 'current', label: 'Breadcrumbs', current: true },
+];
+
+const meta: Meta<typeof MagicBreadcrumbs> = {
+  title: 'Molecules/Breadcrumbs',
   component: MagicBreadcrumbs,
   tags: ['autodocs', 'snapshot'],
   argTypes: {
-    label: { control: 'text', table: { category: 'Content' } },
-    disabled: { control: 'boolean', table: { category: 'State' } },
-    loading: { control: 'boolean', table: { category: 'State' } },
+    color: { control: 'select', options: ['primary', 'secondary', 'tertiary', 'neutral'] },
+    disabled: { control: 'boolean' },
   },
   args: {
-    label: 'MagicBreadcrumbs',
-    disabled: false,
-    loading: false,
+    items: ITEMS,
+    separator: '/',
+    color: 'primary',
+    onItemClick: fn(),
   },
-} satisfies Meta<typeof MagicBreadcrumbs>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
-  play: async ({ canvasElement }) => {
+  play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText('MagicBreadcrumbs')).toBeTruthy();
+    await userEvent.click(canvas.getByText('Home'));
+    await expect(args.onItemClick).toHaveBeenCalled();
   },
 };
 
-export const Variants: Story = { args: { label: 'MagicBreadcrumbs Variants' } };
-export const SizesAndColors: Story = { args: { label: 'MagicBreadcrumbs Sizes & Colors' } };
-export const DisabledAndLoading: Story = { args: { disabled: true, loading: true } };
-export const ErrorAndEdgeCases: Story = { args: { label: 'MagicBreadcrumbs Edge Case' } };
-export const CustomSlotsAndComposition: Story = { args: { label: 'MagicBreadcrumbs Slots' } };
+export const Variants: Story = {
+  args: { maxItems: 3, separator: '›' },
+};
+
+export const SizesAndColors: Story = {
+  args: { color: 'secondary', size: 'lg' },
+};
+
+export const InteractiveStates: Story = {};
+
+export const DisabledAndLoading: Story = {
+  args: { disabled: true },
+};
+
+export const ErrorAndEdgeCases: Story = {
+  args: { items: [{ id: 'only', label: 'Root', current: true }] },
+};
+
+export const CustomSlotsAndComposition: Story = {
+  args: { separator: '→' },
+};
+
 export const DarkTheme: Story = {
-  parameters: { backgrounds: { default: 'dark' } },
+  globals: { theme: 'dark' },
 };
