@@ -1,39 +1,71 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
-import { expect, within } from 'storybook/test';
+import { expect, fn, userEvent, within } from 'storybook/test';
 import MagicNavbar from './MagicNavbar.vue';
 
-/** Canonical 7-Category State Matrix stories for `MagicNavbar`. */
-const meta = {
-  title: 'Organisms/MagicNavbar',
+const ITEMS = [
+  { id: 'showcases', label: 'Showcases', active: true, badgeCount: 5 },
+  { id: 'coverage', label: 'Coverage' },
+  { id: 'docs', label: 'Docs', disabled: true },
+];
+
+const meta: Meta<typeof MagicNavbar> = {
+  title: 'Organisms/Navbar',
   component: MagicNavbar,
   tags: ['autodocs', 'snapshot'],
   argTypes: {
-    label: { control: 'text', table: { category: 'Content' } },
-    disabled: { control: 'boolean', table: { category: 'State' } },
-    loading: { control: 'boolean', table: { category: 'State' } },
+    color: { control: 'select', options: ['primary', 'secondary', 'tertiary', 'neutral'] },
+    themeMode: { control: 'select', options: ['light', 'dark', 'system'] },
+    searchable: { control: 'boolean' },
+    elevated: { control: 'boolean' },
   },
   args: {
-    label: 'MagicNavbar',
-    disabled: false,
-    loading: false,
+    brandTitle: 'mono-magic',
+    items: ITEMS,
+    searchable: true,
+    themeMode: 'system',
+    notificationCount: 2,
+    userName: 'Sukrut Sathaye',
+    color: 'primary',
+    onNavigate: fn(),
+    onThemeModeChange: fn(),
   },
-} satisfies Meta<typeof MagicNavbar>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
-  play: async ({ canvasElement }) => {
+  play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText('MagicNavbar')).toBeTruthy();
+    await userEvent.click(canvas.getByRole('button', { name: 'Coverage' }));
+    await expect(args.onNavigate).toHaveBeenCalled();
   },
 };
 
-export const Variants: Story = { args: { label: 'MagicNavbar Variants' } };
-export const SizesAndColors: Story = { args: { label: 'MagicNavbar Sizes & Colors' } };
-export const DisabledAndLoading: Story = { args: { disabled: true, loading: true } };
-export const ErrorAndEdgeCases: Story = { args: { label: 'MagicNavbar Edge Case' } };
-export const CustomSlotsAndComposition: Story = { args: { label: 'MagicNavbar Slots' } };
+export const Variants: Story = {
+  args: { elevated: false, searchable: false },
+};
+
+export const SizesAndColors: Story = {
+  args: { color: 'secondary' },
+};
+
+export const InteractiveStates: Story = {
+  args: { themeMode: 'dark' },
+};
+
+export const DisabledAndLoading: Story = {
+  args: { items: [{ id: 'd', label: 'Disabled', disabled: true }] },
+};
+
+export const ErrorAndEdgeCases: Story = {
+  args: { items: [], notificationCount: 0 },
+};
+
+export const CustomSlotsAndComposition: Story = {
+  args: { userMenuItems: [{ id: 'profile', label: 'Profile' }, { id: 'logout', label: 'Sign Out' }] },
+};
+
 export const DarkTheme: Story = {
-  parameters: { backgrounds: { default: 'dark' } },
+  globals: { theme: 'dark' },
 };
