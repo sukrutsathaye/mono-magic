@@ -1,21 +1,82 @@
 <script setup lang="ts">
+import { computed } from 'vue';
+import type {
+  AlertMoleculeProps,
+  AlertSeverity,
+  AlertVariant,
+} from '@mono-magic/atomic-design-interfaces';
+import MagicButton from '../../atoms/button/MagicButton.vue';
+import { mapAtomicSizeToDensity, normalizeMdiIcon } from '../../theme';
+
+/**
+ * Vue 3 / Vuetify 3 props for {@link MagicAlert}.
+ */
+export type MagicAlertProps = AlertMoleculeProps;
+
 defineOptions({ inheritAttrs: false });
 
-export interface MagicAlertProps {
-  label?: string;
-  disabled?: boolean;
-  loading?: boolean;
-}
+const props = withDefaults(defineProps<MagicAlertProps>(), {
+  severity: 'info',
+  variant: 'standard',
+  hideIcon: false,
+  dismissible: false,
+  size: 'md',
+});
 
-withDefaults(defineProps<MagicAlertProps>(), {
-  label: 'MagicAlert',
-  disabled: false,
-  loading: false,
+const emit = defineEmits<{
+  /** Emitted when the user dismisses the alert. */
+  close: [];
+  /** Emitted when the inline action button is clicked. */
+  actionClick: [];
+}>();
+
+const VUETIFY_VARIANT_MAP: Readonly<Record<AlertVariant, 'tonal' | 'flat' | 'outlined'>> = {
+  standard: 'tonal',
+  filled: 'flat',
+  outlined: 'outlined',
+};
+
+const resolvedVariant = computed(
+  () => VUETIFY_VARIANT_MAP[props.variant as AlertVariant] ?? 'tonal',
+);
+
+const resolvedIcon = computed<string | false | undefined>(() => {
+  if (props.hideIcon) return false;
+  return props.icon ? normalizeMdiIcon(props.icon) : undefined;
 });
 </script>
 
 <template>
-  <div v-bind="$attrs" :aria-disabled="disabled || undefined" :aria-busy="loading || undefined">
-    <slot>{{ label }}</slot>
-  </div>
+  <v-alert
+    v-bind="$attrs"
+    :id="id"
+    :data-testid="testId"
+    :aria-label="ariaLabel"
+    :type="(severity as AlertSeverity)"
+    :variant="resolvedVariant"
+    :title="title"
+    :text="message"
+    :icon="resolvedIcon"
+    :closable="dismissible"
+    :density="mapAtomicSizeToDensity(size)"
+    role="alert"
+    class="magic-alert"
+    @click:close="emit('close')"
+  >
+    <template v-if="$slots.default" #default>
+      <slot />
+    </template>
+    <template v-if="actionLabel || $slots.action" #append>
+      <slot name="action">
+        <MagicButton
+          v-if="actionLabel"
+          :label="actionLabel"
+          variant="text"
+          size="sm"
+          :color="severity === 'info' ? 'primary' : severity"
+          @click="emit('actionClick')"
+        />
+      </slot>
+    </template>
+  </v-alert>
 </template>
