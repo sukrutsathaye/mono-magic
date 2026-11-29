@@ -5,10 +5,11 @@ import MagicButton from '../../atoms/button/MagicButton.vue';
 import { mapAtomicSizeToDensity, mapColorIntentToVuetify } from '../../theme';
 
 /**
- * Vue 3 / Vuetify 3 props for {@link MagicSearchBar}.
+ * Vue 3 / Vuetify 3 props for {@link MagicSearchBar}, extending {@link SearchBarMoleculeProps}
+ * with standard `v-model` query binding.
  */
 export interface MagicSearchBarProps extends SearchBarMoleculeProps {
-  /** `v-model` alias for `query`. */
+  /** Two-way `v-model` alias for the search `query` string. */
   modelValue?: string;
 }
 
@@ -27,11 +28,11 @@ const props = withDefaults(defineProps<MagicSearchBarProps>(), {
 });
 
 const emit = defineEmits<{
-  /** Emitted for `v-model` two-way binding. */
+  /** Emitted when the input query changes (`v-model`). */
   'update:modelValue': [value: string];
-  /** Emitted for `v-model:query` / contract change callback. */
+  /** Emitted when the input query changes (`v-model:query`). */
   'update:query': [value: string];
-  /** Emitted when the user submits the search bar. */
+  /** Emitted when the search form is submitted via button click or Enter key. */
   search: [query: string];
 }>();
 
