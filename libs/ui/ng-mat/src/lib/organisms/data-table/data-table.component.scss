@@ -1,0 +1,105 @@
+:host {
+  display: block;
+  width: 100%;
+}
+.magic-dt-shell {
+  border: 1px solid var(--mat-sys-outline-variant, #cac4d0);
+  border-radius: 8px;
+  background: var(--mat-sys-surface, #ffffff);
+  color: var(--mat-sys-on-surface, #1c1b1f);
+  overflow: hidden;
+}
+:host(.magic-dt--disabled) .magic-dt-shell {
+  opacity: 0.65;
+}
+.magic-dt-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--mat-sys-outline-variant, #cac4d0);
+}
+.magic-dt-caption {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.magic-dt-toolbar-right {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.magic-dt-search {
+  min-width: 240px;
+}
+.magic-dt-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+.magic-dt-table {
+  width: 100%;
+  background: transparent;
+}
+.magic-dt-sort-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  color: inherit;
+  cursor: pointer;
+}
+.magic-dt-sort-btn:disabled {
+  cursor: default;
+}
+.magic-dt-sort-btn--active {
+  color: var(--mat-sys-primary, #1976d2);
+}
+.magic-dt-sort-icon {
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+}
+.magic-dt-align-center {
+  text-align: center;
+}
+.magic-dt-align-right {
+  text-align: right;
+}
+.magic-dt-row--clickable {
+  cursor: pointer;
+}
+.magic-dt-detail-row {
+  height: 0;
+  min-height: 0;
+}
+.magic-dt-detail-row--hidden {
+  display: none;
+}
+.magic-dt-detail-cell {
+  padding: 12px 24px !important;
+  background: var(--mat-sys-surface-container-low, #f7f2fa);
+}
+.magic-dt-empty {
+  padding: 32px 16px;
+  text-align: center;
+  color: var(--mat-sys-on-surface-variant, #49454f);
+}
+.magic-dt-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: 10px 16px;
+  border-top: 1px solid var(--mat-sys-outline-variant, #cac4d0);
+}
+:host(.magic-dt--dense) .mat-mdc-cell,
+:host(.magic-dt--dense) .mat-mdc-header-cell {
+  padding-top: 6px;
+  padding-bottom: 6px;
+  font-size: 0.8125rem;
+}
