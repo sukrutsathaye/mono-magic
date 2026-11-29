@@ -15,6 +15,8 @@ import {
   PAGINATION_SHAPES,
   PAGINATION_VARIANTS,
   RATING_PRECISIONS,
+  SHOWCASE_COLUMNS,
+  SHOWCASE_STATUSES,
   STEP_STATUSES,
   STEPPER_ORIENTATIONS,
   TABS_ORIENTATIONS,
@@ -57,6 +59,11 @@ import {
   type MagicNavItem,
   type MagicPaginationProps,
   type MagicRatingProps,
+  type MagicShowcaseCatalogProps,
+  type MagicShowcaseColumns,
+  type MagicShowcaseItem,
+  type MagicShowcaseMetric,
+  type MagicShowcaseStatus,
   type MagicSortDirection,
   type MagicStepItem,
   type MagicStepperProps,
@@ -71,6 +78,7 @@ import {
   type RatingMoleculeProps,
   type SearchBarMoleculeProps,
   type SelectMoleculeProps,
+  type ShowcaseCatalogOrganismProps,
   type SlideToggleAtomProps,
   type SliderAtomProps,
   type StepItem,
@@ -610,5 +618,65 @@ describe('atomic-design-interfaces', () => {
     expect(magicDataTable.sortDirection).toBe('desc');
     expect(magicDataTable.expandedRowKeys).toEqual(['react-mui']);
     expect(magicDataTable.selectedRowKeys).toEqual(['react-mui']);
+  });
+
+  it('supports compliant MagicShowcaseCatalog organism contract and status/column constants', () => {
+    expect(SHOWCASE_STATUSES).toEqual([
+      'passing',
+      'warning',
+      'failing',
+      'pending',
+    ]);
+    expect(SHOWCASE_COLUMNS).toEqual([1, 2, 3, 4]);
+
+    const status: MagicShowcaseStatus = 'passing';
+    const columns: MagicShowcaseColumns = 3;
+    const metrics: readonly MagicShowcaseMetric[] = [
+      { label: 'Lines', value: 92.4, threshold: 80 },
+      { label: 'Branches', value: 84.1, threshold: 80 },
+    ];
+    const items: readonly MagicShowcaseItem[] = [
+      {
+        id: 'react-mui',
+        title: 'React + MUI v9',
+        packageName: '@mono-magic/react-mui',
+        category: 'storybook',
+        framework: 'React 19',
+        description: 'Material 3 React component library.',
+        tags: ['react', 'mui', 'storybook'],
+        primaryHref: './react-mui/',
+        primaryLabel: 'Open Storybook',
+        secondaryHref: './coverage/react-mui/',
+        secondaryLabel: 'Coverage',
+        metrics,
+        status,
+      },
+    ];
+
+    const catalog: MagicShowcaseCatalogProps = {
+      id: 'showcase-catalog',
+      testId: 'showcase-catalog',
+      ariaLabel: 'Monorepo showcases',
+      title: 'UI Showcases',
+      subtitle: 'Interactive component libraries and coverage reports.',
+      items,
+      categories: ['storybook', 'widgetbook', 'utils'],
+      selectedCategory: 'storybook',
+      searchable: true,
+      searchQuery: 'react',
+      searchPlaceholder: 'Search showcases...',
+      columns,
+      emptyMessage: 'No showcases matched.',
+      loading: false,
+      disabled: false,
+      color: 'primary',
+      size: 'md',
+    };
+    const organismAlias: ShowcaseCatalogOrganismProps = catalog;
+
+    expect(organismAlias.items).toHaveLength(1);
+    expect(organismAlias.items[0]?.metrics?.[0]?.value).toBe(92.4);
+    expect(organismAlias.items[0]?.status).toBe('passing');
+    expect(organismAlias.columns).toBe(3);
   });
 });
