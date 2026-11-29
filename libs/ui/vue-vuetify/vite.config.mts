@@ -129,6 +129,10 @@ export default defineConfig(() => ({
             'vuetify/components/VTabs',
             'vuetify/components/VWindow',
             'vuetify/components/VSnackbar',
+            'vuetify/components/VBreadcrumbs',
+            'vuetify/components/VPagination',
+            'vuetify/components/VRating',
+            'vuetify/components/VDivider',
           ],
         },
         test: {
