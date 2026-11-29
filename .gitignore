@@ -11,6 +11,7 @@ vitest.config.*.timestamp*
 # Expo
 node_modules/
 .expo/
+expo-env.d.ts
 .yarn/
 dist/
 npm-debug.*
