@@ -33,6 +33,7 @@ import 'widgetbook/molecules/select_use_cases.dart';
 import 'widgetbook/molecules/stepper_use_cases.dart';
 import 'widgetbook/molecules/tabs_use_cases.dart';
 import 'widgetbook/molecules/toast_use_cases.dart';
+import 'widgetbook/organisms/data_table_use_cases.dart';
 import 'widgetbook/organisms/navbar_use_cases.dart';
 import 'widgetbook/widgetbook_helpers.dart';
 
@@ -97,7 +98,10 @@ class MagicWidgetbookApp extends StatelessWidget {
         ),
         WidgetbookCategory(
           name: 'Organisms',
-          children: <WidgetbookNode>[buildMagicNavbarComponent()],
+          children: <WidgetbookNode>[
+            buildMagicDataTableComponent(),
+            buildMagicNavbarComponent(),
+          ],
         ),
       ],
     );
