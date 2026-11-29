@@ -7,7 +7,12 @@
   } from '@mono-magic/atomic-design-interfaces';
   import { cn, getColorIntentClasses } from '../../theme';
 
+  /**
+   * Svelte 5 / Bits UI + Tailwind CSS v4 props for `MagicRadioButton`, extending
+   * {@link RadioButtonAtomProps} with `$bindable()` selection state and change callback.
+   */
   export interface MagicRadioButtonProps extends RadioButtonAtomProps<string> {
+    /** Invoked with the newly selected option value when radio group selection changes. */
     onchange?: (value: string) => void;
   }
 
