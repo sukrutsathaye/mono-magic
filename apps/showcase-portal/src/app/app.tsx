@@ -174,10 +174,12 @@ export function App({
             <Stack spacing={2} data-testid="project-graph-view">
               <Stack
                 direction="row"
-                alignItems="center"
-                justifyContent="space-between"
-                flexWrap="wrap"
-                gap={2}
+                sx={{
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  flexWrap: 'wrap',
+                  gap: 2,
+                }}
               >
                 <Box>
                   <Typography variant="h5" sx={{ fontWeight: 700 }}>
