@@ -5,6 +5,28 @@ import { DEFAULT_PORTAL_MANIFEST } from './portal-types';
 
 describe('showcase-portal App', () => {
   beforeEach(() => {
+    if (typeof window.localStorage?.clear !== 'function') {
+      const store = new Map<string, string>();
+      Object.defineProperty(window, 'localStorage', {
+        configurable: true,
+        value: {
+          getItem: (key: string) => store.get(key) ?? null,
+          setItem: (key: string, value: string) => {
+            store.set(key, String(value));
+          },
+          removeItem: (key: string) => {
+            store.delete(key);
+          },
+          clear: () => {
+            store.clear();
+          },
+          key: (index: number) => Array.from(store.keys())[index] ?? null,
+          get length() {
+            return store.size;
+          },
+        },
+      });
+    }
     window.localStorage.clear();
     window.location.hash = '';
   });
@@ -83,5 +105,24 @@ describe('showcase-portal App', () => {
     } finally {
       globalThis.fetch = originalFetch;
     }
+  });
+
+  it('switches to Project Graph view and supports #/graph hash', () => {
+    window.location.hash = '#/graph';
+    render(<App initialManifest={DEFAULT_PORTAL_MANIFEST} />);
+
+    expect(screen.getByTestId('project-graph-view')).toBeTruthy();
+    const iframe = screen.getByTitle('Nx Workspace Project Graph');
+    expect(iframe.getAttribute('src')).toBe('./graph/index.html');
+    expect(screen.getByRole('link', { name: 'Open Fullscreen' }).getAttribute('href')).toBe(
+      './graph/index.html'
+    );
+
+    fireEvent.click(screen.getByText('Showcases'));
+    expect(screen.getByText('Polyglot UI Showcases')).toBeTruthy();
+
+    fireEvent.click(screen.getByText('Project Graph'));
+    expect(screen.getByTestId('project-graph-view')).toBeTruthy();
+    expect(window.location.hash).toBe('#/graph');
   });
 });

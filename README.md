@@ -78,6 +78,94 @@ mono-magic/
 └── pyproject.toml                    # Python / uv workspace configuration
 ```
 
+## Workspace Dependency Graph (Nx)
+
+> Auto-synced by `node tools/ci/sync-readmes-and-coverage.mjs` from `pnpm nx graph`. Explore the full interactive graph on GitHub Pages: [https://sukrutsathaye.github.io/mono-magic/#/graph](https://sukrutsathaye.github.io/mono-magic/#/graph)
+
+<!-- NX_GRAPH:START -->
+```mermaid
+flowchart LR
+  subgraph apps["Apps (apps/)"]
+    sandbox_expo["sandbox-expo"]
+    sandbox_ng["sandbox-ng"]
+    showcase_portal["showcase-portal"]
+  end
+  subgraph ui["UI Libraries (libs/ui/)"]
+    atomic_design_interfaces["atomic-design-interfaces"]
+    fl_mat["fl-mat"]
+    ng_mat["ng-mat"]
+    proto_ui_contracts["proto-ui-contracts"]
+    react_mui["react-mui"]
+    rn_paper["rn-paper"]
+    svelte_tw["svelte-tw"]
+    vue_vuetify["vue-vuetify"]
+  end
+  subgraph data_access["Data Access (libs/data-access/)"]
+    data_access_ts_firebase["data-access-ts-firebase"]
+    data_access_ts_interfaces["data-access-ts-interfaces"]
+    data_access_ts_reflective_api["data-access-ts-reflective-api"]
+    data_access_ts_supabase["data-access-ts-supabase"]
+    proto_contracts["proto-contracts"]
+    py_data_access_interfaces["py-data-access-interfaces"]
+    py_reflective_nlp["py-reflective-nlp"]
+  end
+  subgraph utils["Utilities (libs/utils/)"]
+    go_utils_core["go-utils-core"]
+    py_utils_common["py-utils-common"]
+    py_utils_nlp["py-utils-nlp"]
+    rs_utils_design_tokens["rs-utils-design-tokens"]
+    rs_utils_pose_math["rs-utils-pose-math"]
+    utils_ts_core["utils-ts-core"]
+    utils_ts_formatters["utils-ts-formatters"]
+  end
+  subgraph tools["Nx Plugins (tools/plugins/)"]
+    mm_devkit["mm-devkit"]
+    mm_expo["mm-expo"]
+    mm_fl["mm-fl"]
+    mm_go["mm-go"]
+    mm_proto["mm-proto"]
+    mm_py["mm-py"]
+    mm_rs["mm-rs"]
+    mm_svelte["mm-svelte"]
+    mm_ui["mm-ui"]
+  end
+
+  atomic_design_interfaces --> proto_ui_contracts
+  data_access_ts_firebase --> data_access_ts_interfaces
+  data_access_ts_firebase --> utils_ts_core
+  data_access_ts_interfaces --> proto_contracts
+  data_access_ts_interfaces --> utils_ts_core
+  data_access_ts_reflective_api --> data_access_ts_interfaces
+  data_access_ts_reflective_api --> utils_ts_core
+  data_access_ts_supabase --> data_access_ts_interfaces
+  data_access_ts_supabase --> utils_ts_core
+  mm_expo --> mm_devkit
+  mm_fl --> mm_devkit
+  mm_go --> mm_devkit
+  mm_proto --> mm_devkit
+  mm_py --> mm_devkit
+  mm_rs --> mm_devkit
+  mm_svelte --> mm_devkit
+  mm_ui --> mm_devkit
+  mm_ui --> mm_fl
+  mm_ui --> mm_svelte
+  ng_mat --> atomic_design_interfaces
+  py_data_access_interfaces --> proto_contracts
+  py_reflective_nlp --> py_data_access_interfaces
+  py_reflective_nlp --> py_utils_common
+  py_reflective_nlp --> py_utils_nlp
+  react_mui --> atomic_design_interfaces
+  rn_paper --> atomic_design_interfaces
+  sandbox_expo --> rn_paper
+  sandbox_ng --> atomic_design_interfaces
+  sandbox_ng --> ng_mat
+  showcase_portal --> atomic_design_interfaces
+  showcase_portal --> react_mui
+  svelte_tw --> atomic_design_interfaces
+  vue_vuetify --> atomic_design_interfaces
+```
+<!-- NX_GRAPH:END -->
+
 ## Polyglot UI Libraries (`libs/ui/`)
 
 Each UI library follows **Atomic Design** (`atoms/`, `molecules/`, `organisms/`, `templates/`) backed by framework-agnostic contracts in `@mono-magic/atomic-design-interfaces` (and mirrored in Dart models for Flutter):
@@ -89,7 +177,7 @@ Each UI library follows **Atomic Design** (`atoms/`, `molecules/`, `organisms/`,
 | `ng-mat` | `@mono-magic/ng-mat` ([README.md](libs/ui/ng-mat/README.md)) | Angular 22 + Angular Material | Storybook (`@storybook/angular-vite`) | <!-- COV:ng-mat -->**96.4%** lines / **84.5%** branches<!-- /COV:ng-mat --> | [ng-mat Storybook](https://sukrutsathaye.github.io/mono-magic/ng-mat/) |
 | `rn-paper` | `@mono-magic/rn-paper` ([README.md](libs/ui/rn-paper/README.md)) | Expo / React Native + RN Paper | Storybook (`@storybook/react-vite` + `react-native-web`) | <!-- COV:rn-paper -->**95.4%** lines / **86.6%** branches<!-- /COV:rn-paper --> | [rn-paper Storybook](https://sukrutsathaye.github.io/mono-magic/rn-paper/) |
 | `fl-mat` | `fl_mat` ([README.md](libs/ui/fl-mat/README.md)) | Flutter Material 3 | Widgetbook (`lib/widgetbook.dart`) | <!-- COV:fl-mat -->**94.5%** lines / **94.5%** branches<!-- /COV:fl-mat --> | [fl-mat Widgetbook](https://sukrutsathaye.github.io/mono-magic/fl-mat/) |
-| `vue-vuetify` | `@mono-magic/vue-vuetify` ([README.md](libs/ui/vue-vuetify/README.md)) | Vue 3 + Vuetify | Storybook (`@storybook/vue3-vite`) | <!-- COV:vue-vuetify -->**94.4%** lines / **84.4%** branches<!-- /COV:vue-vuetify --> | [vue-vuetify Storybook](https://sukrutsathaye.github.io/mono-magic/vue-vuetify/) |
+| `vue-vuetify` | `@mono-magic/vue-vuetify` ([README.md](libs/ui/vue-vuetify/README.md)) | Vue 3 + Vuetify | Storybook (`@storybook/vue3-vite`) | <!-- COV:vue-vuetify -->**93.3%** lines / **86.5%** branches<!-- /COV:vue-vuetify --> | [vue-vuetify Storybook](https://sukrutsathaye.github.io/mono-magic/vue-vuetify/) |
 | `svelte-tw` | `@mono-magic/svelte-tw` ([README.md](libs/ui/svelte-tw/README.md)) | Svelte 5 + Tailwind | Storybook (`@storybook/svelte-vite`) | <!-- COV:svelte-tw -->**96.5%** lines / **84.2%** branches<!-- /COV:svelte-tw --> | [svelte-tw Storybook](https://sukrutsathaye.github.io/mono-magic/svelte-tw/) |
 
 > **Unified GitHub Pages Showcase & Coverage Portal**: [https://sukrutsathaye.github.io/mono-magic/](https://sukrutsathaye.github.io/mono-magic/)

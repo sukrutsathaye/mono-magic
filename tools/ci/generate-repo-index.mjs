@@ -15,6 +15,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const ROOT = resolve(import.meta.dirname, '../..');
 const OUTPUT_PATH = join(ROOT, 'REPO_INDEX.md');
@@ -347,17 +348,21 @@ function buildIndex() {
   return lines.join('\n');
 }
 
-const content = buildIndex();
+export { getDomain, loadNxGraph };
 
-if (CHECK_ONLY) {
-  const existing = existsSync(OUTPUT_PATH) ? readFileSync(OUTPUT_PATH, 'utf8') : '';
-  if (existing !== content) {
-    console.error('REPO_INDEX.md is out of date. Run: node tools/ci/generate-repo-index.mjs');
-    process.exit(1);
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const content = buildIndex();
+
+  if (CHECK_ONLY) {
+    const existing = existsSync(OUTPUT_PATH) ? readFileSync(OUTPUT_PATH, 'utf8') : '';
+    if (existing !== content) {
+      console.error('REPO_INDEX.md is out of date. Run: node tools/ci/generate-repo-index.mjs');
+      process.exit(1);
+    }
+    console.log('REPO_INDEX.md is up to date.');
+    process.exit(0);
   }
-  console.log('REPO_INDEX.md is up to date.');
-  process.exit(0);
-}
 
-writeFileSync(OUTPUT_PATH, content, 'utf8');
-console.log(`Generated ${relative(ROOT, OUTPUT_PATH)} (${content.split('\n').length} lines).`);
+  writeFileSync(OUTPUT_PATH, content, 'utf8');
+  console.log(`Generated ${relative(ROOT, OUTPUT_PATH)} (${content.split('\n').length} lines).`);
+}
