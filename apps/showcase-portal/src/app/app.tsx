@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Box, Container, CssBaseline, Typography } from '@mui/material';
+import { Box, Button, Container, CssBaseline, Stack, Typography } from '@mui/material';
 import type { MagicNavItem, MagicThemeMode } from '@mono-magic/atomic-design-interfaces';
 import {
   MagicMuiThemeProvider,
@@ -9,7 +9,13 @@ import {
 import { CoverageExplorer } from './coverage-explorer';
 import { DEFAULT_PORTAL_MANIFEST, type PortalManifest } from './portal-types';
 
-type PortalView = 'showcases' | 'coverage';
+type PortalView = 'showcases' | 'coverage' | 'graph';
+
+function resolveViewFromHash(hash: string): PortalView {
+  if (hash.startsWith('#/coverage')) return 'coverage';
+  if (hash.startsWith('#/graph')) return 'graph';
+  return 'showcases';
+}
 
 const THEME_STORAGE_KEY = 'mono-magic-portal-theme';
 
@@ -49,17 +55,15 @@ export function App({
     initialManifest ?? DEFAULT_PORTAL_MANIFEST
   );
   const [activeView, setActiveView] = useState<PortalView>(() =>
-    typeof window !== 'undefined' && window.location.hash === '#/coverage'
-      ? 'coverage'
+    typeof window !== 'undefined'
+      ? resolveViewFromHash(window.location.hash)
       : 'showcases'
   );
   const [themeMode, setThemeMode] = useState<MagicThemeMode>(readInitialThemeMode);
 
   useEffect(() => {
     const syncViewFromHash = () => {
-      setActiveView(
-        window.location.hash.startsWith('#/coverage') ? 'coverage' : 'showcases'
-      );
+      setActiveView(resolveViewFromHash(window.location.hash));
     };
     window.addEventListener('hashchange', syncViewFromHash);
     return () => {
@@ -110,6 +114,12 @@ export function App({
         badgeCount: manifest.coverage.length,
         active: activeView === 'coverage',
       },
+      {
+        id: 'graph',
+        label: 'Project Graph',
+        href: '#/graph',
+        active: activeView === 'graph',
+      },
     ],
     [activeView, manifest.showcases.length, manifest.coverage.length]
   );
@@ -138,14 +148,17 @@ export function App({
           themeMode={themeMode}
           onThemeModeChange={handleThemeChange}
           onNavigate={(item) => {
-            const nextView: PortalView = item.id === 'coverage' ? 'coverage' : 'showcases';
+            const nextView: PortalView =
+              item.id === 'coverage' || item.id === 'graph'
+                ? item.id
+                : 'showcases';
             setActiveView(nextView);
             window.location.hash = `#/${nextView}`;
           }}
         />
 
         <Container maxWidth="lg" sx={{ py: 4, flex: 1 }}>
-          {activeView === 'showcases' ? (
+          {activeView === 'showcases' && (
             <MagicShowcaseCatalog
               title="Polyglot UI Showcases"
               subtitle="Interactive Storybooks, Flutter Widgetbook, and live coverage metrics built with @mono-magic/react-mui."
@@ -153,8 +166,55 @@ export function App({
               searchable
               columns={3}
             />
-          ) : (
+          )}
+          {activeView === 'coverage' && (
             <CoverageExplorer projects={manifest.coverage} />
+          )}
+          {activeView === 'graph' && (
+            <Stack spacing={2} data-testid="project-graph-view">
+              <Stack
+                direction="row"
+                sx={{
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  flexWrap: 'wrap',
+                  gap: 2,
+                }}
+              >
+                <Box>
+                  <Typography variant="h5" sx={{ fontWeight: 700 }}>
+                    Nx Workspace Project Graph
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    Interactive dependency graph generated from the latest workspace state.
+                  </Typography>
+                </Box>
+                <Button
+                  variant="outlined"
+                  size="small"
+                  component="a"
+                  href="./graph/index.html"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Open Fullscreen
+                </Button>
+              </Stack>
+              <Box
+                component="iframe"
+                src="./graph/index.html"
+                title="Nx Workspace Project Graph"
+                sx={{
+                  width: '100%',
+                  height: '72vh',
+                  minHeight: 520,
+                  border: 1,
+                  borderColor: 'divider',
+                  borderRadius: 2,
+                  bgcolor: 'background.paper',
+                }}
+              />
+            </Stack>
           )}
         </Container>
 

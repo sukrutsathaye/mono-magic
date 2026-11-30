@@ -14,6 +14,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { collectProjectCoverage } from './coverage-parsers.mjs';
+import { getDomain, loadNxGraph } from './generate-repo-index.mjs';
 
 const ROOT = resolve(import.meta.dirname, '../..');
 const METRICS_PATH = join(ROOT, 'tools/ci/coverage-metrics.json');
@@ -22,6 +23,17 @@ const CHECK_ONLY = process.argv.includes('--check');
 
 const START_MARKER = '<!-- COVERAGE_TABLE_START -->';
 const END_MARKER = '<!-- COVERAGE_TABLE_END -->';
+const GRAPH_START_MARKER = '<!-- NX_GRAPH:START -->';
+const GRAPH_END_MARKER = '<!-- NX_GRAPH:END -->';
+
+const DOMAIN_SUBGRAPH_META = [
+  { key: 'app', id: 'apps', label: 'Apps (apps/)' },
+  { key: 'features', id: 'features', label: 'Features (libs/features/)' },
+  { key: 'ui', id: 'ui', label: 'UI Libraries (libs/ui/)' },
+  { key: 'data-access', id: 'data_access', label: 'Data Access (libs/data-access/)' },
+  { key: 'utils', id: 'utils', label: 'Utilities (libs/utils/)' },
+  { key: 'tools', id: 'tools', label: 'Nx Plugins (tools/plugins/)' },
+];
 
 /**
  * Canonical library registry across all domains in `libs/`.
@@ -224,6 +236,71 @@ function collectDiskCoverage(lib) {
   };
 }
 
+function toMermaidId(name) {
+  return name.replace(/[^a-zA-Z0-9_]/g, '_');
+}
+
+/**
+ * Renders a deterministic Mermaid flowchart of internal Nx workspace projects and dependencies.
+ */
+function renderMermaidNxGraph(graph) {
+  const nodes = Object.values(graph.nodes || {})
+    .filter((n) => getDomain(n.data?.root || '') !== 'root')
+    .sort((a, b) => a.name.localeCompare(b.name));
+
+  const internalNames = new Set(nodes.map((n) => n.name));
+  const byDomain = new Map();
+  for (const node of nodes) {
+    const domain = getDomain(node.data?.root || '');
+    if (!byDomain.has(domain)) byDomain.set(domain, []);
+    byDomain.get(domain).push(node);
+  }
+
+  const lines = [GRAPH_START_MARKER, '```mermaid', 'flowchart LR'];
+  for (const { key, id, label } of DOMAIN_SUBGRAPH_META) {
+    const group = byDomain.get(key);
+    if (!group || group.length === 0) continue;
+    lines.push(`  subgraph ${id}["${label}"]`);
+    for (const node of group) {
+      lines.push(`    ${toMermaidId(node.name)}["${node.name}"]`);
+    }
+    lines.push('  end');
+  }
+
+  const edgeKeys = new Set();
+  for (const [source, deps] of Object.entries(graph.dependencies || {})) {
+    if (!internalNames.has(source)) continue;
+    for (const dep of deps) {
+      if (internalNames.has(dep.target) && dep.target !== source) {
+        edgeKeys.add(`${source}:::${dep.target}`);
+      }
+    }
+  }
+
+  const sortedEdges = [...edgeKeys].sort();
+  if (sortedEdges.length > 0) {
+    lines.push('');
+    for (const edge of sortedEdges) {
+      const [source, target] = edge.split(':::');
+      lines.push(`  ${toMermaidId(source)} --> ${toMermaidId(target)}`);
+    }
+  }
+
+  lines.push('```', GRAPH_END_MARKER);
+  return lines.join('\n');
+}
+
+function updateRootReadmeNxGraph(readmeText, graphBlock) {
+  const sIdx = readmeText.indexOf(GRAPH_START_MARKER);
+  const eIdx = readmeText.indexOf(GRAPH_END_MARKER);
+  if (sIdx === -1 || eIdx === -1 || eIdx <= sIdx) return readmeText;
+  return (
+    readmeText.slice(0, sIdx) +
+    graphBlock +
+    readmeText.slice(eIdx + GRAPH_END_MARKER.length)
+  );
+}
+
 /**
  * Formats the markdown coverage section for an individual library README.md.
  */
@@ -357,15 +434,23 @@ function main() {
       }
     }
 
+    if (
+      updatedRoot.includes(GRAPH_START_MARKER) &&
+      updatedRoot.includes(GRAPH_END_MARKER)
+    ) {
+      const graphBlock = renderMermaidNxGraph(loadNxGraph());
+      updatedRoot = updateRootReadmeNxGraph(updatedRoot, graphBlock);
+    }
+
     if (updatedRoot !== existingRoot) {
       if (CHECK_ONLY) {
         console.error(
-          'Root README.md coverage cells are out of date. Run: node tools/ci/sync-readmes-and-coverage.mjs'
+          'Root README.md coverage cells or Nx graph are out of date. Run: node tools/ci/sync-readmes-and-coverage.mjs'
         );
         hasDrift = true;
       } else {
         writeFileSync(ROOT_README_PATH, updatedRoot, 'utf8');
-        console.log('Updated coverage cells in root README.md');
+        console.log('Updated coverage cells and Nx graph in root README.md');
       }
     }
   }
