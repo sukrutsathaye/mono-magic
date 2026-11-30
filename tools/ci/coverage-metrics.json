@@ -30,10 +30,10 @@
     "branches": 94.5
   },
   "vue-vuetify": {
-    "lines": 94.4,
+    "lines": 93.3,
     "statements": 93.7,
-    "functions": 93.4,
-    "branches": 84.4
+    "functions": 94.4,
+    "branches": 86.5
   },
   "svelte-tw": {
     "lines": 96.5,

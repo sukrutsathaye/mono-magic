@@ -749,11 +749,29 @@ function buildPortalManifest(outDir, sites, libraryCards, projectMap) {
   };
 }
 
+/**
+ * Exports the interactive static Nx project graph into `<outDir>/graph/index.html`.
+ */
+function exportNxGraphSite(outDir) {
+  const graphDir = join(outDir, 'graph');
+  rmSync(graphDir, { recursive: true, force: true });
+  mkdirSync(graphDir, { recursive: true });
+  runCommand('pnpm', [
+    'nx',
+    'graph',
+    `--file=${join(graphDir, 'index.html')}`,
+    '--groupByFolder',
+  ]);
+}
+
 function assemblePages(outDir, onlyLibs = null) {
   mkdirSync(outDir, { recursive: true });
 
   // Ensure non-showcase coverage cards are staged (preserving cached untouched libs when onlyLibs is set)
   buildNonShowcaseCoverage(outDir, onlyLibs);
+
+  // Export interactive Nx workspace project graph into `<outDir>/graph/`
+  exportNxGraphSite(outDir);
 
   const projectMap = new Map(
     findShowcaseProjects().map((project) => [project.name, project]),
@@ -765,6 +783,7 @@ function assemblePages(outDir, onlyLibs = null) {
         entry.isDirectory() &&
         entry.name !== 'coverage' &&
         entry.name !== 'assets' &&
+        entry.name !== 'graph' &&
         existsSync(join(outDir, entry.name, 'index.html')),
     )
     .map((entry) => {
@@ -910,7 +929,11 @@ function discoverAffectedPlan(args) {
     fullRebuild: isFull,
     matrix: showcases.map(({ name, type }) => ({ name, type })),
     coverageLibs,
-    hasChanges: showcases.length > 0 || coverageLibs.length > 0,
+    hasChanges:
+      isFull ||
+      showcases.length > 0 ||
+      coverageLibs.length > 0 ||
+      affectedSet.size > 0,
   };
 }
 

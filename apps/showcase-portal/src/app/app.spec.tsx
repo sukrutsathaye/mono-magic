@@ -84,4 +84,23 @@ describe('showcase-portal App', () => {
       globalThis.fetch = originalFetch;
     }
   });
+
+  it('switches to Project Graph view and supports #/graph hash', () => {
+    window.location.hash = '#/graph';
+    render(<App initialManifest={DEFAULT_PORTAL_MANIFEST} />);
+
+    expect(screen.getByTestId('project-graph-view')).toBeTruthy();
+    const iframe = screen.getByTitle('Nx Workspace Project Graph');
+    expect(iframe.getAttribute('src')).toBe('./graph/index.html');
+    expect(screen.getByRole('link', { name: 'Open Fullscreen' }).getAttribute('href')).toBe(
+      './graph/index.html'
+    );
+
+    fireEvent.click(screen.getByText('Showcases'));
+    expect(screen.getByText('Polyglot UI Showcases')).toBeTruthy();
+
+    fireEvent.click(screen.getByText('Project Graph'));
+    expect(screen.getByTestId('project-graph-view')).toBeTruthy();
+    expect(window.location.hash).toBe('#/graph');
+  });
 });
