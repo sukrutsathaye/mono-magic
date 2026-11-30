@@ -5,6 +5,28 @@ import { DEFAULT_PORTAL_MANIFEST } from './portal-types';
 
 describe('showcase-portal App', () => {
   beforeEach(() => {
+    if (typeof window.localStorage?.clear !== 'function') {
+      const store = new Map<string, string>();
+      Object.defineProperty(window, 'localStorage', {
+        configurable: true,
+        value: {
+          getItem: (key: string) => store.get(key) ?? null,
+          setItem: (key: string, value: string) => {
+            store.set(key, String(value));
+          },
+          removeItem: (key: string) => {
+            store.delete(key);
+          },
+          clear: () => {
+            store.clear();
+          },
+          key: (index: number) => Array.from(store.keys())[index] ?? null,
+          get length() {
+            return store.size;
+          },
+        },
+      });
+    }
     window.localStorage.clear();
     window.location.hash = '';
   });
