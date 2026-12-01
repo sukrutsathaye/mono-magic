@@ -47,6 +47,42 @@ pnpm nx run proto-contracts:generate
 
 ---
 
+## Usage Examples
+
+### 1. TypeScript (Protobuf-ES v2)
+
+```ts
+import { create, fromBinary, toBinary } from '@bufbuild/protobuf';
+import { errorsPb } from '@mono-magic/proto-contracts';
+
+const error = create(errorsPb.DataAccessErrorSchema, {
+  code: errorsPb.ErrorCode.NOT_FOUND,
+  message: 'Topic not found',
+  retryable: false,
+});
+const bytes = toBinary(errorsPb.DataAccessErrorSchema, error);
+const decoded = fromBinary(errorsPb.DataAccessErrorSchema, bytes);
+```
+
+Prefer the DTO codecs in `@mono-magic/data-access-ts-interfaces/proto` (`toProtoDataAccessError`, `fromProtoQuerySpec`, …) when converting application objects.
+
+### 2. Python (`*_pb2`)
+
+```python
+from monomagic.common.v1 import errors_pb2
+
+error = errors_pb2.DataAccessError(code=errors_pb2.ERROR_CODE_NOT_FOUND, message="Topic not found")
+decoded = errors_pb2.DataAccessError.FromString(error.SerializeToString())
+```
+
+Prefer `py_data_access_interfaces.proto` (`data_access_error_to_proto`, `query_spec_from_proto`, …) when converting Pydantic DTOs.
+
+### 3. Evolving a Schema
+
+1. Edit or add a `.proto` file under `proto/monomagic/<domain>/v1/`, with a leading `//` comment on every message, field, enum and value.
+2. `pnpm nx lint proto-contracts` and `pnpm nx breaking proto-contracts` (breaking changes need a new `v2` package).
+3. `pnpm nx run proto-contracts:generate`, then update the matching codecs in `ts-interfaces` and `py-interfaces` and commit the regenerated `generated/` output in its own `chore(proto-contracts): regenerate wire types` commit.
+
 ## Schema Catalog
 
 | Proto File | Package | Key Symbols |
