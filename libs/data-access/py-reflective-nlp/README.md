@@ -37,6 +37,24 @@
 | **Bloom's Taxonomy** | [Vanderbilt CFT: Bloom's Taxonomy](https://cft.vanderbilt.edu/guides-sub-pages/blooms-taxonomy/) | `BloomLevel` on generated subjective questions |
 | **SQLite + asyncio** | [`sqlite3`](https://docs.python.org/3/library/sqlite3.html), [`asyncio.to_thread`](https://docs.python.org/3/library/asyncio-task.html#asyncio.to_thread) | `SqliteReflectiveRepository` runs blocking SQLite calls off the event loop |
 
+## Public API
+
+| Module | Symbol | Kind | Description |
+| :--- | :--- | :--- | :--- |
+| `sources` | `WikipediaApiSource(client=None)` | `ContentSourceProvider` | `SourceKind.WIKIPEDIA` ingestion over the MediaWiki Action API |
+| `sources` | `MarkdownTextSource()` | `ContentSourceProvider` | Raw text and Markdown, split into heading-aware `ParagraphDTO`s |
+| `sources` | `DocumentBookSource(adapter=None)`, `DefaultDocumentParserAdapter` | `ContentSourceProvider` / `DocumentParserAdapter` | PDF / EPUB chapters through a pluggable parser (default decodes text-based payloads) |
+| `sources` | `ContentSourceRegistry(providers=None)` | class | `register(provider)` and `fetch_paragraphs(request)` dispatch by `SourceKind` |
+| `llm_generator` | `HybridKeywordExtractor(top_k_per_paragraph=5)` | `KeywordExtractor` | `extract(paragraphs)` → `KeywordDTO`s |
+| `llm_generator` | `TemplateLLMQuestionGenerator(llm_client=None, model=...)` | `LLMQuestionGenerator` | `build_prompt(...)` and `generate_for_chapter(topic, paragraphs, max_mcqs=8, max_subjective=3)` → `ChapterQuestionBundle` |
+| `llm_generator` | `CHAPTER_PROMPT_TEMPLATE` | `str` | Prompt template sent to the `StructuredLLMClient` |
+| `grading` | `FastEmbedSemanticGrader(embedding_backend=None, model_name="BAAI/bge-small-en-v1.5")` | `SemanticGrader` | `grade(question, answer)` → `SubjectiveGradeResult`; `classify_band(score)` |
+| `grading` | `DeterministicHashEmbeddingBackend(dimensions=128)` | `EmbeddingBackend` | Offline, deterministic n-gram hashing embeddings |
+| `repository` | `SqliteReflectiveRepository[TEntity, TId](model_cls, database=":memory:", table_name=..., id_field="id")` | `BaseDataRepository` | Async CRUD, `find_many(QuerySpec)`, `transaction` and `close` for any Pydantic model |
+| (re-export) | `SourceKind`, `IngestionStatus`, `GradeBand`, `BloomLevel`, `ContentSourceRequest`, `ParagraphDTO`, `KeywordDTO`, `MCQQuestionDTO`, `SubjectiveQuestionDTO`, `SubjectiveGradeResult`, `DistractorChoice`, `SmartMCQItem`, `SmartSubjectiveItem`, `ChapterQuestionBundle`, `TopicSummaryDTO` and the reflective Protocols | — | Re-exported from `py_data_access_interfaces.reflective` for convenience |
+
+Every async method returns `Result[T, DataAccessError]` instead of raising.
+
 ## Nx Targets
 
 ```bash
