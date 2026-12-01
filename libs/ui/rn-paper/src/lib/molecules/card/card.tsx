@@ -29,6 +29,12 @@ export type {
   ChipItem,
 } from '@mono-magic/atomic-design-interfaces';
 
+/**
+ * Props for the React Native Paper `MagicCard` molecule.
+ *
+ * Extends the `CardMoleculeProps` contract from `@mono-magic/atomic-design-interfaces` with
+ * React Native callbacks.
+ */
 export interface MagicCardProps extends CardMoleculeProps {
   /** Fired when a data-driven action button in `actions` is pressed. */
   onActionClick?: (action: CardActionItem) => void;

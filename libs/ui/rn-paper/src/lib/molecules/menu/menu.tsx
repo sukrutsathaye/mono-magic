@@ -37,6 +37,12 @@ export type {
   MenuTriggerType,
 } from '@mono-magic/atomic-design-interfaces';
 
+/**
+ * Props for the React Native Paper `MagicMenu` molecule.
+ *
+ * Extends the `MenuMoleculeProps` contract from `@mono-magic/atomic-design-interfaces` with
+ * React Native callbacks.
+ */
 export interface MagicMenuProps extends MenuMoleculeProps {
   /** Visual variant applied when `triggerType === 'button'`. Defaults to `'tonal'`. */
   triggerVariant?: ButtonVariant;

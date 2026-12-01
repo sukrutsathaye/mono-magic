@@ -34,6 +34,14 @@ export type {
   SelectOptionGroup,
 } from '@mono-magic/atomic-design-interfaces';
 
+/**
+ * Props for the React Native Paper `MagicSelect` molecule.
+ *
+ * Extends the `SelectMoleculeProps` contract from `@mono-magic/atomic-design-interfaces` with
+ * React Native callbacks.
+ *
+ * @typeParam T - Option value type.
+ */
 export interface MagicSelectProps<T = string | number>
   extends SelectMoleculeProps<T> {
   /** Initial selected value used in uncontrolled mode (`value` is omitted). */

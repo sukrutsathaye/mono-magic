@@ -23,6 +23,13 @@ import {
   useMagicPaperColors,
 } from '../../theme/paper-theme';
 
+/**
+ * Props for the React Native Paper `MagicFormField` molecule.
+ *
+ * Extends the `FormFieldMoleculeProps` contract from `@mono-magic/atomic-design-interfaces` with
+ * React Native callbacks.
+ * The single nested control reads shared state through `useMagicFormFieldContext`.
+ */
 export interface MagicFormFieldProps extends FormFieldMoleculeProps {
   /** Leading slot rendered before the nested control (e.g. a `MagicIcon` or text affix). */
   prefix?: ReactNode;
