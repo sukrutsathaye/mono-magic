@@ -78,6 +78,58 @@ Svelte 5 (`5.x` runes) + Tailwind CSS v4 + Bits UI Material-inspired design-syst
 | `MagicDataTable` | `DataTableOrganismProps` | Sortable, filterable, selectable, expandable, paginated data table with sticky header and striped/dense modes. |
 | `MagicShowcaseCatalog` | `MagicShowcaseCatalogProps` | Filterable multi-column showcase grid with category buttons, search bar, metrics, and status badges. |
 
+## Usage Examples
+
+### 1. Load the Tokens and Pick a Palette
+
+The package does not export its stylesheet yet, so import `src/lib/styles/tailwind.css` by path from your app's CSS entry (this is what `.storybook/preview.ts` does):
+
+```css
+/* apps/<app>/src/app.css */
+@import '../../../libs/ui/svelte-tw/src/lib/styles/tailwind.css';
+```
+
+```svelte
+<script lang="ts">
+  let { children } = $props();
+</script>
+
+<div data-palette="rose-red" data-theme="light">
+  {@render children()}
+</div>
+```
+
+### 2. Form Field + Text Input
+
+```svelte
+<script lang="ts">
+  import { MagicButton, MagicFormField, MagicTextInput } from '@mono-magic/svelte-tw';
+
+  let email = $state('');
+  const invalid = $derived(email.length > 0 && !email.includes('@'));
+</script>
+
+<MagicFormField label="Email" hint="We never share it" errorText={invalid ? 'Enter a valid email' : undefined}>
+  <MagicTextInput type="email" value={email} oninput={(value) => (email = value)} required />
+</MagicFormField>
+<MagicButton label="Subscribe" variant="filled" disabled={invalid} onclick={() => console.log(email)} />
+```
+
+### 3. Data Table with Bindable State
+
+```svelte
+<script lang="ts">
+  import { MagicDataTable } from '@mono-magic/svelte-tw';
+
+  let page = $state(1);
+  let selected = $state<readonly string[]>([]);
+</script>
+
+<MagicDataTable {columns} {rows} selectable bind:page bind:selectedRowKeys={selected} />
+```
+
+---
+
 ## Development & Verification Commands
 
 Run all commands from the workspace root via Nx:
