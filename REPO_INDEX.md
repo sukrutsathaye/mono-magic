@@ -18,15 +18,15 @@
 
 | Project | Domain | Path | Tags | Entrypoint | Targets |
 | --- | --- | --- | --- | --- | --- |
-| `atomic-design-interfaces` | ui | `libs/ui/atomic-design-interfaces` | `scope:ui` `type:interfaces` | `libs/ui/atomic-design-interfaces/src/index.ts` | lint, test, test-ci, typecheck |
-| `fl-mat` | ui | `libs/ui/fl-mat` | `scope:ui` `framework:flutter` `ds:material` | `libs/ui/fl-mat/lib/fl_mat.dart` | build-widgetbook, lint, test, test-coverage, widgetbook |
+| `atomic-design-interfaces` | ui | `libs/ui/atomic-design-interfaces` | `scope:ui` `type:interfaces` `lang:ts` | `libs/ui/atomic-design-interfaces/src/index.ts` | lint, test, test-ci, typecheck |
+| `fl-mat` | ui | `libs/ui/fl-mat` | `scope:ui` `type:ui` `framework:flutter` `ds:material` `lang:dart` | `libs/ui/fl-mat/lib/fl_mat.dart` | build-widgetbook, lint, test, test-coverage, widgetbook |
 | `proto-ui-contracts` | ui | `libs/ui/proto-ui-contracts` | `scope:ui` `type:interfaces` `lang:proto` | `libs/ui/proto-ui-contracts/buf.yaml` | breaking, generate, lint |
-| `react-mui` | ui | `libs/ui/react-mui` | `scope:ui` `framework:react` `ds:material` | `libs/ui/react-mui/src/index.ts` | build-storybook, lint, storybook, test, test-ci, test-storybook, test-storybook-coverage, typecheck, update-snapshots |
-| `svelte-tw` | ui | `libs/ui/svelte-tw` | `scope:ui` `framework:svelte` `ds:tailwind` `lang:ts` | `libs/ui/svelte-tw/src/index.ts` | build-storybook, lint, storybook, test, test-ci, test-storybook, test-storybook-coverage, typecheck, update-snapshots |
-| `data-access-ts-firebase` | data-access | `libs/data-access/ts-firebase` | `scope:data-access` `type:data-access` `lang:ts` | `libs/data-access/ts-firebase/src/index.ts` | emulator-down, emulator-up, lint, test, test-ci, test-integration, typecheck |
+| `react-mui` | ui | `libs/ui/react-mui` | `scope:ui` `type:ui` `framework:react` `ds:material` `lang:ts` | `libs/ui/react-mui/src/index.ts` | build-storybook, lint, storybook, test, test-ci, test-storybook, test-storybook-coverage, typecheck, update-snapshots |
+| `svelte-tw` | ui | `libs/ui/svelte-tw` | `scope:ui` `type:ui` `framework:svelte` `ds:tailwind` `lang:ts` | `libs/ui/svelte-tw/src/index.ts` | build-storybook, lint, storybook, test, test-ci, test-storybook, test-storybook-coverage, typecheck, update-snapshots |
+| `data-access-ts-firebase` | data-access | `libs/data-access/ts-firebase` | `scope:data-access` `type:data-access` `lang:ts` `provider:firebase` | `libs/data-access/ts-firebase/src/index.ts` | emulator-down, emulator-up, lint, test, test-ci, test-integration, typecheck |
 | `data-access-ts-interfaces` | data-access | `libs/data-access/ts-interfaces` | `scope:data-access` `type:interfaces` `lang:ts` | `libs/data-access/ts-interfaces/src/index.ts` | lint, test, test-ci, typecheck |
-| `data-access-ts-reflective-api` | data-access | `libs/data-access/ts-reflective-api` | `scope:data-access` `type:data-access` `lang:ts` | `libs/data-access/ts-reflective-api/src/index.ts` | lint, test, test-ci, typecheck |
-| `data-access-ts-supabase` | data-access | `libs/data-access/ts-supabase` | `scope:data-access` `type:data-access` `lang:ts` | `libs/data-access/ts-supabase/src/index.ts` | emulator-down, emulator-up, lint, test, test-ci, test-integration, typecheck |
+| `data-access-ts-reflective-api` | data-access | `libs/data-access/ts-reflective-api` | `scope:data-access` `type:data-access` `lang:ts` `provider:reflective-api` | `libs/data-access/ts-reflective-api/src/index.ts` | lint, test, test-ci, typecheck |
+| `data-access-ts-supabase` | data-access | `libs/data-access/ts-supabase` | `scope:data-access` `type:data-access` `lang:ts` `provider:supabase` | `libs/data-access/ts-supabase/src/index.ts` | emulator-down, emulator-up, lint, test, test-ci, test-integration, typecheck |
 | `mm-devkit` | tools | `tools/plugins/devkit` | `scope:utils` `type:util` `lang:ts` | `tools/plugins/devkit/src/index.ts` | build, lint, test, test-ci, typecheck |
 | `mm-expo` | tools | `tools/plugins/expo` | `scope:utils` `type:util` `lang:ts` | `tools/plugins/expo/src/index.ts` | build, lint, test, test-ci, typecheck |
 | `mm-fl` | tools | `tools/plugins/fl` | `scope:utils` `type:util` `lang:ts` | `tools/plugins/fl/src/index.ts` | build, lint, test, test-ci, typecheck |
@@ -36,12 +36,12 @@
 | `mm-rs` | tools | `tools/plugins/rs` | `scope:utils` `type:util` `lang:ts` | `tools/plugins/rs/src/index.ts` | build, lint, test, test-ci, typecheck |
 | `mm-svelte` | tools | `tools/plugins/svelte` | `scope:utils` `type:util` `lang:ts` | `tools/plugins/svelte/src/index.ts` | build, lint, test, test-ci, typecheck |
 | `mm-ui` | tools | `tools/plugins/ui` | `scope:utils` `type:util` `lang:ts` | `tools/plugins/ui/src/index.ts` | build, lint, test, test-ci, typecheck |
-| `ng-mat` | ui | `libs/ui/ng-mat` | `scope:ui` `framework:angular` `ds:material` | `libs/ui/ng-mat/src/index.ts` | build-storybook, lint, storybook, test, test-ci, test-storybook, test-storybook-coverage, typecheck, update-snapshots |
-| `rn-paper` | ui | `libs/ui/rn-paper` | `scope:ui` `framework:expo` `ds:paper` | `libs/ui/rn-paper/src/index.ts` | build-storybook, lint, storybook, test, test-ci, test-storybook, test-storybook-coverage, typecheck, update-snapshots |
-| `vue-vuetify` | ui | `libs/ui/vue-vuetify` | `scope:ui` `framework:vue` `ds:material` `lang:ts` | `libs/ui/vue-vuetify/src/index.ts` | build-storybook, lint, storybook, test, test-ci, test-storybook, test-storybook-coverage, typecheck, update-snapshots |
+| `ng-mat` | ui | `libs/ui/ng-mat` | `scope:ui` `type:ui` `framework:angular` `ds:material` `lang:ts` | `libs/ui/ng-mat/src/index.ts` | build-storybook, lint, storybook, test, test-ci, test-storybook, test-storybook-coverage, typecheck, update-snapshots |
+| `rn-paper` | ui | `libs/ui/rn-paper` | `scope:ui` `type:ui` `framework:expo` `ds:paper` `lang:ts` | `libs/ui/rn-paper/src/index.ts` | build-storybook, lint, storybook, test, test-ci, test-storybook, test-storybook-coverage, typecheck, update-snapshots |
+| `vue-vuetify` | ui | `libs/ui/vue-vuetify` | `scope:ui` `type:ui` `framework:vue` `ds:material` `lang:ts` | `libs/ui/vue-vuetify/src/index.ts` | build-storybook, lint, storybook, test, test-ci, test-storybook, test-storybook-coverage, typecheck, update-snapshots |
 | `proto-contracts` | data-access | `libs/data-access/proto-contracts` | `scope:data-access` `type:interfaces` `lang:proto` | `libs/data-access/proto-contracts/pyproject.toml` | breaking, generate, lint |
 | `py-data-access-interfaces` | data-access | `libs/data-access/py-interfaces` | `scope:data-access` `type:interfaces` `lang:py` | `libs/data-access/py-interfaces/pyproject.toml` | lint, test, typecheck |
-| `py-reflective-nlp` | data-access | `libs/data-access/py-reflective-nlp` | `scope:data-access` `type:data-access` `lang:py` | `libs/data-access/py-reflective-nlp/pyproject.toml` | lint, test, typecheck |
+| `py-reflective-nlp` | data-access | `libs/data-access/py-reflective-nlp` | `scope:data-access` `type:data-access` `lang:py` `provider:reflective-nlp` | `libs/data-access/py-reflective-nlp/pyproject.toml` | lint, test, typecheck |
 | `go-utils-core` | utils | `libs/utils/go-core` | `scope:utils` `type:util` `lang:go` | `libs/utils/go-core/go.mod` | build, lint, test |
 | `py-utils-common` | utils | `libs/utils/py-common` | `scope:utils` `type:util` `lang:py` | `libs/utils/py-common/pyproject.toml` | lint, test, typecheck |
 | `py-utils-nlp` | utils | `libs/utils/py-nlp` | `scope:utils` `type:util` `lang:py` | `libs/utils/py-nlp/pyproject.toml` | lint, test, typecheck |
