@@ -38,10 +38,28 @@ jobs:
       - name: Classify affected projects by toolchain
         id: affected
         run: node tools/ci/plan-affected.mjs --github-output
-      - name: Verify REPO_INDEX.md & README coverage sync
+      - name: Verify REPO_INDEX.md, README coverage & Claude parity sync
         run: |
           node tools/ci/generate-repo-index.mjs --check
           node tools/ci/sync-readmes-and-coverage.mjs --check
+          node tools/ci/sync-claude-config.mjs --check
+          node --test tools/ci/checkpoint-wip.spec.mjs
+      - name: Verify PR base branch & Conventional Commit title
+        if: github.event_name == 'pull_request'
+        env:
+          PR_BASE: ${{ github.base_ref }}
+          PR_HEAD: ${{ github.head_ref }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          if [ "$PR_BASE" = "main" ] && [ "$PR_HEAD" != "dev" ]; then
+            echo "::error::Feature PRs must target 'dev' (only 'dev' may merge into 'main'). Found: $PR_HEAD -> $PR_BASE"
+            exit 1
+          fi
+          pattern='^(feat|fix|refactor|test|docs|perf|style|build|ci|chore|release)(\([a-z0-9,._/-]+\))?!?: .{3,120}$'
+          if [[ ! "$PR_TITLE" =~ $pattern ]]; then
+            echo "::error::PR title must follow Conventional Commits (<type>(<scope>): <summary>). Received: $PR_TITLE"
+            exit 1
+          fi
 
   ci-ts:
     name: CI · TypeScript / JS
