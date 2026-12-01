@@ -24,26 +24,33 @@
 
 ## Local Setup & Docker Runbook
 
-> **Prerequisites**: Docker Desktop / Docker Engine running locally.
+> **Prerequisites**: Docker with Compose v2. The stack in `docker/docker-compose.yml` uses fixed demo keys, so no Supabase account or CLI is needed.
 
 ```bash
-# 1. Start the local Supabase Docker stack (Postgres, GoTrue, PostgREST, Storage, Studio)
+# 1. Start the local stack (Postgres, GoTrue, PostgREST, Storage, Realtime, Kong gateway, Studio)
 pnpm nx emulator-up data-access-ts-supabase
-# Or directly with the Supabase CLI:
-# npx supabase start
 
-# 2. Export local credentials into your shell or .env.local (printed by `supabase start`)
+# 2. Open Supabase Studio to browse tables, auth users and storage buckets
+open http://localhost:54323        # macOS (use xdg-open on Linux)
+
+# 3. Point clients at the gateway (the integration suite uses these defaults)
 export SUPABASE_URL="http://127.0.0.1:54321"
-export SUPABASE_ANON_KEY="<local-anon-key>"
+export SUPABASE_ANON_KEY="<anon key from docker/README.md>"
 
-# 3. Run integration tests against the local Docker instance
+# 4. Run the live integration suite against the stack
 pnpm nx test-integration data-access-ts-supabase
 
-# 4. Stop and clean up local Supabase Docker containers
+# 5. Stop the containers and remove their volumes
 pnpm nx emulator-down data-access-ts-supabase
 ```
 
-- **Default Local Ports**: API Gateway `54321`, Postgres `54322`, Supabase Studio `54323`, Inbucket Email UI `54324`.
+| Service | Local URL / Port | Notes |
+| :--- | :--- | :--- |
+| **Supabase Studio (console)** | [http://localhost:54323](http://localhost:54323) | Table editor, SQL editor, auth users and storage, backed by `postgres-meta` |
+| API Gateway (Kong) | [http://localhost:54321](http://localhost:54321) | Single entrypoint for `/auth/v1`, `/rest/v1`, `/storage/v1`, `/realtime/v1` |
+| Postgres 15 | `localhost:54322` | `postgres` / `local-postgres-password`, seeded by `docker/init.sql` |
+
+Ports come from `docker/docker-compose.yml`. The anon and service-role keys, and the internal service ports, are listed in [`docker/README.md`](docker/README.md).
 
 ---
 
