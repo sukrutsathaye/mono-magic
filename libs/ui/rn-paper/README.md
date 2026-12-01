@@ -57,6 +57,19 @@ export function AppRoot() {
 
 ---
 
+## Official Documentation & References
+
+| Topic / Technology | Reference | Why It Is Used Here |
+| :--- | :--- | :--- |
+| **React Native** | [reactnative.dev](https://reactnative.dev/) | Core primitives (`View`, `Text`, `Pressable`) and accessibility props |
+| **React Native Paper v5** | [callstack.github.io/react-native-paper](https://callstack.github.io/react-native-paper/) | MD3 components, `PaperProvider`, `MD3LightTheme` / `MD3DarkTheme` |
+| **React Native Web** | [necolas.github.io/react-native-web](https://necolas.github.io/react-native-web/) | Web rendering for Storybook and the Expo web target |
+| **Expo** | [docs.expo.dev](https://docs.expo.dev/) | Expo SDK 56 apps consuming the library (`@expo/vector-icons` Material Icons) |
+| **Material Design 3** | [m3.material.io](https://m3.material.io/) | Color roles, variants, shapes and the 7 shared palettes |
+| **Atomic Design** | [Atomic Design (Brad Frost)](https://atomicdesign.bradfrost.com/) | Atom → molecule → organism tiers with 1:1 contract parity |
+| **WCAG 2.1 AA / WAI-ARIA APG** | [WCAG 2.1](https://www.w3.org/TR/WCAG21/), [ARIA APG](https://www.w3.org/WAI/ARIA/apg/) | Accessible names, roles and keyboard patterns |
+| **Storybook** | [Storybook Docs](https://storybook.js.org/docs) | Interactive stories, `play` tests and visual regression (`storybook-addon-vis`) |
+
 ## Component Catalog
 
 ### Atoms (11)
