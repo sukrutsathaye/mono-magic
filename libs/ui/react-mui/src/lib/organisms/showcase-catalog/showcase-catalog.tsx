@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode, type Ref } from 'react';
+import { useMemo, type HTMLAttributes, type ReactNode, type Ref } from 'react';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
@@ -32,6 +32,14 @@ import {
   resolveStatusColor,
 } from './showcase-catalog-helpers';
 
+/**
+ * Slot-level HTML prop overrides for {@link MagicShowcaseCatalog}.
+ */
+export interface MagicShowcaseCatalogSlotProps {
+  /** Additional native attributes applied to the root `<section>` element. */
+  root?: Omit<HTMLAttributes<HTMLElement>, 'color'>;
+}
+
 /** React 19 / MUI v9 props for {@link MagicShowcaseCatalog}. */
 export interface MagicShowcaseCatalogProps extends BaseMagicShowcaseCatalogProps {
   /** Optional custom action node placed in the catalog header bar. */
@@ -40,6 +48,8 @@ export interface MagicShowcaseCatalogProps extends BaseMagicShowcaseCatalogProps
   renderCardFooter?: (item: MagicShowcaseItem) => ReactNode;
   /** Optional MUI `sx` overrides applied to the root container. */
   sx?: SxProps<Theme>;
+  /** Optional slot-level attribute overrides forwarded to the root `<section>` element. */
+  slotProps?: MagicShowcaseCatalogSlotProps;
   /** Optional CSS class name applied to the root container. */
   className?: string;
   /** React 19 ref forwarded directly to the outer section element. */
@@ -83,6 +93,7 @@ export function MagicShowcaseCatalog({
   headerActions,
   renderCardFooter,
   sx,
+  slotProps,
   className,
   ref,
 }: MagicShowcaseCatalogProps) {
@@ -141,6 +152,7 @@ export function MagicShowcaseCatalog({
 
   return (
     <Box
+      {...slotProps?.root}
       ref={ref}
       component="section"
       id={id}

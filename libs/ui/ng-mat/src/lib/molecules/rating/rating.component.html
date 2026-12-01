@@ -16,16 +16,17 @@
     [attr.aria-valuemax]="resolvedMax()"
     [attr.aria-valuenow]="currentValue()"
     [attr.aria-readonly]="readOnly() ? 'true' : null"
-    [attr.aria-disabled]="disabled() ? 'true' : null"
+    [attr.aria-disabled]="isDisabled() ? 'true' : null"
     (mouseleave)="onMouseLeave()"
     (keydown)="onKeydown($event)"
+    (blur)="onBlur()"
   >
     @for (star of stars(); track star) {
       <button
         type="button"
         class="magic-rating__star"
         [class.magic-rating__star--filled]="isStarFilled(star)"
-        [disabled]="disabled()"
+        [disabled]="isDisabled()"
         [attr.tabindex]="-1"
         [attr.aria-label]="star + ' out of ' + resolvedMax() + ' stars'"
         [attr.data-testid]="testId() ? testId() + '-star-' + star : null"

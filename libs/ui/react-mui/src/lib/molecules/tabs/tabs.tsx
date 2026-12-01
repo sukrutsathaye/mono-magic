@@ -1,4 +1,12 @@
-import { useEffect, useId, useState, type ReactNode, type Ref, type SyntheticEvent } from 'react';
+import {
+  useEffect,
+  useId,
+  useState,
+  type HTMLAttributes,
+  type ReactNode,
+  type Ref,
+  type SyntheticEvent,
+} from 'react';
 import Box from '@mui/material/Box';
 import MuiTab from '@mui/material/Tab';
 import MuiTabs from '@mui/material/Tabs';
@@ -18,6 +26,14 @@ import {
 } from '../../theme/mui-theme';
 
 /**
+ * Slot-level HTML prop overrides for {@link MagicTabs}.
+ */
+export interface MagicTabsSlotProps {
+  /** Additional native attributes applied to the root container `<div>` element. */
+  root?: Omit<HTMLAttributes<HTMLDivElement>, 'color'>;
+}
+
+/**
  * Props for {@link MagicTabs}, extending {@link TabsMoleculeProps} with
  * React 19 / MUI v9 tab change callbacks, custom panel rendering, and styling.
  */
@@ -28,6 +44,8 @@ export interface MagicTabsProps extends TabsMoleculeProps {
   renderPanel?: (item: TabItem, isActive: boolean) => ReactNode;
   /** Optional MUI `sx` overrides applied to the outer container `Box`. */
   sx?: SxProps<Theme>;
+  /** Optional slot-level attribute overrides forwarded to the root container element. */
+  slotProps?: MagicTabsSlotProps;
   /** Optional CSS class name applied to the outer container `Box`. */
   className?: string;
   /** React 19 ref forwarded directly to the outer container `<div>` element. */
@@ -81,6 +99,7 @@ export function MagicTabs({
   onTabChange,
   renderPanel,
   sx,
+  slotProps,
   className,
   ref,
 }: MagicTabsProps) {
@@ -138,6 +157,7 @@ export function MagicTabs({
 
   return (
     <Box
+      {...slotProps?.root}
       ref={ref}
       id={id}
       data-testid={testId}

@@ -2,6 +2,7 @@ import {
   useState,
   type ChangeEvent,
   type DragEvent,
+  type HTMLAttributes,
   type KeyboardEvent,
   type ReactNode,
   type Ref,
@@ -29,9 +30,17 @@ import {
 export type { ChipItem, ChipOrientation, ChipVariant };
 
 /**
+ * Slot-level HTML prop overrides for {@link MagicChip}.
+ */
+export interface MagicChipSlotProps {
+  /** Additional native attributes applied to the root chip container element. */
+  root?: Omit<HTMLAttributes<HTMLDivElement>, 'color'>;
+}
+
+/**
  * Props for {@link MagicChip}, extending {@link ChipAtomProps} with React 19 / MUI v9
  * ergonomics (`defaultChips`, `children`, `onChipsChange`, `onRemoved`,
- * `onSelectionChange`, `onAdded`, `onEdited`, `sx`, `className`, and direct `ref` prop).
+ * `onSelectionChange`, `onAdded`, `onEdited`, `sx`, `slotProps`, `className`, and direct `ref` prop).
  */
 export interface MagicChipProps extends ChipAtomProps {
   /** Initial chips array when used in uncontrolled mode. */
@@ -50,6 +59,8 @@ export interface MagicChipProps extends ChipAtomProps {
   onEdited?: (chip: ChipItem) => void;
   /** Optional MUI `sx` overrides. */
   sx?: SxProps<Theme>;
+  /** Optional slot-level attribute overrides forwarded to the root chip container element. */
+  slotProps?: MagicChipSlotProps;
   /** Optional CSS class name. */
   className?: string;
   /** React 19 ref forwarded to the root chip container (`<div>`). */
@@ -103,6 +114,7 @@ export function MagicChip({
   onEdited,
   children,
   sx,
+  slotProps,
   className,
   ref,
 }: MagicChipProps) {
@@ -403,6 +415,7 @@ export function MagicChip({
 
   return (
     <Box
+      {...slotProps?.root}
       ref={ref}
       id={id}
       data-testid={testId}

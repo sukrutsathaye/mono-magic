@@ -1,4 +1,6 @@
+import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { vi } from 'vitest';
 import type {
   AtomicSize,
@@ -6,6 +8,20 @@ import type {
   RatingPrecision,
 } from '@mono-magic/atomic-design-interfaces';
 import { MagicRatingComponent } from './rating.component';
+
+@Component({
+  imports: [ReactiveFormsModule, MagicRatingComponent],
+  template: `
+    <magic-rating
+      testId="rate-form"
+      label="Rating"
+      [formControl]="control"
+    />
+  `,
+})
+class ReactiveRatingHostComponent {
+  readonly control = new FormControl<number | null>(3);
+}
 
 describe('MagicRatingComponent', () => {
   let fixture: ComponentFixture<MagicRatingComponent>;
@@ -105,7 +121,7 @@ describe('MagicRatingComponent', () => {
   describe('pointer, keyboard, readOnly, disabled & controlled interactions', () => {
     it('selects full stars and both first/second half stars on click and previews on hover', () => {
       const valueSpy = vi.fn();
-      fixture.componentInstance.valueChange.subscribe(valueSpy);
+      fixture.componentInstance.value.subscribe(valueSpy);
 
       setInputs({ precision: 1, defaultValue: 1 });
       starBtn(4).click();
@@ -160,7 +176,7 @@ describe('MagicRatingComponent', () => {
 
     it('supports keyboard ArrowRight, ArrowUp, ArrowLeft, ArrowDown, Home, End and ignores other keys', () => {
       const valueSpy = vi.fn();
-      fixture.componentInstance.valueChange.subscribe(valueSpy);
+      fixture.componentInstance.value.subscribe(valueSpy);
 
       setInputs({ precision: 0.5, defaultValue: 2 });
 
@@ -210,13 +226,13 @@ describe('MagicRatingComponent', () => {
 
     it('honors controlled value, readOnly, and disabled states', () => {
       const valueSpy = vi.fn();
-      fixture.componentInstance.valueChange.subscribe(valueSpy);
+      fixture.componentInstance.value.subscribe(valueSpy);
 
       setInputs({ value: 2 });
       starBtn(5).click();
       fixture.detectChanges();
       expect(valueSpy).toHaveBeenCalledWith(5);
-      expect(fixture.componentInstance.currentValue()).toBe(2);
+      expect(fixture.componentInstance.currentValue()).toBe(5);
 
       valueSpy.mockClear();
       setInputs({ readOnly: true });
@@ -235,6 +251,38 @@ describe('MagicRatingComponent', () => {
       expect(host().classList).toContain('magic-rating--disabled');
       expect(slider().getAttribute('aria-disabled')).toBe('true');
       expect(starBtn(4).disabled).toBe(true);
+    });
+  });
+
+  describe('forms integration', () => {
+    it('integrates with Reactive Forms (FormControl)', () => {
+      const hostFixture = TestBed.createComponent(ReactiveRatingHostComponent);
+      hostFixture.detectChanges();
+
+      const el = hostFixture.nativeElement as HTMLElement;
+      const sliderEl = el.querySelector('[role="slider"]') as HTMLElement;
+      const star4 = el.querySelector(
+        '[data-testid="rate-form-star-4"]',
+      ) as HTMLButtonElement;
+
+      expect(sliderEl.getAttribute('aria-valuenow')).toBe('3');
+
+      star4.click();
+      hostFixture.detectChanges();
+      expect(hostFixture.componentInstance.control.value).toBe(4);
+
+      sliderEl.dispatchEvent(new FocusEvent('blur'));
+      hostFixture.detectChanges();
+      expect(hostFixture.componentInstance.control.touched).toBe(true);
+
+      hostFixture.componentInstance.control.setValue(5);
+      hostFixture.detectChanges();
+      expect(sliderEl.getAttribute('aria-valuenow')).toBe('5');
+
+      hostFixture.componentInstance.control.disable();
+      hostFixture.detectChanges();
+      expect(sliderEl.getAttribute('aria-disabled')).toBe('true');
+      expect(star4.disabled).toBe(true);
     });
   });
 });

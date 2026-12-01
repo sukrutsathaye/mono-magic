@@ -1,4 +1,4 @@
-import { useEffect, type Ref } from 'react';
+import { useEffect, type HTMLAttributes, type Ref } from 'react';
 import Snackbar, { type SnackbarOrigin } from '@mui/material/Snackbar';
 import type { SxProps, Theme } from '@mui/material/styles';
 import type {
@@ -12,6 +12,14 @@ import { MagicAlert } from '../alert/alert';
  * Reason emitted when {@link MagicToast} closes.
  */
 export type MagicToastCloseReason = 'timeout' | 'dismiss';
+
+/**
+ * Slot-level HTML prop overrides for {@link MagicToast}.
+ */
+export interface MagicToastSlotProps {
+  /** Additional native attributes applied to the root `Snackbar` / inline container `<div>` element. */
+  root?: Omit<HTMLAttributes<HTMLDivElement>, 'color'>;
+}
 
 /**
  * Props for {@link MagicToast}, extending {@link ToastMoleculeProps} with
@@ -31,6 +39,8 @@ export interface MagicToastProps extends ToastMoleculeProps {
   inline?: boolean;
   /** Optional MUI `sx` overrides applied to the outer container/Snackbar. */
   sx?: SxProps<Theme>;
+  /** Optional slot-level attribute overrides forwarded to the root toast element. */
+  slotProps?: MagicToastSlotProps;
   /** Optional CSS class name. */
   className?: string;
   /** React 19 ref forwarded to the root element. */
@@ -82,6 +92,7 @@ export function MagicToast({
   dismissAriaLabel = 'Dismiss notification',
   inline = false,
   sx,
+  slotProps,
   className,
   ref,
 }: MagicToastProps) {
@@ -131,6 +142,7 @@ export function MagicToast({
 
     return (
       <div
+        {...slotProps?.root}
         ref={ref}
         id={id}
         data-testid={testId}
@@ -147,6 +159,7 @@ export function MagicToast({
 
   return (
     <Snackbar
+      {...slotProps?.root}
       ref={ref}
       id={id}
       data-testid={testId}
