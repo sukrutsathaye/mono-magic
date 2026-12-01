@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import type {
     AtomicSize,
     ColorIntent,
@@ -8,9 +9,12 @@
 
   /**
    * Svelte 5 + Tailwind CSS v4 props for `MagicSlider`, extending {@link SliderAtomProps}
-   * with `$bindable()` single/dual-thumb values and change callbacks.
+   * with native `HTMLDivElement` attributes, `$bindable()` single/dual-thumb values,
+   * and change callbacks.
    */
-  export interface MagicSliderProps extends SliderAtomProps {
+  export interface MagicSliderProps
+    extends SliderAtomProps,
+      Omit<HTMLAttributes<HTMLDivElement>, 'id' | 'color' | 'onchange'> {
     /** Invoked with the clamped numeric value when single-thumb slider input changes. */
     onchange?: (value: number) => void;
     /** Invoked with `{ startValue, endValue }` when either thumb moves in `range` mode. */
@@ -21,6 +25,7 @@
     id,
     testId = 'magic-slider',
     ariaLabel,
+    class: classProp,
     disabled = false,
     min = 0,
     max = 100,
@@ -37,6 +42,7 @@
     displayWith,
     onchange,
     onrangechange,
+    ...restProps
   }: MagicSliderProps = $props();
 
   const TRACK_HEIGHT_CLASSES: Readonly<Record<AtomicSize, string>> = {
@@ -127,7 +133,12 @@
   data-range={range ? 'true' : 'false'}
   data-discrete={discrete ? 'true' : 'false'}
   data-disable-ripple={disableRipple ? 'true' : undefined}
-  class={cn('flex w-full flex-col gap-2', disabled && 'opacity-50')}
+  class={cn(
+    'flex w-full flex-col gap-2',
+    disabled && 'opacity-50',
+    classProp as string | undefined,
+  )}
+  {...restProps}
 >
   {#if discrete}
     <div class="flex items-center justify-between text-xs font-semibold text-slate-700">

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { RadioGroup } from 'bits-ui';
   import type {
     AtomicSize,
@@ -9,9 +10,12 @@
 
   /**
    * Svelte 5 / Bits UI + Tailwind CSS v4 props for `MagicRadioButton`, extending
-   * {@link RadioButtonAtomProps} with `$bindable()` selection state and change callback.
+   * {@link RadioButtonAtomProps} with native `HTMLDivElement` attributes, `$bindable()`
+   * selection state, and change callback.
    */
-  export interface MagicRadioButtonProps extends RadioButtonAtomProps<string> {
+  export interface MagicRadioButtonProps
+    extends RadioButtonAtomProps<string>,
+      Omit<HTMLAttributes<HTMLDivElement>, 'id' | 'color' | 'onchange'> {
     /** Invoked with the newly selected option value when radio group selection changes. */
     onchange?: (value: string) => void;
   }
@@ -20,6 +24,7 @@
     id,
     testId = 'magic-radio-button',
     ariaLabel,
+    class: classProp,
     disabled = false,
     options = [],
     value = $bindable(''),
@@ -32,6 +37,7 @@
     color = 'primary',
     size = 'md',
     onchange,
+    ...restProps
   }: MagicRadioButtonProps = $props();
 
   const OUTER_SIZE_CLASSES: Readonly<Record<AtomicSize, string>> = {
@@ -107,7 +113,9 @@
     'flex gap-3',
     vertical ? 'flex-col' : 'flex-row flex-wrap items-center',
     disabled && 'opacity-50',
+    classProp as string | undefined,
   )}
+  {...restProps}
 >
   {#each options as option (option.value)}
     {@const itemDisabled = Boolean(disabled || option.disabled)}

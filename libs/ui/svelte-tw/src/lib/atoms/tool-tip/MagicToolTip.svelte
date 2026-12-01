@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
+  import type { HTMLAttributes } from 'svelte/elements';
   import { Tooltip } from 'bits-ui';
   import type {
     ToolTipAtomProps,
@@ -9,9 +10,12 @@
 
   /**
    * Svelte 5 / Bits UI + Tailwind CSS v4 props for `MagicToolTip`, extending
-   * {@link ToolTipAtomProps} with `$bindable()` open state, change handler, and trigger `Snippet`.
+   * {@link ToolTipAtomProps} with native `HTMLSpanElement` attributes, `$bindable()`
+   * open state, change handler, and trigger `Snippet`.
    */
-  export interface MagicToolTipProps extends ToolTipAtomProps {
+  export interface MagicToolTipProps
+    extends ToolTipAtomProps,
+      Omit<HTMLAttributes<HTMLSpanElement>, 'id' | 'color' | 'children'> {
     /** Controlled or `$bindable()` open visibility state of the tooltip popup. */
     open?: boolean;
     /** Invoked whenever tooltip visibility changes via hover, focus, dismiss, or controlled toggle. */
@@ -24,6 +28,7 @@
     id,
     testId = 'magic-tool-tip',
     ariaLabel,
+    class: classProp,
     disabled = false,
     message,
     label = 'Hover me',
@@ -34,6 +39,7 @@
     open = $bindable(false),
     onOpenChange,
     children,
+    ...restProps
   }: MagicToolTipProps = $props();
 
   const POSITION_TO_SIDE: Readonly<
@@ -65,7 +71,8 @@
   data-position={position}
   data-touch-gestures={touchGestures}
   data-hide-delay={hideDelay}
-  class="inline-flex items-center"
+  class={cn('inline-flex items-center', classProp as string | undefined)}
+  {...restProps}
 >
   <Tooltip.Provider delayDuration={showDelay} {disabled}>
     <Tooltip.Root
