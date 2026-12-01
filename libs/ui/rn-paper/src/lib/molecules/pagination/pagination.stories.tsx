@@ -168,6 +168,67 @@ export const VariantsAndShapes: Story = {
 };
 
 /**
+ * Size scale (`xs`..`xl`) and semantic color intents for pagination controls.
+ */
+export const SizesAndColors: Story = {
+  render: () => (
+    <View style={{ gap: 14, maxWidth: 640, width: '100%' }}>
+      <MagicPagination totalItems={60} defaultPage={2} size="xs" color="primary" variant="filled" />
+      <MagicPagination totalItems={60} defaultPage={2} size="sm" color="secondary" variant="outlined" />
+      <MagicPagination totalItems={60} defaultPage={2} size="md" color="tertiary" variant="filled" />
+      <MagicPagination totalItems={60} defaultPage={2} size="lg" color="success" variant="outlined" />
+    </View>
+  ),
+};
+
+/**
+ * Disabled pagination bar blocking navigation while data reloads.
+ */
+export const DisabledAndLoading: Story = {
+  render: () => (
+    <MagicPagination
+      totalItems={100}
+      defaultPage={3}
+      disabled
+      showFirstLast
+      showTotalCount
+    />
+  ),
+};
+
+/**
+ * Edge cases: empty dataset (`totalItems={0}`) and single-page result (`totalItems={5}`).
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => (
+    <View style={{ gap: 14, maxWidth: 640, width: '100%' }}>
+      <MagicPagination totalItems={0} pageSize={10} showTotalCount color="error" />
+      <MagicPagination totalItems={5} pageSize={10} showTotalCount showFirstLast />
+    </View>
+  ),
+};
+
+/**
+ * Full composition with first/last jumps, page-size selector, and range summary.
+ */
+export const CustomSlotsAndComposition: Story = {
+  render: () => (
+    <MagicPagination
+      totalItems={240}
+      defaultPage={6}
+      pageSize={25}
+      pageSizeOptions={[10, 25, 50, 100]}
+      showFirstLast
+      showTotalCount
+      showPageSizeSelector
+      variant="filled"
+      shape="circular"
+      color="tertiary"
+    />
+  ),
+};
+
+/**
  * Pagination rendered inside a dark Material 3 palette.
  */
 export const DarkTheme: Story = {
