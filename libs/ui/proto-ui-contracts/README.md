@@ -4,6 +4,8 @@
 
 - **Nx Project**: `proto-ui-contracts`
 - **Tags**: `scope:ui`, `type:interfaces`, `lang:proto`
+- **Workspace Package**: `@mono-magic/proto-ui-contracts`. Its entry point `ts-index.ts` exposes the generated modules as the `uiTokensPb` and `uiPageGraphPb` namespaces, and its only runtime dependency is `@bufbuild/protobuf`.
+- **Domain Boundary**: Schemas and generated code only, with no hand-written logic. Consumers should import through `@mono-magic/atomic-design-interfaces/proto` instead of depending on this package directly. Backend wire DTOs belong in [`proto-contracts`](../../data-access/proto-contracts/README.md), never here.
 
 ---
 
