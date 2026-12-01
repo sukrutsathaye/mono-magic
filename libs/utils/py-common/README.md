@@ -1,12 +1,30 @@
 # `py-utils-common` (`libs/utils/py-common`)
 
-Pure, stateless Python common utilities for `mono-magic`: structured JSON logging with `ContextVar` correlation IDs, standardized immutable error envelopes, and frozen Pydantic v2 base settings.
+> Pure, stateless Python 3.12 common utilities for `mono-magic`: single-line JSON logging with `ContextVar` correlation IDs, canonical immutable error envelopes, and frozen Pydantic v2 base settings shared by every Python service.
+
+- **Python Package**: `py-utils-common` (import path `py_utils_common`, PEP 561 `py.typed`, `requires-python >= 3.12`)
+- **Runtime Dependencies**: `pydantic >= 2.10`, `pydantic-settings >= 2.6`
+- **Nx Project**: `py-utils-common`
+- **Tags**: `scope:utils`, `type:util`, `lang:py`
+- **Domain Boundary**: Pure utilities only (`scope:utils`). Must never import `libs/data-access/*` or `libs/features/*`, and performs no network or storage I/O. Services and data-access providers (`py-interfaces`, `py-reflective-nlp`) depend on it, never the reverse.
 
 ## Architecture & Boundaries
 
-- **Nx Project**: `py-utils-common`
-- **Tags**: `scope:utils`, `type:util`, `lang:py`
-- **Python Package**: `py-utils-common` (import path `py_utils_common`, PEP 561 `py.typed`)
+- **Correlation IDs** live in a `contextvars.ContextVar`, so they follow `asyncio` tasks and threads without being passed through call stacks. `JsonFormatter` injects the current ID into every record.
+- **Errors**: `AppError` is an immutable exception (attributes cannot be set or deleted after construction, `details` is a read-only `MappingProxyType`) that converts to the frozen `ErrorEnvelope` wire model. `ErrorCode` matches `utils-ts-core`, `go-core` (`apperror`) and the `monomagic.common.v1.ErrorCode` proto enum.
+- **Settings**: `BaseAppSettings` is a frozen `pydantic-settings` model that services subclass to add their own fields, loaded from environment variables or keyword arguments.
+
+## Official Documentation & References
+
+| Topic / Technology | Reference | Why It Is Used Here |
+| :--- | :--- | :--- |
+| **`contextvars`** | [Python `contextvars`](https://docs.python.org/3/library/contextvars.html) | Async-safe correlation ID propagation |
+| **`logging`** | [Python Logging HOWTO](https://docs.python.org/3/howto/logging.html) | Standard-library loggers with a custom JSON `Formatter` |
+| **`enum.StrEnum`** | [Python `enum.StrEnum`](https://docs.python.org/3/library/enum.html#enum.StrEnum) | String-valued `ErrorCode` that serializes cleanly to JSON |
+| **Pydantic v2** | [Pydantic Models](https://docs.pydantic.dev/latest/concepts/models/) | Frozen `ErrorEnvelope` wire model with field validation |
+| **pydantic-settings** | [Pydantic Settings](https://docs.pydantic.dev/latest/concepts/pydantic_settings/) | Environment-driven `BaseAppSettings` |
+| **uv** | [uv Workspaces](https://docs.astral.sh/uv/concepts/projects/workspaces/) | Package is a member of the root `uv` workspace |
+| **Ruff / Pyright / pytest** | [Ruff](https://docs.astral.sh/ruff/), [Pyright](https://microsoft.github.io/pyright/), [pytest-cov](https://pytest-cov.readthedocs.io/) | Lint and format, strict type checking, and coverage gate |
 
 ## Modules
 
