@@ -70,6 +70,16 @@ Framework-agnostic TypeScript Atomic Design component contracts (`Atoms`, `Molec
 | `TabsMoleculeProps` | `molecules/tabs.interface.ts` | Tabbed navigation & panel switcher (`tabs`, `activeTabId`, `variant`: `primary`/`secondary`/`pills`, `scrollable`, `closable`). |
 | `ToastMoleculeProps` | `molecules/toast.interface.ts` | Transient snackbar notification (`open`, `message`, `title`, `severity`, `position`, `autoHideDuration`, `actionLabel`, `showProgress`). |
 
+### Organisms (3)
+
+| Contract Interface | Module | Description |
+| --- | --- | --- |
+| `DataTableOrganismProps<T>` (`MagicDataTableProps`) | `organisms/data-table.interface.ts` | Generic data grid (`columns: MagicDataTableColumn<T>[]`, `rows`, `rowKey`) with sorting (`sortBy`, `sortDirection`), search, pagination (`page`, `pageSize`, `totalItems`), row selection and expansion (`selectedRowKeys`, `expandedRowKeys`), `loading`, `emptyMessage`, `dense`, and `onRowClick`. |
+| `NavbarOrganismProps` (`MagicNavbarProps`) | `organisms/navbar.interface.ts` | Application top bar (`brandTitle`, `brandLogo`, nested `MagicNavItem` links, search, `themeMode`: `light`/`dark`/`system`, `notificationCount`, user avatar and `userMenuItems` composing the Menu molecule, `sticky`, `elevated`). |
+| `MagicShowcaseCatalogProps` (`ShowcaseCatalogOrganismProps`) | `organisms/showcase-catalog.interface.ts` | Filterable portfolio grid (`items: MagicShowcaseItem[]` with `status` and `metrics`, `categories`, `selectedCategory`, search, `columns`: 1–4, `emptyMessage`, `onSelectItem`). |
+
+`organisms/index.ts` also keeps the minimal `CardOrganismProps` extension point (`title`, `subtitle`, `elevated`).
+
 ---
 
 ## Nx Targets
