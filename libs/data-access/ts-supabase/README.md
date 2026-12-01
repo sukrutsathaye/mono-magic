@@ -74,6 +74,56 @@ Ports come from `docker/docker-compose.yml`. The anon and service-role keys, and
 | `supabase-memory-client` | `createInMemorySupabaseClient` | `function` | Dependency-free in-memory `SupabaseClientLike` for unit tests and Storybook |
 | `supabase-types` | `SupabaseClientLike`, `SupabaseAuthClientLike`, `SupabaseQueryBuilderLike`, `SupabaseStorageBucketLike`, `SupabaseRealtimeChannelLike`, and the user, session, error and response shapes | `interface` | Structural client contracts the providers depend on (DIP seam for `@supabase/supabase-js`) |
 
+## Usage Examples
+
+### 1. Repository with `Result` Error Handling
+
+```ts
+import { createInMemorySupabaseClient, SupabaseDataRepository } from '@mono-magic/data-access-ts-supabase';
+
+interface JournalEntry {
+  readonly id: string;
+  readonly title: string;
+  readonly mood: number;
+}
+
+const client = createInMemorySupabaseClient(); // or a @supabase/supabase-js client pointed at SUPABASE_URL
+const entries = new SupabaseDataRepository<JournalEntry, string>(client, { tableName: 'journal_entries' });
+
+const page = await entries.findMany({
+  filters: [{ field: 'mood', operator: 'gte', value: 3 }],
+  sort: [{ field: 'mood', direction: 'desc' }],
+  limit: 20,
+});
+if (!page.ok) {
+  console.error(page.error.code, page.error.message); // canonical DataAccessError code, e.g. NOT_FOUND
+}
+```
+
+### 2. Storage and Realtime
+
+```ts
+import { SupabaseRealtimeProvider, SupabaseStorageProvider } from '@mono-magic/data-access-ts-supabase';
+
+const avatars = new SupabaseStorageProvider(client, 'avatars');
+const uploaded = await avatars.upload('user-42.png', pngBytes, { contentType: 'image/png' });
+
+const realtime = new SupabaseRealtimeProvider(client);
+const sub = await realtime.subscribe<{ text: string }>('journal', (message) => console.log(message));
+await realtime.publish('journal', 'entry-created', { text: 'Hello' });
+if (sub.ok) await sub.value(); // unsubscribe
+```
+
+### 3. Contract Compliance in Tests
+
+```ts
+import { runDataRepositoryContractTests, type ContractTestEntity } from '@mono-magic/data-access-ts-interfaces/testing';
+
+runDataRepositoryContractTests(async () =>
+  new SupabaseDataRepository<ContractTestEntity, string>(createInMemorySupabaseClient(), 'contract_entities'),
+);
+```
+
 ## Nx Targets
 
 ```bash
