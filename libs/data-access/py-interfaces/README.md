@@ -46,9 +46,10 @@ All symbols below are re-exported from the package root unless a submodule is na
 | `reflective` | `ContentSourceProvider`, `DocumentParserAdapter`, `EmbeddingBackend`, `SemanticGrader`, `KeywordExtractor`, `StructuredLLMClient`, `LLMQuestionGenerator` | `Protocol` | Pluggable ingestion, parsing, embedding, grading, keyword and LLM question-generation strategies |
 | `proto` | `{error_code,data_access_error,filter_operator,filter_spec,sort_direction,sort_spec,query_spec}_{to,from}_proto` | function | Common contracts ↔ `monomagic.common.v1` messages |
 | `proto` | `{oauth_provider,user_claims,auth_session,storage_object_meta,signed_url_response,realtime_envelope,presence_state,money,payment_status,payment_intent}_{to,from}_proto` | function | Auth, storage, realtime and payment DTOs ↔ proto |
+| `proto` | `{cache_entry,lock_lease,cache_stats}_{to,from}_proto` | function | Caching DTOs ↔ `monomagic.cache.v1` |
 | `proto` | `{source_kind,bloom_level,topic_summary,mcq_question,subjective_grade_result}_{to,from}_proto` | function | Reflective Learning DTOs ↔ `monomagic.reflective.v1` |
 | `proto` | `roundtrip_proto_bytes` | function | Serialize any message to wire bytes and parse it back |
-| `testing` | `assert_repository_contract`, `assert_auth_contract`, `assert_storage_contract`, `assert_realtime_contract`, `assert_payment_contract` | async function | Liskov Substitution compliance checks for concrete adapters |
+| `testing` | `assert_repository_contract`, `assert_auth_contract`, `assert_storage_contract`, `assert_realtime_contract`, `assert_payment_contract`, `assert_cache_contract`, `assert_distributed_lock_contract` | async function | Liskov Substitution compliance checks for concrete adapters |
 
 ## Usage Examples
 
