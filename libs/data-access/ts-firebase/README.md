@@ -1,9 +1,12 @@
-# `@mono-magic/data-access-ts-firebase`
+# `@mono-magic/data-access-ts-firebase` (`libs/data-access/ts-firebase`)
 
-> Concrete TypeScript Firebase data-access adapters implementing `@mono-magic/data-access-ts-interfaces` (`IAuthProvider`, `IDataRepository<T, ID>`, `IStorageProvider`, `IRealtimeProvider`).
+> Concrete TypeScript Firebase data-access adapters implementing `@mono-magic/data-access-ts-interfaces` (`IAuthProvider`, `IDataRepository<T, ID>`, `IStorageProvider`, `IRealtimeProvider`), plus a Dockerized Firebase Local Emulator Suite for integration tests.
 
+- **npm Package**: `@mono-magic/data-access-ts-firebase` (private workspace package, ESM)
 - **Nx Project**: `data-access-ts-firebase`
 - **Tags**: `scope:data-access`, `type:data-access`, `lang:ts`
+- **Workspace Dependencies**: `@mono-magic/data-access-ts-interfaces`, `@mono-magic/utils-ts-core`
+- **Domain Boundary**: Implements the provider contracts from `ts-interfaces` and nothing else. Must never import `libs/ui/*` or `libs/features/*`. The Firebase SDK is never imported directly: callers inject structural `*Like` client adapters, so this package has no runtime dependency on `firebase` or `firebase-admin`.
 
 ---
 
