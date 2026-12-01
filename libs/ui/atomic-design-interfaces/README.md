@@ -5,12 +5,15 @@ Framework-agnostic TypeScript Atomic Design component contracts (`Atoms`, `Molec
 ## Architectural Rules
 
 - **Tags**: `scope:ui`, `type:interfaces`, `lang:ts`
+- **Workspace Dependencies**: `@mono-magic/proto-ui-contracts` only (re-exported through the `./proto` entry point).
+- **Domain Boundary**: Contracts only. No runtime logic, styling, or I/O, and no imports from `scope:data-access`, `scope:utils`, or `scope:features`. Every concrete UI library (`react-mui`, `ng-mat`, `rn-paper`, `vue-vuetify`, `svelte-tw`) implements these interfaces, and `fl-mat` mirrors them in Dart.
 - **Zero Framework Dependencies**: Pure TypeScript interfaces and type aliases with zero imports from React, Angular, Vue, Svelte, or vendor UI kits.
 - **Bottom-Up Tier Hierarchy**:
-  - `src/lib/tokens/` — Semantic design tokens (`ColorIntent`, `AtomicSize`, `BaseAtomProps`).
+  - `src/lib/common/` — Shared tier primitives and semantic tokens (`AtomicTier`, `ATOMIC_TIERS`, `ColorIntent`, `AtomicSize`, `BaseAtomicProps`, `BaseAtomProps`).
   - `src/lib/atoms/` — 11 foundational Atom contracts (`*AtomProps`).
   - `src/lib/molecules/` — 17 composite Molecule contracts (`*MoleculeProps`).
-  - `src/lib/organisms/` & `src/lib/templates/` — Higher-order Organism and Page Template contracts.
+  - `src/lib/organisms/` — 3 Core Organism contracts (`DataTableOrganismProps`, `NavbarOrganismProps`, `MagicShowcaseCatalogProps`).
+  - `src/lib/templates/` — Page Template extension point (`PageLayoutTemplateProps`); concrete templates are still on the roadmap.
   - `src/proto.ts` (`./proto`) — Re-exports generated TypeScript enums, tokens, and `PageGraphDocument` AST from workspace package `@mono-magic/proto-ui-contracts` ([`libs/ui/proto-ui-contracts`](../proto-ui-contracts/README.md)).
 
 ---
