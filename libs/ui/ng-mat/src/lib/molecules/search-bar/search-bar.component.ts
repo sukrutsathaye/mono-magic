@@ -100,16 +100,26 @@ export class MagicSearchBarComponent
 
   constructor() {
     bindMagicValueAccessor(this, this.ngControl);
+    let prevQuery = this.query() ?? '';
+    let prevValue = this.value() ?? '';
     effect(() => {
       const nextQuery = this.query() ?? '';
-      if ((this.value() ?? '') !== nextQuery) {
-        this.value.set(nextQuery);
+      if (nextQuery !== prevQuery) {
+        prevQuery = nextQuery;
+        if ((this.value() ?? '') !== nextQuery) {
+          prevValue = nextQuery;
+          this.value.set(nextQuery);
+        }
       }
     });
     effect(() => {
       const nextValue = this.value() ?? '';
-      if ((this.query() ?? '') !== nextValue) {
-        this.query.set(nextValue);
+      if (nextValue !== prevValue) {
+        prevValue = nextValue;
+        if ((this.query() ?? '') !== nextValue) {
+          prevQuery = nextValue;
+          this.query.set(nextValue);
+        }
       }
     });
   }
