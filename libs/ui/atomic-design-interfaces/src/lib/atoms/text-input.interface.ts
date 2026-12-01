@@ -1,5 +1,6 @@
 import type { AtomicSize, BaseAtomProps } from '../common/atomic.interface.js';
 
+/** Material 3 text field container style. */
 export type TextInputVariant = 'outlined' | 'filled';
 
 /**
@@ -19,6 +20,7 @@ export interface TextInputAtomProps extends BaseAtomProps {
   readOnly?: boolean;
 }
 
+/** Native HTML input `type` supported by {@link TextInputControlProps}. */
 export type TextInputType =
   | 'text'
   | 'email'

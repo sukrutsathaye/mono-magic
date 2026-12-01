@@ -19,6 +19,12 @@ import {
   useMagicPaperColors,
 } from '../../theme/paper-theme';
 
+/**
+ * Props for the React Native Paper `MagicBadge` atom.
+ *
+ * Extends the `BadgeAtomProps` contract from `@mono-magic/atomic-design-interfaces` with
+ * React Native callbacks and uncontrolled-mode defaults.
+ */
 export interface MagicBadgeProps
   extends Omit<BadgeAtomProps, 'icon'> {
   /** Fallback Material icon or custom node rendered when `children` is omitted. */

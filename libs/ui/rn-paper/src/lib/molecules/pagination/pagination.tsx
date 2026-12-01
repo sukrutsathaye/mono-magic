@@ -130,6 +130,7 @@ const styles = StyleSheet.create({
   },
 });
 
+/** A rendered pagination slot: a 1-based page number, or a leading / trailing ellipsis placeholder. */
 export type PaginationToken = number | 'start-ellipsis' | 'end-ellipsis';
 
 function buildPaginationTokens(

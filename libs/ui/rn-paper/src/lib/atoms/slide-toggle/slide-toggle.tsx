@@ -21,6 +21,12 @@ import {
   useMagicPaperColors,
 } from '../../theme/paper-theme';
 
+/**
+ * Props for the React Native Paper `MagicSlideToggle` atom.
+ *
+ * Extends the `SlideToggleAtomProps` contract from `@mono-magic/atomic-design-interfaces` with
+ * React Native callbacks and uncontrolled-mode defaults.
+ */
 export interface MagicSlideToggleProps extends SlideToggleAtomProps {
   /** Initial checked state used in uncontrolled mode (`checked` omitted). */
   defaultChecked?: boolean;
