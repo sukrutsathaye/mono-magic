@@ -34,3 +34,20 @@
 - **Slash Commands & MCP Servers**: `.claude/commands/*.md` and root `.mcp.json` are generated deterministically from `.gemini/commands/*.toml` and `.gemini/settings.json` via `node tools/ci/sync-claude-config.mjs` (enforced with `--check` in CI).
 - **Anti-Exhaustion Checkpoint Hooks**: `.claude/settings.json` runs `node "$CLAUDE_PROJECT_DIR/tools/ci/checkpoint-wip.mjs"` (absolute, so it works from any subdirectory) on `PreCompact` and `Stop` to auto-push feature-branch commits and snapshot any dirty edits onto `origin/wip/<branch>` without polluting `<branch>` history.
 - **Local Git Hooks**: Activate workspace hooks once per clone via `git config core.hooksPath .githooks` (blocks direct `main`/`dev` commits, validates Conventional Commits, and auto-pushes feature-branch commits).
+## Claude Code Cloud Sessions (claude.ai)
+
+Cloud sessions run in an ephemeral container with a restricted GitHub CLI and an assigned branch. Where the shared rules above assume a local developer machine, apply these overrides:
+
+- **GitHub CLI is REST-only**: `gh pr …` / `gh issue …` porcelain and GraphQL are unavailable; use `gh api` equivalents:
+
+  | Shared rule | Cloud-session equivalent |
+  | --- | --- |
+  | `gh pr create --base dev` | `gh api repos/sukrutsathaye/mono-magic/pulls -f title='<type>(<scope>): <summary>' -f head=<branch> -f base=dev -F body=@<file>` |
+  | `gh issue edit <id> --add-label status:in-progress` | `gh api -X POST repos/sukrutsathaye/mono-magic/issues/<id>/labels -f 'labels[]=status:in-progress'` |
+  | `gh issue edit <id> --remove-label <label>` | `gh api -X DELETE repos/sukrutsathaye/mono-magic/issues/<id>/labels/<label>` |
+  | `gh pr checks` | `gh api repos/sukrutsathaye/mono-magic/commits/<sha>/check-runs` |
+  | `gh issue list --label <label>` | `gh api -X GET repos/sukrutsathaye/mono-magic/issues -f labels=<label>` |
+  | `gh pr merge` | Not performed by Claude; only the repository owner merges. |
+
+- **Branching**: Work on the branch the session assigns (e.g. `claude/*`), created from `origin/dev`. Skip the "merge `main` into `dev` and push `dev`" part of the pre-task sync: never push `dev` or `main`. If `dev` is behind `main`, tell the owner instead.
+- **Push-per-commit without hooks**: If `.githooks` is not active in the clone, push the feature branch manually after every atomic commit.
