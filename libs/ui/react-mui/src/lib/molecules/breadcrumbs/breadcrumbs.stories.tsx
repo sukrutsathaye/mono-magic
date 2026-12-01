@@ -1,9 +1,11 @@
 import { useState } from 'react';
+import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { BreadcrumbItem } from '@mono-magic/atomic-design-interfaces';
+import { MagicMuiThemeProvider } from '../../theme/mui-theme';
 import { MagicBreadcrumbs } from './breadcrumbs';
 
 const FULL_TRAIL: readonly BreadcrumbItem[] = [
@@ -156,3 +158,98 @@ export const SizesAndDisabled: Story = {
     </Stack>
   ),
 };
+
+/**
+ * Default breadcrumb navigation trail wired to Storybook Controls.
+ */
+export const Default: Story = {};
+
+/**
+ * Separator variants (`chevron_right`, `/`, `›`, `navigate_next`).
+ */
+export const Variants: Story = {
+  render: () => (
+    <Stack spacing={1.5}>
+      <MagicBreadcrumbs separator="chevron_right" items={FULL_TRAIL.slice(0, 3)} />
+      <MagicBreadcrumbs separator="/" items={FULL_TRAIL.slice(0, 3)} />
+      <MagicBreadcrumbs separator="›" items={FULL_TRAIL.slice(0, 3)} />
+    </Stack>
+  ),
+};
+
+/**
+ * Combined atomic sizes (`xs`..`xl`) across semantic palette color intents.
+ */
+export const SizesAndColors: Story = {
+  render: () => (
+    <Stack spacing={1.5}>
+      <MagicBreadcrumbs size="xs" color="primary" items={FULL_TRAIL.slice(0, 3)} />
+      <MagicBreadcrumbs size="sm" color="secondary" items={FULL_TRAIL.slice(0, 3)} />
+      <MagicBreadcrumbs size="md" color="tertiary" items={FULL_TRAIL.slice(0, 3)} />
+      <MagicBreadcrumbs size="lg" color="success" items={FULL_TRAIL.slice(0, 3)} />
+      <MagicBreadcrumbs size="xl" color="error" items={FULL_TRAIL.slice(0, 3)} />
+    </Stack>
+  ),
+};
+
+/**
+ * Disabled breadcrumb trail and individually locked intermediate items.
+ */
+export const DisabledAndLoading: Story = {
+  render: () => (
+    <Stack spacing={1.5}>
+      <MagicBreadcrumbs disabled items={FULL_TRAIL.slice(0, 3)} />
+      <MagicBreadcrumbs
+        items={[
+          { id: 'root', label: 'Root', icon: 'home' },
+          { id: 'locked', label: 'Restricted Area', disabled: true },
+          { id: 'current', label: 'Settings', current: true },
+        ]}
+      />
+    </Stack>
+  ),
+};
+
+/**
+ * Edge cases: empty trail, single-item trail, and collapsed overflow trail.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => (
+    <Stack spacing={1.5}>
+      <MagicBreadcrumbs items={[]} />
+      <MagicBreadcrumbs items={[{ id: 'only', label: 'Standalone Root', current: true }]} />
+      <MagicBreadcrumbs maxItems={2} itemsBeforeCollapse={1} itemsAfterCollapse={1} items={FULL_TRAIL} color="error" />
+    </Stack>
+  ),
+};
+
+/**
+ * Breadcrumb items composed with leading Material Icons and custom separators.
+ */
+export const CustomSlotsAndComposition: Story = {
+  args: {
+    separator: 'arrow_forward_ios',
+    color: 'tertiary',
+    items: [
+      { id: 'org', label: 'Organization', icon: 'business' },
+      { id: 'repo', label: 'mono-magic', icon: 'code' },
+      { id: 'branch', label: 'dev', icon: 'account_tree', current: true },
+    ],
+  },
+};
+
+/**
+ * Dark theme contrast verification using `cyan-orange` dark palette.
+ */
+export const DarkTheme: Story = {
+  globals: { theme: 'cyan-orange' },
+  parameters: { backgrounds: { default: 'dark' } },
+  render: (args) => (
+    <MagicMuiThemeProvider palette="cyan-orange">
+      <Box sx={{ bgcolor: 'background.default', color: 'text.primary', p: 2, borderRadius: 1 }}>
+        <MagicBreadcrumbs {...args} />
+      </Box>
+    </MagicMuiThemeProvider>
+  ),
+};
+
