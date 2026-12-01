@@ -1,11 +1,27 @@
 import type { Result } from '@mono-magic/utils-ts-core';
 import { describe, expect, it } from 'vitest';
 import type { IAuthProvider } from '../auth/auth.interface.js';
-import type { DataAccessError } from '../common/query.interface.js';
+import type { DataAccessError, QuerySpec } from '../common/query.interface.js';
+import type { IPaymentProvider } from '../payments/payment.interface.js';
+import {
+  roundtripAuthSessionProto,
+  roundtripDataAccessErrorProto,
+  roundtripMcqQuestionProto,
+  roundtripMoneyProto,
+  roundtripPaymentIntentProto,
+  roundtripPresenceStateProto,
+  roundtripQuerySpecProto,
+  roundtripRealtimeEnvelopeProto,
+  roundtripSignedUrlResponseProto,
+  roundtripStorageObjectMetaProto,
+  roundtripSubjectiveGradeResultProto,
+  roundtripTopicRecordProto,
+  roundtripUserClaimsProto,
+} from '../proto/proto-codecs.js';
+import type { IRealtimeProvider, RealtimeEnvelope } from '../realtime/realtime.interface.js';
+import type { IReflectiveLearningService } from '../reflective/reflective-learning.interface.js';
 import type { IDataRepository } from '../repository/repository.interface.js';
 import type { IStorageProvider } from '../storage/storage.interface.js';
-import type { IReflectiveLearningService } from '../reflective/reflective-learning.interface.js';
-
 
 /**
  * Base entity shape required by {@link runDataRepositoryContractTests}.
@@ -43,12 +59,15 @@ export function runDataRepositoryContractTests(
       const updated = expectOk(await repo.update(created.id, { score: 25 }));
       expect(updated.score).toBe(25);
 
-      const listed = expectOk(
-        await repo.findMany({
-          filters: [{ field: 'name', operator: 'eq', value: 'Alpha' }],
-          limit: 10,
-        }),
-      );
+      const querySpec: QuerySpec<ContractTestEntity> = {
+        filters: [{ field: 'name', operator: 'eq', value: 'Alpha' }],
+        limit: 10,
+      };
+      const roundtrippedQuery = roundtripQuerySpecProto(querySpec);
+      expect(roundtrippedQuery.filters).toEqual(querySpec.filters);
+      expect(roundtrippedQuery.limit).toBe(querySpec.limit);
+
+      const listed = expectOk(await repo.findMany(roundtrippedQuery));
       expect(listed.items.length).toBeGreaterThanOrEqual(1);
 
       const txResult = expectOk(
@@ -85,12 +104,14 @@ export function runAuthProviderContractTests(
           displayName: 'Contract User',
         }),
       );
+      expect(roundtripAuthSessionProto(signedUp)).toEqual(signedUp);
 
       const session = expectOk(await auth.getCurrentSession());
       expect(session?.user.email).toBe('contract@example.com');
 
       const verified = expectOk(await auth.verifyToken(signedUp.accessToken));
       expect(verified.email).toBe('contract@example.com');
+      expect(roundtripUserClaimsProto(verified)).toEqual(verified);
 
       const refreshed = expectOk(await auth.refreshToken(signedUp.refreshToken));
       expect(refreshed.accessToken).toBeTruthy();
@@ -130,6 +151,7 @@ export function runStorageProviderContractTests(
         await storage.upload(key, payload, { contentType: 'text/plain' }),
       );
       expect(uploaded.key).toBe(key);
+      expect(roundtripStorageObjectMetaProto(uploaded)).toEqual(uploaded);
 
       const downloaded = expectOk(await storage.download(key));
       expect(new TextDecoder().decode(downloaded)).toBe('hello contract');
@@ -138,11 +160,95 @@ export function runStorageProviderContractTests(
         await storage.getSignedUrl(key, { expiresInSeconds: 60, action: 'read' }),
       );
       expect(signedUrl.url).toContain(key);
+      expect(roundtripSignedUrlResponseProto(signedUrl)).toEqual(signedUrl);
 
       const listed = expectOk(await storage.list('contracts/'));
       expect(listed.items.some((item) => item.key === key)).toBe(true);
 
       expectOk(await storage.delete(key));
+    });
+  });
+}
+
+/**
+ * Shared Liskov Substitution compliance suite for {@link IRealtimeProvider} adapters.
+ */
+export function runRealtimeProviderContractTests(
+  createRealtimeProvider: () => Promise<IRealtimeProvider>,
+): void {
+  describe('IRealtimeProvider Contract Compliance', () => {
+    it('supports subscribe, publish, presence, unsubscribe, and proto wire roundtrip', async () => {
+      const realtime = await createRealtimeProvider();
+      const channel = 'contract-realtime-room';
+      const received: Array<RealtimeEnvelope<{ readonly text: string; readonly seq: number }>> = [];
+
+      const unsubscribe = expectOk(
+        await realtime.subscribe<{ readonly text: string; readonly seq: number }>(
+          channel,
+          (envelope) => {
+            received.push(envelope);
+          },
+        ),
+      );
+
+      expectOk(await realtime.publish(channel, 'contract.ping', { text: 'hello realtime', seq: 1 }));
+      expect(received.length).toBe(1);
+      expect(received[0]?.channel).toBe(channel);
+      expect(received[0]?.event).toBe('contract.ping');
+      expect(received[0]?.payload).toEqual({ text: 'hello realtime', seq: 1 });
+      if (received[0]) {
+        expect(roundtripRealtimeEnvelopeProto(received[0])).toEqual(received[0]);
+      }
+
+      const presence = expectOk(await realtime.presence(channel));
+      expect(Array.isArray(presence)).toBe(true);
+      for (const state of presence) {
+        expect(roundtripPresenceStateProto(state, channel)).toEqual(state);
+      }
+
+      await unsubscribe();
+      expectOk(await realtime.publish(channel, 'contract.ping', { text: 'after unsub', seq: 2 }));
+      expect(received.length).toBe(1);
+    });
+  });
+}
+
+/**
+ * Shared Liskov Substitution compliance suite for {@link IPaymentProvider} adapters.
+ */
+export function runPaymentProviderContractTests(
+  createPaymentProvider: () => Promise<IPaymentProvider>,
+): void {
+  describe('IPaymentProvider Contract Compliance', () => {
+    it('supports create, get, confirm, refund, error handling, and proto wire roundtrip', async () => {
+      const payments = await createPaymentProvider();
+
+      const created = expectOk(
+        await payments.createPaymentIntent({
+          amount: { amountMinor: 2500, currency: 'USD' },
+          metadata: { orderId: 'contract-order-1' },
+        }),
+      );
+      expect(created.id).toBeTruthy();
+      expect(roundtripMoneyProto(created.amount)).toEqual(created.amount);
+      expect(roundtripPaymentIntentProto(created)).toEqual(created);
+
+      const fetched = expectOk(await payments.getPaymentIntent(created.id));
+      expect(fetched).toEqual(created);
+
+      const confirmed = expectOk(await payments.confirmPaymentIntent(created.id));
+      expect(confirmed.status).toBe('succeeded');
+      expect(roundtripPaymentIntentProto(confirmed)).toEqual(confirmed);
+
+      const refunded = expectOk(await payments.refundPayment(created.id));
+      expect(refunded.status).toBe('refunded');
+      expect(roundtripPaymentIntentProto(refunded)).toEqual(refunded);
+
+      const missing = await payments.getPaymentIntent('pi_contract_missing');
+      expect(missing.ok).toBe(false);
+      if (!missing.ok) {
+        expect(roundtripDataAccessErrorProto(missing.error).code).toBe(missing.error.code);
+      }
     });
   });
 }
@@ -176,6 +282,9 @@ export function runReflectiveLearningServiceContractTests(
 
       const topics = expectOk(await service.listTopics({ limit: 10 }));
       expect(topics.items.length).toBeGreaterThanOrEqual(1);
+      if (topics.items[0]) {
+        expect(roundtripTopicRecordProto(topics.items[0]).title).toBe(topics.items[0].title);
+      }
 
       const chapter = expectOk(await service.getChapters(accepted.topicId, 1, 10));
       expect(chapter.topicId).toBe(accepted.topicId);
@@ -185,6 +294,8 @@ export function runReflectiveLearningServiceContractTests(
       expect(quiz.questions.length).toBeGreaterThanOrEqual(1);
 
       const firstQuestion = quiz.questions[0];
+      expect(roundtripMcqQuestionProto(firstQuestion).prompt).toBe(firstQuestion.prompt);
+
       const submission = expectOk(
         await service.submitMcqQuiz(quiz.sessionId, [
           {
@@ -206,6 +317,10 @@ export function runReflectiveLearningServiceContractTests(
       );
       expect(graded.questionId).toBe(subjQuestions[0].id);
       expect(graded.similarityScore).toBeGreaterThanOrEqual(0);
+      expect(roundtripSubjectiveGradeResultProto(graded).similarityScore).toBeCloseTo(
+        graded.similarityScore,
+        6,
+      );
 
       const keywords = expectOk(await service.listKeywordsForCuration(accepted.topicId));
       expect(keywords.length).toBeGreaterThanOrEqual(1);
@@ -228,4 +343,5 @@ export function runReflectiveLearningServiceContractTests(
     });
   });
 }
+
 
