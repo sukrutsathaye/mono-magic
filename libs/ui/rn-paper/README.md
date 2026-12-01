@@ -1,6 +1,13 @@
-# @mono-magic/rn-paper
+# `@mono-magic/rn-paper` (`libs/ui/rn-paper`)
 
 React Native (`0.85.x`) + React (`19.3.x`) + **React Native Paper v5** (`5.15.x`) + **React Native Web** (`0.21.x`) Material 3 component library adhering to **Atomic Design**, **contract-first interfaces** from `@mono-magic/atomic-design-interfaces`, **7 dynamic Material 3 theme palettes**, and cross-platform web + mobile support.
+
+- **npm Package**: `@mono-magic/rn-paper` (private workspace package, ESM)
+- **Nx Project**: `rn-paper`
+- **Tags**: `scope:ui`, `type:ui`, `framework:expo`, `ds:paper`, `lang:ts`
+- **Dependencies**: React Native `0.85`, React Native Paper `^5.15`, React Native Web `^0.21`, `@expo/vector-icons`, `@mono-magic/atomic-design-interfaces`
+- **Domain Boundary**: Presentational components only. Must never import `libs/data-access/*`, `libs/features/*` or another UI implementation library.
+
 
 ---
 
