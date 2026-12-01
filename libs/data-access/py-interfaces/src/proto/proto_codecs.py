@@ -753,9 +753,7 @@ def cache_entry_to_proto(entry: CacheEntry) -> cache_pb2.CacheEntry:
 
 def cache_entry_from_proto(msg: cache_pb2.CacheEntry) -> CacheEntry:
     """Decode ``monomagic.cache.v1.CacheEntry`` into a ``CacheEntry`` DTO."""
-    created_at = (
-        datetime.fromisoformat(msg.created_at) if msg.created_at else datetime.now(UTC)
-    )
+    created_at = datetime.fromisoformat(msg.created_at) if msg.created_at else datetime.now(UTC)
     return CacheEntry(
         key=msg.key,
         value=msg.value,
@@ -776,9 +774,7 @@ def lock_lease_to_proto(lease: LockLease) -> cache_pb2.LockLease:
 
 def lock_lease_from_proto(msg: cache_pb2.LockLease) -> LockLease:
     """Decode ``monomagic.cache.v1.LockLease`` into a ``LockLease`` DTO."""
-    acquired_at = (
-        datetime.fromisoformat(msg.acquired_at) if msg.acquired_at else datetime.now(UTC)
-    )
+    acquired_at = datetime.fromisoformat(msg.acquired_at) if msg.acquired_at else datetime.now(UTC)
     return LockLease(
         resource_key=msg.resource_key,
         token=msg.token,
