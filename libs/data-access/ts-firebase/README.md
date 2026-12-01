@@ -23,25 +23,37 @@
 
 ## Local Setup & Emulator Runbook
 
-> **Prerequisites**: Java 21+ (required by Firebase Emulator Suite) and `firebase-tools` (`npx firebase-tools`).
+> **Prerequisites**: Docker with Compose v2. The emulator image (`docker/Dockerfile`) bundles Java 17 and `firebase-tools`, so nothing else is needed on the host. The `demo-mono-magic` project ID runs the suite fully offline with no Firebase account or billing.
 
 ```bash
-# 1. Start local Firebase Emulators (Auth, Firestore, Storage, RTDB)
+# 1. Start the Emulator Suite container (Auth, Firestore, RTDB, Storage + Emulator UI)
 pnpm nx emulator-up data-access-ts-firebase
 
-# 2. Point local clients to emulator hosts
+# 2. Open the Emulator Suite UI to inspect users, documents, RTDB nodes and storage objects
+open http://localhost:4000        # macOS (use xdg-open on Linux)
+
+# 3. Point local clients at the emulators (the integration suite uses these defaults)
 export FIREBASE_AUTH_EMULATOR_HOST="127.0.0.1:9099"
 export FIRESTORE_EMULATOR_HOST="127.0.0.1:8080"
+export FIREBASE_DATABASE_EMULATOR_HOST="127.0.0.1:9000"
 export FIREBASE_STORAGE_EMULATOR_HOST="127.0.0.1:9199"
 
-# 3. Run integration tests against the local Emulator Suite
+# 4. Run the live integration suite against the emulators
 pnpm nx test-integration data-access-ts-firebase
 
-# 4. Stop local emulators
+# 5. Stop the container and remove its volumes
 pnpm nx emulator-down data-access-ts-firebase
 ```
 
-- **Default Local Ports**: Emulator UI `4000`, Firestore `8080`, Auth `9099`, Storage `9199`, RTDB `9000`.
+| Service | Local URL / Host | Environment Variable |
+| :--- | :--- | :--- |
+| **Emulator Suite UI (console)** | [http://localhost:4000](http://localhost:4000) | (none) |
+| Cloud Firestore | `localhost:8080` ([Firestore tab](http://localhost:4000/firestore)) | `FIRESTORE_EMULATOR_HOST` |
+| Realtime Database | `localhost:9000` ([Database tab](http://localhost:4000/database)) | `FIREBASE_DATABASE_EMULATOR_HOST` |
+| Authentication | `localhost:9099` ([Auth tab](http://localhost:4000/auth)) | `FIREBASE_AUTH_EMULATOR_HOST` |
+| Cloud Storage | `localhost:9199` ([Storage tab](http://localhost:4000/storage)) | `FIREBASE_STORAGE_EMULATOR_HOST` |
+
+Ports come from `docker/firebase.json` and `docker/docker-compose.yml`. See [`docker/README.md`](docker/README.md) for the container details.
 
 ---
 
