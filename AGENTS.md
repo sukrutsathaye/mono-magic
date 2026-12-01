@@ -20,10 +20,9 @@
 - DON'T USE for: basic generator syntax (`nx g @nx/react:app`), standard commands, things you already know
 - The `nx-generate` skill handles generator discovery internally - don't call nx_docs just to look up generator syntax
 
-
 <!-- nx configuration end-->
 
-# mono-magic AI Orchestration & Workspace Guide
+## mono-magic AI Orchestration & Workspace Guide
 
 - Read [REPO_INDEX.md](REPO_INDEX.md) **first** before exploring the repo (do not run full-repo `find`/`ls -R`/`grep`). Refresh it with `node tools/ci/generate-repo-index.mjs` after adding/removing projects or exports.
 - **Keep All `README.md` Files & Coverage Tables Up to Date ([`repo-updater`](.gemini/skills/repo-updater/SKILL.md))**: Whenever adding or modifying code, components, libraries, or tests across any domain (`libs/ui`, `libs/utils`, `libs/data-access`, `libs/features`, `apps`), update the owning package's `libs/<domain>/<project>/README.md`, run `node tools/ci/sync-readmes-and-coverage.mjs` to update test & coverage tables, and keep root [README.md](README.md) (directory tree, links to individual library READMEs, component counts, and coverage metrics) 100% in sync with [REPO_INDEX.md](REPO_INDEX.md).
