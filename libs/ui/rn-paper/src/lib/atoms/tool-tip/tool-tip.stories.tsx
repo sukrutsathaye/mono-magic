@@ -175,6 +175,56 @@ export const Disabled: Story = {
 };
 
 /**
+ * Tooltips anchored to triggers across size tokens and semantic color intents.
+ */
+export const SizesAndColors: Story = {
+  render: () => (
+    <View
+      style={{
+        padding: 48,
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        alignItems: 'center',
+        gap: 16,
+      }}
+    >
+      <MagicToolTip message="Small info hint">
+        <MagicButton size="sm" color="primary" label="SM Primary" />
+      </MagicToolTip>
+      <MagicToolTip message="Tertiary action guidance">
+        <MagicButton size="md" color="tertiary" label="MD Tertiary" />
+      </MagicToolTip>
+      <MagicToolTip message="Destructive warning">
+        <MagicButton size="lg" color="error" label="LG Error" />
+      </MagicToolTip>
+    </View>
+  ),
+};
+
+/**
+ * Edge cases: empty message suppression and long multi-sentence tooltip guidance.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => (
+    <View
+      style={{
+        padding: 48,
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        gap: 20,
+        justifyContent: 'center',
+      }}
+    >
+      <MagicToolTip message="" label="Empty Message (Suppressed)" />
+      <MagicToolTip
+        message="This action permanently purges cached build artifacts and cannot be undone."
+        label="Long Warning Message"
+      />
+    </View>
+  ),
+};
+
+/**
  * Dynamic Material 3 dark palette tooltip appearance.
  */
 export const DarkTheme: Story = {
