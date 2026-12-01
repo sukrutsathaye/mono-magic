@@ -1,6 +1,12 @@
-# `@mono-magic/data-access-ts-reflective-api` (`data-access-ts-reflective-api`)
+# `@mono-magic/data-access-ts-reflective-api` (`libs/data-access/ts-reflective-api`)
 
-Typed TypeScript REST + Server-Sent Events (SSE) client adapter implementing `IReflectiveLearningService` from `@mono-magic/data-access-ts-interfaces`.
+> Typed TypeScript REST + Server-Sent Events (SSE) client implementing `IReflectiveLearningService` from `@mono-magic/data-access-ts-interfaces`, used by the Reflective Learning front ends to talk to the Reflective Learning FastAPI service (planned as `apps/api-reflective-learning`, #87).
+
+- **npm Package**: `@mono-magic/data-access-ts-reflective-api` (private workspace package, ESM)
+- **Nx Project**: `data-access-ts-reflective-api`
+- **Tags**: `scope:data-access`, `type:data-access`, `lang:ts`, `provider:reflective-api`
+- **Workspace Dependencies**: `@mono-magic/data-access-ts-interfaces`, `@mono-magic/utils-ts-core`
+- **Domain Boundary**: Transport adapter only. Must never import `libs/ui/*` or `libs/features/*`, and holds no domain logic beyond input validation: DTOs and the service contract live in `ts-interfaces` (mirrored from `proto-contracts`). HTTP and SSE are injected, so the package works in browsers, React Native and Node.
 
 ## Features
 
