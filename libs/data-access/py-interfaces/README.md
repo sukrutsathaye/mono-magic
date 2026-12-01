@@ -99,9 +99,11 @@ assert query_spec_from_proto(type(query_spec_to_proto(spec)).FromString(wire)) =
 from collections.abc import Sequence
 from py_data_access_interfaces import EmbeddingBackend
 
+
 class ConstantEmbedding:
     def embed(self, texts: Sequence[str]) -> list[list[float]]:
         return [[1.0, 0.0] for _ in texts]
+
 
 backend: EmbeddingBackend = ConstantEmbedding()  # structural typing, no inheritance needed
 ```
