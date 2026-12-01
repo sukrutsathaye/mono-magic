@@ -1,4 +1,4 @@
-import type { FormEvent, Ref } from 'react';
+import type { FormEvent, FormHTMLAttributes, Ref } from 'react';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import type { SxProps, Theme } from '@mui/material/styles';
@@ -8,6 +8,14 @@ import { MagicTextInput } from '../../atoms/text-input/text-input';
 import { MagicIcon } from '../../core/icon';
 import { useControllableState } from '../../core/use-controllable-state';
 import { MagicFormField } from '../form-field/form-field';
+
+/**
+ * Slot-level HTML prop overrides for {@link MagicSearchBar}.
+ */
+export interface MagicSearchBarSlotProps {
+  /** Additional native attributes applied to the root `<form>` element. */
+  root?: Omit<FormHTMLAttributes<HTMLFormElement>, 'color' | 'onSubmit'>;
+}
 
 /**
  * Props for {@link MagicSearchBar}, extending {@link SearchBarMoleculeProps}
@@ -22,6 +30,8 @@ export interface MagicSearchBarProps extends SearchBarMoleculeProps {
   onSearch?: (query: string) => void;
   /** Optional MUI `sx` overrides applied to the outer `<form>` container. */
   sx?: SxProps<Theme>;
+  /** Optional slot-level attribute overrides forwarded to the root `<form>` element. */
+  slotProps?: MagicSearchBarSlotProps;
   /** Optional CSS class name applied to the outer `<form>` container. */
   className?: string;
   /** React 19 ref forwarded directly to the underlying `<form>` element. */
@@ -52,6 +62,7 @@ export function MagicSearchBar({
   onQueryChange,
   onSearch,
   sx,
+  slotProps,
   className,
   ref,
 }: MagicSearchBarProps) {
@@ -70,6 +81,7 @@ export function MagicSearchBar({
 
   return (
     <Box
+      {...slotProps?.root}
       ref={ref}
       id={id}
       data-testid={testId}
