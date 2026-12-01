@@ -24,6 +24,12 @@ import {
 
 export type { ChipItem };
 
+/**
+ * Props for the React Native Paper `MagicChip` atom.
+ *
+ * Extends the `ChipAtomProps` contract from `@mono-magic/atomic-design-interfaces` with
+ * React Native callbacks and uncontrolled-mode defaults.
+ */
 export interface MagicChipProps extends ChipAtomProps {
   /** Initial chip items when rendered in uncontrolled mode. */
   defaultChips?: readonly ChipItem[];

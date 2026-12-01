@@ -23,6 +23,12 @@ import {
 
 export type { ButtonToggleOption };
 
+/**
+ * Props for the React Native Paper `MagicButtonToggle` atom.
+ *
+ * Extends the `ButtonToggleAtomProps` contract from `@mono-magic/atomic-design-interfaces` with
+ * React Native callbacks and uncontrolled-mode defaults.
+ */
 export interface MagicButtonToggleProps<T = string>
   extends ButtonToggleAtomProps<T> {
   /** Initial selection used in uncontrolled mode (`value` omitted). */

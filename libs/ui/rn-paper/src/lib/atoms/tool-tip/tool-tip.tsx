@@ -23,6 +23,12 @@ import type {
 import { useMagicPaperColors } from '../../theme/paper-theme';
 import { MagicButton } from '../button/button';
 
+/**
+ * Props for the React Native Paper `MagicToolTip` atom.
+ *
+ * Extends the `ToolTipAtomProps` contract from `@mono-magic/atomic-design-interfaces` with
+ * React Native callbacks and uncontrolled-mode defaults.
+ */
 export interface MagicToolTipProps extends ToolTipAtomProps {
   /** Trigger element wrapped by the tooltip. Falls back to `MagicButton` when omitted. */
   children?: ReactNode;
