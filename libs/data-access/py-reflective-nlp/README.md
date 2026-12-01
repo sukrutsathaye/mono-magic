@@ -15,12 +15,27 @@
   - `MarkdownTextSource`: Heading-aware (`#`, `##`, `###`) raw text and Markdown paragraph parser powered by `py_utils_nlp`.
   - `DocumentBookSource`: Async PDF and EPUB chapter extractor accepting a pluggable `DocumentParserAdapter` offloaded via `asyncio.to_thread`.
 - **`SemanticGrader` Protocol & `FastEmbedSemanticGrader`**:
-  - Two-tier semantic similarity grading with canonical bands (`correct`, `likely_ok`, `likely_wrong`, `wrong`).
+  - Two-tier semantic similarity grading with canonical bands (`correct` ≥ 0.75, `likely_ok` ≥ 0.40, `likely_wrong` ≥ 0.20, otherwise `wrong`).
   - Accepts an injectable `EmbeddingBackend` (defaulting to a deterministic lexical/n-gram embedding backend for offline unit testing, or `fastembed.TextEmbedding` in production).
 - **`LLMQuestionGenerator` Protocol & `TemplateLLMQuestionGenerator`**:
   - Generates structured `ChapterQuestionBundle` payloads (`SmartMCQItem` with `DistractorChoice` misconception notes, `SmartSubjectiveItem` with `BloomLevel` and rubric key points) via an injectable `StructuredLLMClient` with a deterministic NLP fallback powered by `py_utils_nlp`.
+- **`HybridKeywordExtractor`**: `KeywordExtractor` combining the `py_utils_nlp` TF-IDF, TextRank and YAKE extractors per paragraph.
+- **`ContentSourceRegistry`**: Open/Closed dispatcher routing a `ContentSourceRequest` to the provider registered for its `SourceKind`.
 - **`SqliteReflectiveRepository`**:
   - Async SQLite (`sqlite3` + `asyncio.to_thread`) generic repository implementing `DataRepository[TEntity, TId]` from `py-data-access-interfaces` and passing `assert_repository_contract`.
+
+## Official Documentation & Algorithm References
+
+| Algorithm / Technology | Reference | Where It Is Used Here |
+| :--- | :--- | :--- |
+| **MediaWiki Action API** | [API:Main page](https://www.mediawiki.org/wiki/API:Main_page) | `WikipediaApiSource` fetches article extracts from `https://en.wikipedia.org/w/api.php` |
+| **HTTPX** | [HTTPX Async Client](https://www.python-httpx.org/async/) | Injectable `httpx.AsyncClient` for Wikipedia requests |
+| **FastEmbed / BGE** | [FastEmbed](https://qdrant.github.io/fastembed/), [BAAI/bge-small-en-v1.5](https://huggingface.co/BAAI/bge-small-en-v1.5) | Production `EmbeddingBackend` for `FastEmbedSemanticGrader` (default model name) |
+| **Cosine Similarity** | [Cosine similarity](https://en.wikipedia.org/wiki/Cosine_similarity) | Answer vs. reference similarity behind the grading bands |
+| **Feature Hashing** | [Feature hashing](https://en.wikipedia.org/wiki/Feature_hashing) | `DeterministicHashEmbeddingBackend`, the offline default embedding |
+| **TF-IDF / TextRank / YAKE** | [TF-IDF](https://en.wikipedia.org/wiki/Tf%E2%80%93idf), [TextRank (EMNLP 2004)](https://aclanthology.org/W04-3252/), [YAKE](https://github.com/LIAAD/yake) | `HybridKeywordExtractor`, via `py-utils-nlp` |
+| **Bloom's Taxonomy** | [Vanderbilt CFT: Bloom's Taxonomy](https://cft.vanderbilt.edu/guides-sub-pages/blooms-taxonomy/) | `BloomLevel` on generated subjective questions |
+| **SQLite + asyncio** | [`sqlite3`](https://docs.python.org/3/library/sqlite3.html), [`asyncio.to_thread`](https://docs.python.org/3/library/asyncio-task.html#asyncio.to_thread) | `SqliteReflectiveRepository` runs blocking SQLite calls off the event loop |
 
 ## Nx Targets
 
