@@ -113,7 +113,7 @@ flowchart TD
     - Extend `tools/ci/storybook-pages.mjs` and `.github/workflows/storybook-gh-pages.yml` to collect Unit Test and Storybook Test HTML coverage reports (plus coverage percentage badges from `coverage-summary.json` / `lcov.info`) and link them directly from each project card on the GitHub Pages portal (`https://sukrutsathaye.github.io/mono-magic/`).
 
 #### Skills Compliance & Cross-Library Remediation Plan (`Phase 1B` — Waves 1–4)
-- [ ] **Wave 1 — Governance, Canonical Nx Tags & Systems Hygiene**:
+- [x] **Wave 1 — Governance, Canonical Nx Tags & Systems Hygiene**:
   - *Acceptance Criteria*:
     - Add missing canonical Nx tags across all 7 UI projects (`lang:ts` on `atomic-design-interfaces`; `type:ui` + `lang:ts` on `react-mui`, `ng-mat`, `rn-paper`; `type:ui` + `lang:dart` on `fl-mat`; `type:ui` on `vue-vuetify`, `svelte-tw`) and `provider:<name>` tags on all 4 concrete data-access providers (`ts-firebase`, `ts-supabase`, `ts-reflective-api`, `py-reflective-nlp`).
     - Replace the 3 production `.expect("validated parameters")` calls in `libs/utils/rs-pose-math/src/filter.rs` with `?` error propagation (zero `unwrap()`/`expect()` in non-test Rust code).
