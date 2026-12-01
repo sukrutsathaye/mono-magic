@@ -13,6 +13,17 @@
 - **Contract-First Compliance**: Implements `IReflectiveLearningService` (`BaseReflectiveLearningService`) and passes `runReflectiveLearningServiceContractTests`.
 - **Resilient Transport**: Integrates `Result<T, DataAccessError>` and `retryWithBackoff` from `@mono-magic/utils-ts-core` for automatic exponential backoff on transient failures (`RATE_LIMITED`, `TIMEOUT`, `UNAVAILABLE`).
 - **Injectable HTTP & SSE Transports**: Accepts custom `fetchFn` and `eventSourceFactory` implementations alongside `createInMemoryReflectiveTransport()` for deterministic offline unit and integration testing.
+- **HTTP Status Normalization**: `400`/`422` → `VALIDATION`, `401` → `UNAUTHORIZED`, `403` → `FORBIDDEN`, `404` → `NOT_FOUND`, `408`/`504` → `TIMEOUT`, `409` → `CONFLICT`, `429` → `RATE_LIMITED`, `502`/`503` → `UNAVAILABLE`.
+
+## Official Documentation & References
+
+| Topic / Technology | Reference | Why It Is Used Here |
+| :--- | :--- | :--- |
+| **Fetch API** | [MDN: Fetch API](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API) | Default HTTP transport (`globalThis.fetch`), replaceable via `fetchFn` |
+| **Server-Sent Events** | [MDN: Using server-sent events](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events) | Live ingestion progress stream (`/topics/{id}/events`) through `eventSourceFactory` |
+| **HTTP Status Codes** | [RFC 9110 §15](https://www.rfc-editor.org/rfc/rfc9110#section-15) | Status-to-`ErrorCode` mapping in `mapHttpStatusToErrorCode` |
+| **FastAPI** | [FastAPI Documentation](https://fastapi.tiangolo.com/) | Server side of this client (planned `apps/api-reflective-learning`, default `/api/v1` prefix) |
+| **Exponential Backoff & Jitter** | [AWS Architecture Blog](https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/) | Retry policy applied through `retryOptions` |
 
 ## Nx Targets
 
