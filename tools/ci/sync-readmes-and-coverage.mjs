@@ -11,7 +11,7 @@
  *   node tools/ci/sync-readmes-and-coverage.mjs --check  # Exit 1 if any README coverage table or link is out of sync
  */
 
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { collectProjectCoverage } from './coverage-parsers.mjs';
 import { getDomain, loadNxGraph } from './generate-repo-index.mjs';
@@ -302,6 +302,18 @@ function updateRootReadmeNxGraph(readmeText, graphBlock) {
 }
 
 /**
+ * Counts `.proto` schema files under a library's `proto/` directory so the
+ * schema coverage block never drifts from the real contract set.
+ */
+function countProtoFiles(libRoot) {
+  const protoDir = join(ROOT, libRoot, 'proto');
+  if (!existsSync(protoDir)) return 0;
+  return readdirSync(protoDir, { recursive: true }).filter((entry) =>
+    String(entry).endsWith('.proto')
+  ).length;
+}
+
+/**
  * Formats the markdown coverage section for an individual library README.md.
  */
 function renderLibraryCoverageBlock(lib, metrics) {
@@ -314,7 +326,7 @@ function renderLibraryCoverageBlock(lib, metrics) {
       '',
       '| Project | Validator / Runner | Schemas | Lint Gate | Breaking-Change Gate | Status |',
       '| --- | --- | --- | --- | --- | --- |',
-      `| \`${lib.name}\` | ${lib.runner} | 6 \`.proto\` contracts | \`buf lint\` (100%) | \`buf breaking\` | Passing |`,
+      `| \`${lib.name}\` | ${lib.runner} | ${countProtoFiles(lib.root)} \`.proto\` contracts | \`buf lint\` (100%) | \`buf breaking\` | Passing |`,
       END_MARKER,
     ].join('\n');
   }
