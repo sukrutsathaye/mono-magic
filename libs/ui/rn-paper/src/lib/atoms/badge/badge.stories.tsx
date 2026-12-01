@@ -197,6 +197,42 @@ export const SizesAndColors: Story = {
 };
 
 /**
+ * Error intent and edge cases: overflow count (`999+`), empty string content, and zero value.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => (
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        flexWrap: 'wrap',
+        gap: 28,
+        padding: 12,
+      }}
+    >
+      <MagicBadge
+        content="999+"
+        color="error"
+        icon="error"
+        description="999 plus critical alerts"
+      />
+      <MagicBadge
+        content=""
+        color="warning"
+        icon="notifications"
+        description="Empty dot badge"
+      />
+      <MagicBadge
+        content={0}
+        color="neutral"
+        label="Long status label for overflow"
+        overlap={false}
+      />
+    </View>
+  ),
+};
+
+/**
  * Dynamic Material 3 dark theme verification for `MagicBadge`.
  */
 export const DarkTheme: Story = {

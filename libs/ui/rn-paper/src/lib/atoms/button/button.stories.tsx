@@ -20,6 +20,7 @@ import { MagicButton } from './button';
 const meta: Meta<typeof MagicButton> = {
   title: 'Atoms/Button',
   component: MagicButton,
+  tags: ['autodocs', 'snapshot'],
   args: {
     label: 'Button',
     variant: 'filled',
@@ -423,6 +424,28 @@ export const Disabled: Story = {
     await userEvent.click(interactiveBtn);
     await expect(args.onPress).not.toHaveBeenCalled();
   },
+};
+
+/**
+ * Destructive error actions and long label overflow edge cases.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => (
+    <View style={{ gap: 12, maxWidth: 320 }}>
+      <MagicButton
+        color="error"
+        variant="filled"
+        leadingIcon="delete"
+        label="Delete Workspace Permanently"
+      />
+      <MagicButton
+        color="error"
+        variant="outlined"
+        label="Confirm Irreversible Action With Very Long Label"
+        fullWidth
+      />
+    </View>
+  ),
 };
 
 /**
