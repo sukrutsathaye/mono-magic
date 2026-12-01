@@ -1,7 +1,10 @@
+import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { TabItem } from '@mono-magic/atomic-design-interfaces';
+import { MagicMuiThemeProvider } from '../../theme/mui-theme';
 import { MagicTabs } from './tabs';
 
 const DEFAULT_TABS: readonly TabItem[] = [
@@ -158,3 +161,99 @@ export const Scrollable: Story = {
     </Stack>
   ),
 };
+
+/**
+ * Primary, secondary, and vertical tab orientation variants.
+ */
+export const Variants: Story = {
+  render: () => (
+    <Stack spacing={3}>
+      <MagicTabs variant="primary" items={DEFAULT_TABS.slice(0, 3)} />
+      <MagicTabs variant="secondary" color="secondary" items={DEFAULT_TABS.slice(0, 3)} />
+      <MagicTabs orientation="vertical" variant="secondary" color="tertiary" items={DEFAULT_TABS.slice(0, 3)} />
+    </Stack>
+  ),
+};
+
+/**
+ * Combined atomic sizes (`xs`..`xl`) across semantic palette color intents.
+ */
+export const SizesAndColors: Story = {
+  render: () => (
+    <Stack spacing={2}>
+      <MagicTabs size="xs" color="primary" items={DEFAULT_TABS.slice(0, 2)} />
+      <MagicTabs size="sm" color="secondary" items={DEFAULT_TABS.slice(0, 2)} />
+      <MagicTabs size="md" color="tertiary" items={DEFAULT_TABS.slice(0, 2)} />
+      <MagicTabs size="lg" color="success" items={DEFAULT_TABS.slice(0, 2)} />
+      <MagicTabs size="xl" color="error" items={DEFAULT_TABS.slice(0, 2)} />
+    </Stack>
+  ),
+};
+
+/**
+ * Disabled tab destinations preventing activation.
+ */
+export const DisabledAndLoading: Story = {
+  args: {
+    items: [
+      { id: 'active', label: 'Available', icon: 'check_circle', content: 'Interactive tab panel.' },
+      { id: 'locked', label: 'Locked Tab', icon: 'lock', disabled: true, content: 'Unavailable.' },
+      { id: 'pending', label: 'Syncing...', icon: 'sync', disabled: true, content: 'Loading.' },
+    ],
+  },
+};
+
+/**
+ * Edge cases: empty tab list, error-colored alert tab, and scrollable overflow strip.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => (
+    <Stack spacing={2} sx={{ maxWidth: 420 }}>
+      <MagicTabs items={[]} />
+      <MagicTabs
+        color="error"
+        scrollable
+        items={[
+          { id: 'err', label: 'Errors', icon: 'error', badgeContent: 9, content: '9 validation errors found.' },
+          { id: 'warn', label: 'Warnings', icon: 'warning', badgeContent: 14, content: '14 warnings.' },
+          { id: 'logs', label: 'Very Long Tab Label Verifying Scroll Overflow', content: 'Scrollable overflow panel.' },
+        ]}
+      />
+    </Stack>
+  ),
+};
+
+/**
+ * Tabs composed with custom `renderPanel` slot callback and numeric badges.
+ */
+export const CustomSlotsAndComposition: Story = {
+  args: {
+    items: DEFAULT_TABS.slice(0, 3),
+    renderPanel: (tab) => (
+      <Box sx={{ p: 2, border: '1px dashed', borderColor: 'divider', borderRadius: 1 }}>
+        <Typography variant="subtitle2" fontWeight={700}>
+          Custom Panel Slot — {tab.label}
+        </Typography>
+        <Typography variant="body2" color="text.secondary">
+          {tab.content}
+        </Typography>
+      </Box>
+    ),
+  },
+};
+
+/**
+ * Dark theme contrast verification using `cyan-orange` dark palette.
+ */
+export const DarkTheme: Story = {
+  globals: { theme: 'cyan-orange' },
+  parameters: { backgrounds: { default: 'dark' } },
+  render: (args) => (
+    <MagicMuiThemeProvider palette="cyan-orange">
+      <Box sx={{ bgcolor: 'background.default', color: 'text.primary', p: 2, borderRadius: 1 }}>
+        <MagicTabs {...args} />
+      </Box>
+    </MagicMuiThemeProvider>
+  ),
+};
+
