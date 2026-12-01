@@ -58,6 +58,8 @@ Use this skill as a **mandatory operating framework** for `/teamwork` coordinato
 | **Tier 4: Fast Mechanical Tasks, Docs & Repo Sync** | Low-latency, deterministic edits, inline documentation, index/coverage sync, targeted verification | **`Gemini 3.8 Flash (Medium)`** | `flash` / `flash_lite` | Generating inline docstrings & package `README.md` catalogs (`code-doc-generator`), running `generate-repo-index.mjs` & `sync-readmes-and-coverage.mjs` (`repo-updater`), mechanical lint/typecheck fixes, and single-project verification runs. |
 
 #### Multi-Provider Quota Balancing Rule
+**Claude Code mapping**: Claude Code subagents (Agent tool / `.claude/agents`) take a `model` alias, not a marketing name. Use `opus` for Tier 1, `sonnet` for Tier 2, and `haiku` for Tier 3–4 mechanical, docs and repo-sync work (`sonnet` when a Tier 3 shard needs multi-file reasoning). Omitting `model` inherits the orchestrator's model, which silently runs every worker at Tier 1. Pass the alias per invocation; the shared `.gemini/agents/*.md` profiles carry no `model` field because Gemini CLI reads the same frontmatter.
+
 - Never funnel all 6 concurrent workers through a single Tier 1 frontier model.
 - Mix providers and tiers across parallel workers (e.g., `Gemini 4 Argon` or `Claude Opus 5.5` for the orchestrator, `Claude Sonnet 5.5` + `Gemini 4 Neon` for complex tracks, `Gemini 4 Hydrogen` + `GPT-OSS 120B` for parallel UI/utils/testing shards, and `Gemini 3.8 Flash` for docs and repo sync) so no single model family's token bucket is exhausted prematurely.
 
