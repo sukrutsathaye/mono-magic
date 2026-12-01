@@ -41,6 +41,8 @@ import {
   expectOk,
   runAuthProviderContractTests,
   runDataRepositoryContractTests,
+  runPaymentProviderContractTests,
+  runRealtimeProviderContractTests,
   runReflectiveLearningServiceContractTests,
   runStorageProviderContractTests,
   type ContractTestEntity,
@@ -349,6 +351,8 @@ describe('createDataAccessError', () => {
 runDataRepositoryContractTests(async () => new InMemoryRepository());
 runAuthProviderContractTests(async () => new InMemoryAuthProvider());
 runStorageProviderContractTests(async () => new InMemoryStorageProvider());
+runRealtimeProviderContractTests(async () => new InMemoryRealtimeProvider());
+runPaymentProviderContractTests(async () => new InMemoryPaymentProvider());
 
 class InMemoryReflectiveLearningService extends BaseReflectiveLearningService {
   public async ingestTopic(
