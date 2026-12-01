@@ -67,6 +67,15 @@ pub struct ContrastReport {
 /// Computes the WCAG 2.1 relative luminance `L` in `[0.0, 1.0]` for an [`Srgb`] color.
 ///
 /// Uses the WCAG 2.1 updated linearization threshold `0.04045`.
+///
+/// # Examples
+///
+/// ```
+/// use rs_design_tokens::{relative_luminance, Srgb};
+///
+/// assert!((relative_luminance(Srgb::rgb(0, 0, 0)) - 0.0).abs() < 1e-12);
+/// assert!((relative_luminance(Srgb::rgb(255, 255, 255)) - 1.0).abs() < 1e-12);
+/// ```
 #[inline]
 pub fn relative_luminance(color: Srgb) -> f64 {
     let r = srgb_channel_to_linear(color.r as f64 / 255.0);
@@ -76,6 +85,15 @@ pub fn relative_luminance(color: Srgb) -> f64 {
 }
 
 /// Computes the symmetric WCAG 2.1 contrast ratio `(L1 + 0.05) / (L2 + 0.05)` in `[1.0, 21.0]`.
+///
+/// # Examples
+///
+/// ```
+/// use rs_design_tokens::{contrast_ratio, Srgb};
+///
+/// let ratio = contrast_ratio(Srgb::rgb(0, 0, 0), Srgb::rgb(255, 255, 255));
+/// assert!((ratio - 21.0).abs() < 1e-10);
+/// ```
 #[inline]
 pub fn contrast_ratio(fg: Srgb, bg: Srgb) -> f64 {
     let l_fg = relative_luminance(fg);
@@ -89,6 +107,16 @@ pub fn contrast_ratio(fg: Srgb, bg: Srgb) -> f64 {
 }
 
 /// Returns `true` if `fg` and `bg` meet WCAG 2.1 AA (`>= 3.0` for `large_text`, `>= 4.5` otherwise).
+///
+/// # Examples
+///
+/// ```
+/// use rs_design_tokens::{meets_aa, Srgb};
+///
+/// let gray = Srgb::from_hex("#767676").unwrap();
+/// let white = Srgb::rgb(255, 255, 255);
+/// assert!(meets_aa(gray, white, false));
+/// ```
 #[inline]
 pub fn meets_aa(fg: Srgb, bg: Srgb, large_text: bool) -> bool {
     let threshold = if large_text {
@@ -100,6 +128,16 @@ pub fn meets_aa(fg: Srgb, bg: Srgb, large_text: bool) -> bool {
 }
 
 /// Returns `true` if `fg` and `bg` meet WCAG 2.1 AAA (`>= 4.5` for `large_text`, `>= 7.0` otherwise).
+///
+/// # Examples
+///
+/// ```
+/// use rs_design_tokens::{meets_aaa, Srgb};
+///
+/// let dark = Srgb::from_hex("#595959").unwrap();
+/// let white = Srgb::rgb(255, 255, 255);
+/// assert!(meets_aaa(dark, white, false));
+/// ```
 #[inline]
 pub fn meets_aaa(fg: Srgb, bg: Srgb, large_text: bool) -> bool {
     let threshold = if large_text {
@@ -111,6 +149,16 @@ pub fn meets_aaa(fg: Srgb, bg: Srgb, large_text: bool) -> bool {
 }
 
 /// Evaluates `fg` against `bg` and returns a complete [`ContrastReport`].
+///
+/// # Examples
+///
+/// ```
+/// use rs_design_tokens::{evaluate_contrast, Srgb, WcagLevel};
+///
+/// let report = evaluate_contrast(Srgb::rgb(0, 0, 0), Srgb::rgb(255, 255, 255));
+/// assert_eq!(report.level, WcagLevel::Aaa);
+/// assert!(report.aa_normal && report.aaa_normal);
+/// ```
 pub fn evaluate_contrast(fg: Srgb, bg: Srgb) -> ContrastReport {
     let ratio = contrast_ratio(fg, bg);
     let aa_large = ratio >= WCAG_AA_LARGE_MIN;
