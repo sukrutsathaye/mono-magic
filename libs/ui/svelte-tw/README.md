@@ -8,6 +8,15 @@ Svelte 5 (`5.x` runes) + Tailwind CSS v4 + Bits UI Material-inspired design-syst
 - **Dependencies**: `svelte ^5.59`, `tailwindcss ^4.3`, `bits-ui ^2.22`, `@mono-magic/atomic-design-interfaces`
 - **Domain Boundary**: Presentational components only. Depends on `atomic-design-interfaces` for contracts and must never import `libs/data-access/*`, `libs/features/*` or another UI implementation library.
 
+## Architecture
+
+- **Contract-first runes components**: each `Magic*.svelte` exports a `Magic*Props` interface extending the matching `@mono-magic/atomic-design-interfaces` contract (Root Framework Superset + Smart Polymorphic Props) and reads it with `$props()`. Derived state uses `$derived` / `$state`; organisms expose two-way state with `$bindable` (e.g. `MagicDataTable` `sortBy`, `page`, `selectedRowKeys`).
+- **Headless primitives + Tailwind**: interactive atoms (button, checkbox, radio, switch, toggle group, progress, tooltip) wrap [Bits UI](https://bits-ui.com/) primitives for keyboard and ARIA behavior, and are styled only with Tailwind utility classes.
+- **Callbacks and snippets**: events are plain callback props (`onclick`, `oninput(value)`, `onchange(value)`), and composition uses Svelte 5 `Snippet` props (`children`, `prefixSlot`, `suffixSlot`, …) instead of legacy slots.
+- **Design tokens** (`src/lib/styles/tailwind.css`): a Tailwind v4 `@theme` block defines `--color-magic-<intent>` / `-hover` / `-soft` tokens for every `ColorIntent`. `[data-palette="…"]` selectors swap in the 7 shared Material 3 palettes, and a `dark` custom variant applies under `.dark` or `[data-theme="dark"]`.
+- **Theme helpers** (`src/lib/theme.ts`): `COLOR_INTENT_CLASSES` / `getColorIntentClasses`, `ATOMIC_SIZE_CLASSES` / `getAtomicSizeClasses`, and the `cn(...)` class joiner map contract tokens to utility classes.
+- **Bottom-up tiers**: atoms → molecules → organisms, each re-exported from `src/index.ts`.
+
 ## Implemented Component Catalog
 
 ### Atoms (11)
