@@ -2,6 +2,11 @@
 
 `fl_mat` is Mono-Magic's Flutter 3.50 Material 3 UI library implementing strict interface parity with `@mono-magic/atomic-design-interfaces` and Angular Material (`libs/ui/ng-mat`).
 
+- **Dart Package**: `fl_mat` (`libs/ui/fl-mat`, Dart SDK `^3.14`, depends only on `flutter` and `widgetbook ^3.25`)
+- **Nx Project**: `fl-mat`
+- **Tags**: `scope:ui`, `type:ui`, `framework:flutter`, `ds:material`, `lang:dart`
+- **Domain Boundary**: Presentational widgets only. Dart mirrors of the TypeScript contracts live in `lib/src/interfaces/atomic_interfaces.dart`; the package must never depend on data-access or feature code.
+
 ---
 
 ## Architecture & Design Principles
