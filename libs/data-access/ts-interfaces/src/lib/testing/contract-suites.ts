@@ -400,12 +400,12 @@ export function runCacheProviderContractTests(
       expect(expectOk(await cache.exists('temp:1'))).toBe(false);
       expect(expectOk(await cache.exists('temp:2'))).toBe(false);
 
-      // Empty key rejected with VALIDATION_ERROR
+      // Empty key rejected with VALIDATION
       const invalid = await cache.set('   ', 'bad');
       expect(invalid.ok).toBe(false);
       if (!invalid.ok) {
-        expect(invalid.error.code).toBe('VALIDATION_ERROR');
-        expect(roundtripDataAccessErrorProto(invalid.error).code).toBe('VALIDATION_ERROR');
+        expect(invalid.error.code).toBe('VALIDATION');
+        expect(roundtripDataAccessErrorProto(invalid.error).code).toBe('VALIDATION');
       }
     });
   });
@@ -449,13 +449,13 @@ export function runDistributedLockContractTests(
       const badRenew = await lock.renew(forgedLease, 5000);
       expect(badRenew.ok).toBe(false);
       if (!badRenew.ok) {
-        expect(badRenew.error.code).toBe('PERMISSION_DENIED');
+        expect(badRenew.error.code).toBe('FORBIDDEN');
       }
 
       const badRelease = await lock.release(forgedLease);
       expect(badRelease.ok).toBe(false);
       if (!badRelease.ok) {
-        expect(badRelease.error.code).toBe('PERMISSION_DENIED');
+        expect(badRelease.error.code).toBe('FORBIDDEN');
       }
 
       // Valid release frees lock and allows re-acquire
@@ -475,11 +475,11 @@ export function runDistributedLockContractTests(
       expect(secondLease.token).not.toBe(lease.token);
       expectOk(await lock.release(secondLease));
 
-      // Invalid TTL rejected with VALIDATION_ERROR
+      // Invalid TTL rejected with VALIDATION
       const invalidTtl = await lock.acquire('order:100', 0);
       expect(invalidTtl.ok).toBe(false);
       if (!invalidTtl.ok) {
-        expect(invalidTtl.error.code).toBe('VALIDATION_ERROR');
+        expect(invalidTtl.error.code).toBe('VALIDATION');
       }
     });
   });

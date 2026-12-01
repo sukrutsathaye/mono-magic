@@ -87,13 +87,13 @@ export interface IDistributedLock {
   acquire(resourceKey: string, ttlMs: number): Promise<Result<LockLease, DataAccessError>>;
   /**
    * Extends an existing lock lease by `ttlMs` milliseconds.
-   * Fails with `PERMISSION_DENIED` if the fencing token does not match the active holder,
+   * Fails with `FORBIDDEN` if the fencing token does not match the active holder,
    * or `NOT_FOUND` if the lease has expired or been released.
    */
   renew(lease: LockLease, ttlMs: number): Promise<Result<LockLease, DataAccessError>>;
   /**
    * Releases an active lock lease if the fencing token matches the current holder.
-   * Fails with `PERMISSION_DENIED` on token mismatch or `NOT_FOUND` if no active lease exists.
+   * Fails with `FORBIDDEN` on token mismatch or `NOT_FOUND` if no active lease exists.
    */
   release(lease: LockLease): Promise<Result<void, DataAccessError>>;
   /** Returns `true` if `resourceKey` is currently held by an unexpired lease. */
