@@ -276,6 +276,43 @@ export const Sizes: Story = {
 };
 
 /**
+ * Edge cases: empty options list and required validation error state.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: (args) => (
+    <View style={{ gap: 16, maxWidth: 360, width: '100%' }}>
+      <MagicSelect
+        {...args}
+        label="Empty Options"
+        options={[]}
+        placeholder="No frameworks available"
+      />
+      <MagicSelect
+        {...args}
+        label="Required Selection"
+        required
+        errorText="Please pick at least one target platform"
+      />
+    </View>
+  ),
+};
+
+/**
+ * Grouped multi-select with custom trigger summary composition.
+ */
+export const CustomSlotsAndComposition: Story = {
+  args: {
+    label: 'Target UI Libraries',
+    appearance: 'filled',
+    multiple: true,
+    customTriggerSummary: true,
+    options: [],
+    optionGroups: GROUPED_OPTIONS,
+    defaultValue: ['react-mui', 'rn-paper'],
+  },
+};
+
+/**
  * Outlined and filled select molecules rendered inside a dark Material 3 palette.
  */
 export const DarkTheme: Story = {

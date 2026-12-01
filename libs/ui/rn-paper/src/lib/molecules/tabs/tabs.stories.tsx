@@ -137,6 +137,70 @@ export const VerticalSecondary: Story = {
 };
 
 /**
+ * Size scale (`sm`, `md`, `lg`) and semantic color intents for tabs.
+ */
+export const SizesAndColors: Story = {
+  render: () => (
+    <View style={{ gap: 16 }}>
+      <MagicTabs size="sm" color="primary" items={SAMPLE_TABS.slice(0, 2)} />
+      <MagicTabs size="lg" color="tertiary" variant="secondary" items={SAMPLE_TABS.slice(0, 2)} />
+    </View>
+  ),
+};
+
+/**
+ * Disabled tab strip preventing tab selection.
+ */
+export const DisabledAndLoading: Story = {
+  render: () => (
+    <MagicTabs
+      items={SAMPLE_TABS.map((tab) => ({ ...tab, disabled: true }))}
+      defaultActiveTabId="overview"
+    />
+  ),
+};
+
+/**
+ * Edge cases: empty tab list and scrollable overflow strip with many tabs.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => (
+    <View style={{ gap: 16, maxWidth: 420 }}>
+      <MagicTabs items={[]} />
+      <MagicTabs
+        scrollable
+        color="error"
+        items={[
+          { id: 't1', label: 'Incidents', badgeContent: 9, content: 'Active error alerts.' },
+          { id: 't2', label: 'Diagnostics', content: 'Stack traces and logs.' },
+          { id: 't3', label: 'Performance', content: 'Latency metrics.' },
+          { id: 't4', label: 'Compliance', content: 'Audit trails.' },
+          { id: 't5', label: 'Governance', content: 'Policy rules.' },
+        ]}
+      />
+    </View>
+  ),
+};
+
+/**
+ * Custom composition pairing icons, badge counters, and custom panel rendering.
+ */
+export const CustomSlotsAndComposition: Story = {
+  render: () => (
+    <MagicTabs
+      items={SAMPLE_TABS}
+      color="tertiary"
+      renderPanel={(item) => (
+        <View style={{ padding: 12, borderRadius: 8, backgroundColor: '#f3f4f8', gap: 4 }}>
+          <Text style={{ fontWeight: '700' }}>{`Section: ${item.label}`}</Text>
+          <Text>{item.content}</Text>
+        </View>
+      )}
+    />
+  ),
+};
+
+/**
  * Tabs rendered inside a dark Material 3 palette.
  */
 export const DarkTheme: Story = {
