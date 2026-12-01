@@ -8,6 +8,15 @@ Vue 3 (`3.5.x`) + Vuetify 3 (`3.12.x`) Material 3 design-system component librar
 - **Dependencies**: `vue ^3.5`, `vuetify ^3.13`, `@mdi/font`, `@mono-magic/atomic-design-interfaces`
 - **Domain Boundary**: Presentational components only. Depends on `atomic-design-interfaces` for contracts and must never import `libs/data-access/*`, `libs/features/*` or another UI implementation library.
 
+## Architecture
+
+- **Contract-first SFCs**: every component is a `<script setup lang="ts">` single-file component whose exported `Magic*Props` interface extends the matching `@mono-magic/atomic-design-interfaces` contract (Root Framework Superset + Smart Polymorphic Props), declared with `withDefaults(defineProps<...>())` and typed `defineEmits`.
+- **Vue-idiomatic bindings**: stateful components support `v-model` (`modelValue` + `update:modelValue`) alongside the contract's `value` / `checked` props, and expose named slots (`label`, `hint`, `error`, `media`, `header`, `footer`, …) for composition.
+- **Theme bridge** (`src/lib/theme.ts`): `mapColorIntentToVuetify`, `mapAtomicSizeToVuetify`, `mapAtomicSizeToDensity` and `normalizeMdiIcon` translate contract tokens into Vuetify props, so no component hard-codes colors or sizes. `MAGIC_VUETIFY_THEME_COLORS` holds the light and dark Material 3 role colors.
+- **Vuetify instance** (`src/lib/vuetify.ts`): `createMagicVuetify(overrides)` registers all components and directives, the MDI icon set, the `magicLight` / `magicDark` themes, and the 7 named Material 3 palettes shared with the other UI libraries.
+- **Bottom-up tiers**: atoms (`src/lib/atoms`) → molecules (`src/lib/molecules`, composing atoms) → organisms (`src/lib/organisms`), each re-exported from `src/index.ts`.
+- **Vite pre-bundling**: `vite.config.mts` lists `vuetify` and its subpaths in `optimizeDeps.include` so Storybook and Vitest browser runs do not re-optimize mid-test.
+
 ## Implemented Component Catalog
 
 ### Atoms (11)
