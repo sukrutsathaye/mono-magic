@@ -4,7 +4,7 @@
   "root": "libs/ui/svelte-tw",
   "sourceRoot": "libs/ui/svelte-tw/src",
   "projectType": "library",
-  "tags": ["scope:ui", "framework:svelte", "ds:tailwind", "lang:ts"],
+  "tags": ["scope:ui", "type:ui", "framework:svelte", "ds:tailwind", "lang:ts"],
   "targets": {
     "test": {
       "executor": "nx:run-commands",

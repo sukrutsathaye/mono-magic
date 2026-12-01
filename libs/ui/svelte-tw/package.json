@@ -14,7 +14,7 @@
   },
   "nx": {
     "name": "svelte-tw",
-    "tags": ["scope:ui", "framework:svelte", "ds:tailwind", "lang:ts"]
+    "tags": ["scope:ui", "type:ui", "framework:svelte", "ds:tailwind", "lang:ts"]
   },
   "dependencies": {
     "@mono-magic/atomic-design-interfaces": "workspace:*",

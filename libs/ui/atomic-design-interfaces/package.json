@@ -20,7 +20,7 @@
   },
   "nx": {
     "name": "atomic-design-interfaces",
-    "tags": ["scope:ui", "type:interfaces"]
+    "tags": ["scope:ui", "type:interfaces", "lang:ts"]
   },
   "dependencies": {
     "@mono-magic/proto-ui-contracts": "workspace:*"
