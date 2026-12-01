@@ -5,9 +5,9 @@ React Native (`0.85.x`) + React (`19.3.x`) + **React Native Paper v5** (`5.15.x`
 - **npm Package**: `@mono-magic/rn-paper` (private workspace package, ESM)
 - **Nx Project**: `rn-paper`
 - **Tags**: `scope:ui`, `type:ui`, `framework:expo`, `ds:paper`, `lang:ts`
-- **Dependencies**: React Native `0.85`, React Native Paper `^5.15`, React Native Web `^0.21`, `@expo/vector-icons`, `@mono-magic/atomic-design-interfaces`
+- **Framework Versions** (pinned in the root `package.json`): React Native `0.85`, React Native Paper `^5.15`, React Native Web `^0.21`, `@expo/vector-icons`
+- **Workspace Dependencies**: `@mono-magic/atomic-design-interfaces`
 - **Domain Boundary**: Presentational components only. Must never import `libs/data-access/*`, `libs/features/*` or another UI implementation library.
-
 
 ---
 
