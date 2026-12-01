@@ -18,6 +18,19 @@ Angular Material (`22.2.x`) design-system component library adhering to **Atomic
 - **No demo data in component classes**: showcase fixtures live strictly in `.stories.ts` and `.spec.ts`.
 - **Atomic purity**: `magic-text-input` renders only a native `<input>`, while `magic-form-field` is the sole component rendering `mat-form-field`.
 
+## Official Documentation & References
+
+| Topic / Technology | Reference | Why It Is Used Here |
+| :--- | :--- | :--- |
+| **Angular** | [angular.dev](https://angular.dev/) | Standalone components, signal `input()` / `model()` / `output()` / `computed()` |
+| **Angular Material & CDK** | [material.angular.dev](https://material.angular.dev/) | Material 3 component primitives and the CDK overlay / a11y utilities |
+| **Material 3 Theming (Sass)** | [Angular Material Theming](https://material.angular.dev/guide/theming) | `mat.theme()` palettes behind `@mono-magic/ng-mat/theme` |
+| **Signal Forms** | [Angular Forms](https://angular.dev/guide/forms) | `FormValueControl` / `FormCheckboxControl` bridges alongside `ControlValueAccessor` |
+| **Material Design 3** | [m3.material.io](https://m3.material.io/) | Color roles, variants, shapes and the 7 shared palettes |
+| **Atomic Design** | [Atomic Design (Brad Frost)](https://atomicdesign.bradfrost.com/) | Atom → molecule → organism tiers with 1:1 contract parity |
+| **WCAG 2.1 AA / WAI-ARIA APG** | [WCAG 2.1](https://www.w3.org/TR/WCAG21/), [ARIA APG](https://www.w3.org/WAI/ARIA/apg/) | Accessible names, roles and keyboard patterns |
+| **Storybook** | [Storybook Docs](https://storybook.js.org/docs) | Interactive stories, `play` tests and visual regression (`storybook-addon-vis`) |
+
 ## Component Inventory
 
 ### Implemented Atoms (11)
