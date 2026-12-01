@@ -1,1 +1,5 @@
-export { MagicCard, type MagicCardProps } from './card';
+export {
+  MagicCard,
+  type MagicCardProps,
+  type MagicCardSlotProps,
+} from './card';
