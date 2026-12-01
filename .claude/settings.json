@@ -27,5 +27,27 @@
         "~/.nx"
       ]
     }
+  },
+  "hooks": {
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node tools/ci/checkpoint-wip.mjs --mode=precompact"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node tools/ci/checkpoint-wip.mjs --mode=stop"
+          }
+        ]
+      }
+    ]
   }
 }
