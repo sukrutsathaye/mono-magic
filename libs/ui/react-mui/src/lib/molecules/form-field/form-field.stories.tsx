@@ -1,9 +1,11 @@
+import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, within } from 'storybook/test';
 import { MagicTextInput } from '../../atoms/text-input/text-input';
 import { MagicIcon } from '../../core/icon';
+import { MagicMuiThemeProvider } from '../../theme/mui-theme';
 import { MagicFormField } from './form-field';
 
 /**
@@ -20,6 +22,7 @@ import { MagicFormField } from './form-field';
 const meta: Meta<typeof MagicFormField> = {
   title: 'Molecules/FormField',
   component: MagicFormField,
+  tags: ['autodocs', 'snapshot'],
   args: {
     label: 'Email address',
     hint: 'We never share your email.',
@@ -252,3 +255,112 @@ export const Sizes: Story = {
     </Stack>
   ),
 };
+
+/**
+ * Outlined vs. filled appearances and `floatLabel="always"` variants.
+ */
+export const Variants: Story = {
+  render: () => (
+    <Stack spacing={2} sx={{ maxWidth: 360 }}>
+      <MagicFormField label="Outlined Field" appearance="outlined" subscriptSizing="dynamic">
+        <MagicTextInput defaultValue="Outlined" />
+      </MagicFormField>
+      <MagicFormField label="Filled Field" appearance="filled" subscriptSizing="dynamic">
+        <MagicTextInput defaultValue="Filled" />
+      </MagicFormField>
+      <MagicFormField label="Always Floating" floatLabel="always" subscriptSizing="dynamic">
+        <MagicTextInput placeholder="Pinned label" />
+      </MagicFormField>
+    </Stack>
+  ),
+};
+
+/**
+ * Atomic size scale (`xs`..`xl`) comparison across form fields.
+ */
+export const SizesAndColors: Story = {
+  render: () => (
+    <Stack spacing={1.5} sx={{ maxWidth: 360 }}>
+      {(['xs', 'sm', 'md', 'lg', 'xl'] as const).map((size) => (
+        <MagicFormField key={size} size={size} label={`Size ${size.toUpperCase()}`} subscriptSizing="dynamic">
+          <MagicTextInput defaultValue={`Density ${size}`} />
+        </MagicFormField>
+      ))}
+    </Stack>
+  ),
+};
+
+/**
+ * Disabled form field state propagating disabled styling to the inner control.
+ */
+export const DisabledAndLoading: Story = {
+  render: () => (
+    <Stack spacing={1.5} sx={{ maxWidth: 360 }}>
+      <MagicFormField label="Disabled Outlined" disabled hint="Field is locked">
+        <MagicTextInput disabled defaultValue="Locked value" />
+      </MagicFormField>
+      <MagicFormField label="Disabled Filled" appearance="filled" disabled>
+        <MagicTextInput disabled defaultValue="Locked filled" />
+      </MagicFormField>
+    </Stack>
+  ),
+};
+
+/**
+ * Validation error overriding hint text and long helper/error copy wrapping.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => (
+    <Stack spacing={1.5} sx={{ maxWidth: 360 }}>
+      <MagicFormField
+        label="Repository URL"
+        required
+        hint="Hidden while errorText is active"
+        errorText="Enter a valid HTTPS Git repository URL including organization and repository name."
+      >
+        <MagicTextInput invalid defaultValue="not-a-url" />
+      </MagicFormField>
+    </Stack>
+  ),
+};
+
+/**
+ * Custom prefix/suffix slots combining icon strings and ReactNode elements.
+ */
+export const CustomSlotsAndComposition: Story = {
+  render: () => (
+    <Stack sx={{ maxWidth: 360 }}>
+      <MagicFormField
+        label="Monthly Limit"
+        prefix={<Typography component="span" color="text.secondary">$</Typography>}
+        suffix={<MagicIcon icon="payments" size="sm" />}
+        hint="USD billing cap"
+      >
+        <MagicTextInput type="number" defaultValue="500" />
+      </MagicFormField>
+    </Stack>
+  ),
+};
+
+/**
+ * Dark theme contrast verification using `cyan-orange` dark palette.
+ */
+export const DarkTheme: Story = {
+  globals: { theme: 'cyan-orange' },
+  parameters: { backgrounds: { default: 'dark' } },
+  render: () => (
+    <MagicMuiThemeProvider palette="cyan-orange">
+      <Box sx={{ bgcolor: 'background.default', color: 'text.primary', p: 2, borderRadius: 1, maxWidth: 380 }}>
+        <Stack spacing={2}>
+          <MagicFormField label="Dark Outlined" appearance="outlined" hint="Helper text">
+            <MagicTextInput defaultValue="hello@mono-magic.dev" />
+          </MagicFormField>
+          <MagicFormField label="Dark Error" appearance="filled" errorText="Invalid format">
+            <MagicTextInput invalid defaultValue="bad" />
+          </MagicFormField>
+        </Stack>
+      </Box>
+    </MagicMuiThemeProvider>
+  ),
+};
+

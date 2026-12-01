@@ -1,9 +1,11 @@
 import { useState } from 'react';
+import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fireEvent, fn, userEvent, within } from 'storybook/test';
 import type { DateRangeValue } from '@mono-magic/atomic-design-interfaces';
+import { MagicMuiThemeProvider } from '../../theme/mui-theme';
 import { MagicDatePicker } from './date-picker';
 
 /**
@@ -204,3 +206,98 @@ export const StatesAndAppearances: Story = {
     </Stack>
   ),
 };
+
+/**
+ * Default single-date picker wired to Storybook Controls.
+ */
+export const Default: Story = {};
+
+/**
+ * Outlined, filled, single-date, range, and datetime (`enableTime`) variants.
+ */
+export const Variants: Story = {
+  render: () => (
+    <Stack spacing={2} sx={{ maxWidth: 460 }}>
+      <MagicDatePicker label="Outlined Single" appearance="outlined" defaultValue="2026-06-15" />
+      <MagicDatePicker label="Filled Datetime" appearance="filled" enableTime defaultValue="2026-06-15T10:30" />
+      <MagicDatePicker label="Date Range" mode="range" defaultRangeValue={{ start: '2026-05-01', end: '2026-05-10' }} />
+    </Stack>
+  ),
+};
+
+/**
+ * Combined atomic sizes (`xs`..`xl`) across semantic color intents.
+ */
+export const SizesAndColors: Story = {
+  render: () => (
+    <Stack spacing={1.5} sx={{ maxWidth: 420 }}>
+      <MagicDatePicker size="xs" color="primary" label="XS Primary" defaultValue="2026-03-01" />
+      <MagicDatePicker size="sm" color="secondary" label="SM Secondary" defaultValue="2026-04-01" />
+      <MagicDatePicker size="md" color="tertiary" label="MD Tertiary" defaultValue="2026-05-01" />
+      <MagicDatePicker size="lg" color="success" label="LG Success" defaultValue="2026-06-01" />
+      <MagicDatePicker size="xl" color="error" label="XL Error" defaultValue="2026-07-01" />
+    </Stack>
+  ),
+};
+
+/**
+ * Disabled and read-only date picker states.
+ */
+export const DisabledAndLoading: Story = {
+  render: () => (
+    <Stack spacing={1.5} sx={{ maxWidth: 420 }}>
+      <MagicDatePicker disabled label="Disabled Date" defaultValue="2026-02-15" />
+      <MagicDatePicker readOnly label="Read-Only Audit Date" defaultValue="2026-02-20" />
+    </Stack>
+  ),
+};
+
+/**
+ * Required validation error and empty clearable edge cases.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => (
+    <Stack spacing={1.5} sx={{ maxWidth: 420 }}>
+      <MagicDatePicker required label="Mandatory Launch Date" errorText="Launch date cannot be empty." />
+      <MagicDatePicker label="Empty Clearable Date" clearable hint="No date currently selected." />
+    </Stack>
+  ),
+};
+
+/**
+ * Composed datetime picker with bounded `minDate`/`maxDate` and helper summary.
+ */
+export const CustomSlotsAndComposition: Story = {
+  render: () => (
+    <Stack spacing={1} sx={{ maxWidth: 440 }}>
+      <Typography variant="subtitle2" fontWeight={700}>
+        Maintenance Window Schedule
+      </Typography>
+      <MagicDatePicker
+        label="Start & End Dates"
+        mode="range"
+        appearance="filled"
+        minDate="2026-01-01"
+        maxDate="2026-12-31"
+        defaultRangeValue={{ start: '2026-08-01', end: '2026-08-03' }}
+        hint="UTC timezone"
+      />
+    </Stack>
+  ),
+};
+
+/**
+ * Dark theme contrast verification using `cyan-orange` dark palette.
+ */
+export const DarkTheme: Story = {
+  globals: { theme: 'cyan-orange' },
+  parameters: { backgrounds: { default: 'dark' } },
+  render: (args) => (
+    <MagicMuiThemeProvider palette="cyan-orange">
+      <Box sx={{ bgcolor: 'background.default', color: 'text.primary', p: 2, borderRadius: 1, maxWidth: 440 }}>
+        <MagicDatePicker {...args} defaultValue="2026-06-15" />
+      </Box>
+    </MagicMuiThemeProvider>
+  ),
+};
+
