@@ -1,6 +1,12 @@
-# `@mono-magic/svelte-tw` (`svelte-tw`)
+# `@mono-magic/svelte-tw` (`libs/ui/svelte-tw`)
 
 Svelte 5 (`5.x` runes) + Tailwind CSS v4 + Bits UI Material-inspired design-system component library adhering to **Atomic Design**, **contract-first interfaces** from `@mono-magic/atomic-design-interfaces`, and interactive Storybook visual regression testing (`storybook-addon-vis`).
+
+- **npm Package**: `@mono-magic/svelte-tw` (private workspace package, ESM)
+- **Nx Project**: `svelte-tw`
+- **Tags**: `scope:ui`, `type:ui`, `framework:svelte`, `ds:tailwind`, `lang:ts`
+- **Dependencies**: `svelte ^5.59`, `tailwindcss ^4.3`, `bits-ui ^2.22`, `@mono-magic/atomic-design-interfaces`
+- **Domain Boundary**: Presentational components only. Depends on `atomic-design-interfaces` for contracts and must never import `libs/data-access/*`, `libs/features/*` or another UI implementation library.
 
 ## Implemented Component Catalog
 
