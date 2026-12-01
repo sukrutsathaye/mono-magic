@@ -128,3 +128,88 @@ export const Colors: Story = {
     `,
   }),
 };
+
+/**
+ * Horizontal, vertical, and before-label radio group layout variants.
+ */
+export const Variants: Story = {
+  render: () => ({
+    template: `
+      <div style="display: flex; flex-direction: column; gap: 16px;">
+        <magic-radio-button [vertical]="false" value="a" ariaLabel="Horizontal" [options]="[{ value: 'a', label: 'Horizontal A' }, { value: 'b', label: 'Horizontal B' }]" />
+        <magic-radio-button [vertical]="true" labelPosition="before" value="a" ariaLabel="Label before" [options]="[{ value: 'a', label: 'Before A' }, { value: 'b', label: 'Before B' }]" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Combined atomic sizes (`xs`..`xl`) across semantic palette color intents.
+ */
+export const SizesAndColors: Story = {
+  render: () => ({
+    template: `
+      <div style="display: flex; gap: 16px; flex-wrap: wrap; align-items: center;">
+        <magic-radio-button size="xs" color="primary" value="a" [options]="[{ value: 'a', label: 'XS Primary' }]" />
+        <magic-radio-button size="sm" color="secondary" value="a" [options]="[{ value: 'a', label: 'SM Secondary' }]" />
+        <magic-radio-button size="md" color="tertiary" value="a" [options]="[{ value: 'a', label: 'MD Tertiary' }]" />
+        <magic-radio-button size="lg" color="success" value="a" [options]="[{ value: 'a', label: 'LG Success' }]" />
+        <magic-radio-button size="xl" color="error" value="a" [options]="[{ value: 'a', label: 'XL Error' }]" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Natively disabled and `disabledInteractive` radio group states.
+ */
+export const DisabledAndLoading: Story = {
+  render: () => ({
+    template: `
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        <magic-radio-button [disabled]="true" value="a" [options]="[{ value: 'a', label: 'Disabled A' }, { value: 'b', label: 'Disabled B' }]" />
+        <magic-radio-button [disabled]="true" [disabledInteractive]="true" value="a" [options]="[{ value: 'a', label: 'Interactive A' }, { value: 'b', label: 'Interactive B' }]" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Edge cases: required error intent and empty options array.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => ({
+    template: `
+      <div style="display: flex; flex-direction: column; gap: 12px; max-width: 320px;">
+        <magic-radio-button [required]="true" color="error" [options]="[{ value: 'err', label: 'Required selection with error color intent' }, { value: 'alt', label: 'Alternative' }]" />
+        <magic-radio-button [options]="[]" ariaLabel="Empty options" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Composed radio group mixing enabled and individually disabled choices.
+ */
+export const CustomSlotsAndComposition: Story = {
+  args: {
+    color: 'tertiary',
+    value: 'standard',
+    ariaLabel: 'Shipping speed',
+    options: [
+      { value: 'standard', label: 'Standard (3-5 days — Free)' },
+      { value: 'express', label: 'Express (1-2 days — $12)' },
+      { value: 'overnight', label: 'Overnight (Unavailable)', disabled: true },
+    ],
+  },
+};
+
+/**
+ * Dark theme contrast verification using `dark-theme` palette.
+ */
+export const DarkTheme: Story = {
+  globals: { theme: 'dark-theme' },
+  parameters: { backgrounds: { default: 'dark' } },
+  args: { value: 'pro' },
+};
+

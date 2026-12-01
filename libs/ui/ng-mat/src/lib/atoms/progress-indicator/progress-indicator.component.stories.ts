@@ -142,3 +142,94 @@ export const ColorsAndSizes: Story = {
     `,
   }),
 };
+
+/**
+ * Linear bar (`determinate`, `buffer`) and circular spinner variants.
+ */
+export const Variants: Story = {
+  render: () => ({
+    template: `
+      <div style="display: grid; gap: 16px; max-width: 400px;">
+        <magic-progress-indicator type="bar" mode="determinate" [value]="65" ariaLabel="Determinate bar" />
+        <magic-progress-indicator type="bar" mode="buffer" [value]="45" [bufferValue]="75" ariaLabel="Buffer bar" />
+        <div style="display: flex; gap: 16px; align-items: center;">
+          <magic-progress-indicator type="spinner" mode="determinate" [value]="70" ariaLabel="Determinate spinner" />
+          <magic-progress-indicator type="spinner" mode="indeterminate" color="secondary" ariaLabel="Indeterminate spinner" />
+        </div>
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Combined atomic sizes (`xs`..`xl`) across semantic palette color intents.
+ */
+export const SizesAndColors: Story = {
+  render: () => ({
+    template: `
+      <div style="display: grid; gap: 12px; max-width: 400px;">
+        <magic-progress-indicator type="bar" mode="determinate" size="xs" color="primary" [value]="30" ariaLabel="XS Primary" />
+        <magic-progress-indicator type="bar" mode="determinate" size="sm" color="secondary" [value]="45" ariaLabel="SM Secondary" />
+        <magic-progress-indicator type="bar" mode="determinate" size="md" color="tertiary" [value]="60" ariaLabel="MD Tertiary" />
+        <magic-progress-indicator type="bar" mode="determinate" size="lg" color="success" [value]="80" ariaLabel="LG Success" />
+        <magic-progress-indicator type="bar" mode="determinate" size="xl" color="error" [value]="95" ariaLabel="XL Error" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Indeterminate loading bar and spinner states.
+ */
+export const DisabledAndLoading: Story = {
+  render: () => ({
+    template: `
+      <div style="display: grid; gap: 16px; max-width: 400px;">
+        <magic-progress-indicator type="bar" mode="indeterminate" ariaLabel="Loading bar" />
+        <magic-progress-indicator type="spinner" mode="indeterminate" ariaLabel="Loading spinner" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Boundary values (`0%`, `100%`) and error intent indicator.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => ({
+    template: `
+      <div style="display: grid; gap: 16px; max-width: 400px;">
+        <magic-progress-indicator type="bar" mode="determinate" [value]="0" color="neutral" ariaLabel="Zero percent" />
+        <magic-progress-indicator type="bar" mode="determinate" [value]="100" color="success" ariaLabel="Complete" />
+        <magic-progress-indicator type="bar" mode="determinate" [value]="35" color="error" ariaLabel="Failed progress" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Progress indicator composed with percentage label readout.
+ */
+export const CustomSlotsAndComposition: Story = {
+  render: () => ({
+    template: `
+      <div style="display: grid; gap: 8px; max-width: 360px;">
+        <div style="display: flex; justify-content: space-between; font-size: 14px;">
+          <span>Uploading bundle</span>
+          <strong>72%</strong>
+        </div>
+        <magic-progress-indicator type="bar" mode="determinate" [value]="72" color="tertiary" ariaLabel="Upload progress" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Dark theme contrast verification using `dark-theme` palette.
+ */
+export const DarkTheme: Story = {
+  globals: { theme: 'dark-theme' },
+  parameters: { backgrounds: { default: 'dark' } },
+  args: { type: 'bar', mode: 'determinate', value: 65, color: 'primary' },
+};
+
