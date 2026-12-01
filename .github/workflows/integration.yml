@@ -45,8 +45,10 @@ jobs:
             ready: 'curl -sf http://127.0.0.1:54321/auth/v1/health && curl -sf http://127.0.0.1:54321/rest/v1/'
           - provider: firebase
             project: data-access-ts-firebase
-            # Every emulator port answers once the suite has finished booting.
-            ready: 'curl -sf http://127.0.0.1:4000/ && curl -sf http://127.0.0.1:9099/ && curl -sf http://127.0.0.1:8080/ && curl -sf http://127.0.0.1:9199/ && curl -sf "http://127.0.0.1:9000/.json?ns=demo-mono-magic-default-rtdb"'
+            # Every emulator answers HTTP once the suite has finished booting.
+            # Status codes vary by emulator (Storage root is not 2xx), so only
+            # require a response, not success.
+            ready: 'for p in 4000 9099 8080 9000 9199; do curl -s -o /dev/null --max-time 5 "http://127.0.0.1:$p/" || exit 1; done'
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-pnpm
@@ -55,9 +57,11 @@ jobs:
         run: pnpm nx run ${{ matrix.project }}:emulator-up
 
       - name: Wait for ${{ matrix.provider }} stack to be ready
+        env:
+          READY_CHECK: ${{ matrix.ready }}
         run: |
           for i in $(seq 1 60); do
-            if ${{ matrix.ready }} >/dev/null 2>&1; then
+            if bash -c "$READY_CHECK" >/dev/null 2>&1; then
               echo "Stack ready after $((i * 5))s"
               exit 0
             fi
