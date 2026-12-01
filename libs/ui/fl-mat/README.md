@@ -195,7 +195,8 @@ MagicSelect<String>(
 - **Addons**: `MaterialThemeAddon` (all 7 `MagicPaletteName` palettes), `ViewportAddon` (none, iPhone 13, Galaxy S20, MacBook Pro), `TextScaleAddon` (`0.75`–`2.0`), `AlignmentAddon`, and `InspectorAddon`.
 - **Categories**:
   - **Atoms** (`lib/widgetbook/atoms/*_use_cases.dart`): Interactive Playground knobs and visual galleries for all 11 atoms.
-  - **Molecules** (`lib/widgetbook/molecules/*_use_cases.dart`): Interactive Playgrounds and variant galleries for all 5 molecules.
+  - **Molecules** (`lib/widgetbook/molecules/*_use_cases.dart`): Interactive Playgrounds and variant galleries for all 17 molecules.
+  - **Organisms** (`lib/widgetbook/organisms/*_use_cases.dart`): Use cases for `MagicNavbar`, `MagicDataTable` and `MagicShowcaseCatalog`.
 
 ---
 
