@@ -1,5 +1,6 @@
 ---
 description: "Run post-task repository synchronization across REPO_INDEX.md, per-library and root README.md (links + coverage tables), ROADMAP.md, and GEMINI.md/AGENTS.md."
+disable-model-invocation: true
 ---
 <!-- Auto-generated from .gemini/commands/update-repo.toml by tools/ci/sync-claude-config.mjs. Do NOT hand-edit. -->
 

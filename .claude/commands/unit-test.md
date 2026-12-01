@@ -1,5 +1,6 @@
 ---
 description: "Write or audit comprehensive polyglot unit and contract compliance tests (>=80% / >=90% utils coverage) and sync README coverage tables."
+disable-model-invocation: true
 ---
 <!-- Auto-generated from .gemini/commands/unit-test.toml by tools/ci/sync-claude-config.mjs. Do NOT hand-edit. -->
 

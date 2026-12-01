@@ -1,5 +1,6 @@
 ---
 description: "Stage and commit current changes as micro-atomic Conventional Commits (function/story/test-level) per the git-workflow skill."
+disable-model-invocation: true
 ---
 <!-- Auto-generated from .gemini/commands/atomic-commit.toml by tools/ci/sync-claude-config.mjs. Do NOT hand-edit. -->
 

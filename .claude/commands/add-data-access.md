@@ -1,5 +1,6 @@
 ---
 description: "Design and scaffold contract-first data-access interfaces or concrete BaaS/backend wrappers (Firebase, Supabase, NestJS, Spring Boot + Keycloak + Postgres, AWS, GCP, Azure)."
+disable-model-invocation: true
 ---
 <!-- Auto-generated from .gemini/commands/add-data-access.toml by tools/ci/sync-claude-config.mjs. Do NOT hand-edit. -->
 

@@ -1,5 +1,6 @@
 ---
 description: "Run Storybook visual regression tests (storybook-addon-vis), generate or update baseline images (-u), review visual diffs, or assemble the GitHub Pages showcase portal."
+disable-model-invocation: true
 ---
 <!-- Auto-generated from .gemini/commands/visual-test.toml by tools/ci/sync-claude-config.mjs. Do NOT hand-edit. -->
 

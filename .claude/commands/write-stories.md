@@ -1,5 +1,6 @@
 ---
 description: "Write or audit state-complete interactive Storybook stories and Flutter Widgetbook use-cases following the Canonical 7-Category Component State Matrix."
+disable-model-invocation: true
 ---
 <!-- Auto-generated from .gemini/commands/write-stories.toml by tools/ci/sync-claude-config.mjs. Do NOT hand-edit. -->
 

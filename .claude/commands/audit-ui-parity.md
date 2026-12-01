@@ -1,5 +1,6 @@
 ---
 description: "Audit an Atomic Design UI component across atomic-design-interfaces and all 6 UI libraries for 100% root framework prop coverage, smart polymorphic props, unit test coverage (>=80%), and 7-Category Story State Matrix parity."
+disable-model-invocation: true
 ---
 <!-- Auto-generated from .gemini/commands/audit-ui-parity.toml by tools/ci/sync-claude-config.mjs. Do NOT hand-edit. -->
 

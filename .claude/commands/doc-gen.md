@@ -1,5 +1,6 @@
 ---
 description: "Document all newly written or modified code (TSDoc, Google Python docstrings, Dartdoc, Rustdoc, Godoc, Proto) and update the owning package's README.md."
+disable-model-invocation: true
 ---
 <!-- Auto-generated from .gemini/commands/doc-gen.toml by tools/ci/sync-claude-config.mjs. Do NOT hand-edit. -->
 
