@@ -71,9 +71,15 @@ Angular Material (`22.2.x`) design-system component library adhering to **Atomic
 | `magic-tabs` | `MagicTabsComponent` | Accessible tablist & tabpanel switcher (`primary`/`secondary`/`pills`, badges, closable tabs) |
 | `magic-toast` | `MagicToastComponent` | Transient notification banner with 6 anchor positions, auto-hide progress, and action button |
 
-### Roadmap (Future Batches)
+### Organisms (3)
 
-- **Organisms & Templates**: Core Organisms (`Navbar`, `Sidebar`, `AuthForm`, `DataTable`, `NotificationFeed`), Domain Organisms, and Page Templates (see root `ROADMAP.md`).
+| Selector | Component | Description |
+| --- | --- | --- |
+| `magic-navbar` | `MagicNavbarComponent` | Responsive Material 3 top app bar with brand slot, navigation items, search, theme toggle and user menu (`NavbarOrganismProps`) |
+| `magic-data-table` | `MagicDataTableComponent` | Sortable, filterable, selectable data table with expandable rows and pagination (`DataTableOrganismProps`) |
+| `magic-showcase-catalog` | `MagicShowcaseCatalogComponent` | Filterable showcase grid composing cards, chips, badges, progress and search (`MagicShowcaseCatalogProps`) |
+
+Templates are still on the roadmap (see root `ROADMAP.md`).
 
 ## Material 3 Theming
 
