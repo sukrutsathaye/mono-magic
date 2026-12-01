@@ -64,6 +64,19 @@ Ports come from `docker/firebase.json` and `docker/docker-compose.yml`. See [`do
 - **Explicit Error Normalization**: Maps `auth/*`, `firestore/*`, and `storage/*` error codes to canonical `Result<T, DataAccessError>` envelopes via `normalizeFirebaseError`.
 - **Query Translation**: Maps vendor-agnostic `QuerySpec<T>` (`eq`, `neq`, `in`, `gt`, `gte`, `lt`, `lte`, `contains`, `sort`, `limit`, `offset`, `cursor`) to Firestore query constraints via `buildFirestoreQueryPlan` and `applyQueryPlanToFirestore`.
 
+## Public API
+
+| Module | Symbol | Kind | Description |
+| :--- | :--- | :--- | :--- |
+| `firebase-auth.provider` | `FirebaseAuthProvider` | `class` | `IAuthProvider`: `signInWithEmail`, `signUpWithEmail`, `signInWithOAuth` (plus `signInWithGoogle` / `signInWithGitHub`), `signOut`, `getCurrentSession`, `refreshToken`, `verifyToken`, `onAuthStateChanged` |
+| `firebase-firestore.repository` | `FirebaseFirestoreRepository<T, ID>` | `class` | `IDataRepository`: `findById`, `findMany(QuerySpec)`, `create`, `update`, `delete` and `transaction` over one collection |
+| `firebase-storage.provider` | `FirebaseStorageProvider` | `class` | `IStorageProvider` over Cloud Storage (`upload`, `download`, `getSignedUrl`, `delete`, `list`) |
+| `firebase-realtime.provider` | `FirebaseRealtimeProvider` | `class` | `IRealtimeProvider` over the Realtime Database (`publish`, `subscribe`, `presence`) |
+| `firebase-query-mapper` | `FirestoreQueryPlan<T>`, `buildFirestoreQueryPlan`, `applyQueryPlanToFirestore` | `interface` / `function` | Translates a vendor-agnostic `QuerySpec<T>` into Firestore `where` / `orderBy` / `limit` constraints |
+| `firebase-error` | `normalizeFirebaseError` | `function` | Maps `auth/*`, `firestore/*` and `storage/*` codes to a canonical `DataAccessError` |
+| `firebase-memory-client` | `createInMemoryFirebaseServices` | `function` | Dependency-free in-memory `FirebaseServicesLike` for unit tests and Storybook |
+| `firebase-types` | `FirebaseServicesLike`, `FirebaseAuthClientLike`, `FirestoreClientLike`, `FirebaseStorageClientLike`, `FirebaseRealtimeClientLike`, `FirestoreWhereOp`, and the `*SnapshotLike` / `*RefLike` / `*UserLike` shapes | `interface` / `type` | Structural client contracts the providers depend on (DIP seam for the Web or Admin SDK) |
+
 ## Nx Targets
 
 ```bash
