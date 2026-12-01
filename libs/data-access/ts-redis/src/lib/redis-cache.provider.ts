@@ -44,7 +44,7 @@ export class RedisCacheProvider extends BaseCacheProvider {
         code: 'VALIDATION',
         message: 'Cache key must not be empty',
         retryable: false,
-        provider: this.providerName,
+        details: { provider: this.providerName },
       };
     }
     return null;
@@ -84,7 +84,7 @@ export class RedisCacheProvider extends BaseCacheProvider {
         code: 'VALIDATION',
         message: 'ttlSeconds must be non-negative',
         retryable: false,
-        provider: this.providerName,
+        details: { provider: this.providerName },
       });
     }
 

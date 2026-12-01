@@ -39,7 +39,7 @@ export function mapRedisError(
     code,
     message: `${context}: ${rawMessage}`,
     retryable,
-    provider,
+    details: { provider },
     cause: error,
   };
 }

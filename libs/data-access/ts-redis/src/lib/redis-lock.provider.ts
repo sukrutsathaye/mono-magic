@@ -67,7 +67,7 @@ export class RedisDistributedLock extends BaseDistributedLock {
         code: 'VALIDATION',
         message: 'resourceKey must be non-empty and ttlMs must be positive',
         retryable: false,
-        provider: this.providerName,
+        details: { provider: this.providerName },
       });
     }
 
@@ -84,7 +84,7 @@ export class RedisDistributedLock extends BaseDistributedLock {
           code: 'CONFLICT',
           message: `Distributed lock already held for "${resourceKey}"`,
           retryable: true,
-          provider: this.providerName,
+          details: { provider: this.providerName },
         });
       }
       return ok({
@@ -109,7 +109,7 @@ export class RedisDistributedLock extends BaseDistributedLock {
         code: 'VALIDATION',
         message: 'lease and positive ttlMs are required for lock renewal',
         retryable: false,
-        provider: this.providerName,
+        details: { provider: this.providerName },
       });
     }
 
@@ -127,7 +127,7 @@ export class RedisDistributedLock extends BaseDistributedLock {
           code: 'NOT_FOUND',
           message: `No active lock found for "${lease.resourceKey}"`,
           retryable: false,
-          provider: this.providerName,
+          details: { provider: this.providerName },
         });
       }
       if (result === 0) {
@@ -135,7 +135,7 @@ export class RedisDistributedLock extends BaseDistributedLock {
           code: 'FORBIDDEN',
           message: `Fencing token mismatch for lock "${lease.resourceKey}"`,
           retryable: false,
-          provider: this.providerName,
+          details: { provider: this.providerName },
         });
       }
 
@@ -156,7 +156,7 @@ export class RedisDistributedLock extends BaseDistributedLock {
         code: 'VALIDATION',
         message: 'lease resourceKey and token must not be empty',
         retryable: false,
-        provider: this.providerName,
+        details: { provider: this.providerName },
       });
     }
 
@@ -174,7 +174,7 @@ export class RedisDistributedLock extends BaseDistributedLock {
           code: 'NOT_FOUND',
           message: `No active lock found for "${lease.resourceKey}"`,
           retryable: false,
-          provider: this.providerName,
+          details: { provider: this.providerName },
         });
       }
       if (result === 0) {
@@ -182,7 +182,7 @@ export class RedisDistributedLock extends BaseDistributedLock {
           code: 'FORBIDDEN',
           message: `Fencing token mismatch for lock "${lease.resourceKey}"`,
           retryable: false,
-          provider: this.providerName,
+          details: { provider: this.providerName },
         });
       }
 
@@ -200,7 +200,7 @@ export class RedisDistributedLock extends BaseDistributedLock {
         code: 'VALIDATION',
         message: 'resourceKey must not be empty',
         retryable: false,
-        provider: this.providerName,
+        details: { provider: this.providerName },
       });
     }
     try {
