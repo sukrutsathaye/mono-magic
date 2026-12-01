@@ -43,17 +43,9 @@
 | `crafting` | `calculateGaugeDimensions` | `function` | Finished width and height from stitch / row counts and a per-10 cm swatch gauge |
 | `crafting` | `convertClothingSize` | `function` | Converts apparel sizes between international systems |
 
-## Nx Targets
+## Usage Examples
 
-```bash
-pnpm nx lint utils-ts-formatters
-pnpm nx typecheck utils-ts-formatters
-pnpm nx test utils-ts-formatters --coverage
-```
-
-## Modules & Usage
-
-### Currency & Tax (`currency.ts`)
+### 1. Currency & Tax (`currency.ts`)
 
 ```ts
 import { formatCurrency, calculateTax, roundCurrency } from '@mono-magic/utils-ts-formatters';
@@ -66,7 +58,7 @@ calculateTax(110, 0.1, { inclusive: true });
 roundCurrency(1.005, 2, 'half-up'); // 1.01
 ```
 
-### Date, Duration & Countdown (`datetime.ts`)
+### 2. Date, Duration & Countdown (`datetime.ts`)
 
 ```ts
 import { formatDate, formatDuration, formatCountdown } from '@mono-magic/utils-ts-formatters';
@@ -78,7 +70,7 @@ formatCountdown(1_700_090_000_000, 1_700_000_000_000);
 // { totalMs: 90000000, days: 1, hours: 1, minutes: 0, seconds: 0, isExpired: false, formatted: "1d 01:00:00" }
 ```
 
-### Crafting & Apparel Sizing (`crafting.ts`)
+### 3. Crafting & Apparel Sizing (`crafting.ts`)
 
 ```ts
 import {
@@ -100,6 +92,30 @@ convertLength(12, 'in', 'ft'); // 1
 calculateGaugeDimensions(100, 140, 20, 28);
 // { widthCm: 50, heightCm: 50, widthInches: 19.685..., heightInches: 19.685... }
 convertClothingSize(8, 'US', 'UK', 'womens'); // "12"
+```
+
+### 4. Error Handling
+
+Every function validates its inputs and throws a `RangeError` (or `TypeError` for unparseable date inputs) instead of returning `NaN` or a malformed string:
+
+```ts
+import { formatCurrency } from '@mono-magic/utils-ts-formatters';
+
+try {
+  formatCurrency(10, 'DOLLARS');
+} catch (error) {
+  if (error instanceof RangeError) {
+    // invalid ISO 4217 code, non-finite amount, out-of-range decimals, ...
+  }
+}
+```
+
+## Nx Targets
+
+```bash
+pnpm nx lint utils-ts-formatters
+pnpm nx typecheck utils-ts-formatters
+pnpm nx test utils-ts-formatters --coverage
 ```
 
 ---
