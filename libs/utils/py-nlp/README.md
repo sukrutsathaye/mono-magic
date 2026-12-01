@@ -50,8 +50,8 @@ sentences = split_sentences(paragraphs[0])
 ```python
 from py_utils_nlp import extract_keywords_textrank, extract_keywords_tfidf, extract_keywords_yake
 
-tfidf = extract_keywords_tfidf(paragraphs, top_k=5)          # corpus-level term weighting
-textrank = extract_keywords_textrank(passage, top_k=5)       # co-occurrence graph + PageRank
+tfidf = extract_keywords_tfidf(paragraphs, top_k=5)  # corpus-level term weighting
+textrank = extract_keywords_textrank(passage, top_k=5)  # co-occurrence graph + PageRank
 yake = extract_keywords_yake(passage, top_k=5, max_ngram=2)  # single-document keyphrases
 
 for kw in textrank:
