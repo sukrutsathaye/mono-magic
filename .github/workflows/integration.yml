@@ -1,0 +1,83 @@
+name: Integration (Emulators)
+
+# Runs the live data-access integration suites against the local Docker stacks
+# defined in each provider's `docker/` folder. Kept separate from `ci.yml` so it
+# never blocks the required `main` check while the stacks prove themselves.
+
+on:
+  pull_request:
+    branches:
+      - dev
+      - main
+    paths:
+      - 'libs/data-access/ts-supabase/**'
+      - 'libs/data-access/ts-firebase/**'
+      - 'libs/data-access/ts-interfaces/**'
+      - 'libs/utils/ts-core/**'
+      - '.github/workflows/integration.yml'
+  schedule:
+    # Nightly at 03:17 UTC
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: integration-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NX_NO_CLOUD: 'true'
+
+jobs:
+  emulator:
+    name: Integration · ${{ matrix.provider }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - provider: supabase
+            project: data-access-ts-supabase
+            # Kong gateway routes to GoTrue and PostgREST once both are up.
+            ready: 'curl -sf http://127.0.0.1:54321/auth/v1/health && curl -sf http://127.0.0.1:54321/rest/v1/'
+          - provider: firebase
+            project: data-access-ts-firebase
+            # Every emulator answers HTTP once the suite has finished booting.
+            # Status codes vary by emulator (Storage root is not 2xx), so only
+            # require a response, not success.
+            ready: 'for p in 4000 9099 8080 9000 9199; do curl -s -o /dev/null --max-time 5 "http://127.0.0.1:$p/" || exit 1; done'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-pnpm
+
+      - name: Start ${{ matrix.provider }} emulator stack
+        run: pnpm nx run ${{ matrix.project }}:emulator-up
+
+      - name: Wait for ${{ matrix.provider }} stack to be ready
+        env:
+          READY_CHECK: ${{ matrix.ready }}
+        run: |
+          for i in $(seq 1 60); do
+            if bash -c "$READY_CHECK" >/dev/null 2>&1; then
+              echo "Stack ready after $((i * 5))s"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::${{ matrix.provider }} stack not ready after 300s"
+          exit 1
+
+      - name: Run ${{ matrix.provider }} integration suite
+        run: pnpm nx run ${{ matrix.project }}:test-integration
+
+      - name: Dump container logs on failure
+        if: failure()
+        working-directory: libs/data-access/ts-${{ matrix.provider }}/docker
+        run: docker compose ps -a && docker compose logs --tail=200
+
+      - name: Stop ${{ matrix.provider }} emulator stack
+        if: always()
+        run: pnpm nx run ${{ matrix.project }}:emulator-down
