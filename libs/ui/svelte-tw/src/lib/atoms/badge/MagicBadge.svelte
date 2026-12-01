@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
+  import type { HTMLAttributes } from 'svelte/elements';
   import type {
     AtomicSize,
     BadgeAtomProps,
@@ -10,9 +11,12 @@
 
   /**
    * Svelte 5 + Tailwind CSS v4 props for `MagicBadge`, extending {@link BadgeAtomProps}
-   * with an optional `children` `Snippet` slot for wrapping arbitrary anchor elements.
+   * with native `HTMLSpanElement` attributes and an optional `children` `Snippet` slot
+   * for wrapping arbitrary anchor elements.
    */
-  export interface MagicBadgeProps extends BadgeAtomProps {
+  export interface MagicBadgeProps
+    extends BadgeAtomProps,
+      Omit<HTMLAttributes<HTMLSpanElement>, 'id' | 'color' | 'hidden' | 'content'> {
     /** Optional Svelte 5 `Snippet` rendered as the anchored host element beneath the badge indicator. */
     children?: Snippet;
   }
@@ -21,6 +25,7 @@
     id,
     testId = 'magic-badge',
     ariaLabel,
+    class: classProp,
     disabled = false,
     content,
     color = 'primary',
@@ -32,6 +37,7 @@
     label,
     icon,
     children,
+    ...restProps
   }: MagicBadgeProps = $props();
 
   const BADGE_SIZE_CLASSES: Readonly<Record<AtomicSize, string>> = {
@@ -89,7 +95,9 @@
   class={cn(
     'relative inline-flex items-center justify-center align-middle',
     disabled && 'opacity-50 pointer-events-none',
+    classProp as string | undefined,
   )}
+  {...restProps}
 >
   {#if children}
     {@render children()}

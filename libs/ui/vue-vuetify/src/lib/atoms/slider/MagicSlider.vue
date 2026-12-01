@@ -16,6 +16,8 @@ export interface MagicSliderProps extends SliderAtomProps {
   modelValue?: number | readonly [number, number];
 }
 
+defineOptions({ inheritAttrs: false });
+
 const props = withDefaults(defineProps<MagicSliderProps>(), {
   min: 0,
   max: 100,
@@ -168,6 +170,7 @@ function formatThumb(val: number): string {
     :show-ticks="showTickMarks ? 'always' : false"
     :ripple="!disableRipple"
     hide-details
+    v-bind="$attrs"
   >
     <template #thumb-label="{ modelValue: thumbVal }">
       {{ formatThumb(Number(thumbVal)) }}
@@ -191,6 +194,7 @@ function formatThumb(val: number): string {
     :show-ticks="showTickMarks ? 'always' : false"
     :ripple="!disableRipple"
     hide-details
+    v-bind="$attrs"
   >
     <template #thumb-label="{ modelValue: thumbVal }">
       {{ formatThumb(Number(thumbVal)) }}
