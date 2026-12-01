@@ -27,7 +27,7 @@ describe('rn-paper contract parity gaps (onClick/onPress & inline/disablePortal)
       </MagicPaperProvider>,
     );
 
-    const chipItem = screen.getByTestId('chip-parity-item-0');
+    const chipItem = screen.getByText('Alpha');
     fireEvent.click(chipItem);
     expect(onPress).toHaveBeenCalledTimes(1);
     expect(onPress).toHaveBeenCalledWith({ id: 'a', label: 'Alpha' });
@@ -49,7 +49,7 @@ describe('rn-paper contract parity gaps (onClick/onPress & inline/disablePortal)
       </MagicPaperProvider>,
     );
 
-    fireEvent.click(screen.getByTestId('chip-parity-item-0'));
+    fireEvent.click(screen.getByText('Alpha'));
     expect(onPress).not.toHaveBeenCalled();
     expect(onClick).not.toHaveBeenCalled();
   });
@@ -155,7 +155,7 @@ describe('rn-paper contract parity gaps (onClick/onPress & inline/disablePortal)
       </MagicPaperProvider>,
     );
 
-    fireEvent.click(screen.getByTestId('dp-parity-toggle'));
+    fireEvent.click(screen.getByTestId('dp-parity-calendar-toggle'));
     const cal = screen.getByTestId('dp-parity-calendar');
     expect(cal.getAttribute('data-inline')).toBe('true');
     expect(cal.getAttribute('data-disable-portal')).toBe('true');
