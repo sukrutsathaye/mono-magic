@@ -3,7 +3,10 @@
  * Synchronizes Claude Code configuration from `.gemini/` single-source-of-truth files.
  *
  * Keeps Gemini CLI / Antigravity and Claude Code 100% aligned:
- * 1. Verifies/creates `.claude/skills -> ../.gemini/skills` and `.claude/agents -> ../.gemini/agents` symlinks.
+ * 1. Verifies/creates the `.claude/skills -> ../.gemini/skills` symlink, and generates
+ *    `.claude/agents/<name>.md` as byte-for-byte copies of `.gemini/agents/<name>.md` plus a
+ *    Claude-only `model:` default from `agentModels` in `tools/ci/claude-command-map.json`
+ *    (Gemini CLI reads the same frontmatter, so the field cannot live in `.gemini/agents/`).
  * 2. Converts every `.gemini/commands/<name>.toml` into `.claude/commands/<name>.md`
  *    (converting `{{args}}` -> `$ARGUMENTS` and preserving `description` frontmatter),
  *    applying the Claude-only `tools/ci/claude-command-map.json`:
@@ -103,6 +106,100 @@ export function loadClaudeCommandMap(rootDir) {
   return { exclude: new Set(Object.keys(groups.exclude)), manualOnly: new Set(Object.keys(groups.manualOnly)) };
 }
 
+/**
+ * Loads the Claude-only `agentModels` map (agent name -> `haiku` | `sonnet` | `opus` | `inherit`)
+ * and validates that each key has a `.gemini/agents/<name>.md` and each value is a known alias.
+ *
+ * @param {string} rootDir - Repository root directory.
+ * @returns {Record<string, string>} Agent model defaults.
+ */
+export function loadAgentModels(rootDir) {
+  const mapPath = path.join(rootDir, 'tools/ci/claude-command-map.json');
+  if (!fs.existsSync(mapPath)) {
+    return {};
+  }
+  const agentModels = JSON.parse(fs.readFileSync(mapPath, 'utf8')).agentModels ?? {};
+  const errors = [];
+  for (const [agent, model] of Object.entries(agentModels)) {
+    if (!fs.existsSync(path.join(rootDir, '.gemini/agents', `${agent}.md`))) {
+      errors.push(`agentModels.${agent}: no .gemini/agents/${agent}.md`);
+    }
+    if (!['haiku', 'sonnet', 'opus', 'inherit'].includes(model)) {
+      errors.push(`agentModels.${agent}: unknown model alias "${model}"`);
+    }
+  }
+  if (errors.length > 0) {
+    throw new Error(`Invalid tools/ci/claude-command-map.json:\n  - ${errors.join('\n  - ')}`);
+  }
+  return agentModels;
+}
+
+/**
+ * Renders a Claude Code agent file: the Gemini source unchanged, with `model: <alias>`
+ * inserted as the last frontmatter line when a model default is mapped.
+ *
+ * @param {string} raw - Source `.gemini/agents/<name>.md` content.
+ * @param {string | undefined} model - Model alias, or undefined to inherit the session model.
+ * @param {string} filename - Filename for error diagnostics.
+ * @returns {string} Rendered agent file.
+ */
+export function renderClaudeAgentMarkdown(raw, model, filename) {
+  const match = raw.match(/^---\r?\n([\s\S]*?)\r?\n---(\r?\n|$)/);
+  if (!match) {
+    throw new Error(`Missing YAML frontmatter in .gemini/agents/${filename}`);
+  }
+  if (/^model\s*:/m.test(match[1])) {
+    throw new Error(
+      `.gemini/agents/${filename} sets model:, which Gemini CLI also reads. Set Claude defaults in tools/ci/claude-command-map.json -> agentModels instead.`
+    );
+  }
+  if (!model) {
+    return raw;
+  }
+  const closeAt = match[0].lastIndexOf('---');
+  return `${raw.slice(0, closeAt)}model: ${model}\n${raw.slice(closeAt)}`;
+}
+
+function syncAgents(rootDir, checkOnly, drifts) {
+  const sourceDir = path.join(rootDir, '.gemini/agents');
+  const targetDir = path.join(rootDir, '.claude/agents');
+  const agentModels = loadAgentModels(rootDir);
+
+  let targetIsSymlink = false;
+  try {
+    targetIsSymlink = fs.lstatSync(targetDir).isSymbolicLink();
+  } catch {
+    // Missing directory
+  }
+  if (targetIsSymlink) {
+    if (checkOnly) {
+      drifts.push('.claude/agents is a symlink; expected generated agent copies');
+      return;
+    }
+    // Remove the link itself (never write through it into .gemini/agents).
+    fs.unlinkSync(targetDir);
+  }
+
+  const expected = new Set();
+  for (const file of fs.readdirSync(sourceDir).filter((f) => f.endsWith('.md')).sort()) {
+    expected.add(file);
+    const raw = fs.readFileSync(path.join(sourceDir, file), 'utf8');
+    const rendered = renderClaudeAgentMarkdown(raw, agentModels[file.slice(0, -'.md'.length)], file);
+    syncFile(path.join(targetDir, file), rendered, checkOnly, drifts);
+  }
+  if (fs.existsSync(targetDir)) {
+    for (const file of fs.readdirSync(targetDir)) {
+      if (!expected.has(file)) {
+        if (checkOnly) {
+          drifts.push(`Stale Claude agent file: .claude/agents/${file}`);
+        } else {
+          fs.rmSync(path.join(targetDir, file), { recursive: true, force: true });
+        }
+      }
+    }
+  }
+}
+
 function ensureSymlink(linkPath, expectedTarget, checkOnly, drifts) {
   const relLink = path.relative(REPO_ROOT, linkPath);
   let currentTarget = null;
@@ -156,9 +253,9 @@ function syncFile(targetPath, expectedContent, checkOnly, drifts) {
 export function syncClaudeConfig({ checkOnly = false, rootDir = REPO_ROOT } = {}) {
   const drifts = [];
 
-  // 1. Verify / create symlinks for skills and specialist agents
+  // 1. Verify / create the skills symlink and generate specialist agent copies
   ensureSymlink(path.join(rootDir, '.claude/skills'), '../.gemini/skills', checkOnly, drifts);
-  ensureSymlink(path.join(rootDir, '.claude/agents'), '../.gemini/agents', checkOnly, drifts);
+  syncAgents(rootDir, checkOnly, drifts);
 
   // 2. Convert .gemini/commands/*.toml -> .claude/commands/*.md
   const geminiCmdDir = path.join(rootDir, '.gemini/commands');
@@ -226,7 +323,7 @@ if (isMain) {
     console.error('Run: node tools/ci/sync-claude-config.mjs');
     process.exit(1);
   }
-  const summary = `${result.mirroredCount} of ${result.commandCount} commands mirrored, ${result.manualOnlyCount} manual-only; skills/agents symlinks; .mcp.json`;
+  const summary = `${result.mirroredCount} of ${result.commandCount} commands mirrored, ${result.manualOnlyCount} manual-only; skills symlink; agent copies; .mcp.json`;
   console.log(
     checkOnly
       ? `[sync-claude-config] Claude Code config is in sync (${summary}).`
