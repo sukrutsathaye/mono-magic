@@ -32,6 +32,7 @@ export function defaultSliderDisplayWith(value: number): string {
   return `${value}`;
 }
 
+/** Start and end thumb values emitted by `MagicSlider` in range mode. */
 export interface MagicSliderRangeValue {
   start: number;
   end: number;

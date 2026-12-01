@@ -11,6 +11,7 @@ import {
   resolveMagicIntentColors,
 } from '../theme/mui-theme';
 
+/** Props for `MagicIcon`, the Material Icons renderer shared by every react-mui atom. */
 export interface MagicIconProps {
   /** Material Icons ligature name (e.g. `"search"`, `"home"`) or a custom React node. */
   icon: string | ReactNode;
