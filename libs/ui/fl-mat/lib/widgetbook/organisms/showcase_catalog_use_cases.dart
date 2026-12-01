@@ -7,6 +7,7 @@ import 'package:widgetbook/widgetbook.dart';
 import '../../src/atoms/button/magic_button.dart';
 import '../../src/interfaces/atomic_interfaces.dart';
 import '../../src/organisms/showcase_catalog/magic_showcase_catalog.dart';
+import '../widgetbook_helpers.dart';
 
 const List<MagicShowcaseItem> _sampleItems = <MagicShowcaseItem>[
   MagicShowcaseItem(
@@ -246,6 +247,19 @@ WidgetbookComponent buildMagicShowcaseCatalogComponent() {
             cardFooterBuilder: (ctx, item) => Text(
               'Category: ${item.category}',
               style: Theme.of(ctx).textTheme.labelSmall,
+            ),
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Dark Theme Preview',
+        builder: (_) => _frame(
+          darkThemePreview(
+            MagicShowcaseCatalog(
+              title: 'Dark Mode Showcase Portal',
+              subtitle: 'Adaptive Material 3 dark surfaces.',
+              columns: 2,
+              items: _sampleItems.take(2).toList(),
             ),
           ),
         ),

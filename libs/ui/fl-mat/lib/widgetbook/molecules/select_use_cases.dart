@@ -126,6 +126,102 @@ WidgetbookComponent buildMagicSelectComponent() {
           );
         },
       ),
+      WidgetbookUseCase(
+        name: 'Sizes & Color Intents',
+        builder: (_) => Center(
+          child: SizedBox(
+            width: 340,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                MagicSelect<String>(
+                  label: 'SM Select',
+                  size: AtomicSize.sm,
+                  value: 'flutter',
+                  options: const <SelectOption<String>>[
+                    SelectOption<String>(value: 'flutter', label: 'Flutter Material 3'),
+                  ],
+                  onChanged: (_) {},
+                ),
+                const SizedBox(height: 12),
+                MagicSelect<String>(
+                  label: 'LG Filled Select',
+                  size: AtomicSize.lg,
+                  appearance: FormFieldAppearance.filled,
+                  value: 'rn',
+                  options: const <SelectOption<String>>[
+                    SelectOption<String>(value: 'rn', label: 'React Native Paper'),
+                  ],
+                  onChanged: (_) {},
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Disabled & Loading States',
+        builder: (_) => Center(
+          child: SizedBox(
+            width: 340,
+            child: MagicSelect<String>(
+              label: 'Disabled Select',
+              disabled: true,
+              value: 'flutter',
+              options: const <SelectOption<String>>[
+                SelectOption<String>(value: 'flutter', label: 'Flutter Material 3'),
+              ],
+              onChanged: (_) {},
+            ),
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Error & Edge Cases',
+        builder: (_) => Center(
+          child: SizedBox(
+            width: 340,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                MagicSelect<String>(
+                  label: 'Empty Options',
+                  options: const <SelectOption<String>>[],
+                  onChanged: (_) {},
+                ),
+                const SizedBox(height: 12),
+                MagicSelect<String>(
+                  label: 'Required Selection',
+                  errorText: 'Please select a target framework',
+                  options: const <SelectOption<String>>[
+                    SelectOption<String>(value: 'flutter', label: 'Flutter'),
+                  ],
+                  onChanged: (_) {},
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Dark Theme Preview',
+        builder: (_) => Center(
+          child: darkThemePreview(
+            SizedBox(
+              width: 340,
+              child: MagicSelect<String>(
+                label: 'Dark Select',
+                value: 'flutter',
+                options: const <SelectOption<String>>[
+                  SelectOption<String>(value: 'flutter', label: 'Flutter Material 3'),
+                  SelectOption<String>(value: 'rn', label: 'React Native Paper'),
+                ],
+                onChanged: (_) {},
+              ),
+            ),
+          ),
+        ),
+      ),
     ],
   );
 }

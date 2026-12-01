@@ -5,6 +5,8 @@ import 'package:fl_mat/fl_mat.dart';
 import 'package:flutter/material.dart';
 import 'package:widgetbook/widgetbook.dart';
 
+import '../widgetbook_helpers.dart';
+
 /// Builds the [WidgetbookComponent] catalog entry for [MagicToast].
 WidgetbookComponent buildMagicToastComponent() {
   return WidgetbookComponent(
@@ -76,6 +78,79 @@ WidgetbookComponent buildMagicToastComponent() {
                   },
                 ),
             ],
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Sizes & Color Intents',
+        builder: (_) => const Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              MagicToast(open: true, severity: AlertSeverity.info, message: 'Info toast'),
+              SizedBox(height: 8),
+              MagicToast(open: true, severity: AlertSeverity.success, message: 'Success toast'),
+              SizedBox(height: 8),
+              MagicToast(open: true, severity: AlertSeverity.warning, message: 'Warning toast'),
+              SizedBox(height: 8),
+              MagicToast(open: true, severity: AlertSeverity.error, message: 'Error toast'),
+            ],
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Disabled & Loading States',
+        builder: (_) => const Center(
+          child: MagicToast(
+            open: true,
+            dismissible: false,
+            disabled: true,
+            severity: AlertSeverity.info,
+            title: 'Uploading Release...',
+            message: 'Dismissal is locked until upload completes.',
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Error & Edge Cases',
+        builder: (_) => Center(
+          child: MagicToast(
+            open: true,
+            severity: AlertSeverity.error,
+            title: 'Network Connection Interrupted',
+            message: 'Unable to synchronize artifacts after 3 automatic retry attempts.',
+            actionLabel: 'Retry Now',
+            onAction: () {},
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Custom Slots & Icons',
+        builder: (_) => Center(
+          child: MagicToast(
+            open: true,
+            severity: AlertSeverity.success,
+            title: 'Snapshot Suite Green',
+            message: 'All 31 component baselines matched cleanly.',
+            actionLabel: 'View Report',
+            dismissible: true,
+            onAction: () {},
+            onClose: () {},
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Dark Theme Preview',
+        builder: (_) => Center(
+          child: darkThemePreview(
+            MagicToast(
+              open: true,
+              severity: AlertSeverity.success,
+              title: 'Dark Mode Toast',
+              message: 'Elevated M3 surface with semantic border.',
+              actionLabel: 'View',
+              onAction: () {},
+            ),
           ),
         ),
       ),

@@ -84,6 +84,115 @@ WidgetbookComponent buildMagicStepperComponent() {
           ),
         ),
       ),
+      WidgetbookUseCase(
+        name: 'Sizes & Color Intents',
+        builder: (_) => const Center(
+          child: SizedBox(
+            width: 520,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                MagicStepper(
+                  size: AtomicSize.sm,
+                  color: ColorIntent.primary,
+                  defaultActiveStep: 1,
+                  steps: <MagicStepItem>[
+                    MagicStepItem(id: '1', label: 'Plan', completed: true),
+                    MagicStepItem(id: '2', label: 'Build'),
+                    MagicStepItem(id: '3', label: 'Ship'),
+                  ],
+                ),
+                SizedBox(height: 16),
+                MagicStepper(
+                  size: AtomicSize.lg,
+                  color: ColorIntent.success,
+                  defaultActiveStep: 2,
+                  steps: <MagicStepItem>[
+                    MagicStepItem(id: '1', label: 'Plan', completed: true),
+                    MagicStepItem(id: '2', label: 'Build', completed: true),
+                    MagicStepItem(id: '3', label: 'Ship'),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Disabled & Loading States',
+        builder: (_) => const Center(
+          child: SizedBox(
+            width: 520,
+            child: MagicStepper(
+              disabled: true,
+              defaultActiveStep: 1,
+              steps: <MagicStepItem>[
+                MagicStepItem(id: '1', label: 'Queued', completed: true),
+                MagicStepItem(id: '2', label: 'Running...'),
+                MagicStepItem(id: '3', label: 'Deploy'),
+              ],
+            ),
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Error & Edge Cases',
+        builder: (_) => const Center(
+          child: SizedBox(
+            width: 520,
+            child: MagicStepper(
+              defaultActiveStep: 1,
+              color: ColorIntent.error,
+              steps: <MagicStepItem>[
+                MagicStepItem(id: '1', label: 'Credentials', completed: true),
+                MagicStepItem(
+                  id: '2',
+                  label: 'Verification Failed',
+                  error: true,
+                  errorMessage: 'API token expired',
+                ),
+                MagicStepItem(id: '3', label: 'Complete', disabled: true),
+              ],
+            ),
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Custom Slots & Icons',
+        builder: (_) => Center(
+          child: SizedBox(
+            width: 520,
+            child: MagicStepper(
+              alternativeLabel: true,
+              color: ColorIntent.tertiary,
+              defaultActiveStep: 1,
+              steps: const <MagicStepItem>[
+                MagicStepItem(id: 'a', label: 'Source', completed: true),
+                MagicStepItem(id: 'b', label: 'Transform', optional: true),
+                MagicStepItem(id: 'c', label: 'Publish'),
+              ],
+            ),
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Dark Theme Preview',
+        builder: (_) => Center(
+          child: darkThemePreview(
+            const SizedBox(
+              width: 520,
+              child: MagicStepper(
+                defaultActiveStep: 1,
+                steps: <MagicStepItem>[
+                  MagicStepItem(id: 'a', label: 'Initialize', completed: true),
+                  MagicStepItem(id: 'b', label: 'Verify'),
+                  MagicStepItem(id: 'c', label: 'Publish'),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     ],
   );
 }
