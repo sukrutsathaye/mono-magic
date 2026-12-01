@@ -17,6 +17,19 @@ Svelte 5 (`5.x` runes) + Tailwind CSS v4 + Bits UI Material-inspired design-syst
 - **Theme helpers** (`src/lib/theme.ts`): `COLOR_INTENT_CLASSES` / `getColorIntentClasses`, `ATOMIC_SIZE_CLASSES` / `getAtomicSizeClasses`, and the `cn(...)` class joiner map contract tokens to utility classes.
 - **Bottom-up tiers**: atoms → molecules → organisms, each re-exported from `src/index.ts`.
 
+## Official Documentation & References
+
+| Topic / Technology | Reference | Why It Is Used Here |
+| :--- | :--- | :--- |
+| **Svelte 5** | [Svelte Docs](https://svelte.dev/docs/svelte/overview) | Runes (`$props`, `$state`, `$derived`, `$bindable`) and `Snippet` composition |
+| **Tailwind CSS v4** | [Tailwind CSS Docs](https://tailwindcss.com/docs) | Utility styling and the CSS-first `@theme` / `@custom-variant` configuration |
+| **Bits UI** | [Bits UI](https://bits-ui.com/docs/introduction) | Headless, accessible Svelte primitives behind interactive atoms |
+| **Material Design 3** | [m3.material.io](https://m3.material.io/) | Shared color roles, variants and the 7 named palettes |
+| **Atomic Design** | [Atomic Design (Brad Frost)](https://atomicdesign.bradfrost.com/) | Atom → molecule → organism tiers |
+| **WCAG 2.1 AA / WAI-ARIA APG** | [WCAG 2.1](https://www.w3.org/TR/WCAG21/), [ARIA APG](https://www.w3.org/WAI/ARIA/apg/) | Accessible names, roles and keyboard patterns |
+| **Svelte Testing Library** | [@testing-library/svelte](https://testing-library.com/docs/svelte-testing-library/intro/) | Component unit tests with Vitest |
+| **Storybook (Svelte + Vite)** | [Storybook for Svelte](https://storybook.js.org/docs/get-started/frameworks/svelte-vite) | Interactive stories and visual regression (`storybook-addon-vis`) |
+
 ## Implemented Component Catalog
 
 ### Atoms (11)
@@ -64,8 +77,6 @@ Svelte 5 (`5.x` runes) + Tailwind CSS v4 + Bits UI Material-inspired design-syst
 | `MagicNavbar` | `NavbarOrganismProps` | Responsive top navigation bar with brand slot, nav items, search, theme toggle, notifications, and user menu. |
 | `MagicDataTable` | `DataTableOrganismProps` | Sortable, filterable, selectable, expandable, paginated data table with sticky header and striped/dense modes. |
 | `MagicShowcaseCatalog` | `MagicShowcaseCatalogProps` | Filterable multi-column showcase grid with category buttons, search bar, metrics, and status badges. |
-
----
 
 ## Development & Verification Commands
 
