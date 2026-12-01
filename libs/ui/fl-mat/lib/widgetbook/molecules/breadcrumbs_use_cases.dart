@@ -65,6 +65,99 @@ WidgetbookComponent buildMagicBreadcrumbsComponent() {
           ),
         ),
       ),
+      WidgetbookUseCase(
+        name: 'Sizes & Color Intents',
+        builder: (_) => Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              MagicBreadcrumbs(
+                size: AtomicSize.sm,
+                color: ColorIntent.primary,
+                items: const <MagicBreadcrumbItem>[
+                  MagicBreadcrumbItem(id: '1', label: 'Home'),
+                  MagicBreadcrumbItem(id: '2', label: 'Docs', current: true),
+                ],
+                onItemTap: (_) {},
+              ),
+              const SizedBox(height: 12),
+              MagicBreadcrumbs(
+                size: AtomicSize.lg,
+                color: ColorIntent.tertiary,
+                items: const <MagicBreadcrumbItem>[
+                  MagicBreadcrumbItem(id: '1', label: 'Home'),
+                  MagicBreadcrumbItem(id: '2', label: 'Tokens', current: true),
+                ],
+                onItemTap: (_) {},
+              ),
+            ],
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Disabled & Loading States',
+        builder: (_) => Center(
+          child: MagicBreadcrumbs(
+            disabled: true,
+            items: const <MagicBreadcrumbItem>[
+              MagicBreadcrumbItem(id: '1', label: 'Root', iconName: 'folder'),
+              MagicBreadcrumbItem(id: '2', label: 'Restricted', disabled: true),
+              MagicBreadcrumbItem(id: '3', label: 'Settings', current: true),
+            ],
+            onItemTap: (_) {},
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Error & Edge Cases',
+        builder: (_) => Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              const MagicBreadcrumbs(items: <MagicBreadcrumbItem>[]),
+              const SizedBox(height: 8),
+              MagicBreadcrumbs(
+                color: ColorIntent.error,
+                items: const <MagicBreadcrumbItem>[
+                  MagicBreadcrumbItem(id: 'root', label: 'Workspace Root Only', current: true),
+                ],
+                onItemTap: (_) {},
+              ),
+            ],
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Custom Slots & Icons',
+        builder: (_) => Center(
+          child: MagicBreadcrumbs(
+            separator: '→',
+            color: ColorIntent.secondary,
+            items: const <MagicBreadcrumbItem>[
+              MagicBreadcrumbItem(id: 'h', label: 'Home', iconName: 'home'),
+              MagicBreadcrumbItem(id: 'c', label: 'Catalog', iconName: 'folder'),
+              MagicBreadcrumbItem(id: 'd', label: 'Details', current: true),
+            ],
+            onItemTap: (_) {},
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Dark Theme Preview',
+        builder: (_) => Center(
+          child: darkThemePreview(
+            MagicBreadcrumbs(
+              separator: '›',
+              items: const <MagicBreadcrumbItem>[
+                MagicBreadcrumbItem(id: 'home', label: 'Home', iconName: 'home'),
+                MagicBreadcrumbItem(id: 'ui', label: 'UI'),
+                MagicBreadcrumbItem(id: 'fl', label: 'Flutter M3', current: true),
+              ],
+              onItemTap: (_) {},
+            ),
+          ),
+        ),
+      ),
     ],
   );
 }

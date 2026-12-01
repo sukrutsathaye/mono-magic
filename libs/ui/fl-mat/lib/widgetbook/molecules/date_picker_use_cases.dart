@@ -75,6 +75,98 @@ WidgetbookComponent buildMagicDatePickerComponent() {
           ),
         ),
       ),
+      WidgetbookUseCase(
+        name: 'Sizes & Color Intents',
+        builder: (_) => const Center(
+          child: SizedBox(
+            width: 380,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                MagicDatePicker(
+                  label: 'SM Primary',
+                  size: AtomicSize.sm,
+                  color: ColorIntent.primary,
+                  value: '2026-05-01',
+                ),
+                SizedBox(height: 12),
+                MagicDatePicker(
+                  label: 'LG Tertiary',
+                  size: AtomicSize.lg,
+                  color: ColorIntent.tertiary,
+                  value: '2026-07-15',
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Disabled & Loading States',
+        builder: (_) => const Center(
+          child: SizedBox(
+            width: 380,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                MagicDatePicker(
+                  label: 'Disabled Date',
+                  disabled: true,
+                  value: '2026-01-15',
+                ),
+                SizedBox(height: 12),
+                MagicDatePicker(
+                  label: 'Read-Only Date',
+                  readOnly: true,
+                  value: '2026-01-15',
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Error & Edge Cases',
+        builder: (_) => const Center(
+          child: SizedBox(
+            width: 380,
+            child: MagicDatePicker(
+              label: 'Deadline',
+              errorText: 'Target date is required',
+              color: ColorIntent.error,
+            ),
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Custom Slots & Icons',
+        builder: (_) => const Center(
+          child: SizedBox(
+            width: 380,
+            child: MagicDatePicker(
+              label: 'Deployment Timestamp',
+              enableTime: true,
+              clearable: true,
+              value: '2026-08-01T14:30',
+            ),
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Dark Theme Preview',
+        builder: (_) => Center(
+          child: darkThemePreview(
+            const SizedBox(
+              width: 380,
+              child: MagicDatePicker(
+                label: 'Dark Mode Date',
+                value: '2026-09-12',
+                appearance: FormFieldAppearance.outlined,
+              ),
+            ),
+          ),
+        ),
+      ),
     ],
   );
 }
