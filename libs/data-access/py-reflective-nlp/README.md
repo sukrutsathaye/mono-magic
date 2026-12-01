@@ -55,6 +55,60 @@
 
 Every async method returns `Result[T, DataAccessError]` instead of raising.
 
+## Usage Examples
+
+### 1. Ingest Markdown and Generate a Chapter Quiz
+
+```python
+from py_reflective_nlp import (
+    ContentSourceRegistry,
+    ContentSourceRequest,
+    MarkdownTextSource,
+    SourceKind,
+    TemplateLLMQuestionGenerator,
+    WikipediaApiSource,
+)
+
+registry = ContentSourceRegistry([MarkdownTextSource(), WikipediaApiSource()])
+paragraphs = await registry.fetch_paragraphs(
+    ContentSourceRequest(
+        kind=SourceKind.MARKDOWN,
+        title="Photosynthesis",
+        raw_content="# Light reactions\n\nChlorophyll absorbs light energy in the thylakoid membranes.",
+    )
+)
+if paragraphs.is_ok():
+    generator = TemplateLLMQuestionGenerator()  # no LLM client: deterministic NLP fallback
+    bundle = await generator.generate_for_chapter("Photosynthesis", paragraphs.value)
+    if bundle.is_ok():
+        print(bundle.value.concepts, len(bundle.value.mcqs), len(bundle.value.subjective_questions))
+```
+
+### 2. Grade an Open-Ended Answer
+
+```python
+from py_reflective_nlp import FastEmbedSemanticGrader, SubjectiveQuestionDTO
+
+grader = FastEmbedSemanticGrader()  # pass a FastEmbed-backed EmbeddingBackend in production
+question = SubjectiveQuestionDTO(
+    keyword="chlorophyll",
+    prompt="What does chlorophyll do?",
+    reference_sentences=["Chlorophyll absorbs light energy."],
+)
+result = await grader.grade(question, "It absorbs light energy for the plant.")
+# Ok(SubjectiveGradeResult(similarity_score=0.48, band=GradeBand.LIKELY_CORRECT, ...))
+```
+
+### 3. Persist Topics in SQLite
+
+```python
+from py_reflective_nlp import SqliteReflectiveRepository, TopicSummaryDTO
+
+topics = SqliteReflectiveRepository(TopicSummaryDTO, database="reflective.db", table_name="topics")
+saved = await topics.create(topic)
+await topics.close()
+```
+
 ## Nx Targets
 
 ```bash
