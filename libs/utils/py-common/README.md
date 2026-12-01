@@ -43,6 +43,51 @@
 | `settings` | `LogLevel` | `Literal` | `DEBUG` \| `INFO` \| `WARNING` \| `ERROR` \| `CRITICAL` |
 | `settings` | `BaseAppSettings` | `BaseSettings` (frozen) | `app_name`, `environment`, `log_level`, `debug` and the `is_production` property |
 
+## Usage Examples
+
+### 1. Structured JSON Logging with Correlation IDs
+
+```python
+from py_utils_common import configure_logging, correlation_context, get_logger
+
+configure_logging("INFO")
+logger = get_logger(__name__)
+
+with correlation_context("req-42"):
+    logger.info("request completed", extra={"status": 200})
+# {"timestamp": "...", "level": "INFO", "logger": "__main__", "message": "request completed",
+#  "correlation_id": "req-42", "extra": {"status": 200}}
+```
+
+### 2. Raising and Serializing Errors
+
+```python
+from py_utils_common import AppError, ErrorCode, get_correlation_id
+
+def load_entry(entry_id: str) -> dict[str, str]:
+    raise AppError(ErrorCode.NOT_FOUND, f"Entry {entry_id} not found", details={"entry_id": entry_id})
+
+try:
+    load_entry("abc")
+except AppError as error:
+    envelope = error.to_envelope(correlation_id=get_correlation_id())
+    body = envelope.model_dump_json()  # {"code": "NOT_FOUND", "message": "...", ...}
+```
+
+### 3. Service Settings
+
+```python
+from pydantic import Field
+from py_utils_common import BaseAppSettings
+
+class ApiSettings(BaseAppSettings):
+    database_url: str = Field(default="sqlite:///./local.db")
+
+settings = ApiSettings()  # reads APP_NAME, ENVIRONMENT, LOG_LEVEL, DEBUG, DATABASE_URL from the environment
+if settings.is_production:
+    ...
+```
+
 ## Nx Targets & Quality Gates
 
 ```bash
@@ -50,9 +95,9 @@ uv sync --all-packages
 pnpm nx run-many -t lint typecheck test -p py-utils-common
 ```
 
-- `pnpm nx lint py-utils-common` — `ruff check` and `ruff format --check`
-- `pnpm nx typecheck py-utils-common` — strict `pyright` verification
-- `pnpm nx test py-utils-common` — `pytest --cov` (`>=90%` coverage gate)
+- `pnpm nx lint py-utils-common`: `ruff check` and `ruff format --check`
+- `pnpm nx typecheck py-utils-common`: strict `pyright` verification
+- `pnpm nx test py-utils-common`: `pytest --cov` (`>= 90%` coverage gate)
 
 ---
 
