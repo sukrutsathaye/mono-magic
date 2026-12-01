@@ -78,6 +78,54 @@ Vue 3 (`3.5.x`) + Vuetify 3 (`3.12.x`) Material 3 design-system component librar
 | `MagicDataTable` | `DataTableOrganismProps` | Sortable, selectable data table with sticky header, striped/dense modes, and custom cell slots. |
 | `MagicShowcaseCatalog` | `MagicShowcaseCatalogProps` | Filterable multi-column showcase grid with category chips, search bar, metrics, and status badges. |
 
+## Usage Examples
+
+### 1. Install the Vuetify Instance
+
+```ts
+import { createApp } from 'vue';
+import '@mdi/font/css/materialdesignicons.css';
+import { createMagicVuetify } from '@mono-magic/vue-vuetify';
+import App from './App.vue';
+
+createApp(App).use(createMagicVuetify()).mount('#app');
+```
+
+### 2. Form Field + Text Input with `v-model`
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue';
+import { MagicButton, MagicFormField, MagicTextInput } from '@mono-magic/vue-vuetify';
+
+const email = ref('');
+const submit = () => console.log('subscribe', email.value);
+</script>
+
+<template>
+  <MagicFormField label="Email" hint="We never share it" :error-text="email.includes('@') ? undefined : 'Enter a valid email'">
+    <MagicTextInput v-model="email" type="email" required />
+  </MagicFormField>
+  <MagicButton label="Subscribe" variant="filled" leading-icon="email" @click="submit" />
+</template>
+```
+
+### 3. Multi-Select with Option Groups
+
+```vue
+<MagicSelect
+  v-model="toppings"
+  label="Toppings"
+  multiple
+  :option-groups="[
+    { label: 'Veg', options: [{ value: 'olive', label: 'Olive' }, { value: 'onion', label: 'Onion' }] },
+    { label: 'Meat', options: [{ value: 'ham', label: 'Ham' }] },
+  ]"
+/>
+```
+
+---
+
 ## Development & Verification Commands
 
 Run all commands from the workspace root via Nx:
