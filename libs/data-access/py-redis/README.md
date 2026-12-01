@@ -1,29 +1,60 @@
 # `py-data-access-redis`
 
-Contract-first Python Redis/Valkey caching and distributed locking provider for mono-magic.
+> **Domain**: `libs/data-access` (`scope:data-access`, `type:data-access`, `lang:py`, `provider:redis`)  
+> **Wire Contracts**: `libs/data-access/proto-contracts/proto/monomagic/cache/v1/cache.proto`  
+> **Interfaces**: `py-data-access-interfaces` (`CacheProvider`, `DistributedLock`)
 
-- **Nx Project Name**: `py-data-access-redis`
-- **Root**: `libs/data-access/py-redis`
-- **Tags**: `scope:data-access`, `type:data-access`, `lang:py`, `provider:redis`
+Contract-first Python `>=3.12` async **Redis / Valkey** caching and distributed locking provider implementing `CacheProvider` and `DistributedLock` with atomic Lua fencing-token verification and a deterministic `InMemoryAsyncRedisClient` emulator.
 
-## Official Documentation
+---
 
-- [Python 3.12 Documentation](https://docs.python.org/3.12/)
-- [uv Workspaces](https://docs.astral.sh/uv/concepts/projects/workspaces/)
-- [Pydantic v2](https://docs.pydantic.dev/latest/)
+## Architecture
 
-## Nx Targets
+- **Structural Client Injection (`AsyncRedisClient`)**: Accepts any async Redis/Valkey client (`redis.asyncio.Redis`, `valkey.asyncio.Valkey`, or `InMemoryAsyncRedisClient`) without hard-coupling consumers to a specific runtime SDK.
+- **Caching (`RedisCacheProvider`)**: Namespaced JSON cache entries with optional TTLs, hit/miss/key-count telemetry, and canonical `Result[T, DataAccessError]` error envelopes.
+- **Distributed Locks (`RedisDistributedLock`)**: Atomic `SET NX PX` acquisition with UUID4 fencing tokens and atomic Lua scripts for token-verified `renew()` and `release()`.
 
-```bash
-pnpm nx lint py-data-access-redis
-pnpm nx typecheck py-data-access-redis
-pnpm nx test py-data-access-redis
+---
+
+## Public API
+
+| Export | Kind | Description |
+| --- | --- | --- |
+| `RedisCacheProvider` | Class | Implements `BaseCacheProvider` / `CacheProvider` over `AsyncRedisClient`. |
+| `RedisDistributedLock` | Class | Implements `BaseDistributedLock` / `DistributedLock` with Lua fencing tokens. |
+| `InMemoryAsyncRedisClient` | Class | Deterministic in-memory `AsyncRedisClient` emulator with TTL and Lua eval support. |
+| `AsyncRedisClient` | Protocol | Minimal structural async Redis/Valkey client protocol. |
+| `map_redis_error` | Function | Translates Redis/Valkey exceptions into canonical `DataAccessError` envelopes. |
+
+---
+
+## Usage Example
+
+```python
+from py_data_access_redis import (
+    InMemoryAsyncRedisClient,
+    RedisCacheProvider,
+    RedisDistributedLock,
+)
+
+client = InMemoryAsyncRedisClient()
+cache = RedisCacheProvider(client, key_prefix="app:cache:")
+lock = RedisDistributedLock(client, key_prefix="app:lock:")
+
+await cache.set("session:42", {"role": "teacher"}, ttl_seconds=300)
+lease_res = await lock.acquire("order:100", 5000)
+if lease_res.is_ok():
+    await lock.release(lease_res.value)
 ```
 
-<!-- COVERAGE_TABLE_START -->
-## Test & Coverage Summary
+---
 
-| Project | Runner | Lines | Statements | Functions | Branches | Threshold | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| `py-data-access-redis` | Pytest (`pytest --cov`) | **100.0%** | **100.0%** | **100.0%** | **100.0%** | `>= 80%` | Passing |
-<!-- COVERAGE_TABLE_END -->
+## Local Verification & Valkey Docker Stack
+
+```bash
+# Start shared local Valkey 8 container (port 6379)
+pnpm nx emulator-up data-access-ts-redis
+
+# Run ruff lint/format, pyright strict, and pytest compliance tests (>=80% coverage)
+pnpm nx run-many -t lint typecheck test -p py-data-access-redis
+```
