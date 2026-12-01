@@ -32,6 +32,54 @@
 | `masking` | `mask_keyword_in_sentence` | Word-boundary-safe cloze/blank masking for fill-in-the-blank & MCQ generation. |
 | `similarity` | `SimilarityMatch`, `cosine_similarity`, `top_k_similar` | Pure-Python vector similarity and ranked top-$k$ retrieval. |
 
+## Usage Examples
+
+### 1. Clean and Segment a Passage
+
+```python
+from py_utils_nlp import clean_text, split_paragraphs, split_sentences
+
+passage = clean_text(raw_passage)  # normalize whitespace and Unicode punctuation
+paragraphs = split_paragraphs(passage)
+sentences = split_sentences(paragraphs[0])
+# ('Photosynthesis converts light energy into chemical energy.', 'Plants use chlorophyll to absorb light.')
+```
+
+### 2. Extract Keywords with Three Algorithms
+
+```python
+from py_utils_nlp import extract_keywords_textrank, extract_keywords_tfidf, extract_keywords_yake
+
+tfidf = extract_keywords_tfidf(paragraphs, top_k=5)          # corpus-level term weighting
+textrank = extract_keywords_textrank(passage, top_k=5)       # co-occurrence graph + PageRank
+yake = extract_keywords_yake(passage, top_k=5, max_ngram=2)  # single-document keyphrases
+
+for kw in textrank:
+    print(kw.term, round(kw.score, 3), kw.frequency)  # e.g. "chlorophyll 1.81 2"
+```
+
+### 3. Build a Cloze (Fill-in-the-Blank) Question
+
+```python
+from py_utils_nlp import mask_keyword_in_sentence, plural_to_singular
+
+mask_keyword_in_sentence("Plants use chlorophyll to absorb light.", "chlorophyll")
+# "Plants use _____ to absorb light."
+plural_to_singular("leaves")  # "leaf"
+```
+
+### 4. Rank Embeddings by Cosine Similarity
+
+```python
+from py_utils_nlp import cosine_similarity, top_k_similar
+
+cosine_similarity([1.0, 0.0], [0.7, 0.7])  # 0.7071...
+matches = top_k_similar(query_vec, candidate_vecs, k=3)  # vectors must share one dimension
+best = matches[0]  # SimilarityMatch(index=..., score=...)
+```
+
+Mismatched or empty vectors raise `ValueError`.
+
 ## Nx Targets & Quality Gates
 
 ```bash
