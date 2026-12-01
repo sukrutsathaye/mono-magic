@@ -80,6 +80,23 @@ Framework-agnostic TypeScript Atomic Design component contracts (`Atoms`, `Molec
 
 `organisms/index.ts` also keeps the minimal `CardOrganismProps` extension point (`title`, `subtitle`, `elevated`).
 
+### Templates
+
+| Contract Interface | Module | Description |
+| --- | --- | --- |
+| `PageLayoutTemplateProps` | `templates/index.ts` | Extension point for page layouts (`title`, `maxWidth`: `sm`/`md`/`lg`/`xl`/`full`). Concrete Dashboard and Auth templates are planned. |
+
+### Shared Primitives (`common/atomic.interface.ts`)
+
+| Export | Kind | Description |
+| --- | --- | --- |
+| `AtomicTier` / `ATOMIC_TIERS` | type / const | `'atom' \| 'molecule' \| 'organism' \| 'template'` and its ordered list. |
+| `AtomicSize` | type | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'` size scale shared by every tier. |
+| `ColorIntent` | type | `primary`, `secondary`, `tertiary`, `success`, `warning`, `error`, `neutral` semantic colors. |
+| `BaseAtomicProps` | interface | `id`, `testId`, `ariaLabel` carried by every contract. |
+| `BaseAtomProps` | interface | `BaseAtomicProps` plus `disabled`. |
+| `BaseMoleculeProps` / `BaseOrganismProps` / `BaseTemplateProps` | type | Tier aliases of `BaseAtomicProps`. |
+
 ---
 
 ## Nx Targets
