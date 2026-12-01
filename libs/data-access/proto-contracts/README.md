@@ -1,9 +1,11 @@
 # `proto-contracts` (`libs/data-access/proto-contracts`)
 
-> Canonical **Protocol Buffers v3** wire contracts for `mono-magic`'s polyglot data-access layer, validated with [`@bufbuild/buf`](https://buf.build/) (`v2`) and compiled **offline-safe** directly into language interface libraries.
+> Canonical **Protocol Buffers v3** wire contracts for `mono-magic`'s polyglot data-access layer, validated with [`@bufbuild/buf`](https://buf.build/) (`v2`) and compiled **offline-safe** into per-language packages that the interface libraries re-export.
 
 - **Nx Project**: `proto-contracts`
 - **Tags**: `scope:data-access`, `type:interfaces`, `lang:proto`
+- **Published Workspace Packages**: `@mono-magic/proto-contracts` (TypeScript, Protobuf-ES namespaces from `ts-index.ts`) and `py-proto-contracts` (Python, `monomagic.*.v1` `*_pb2` modules, `protobuf >= 5.29`)
+- **Domain Boundary**: Schemas and generated code only. Contains no hand-written logic and depends on nothing in the workspace. Application code should import DTOs and codecs from `ts-interfaces` / `py-interfaces` (`./proto`, `.proto`) rather than raw generated messages.
 
 ---
 
