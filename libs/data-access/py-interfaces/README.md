@@ -48,22 +48,9 @@ All symbols below are re-exported from the package root unless a submodule is na
 | `proto` | `roundtrip_proto_bytes` | function | Serialize any message to wire bytes and parse it back |
 | `testing` | `assert_repository_contract`, `assert_auth_contract`, `assert_storage_contract`, `assert_realtime_contract`, `assert_payment_contract` | async function | Liskov Substitution compliance checks for concrete adapters |
 
-## Nx Targets & Quality Gates
+## Usage Examples
 
-Sync the `uv` workspace and run lint, typecheck, and test coverage gates via Nx:
-
-```bash
-uv sync --all-packages
-pnpm nx run-many -t lint typecheck test -p py-data-access-interfaces
-```
-
-Individual targets:
-
-- `pnpm nx lint py-data-access-interfaces` — `ruff check` and `ruff format --check`
-- `pnpm nx typecheck py-data-access-interfaces` — strict `pyright` verification
-- `pnpm nx test py-data-access-interfaces` — `pytest --cov` (`>=80%` coverage gate)
-
-## Usage Example
+### 1. Depending on a Repository Protocol
 
 ```python
 from py_data_access_interfaces import DataAccessError, QuerySpec, Result, is_ok
@@ -79,7 +66,7 @@ async def list_recent_items[T](
     return page
 ```
 
-### Contract Compliance Verification
+### 2. Contract Compliance Verification
 
 Concrete adapter packages verify Liskov Substitution in their `pytest` suites:
 
@@ -90,6 +77,49 @@ from py_data_access_interfaces.testing import (
     assert_storage_contract,
 )
 ```
+
+### 3. Protobuf Boundary Codecs
+
+```python
+from py_data_access_interfaces import FilterSpec, QuerySpec, SortSpec
+from py_data_access_interfaces.proto import query_spec_from_proto, query_spec_to_proto
+
+spec = QuerySpec(
+    limit=20,
+    sorts=[SortSpec(field="score", direction="desc")],
+    filters=[FilterSpec(field="score", operator="gte", value=3)],
+)
+wire = query_spec_to_proto(spec).SerializeToString()  # send to a TS or Go service
+assert query_spec_from_proto(type(query_spec_to_proto(spec)).FromString(wire)) == spec
+```
+
+### 4. Plugging in a Reflective Strategy
+
+```python
+from collections.abc import Sequence
+from py_data_access_interfaces import EmbeddingBackend
+
+class ConstantEmbedding:
+    def embed(self, texts: Sequence[str]) -> list[list[float]]:
+        return [[1.0, 0.0] for _ in texts]
+
+backend: EmbeddingBackend = ConstantEmbedding()  # structural typing, no inheritance needed
+```
+
+## Nx Targets & Quality Gates
+
+Sync the `uv` workspace and run lint, typecheck, and test coverage gates via Nx:
+
+```bash
+uv sync --all-packages
+pnpm nx run-many -t lint typecheck test -p py-data-access-interfaces
+```
+
+Individual targets:
+
+- `pnpm nx lint py-data-access-interfaces` — `ruff check` and `ruff format --check`
+- `pnpm nx typecheck py-data-access-interfaces` — strict `pyright` verification
+- `pnpm nx test py-data-access-interfaces` — `pytest --cov` (`>=80%` coverage gate)
 
 ---
 
