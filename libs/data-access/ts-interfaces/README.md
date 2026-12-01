@@ -27,15 +27,47 @@
 | **TypeScript Abstract Classes** | [TypeScript Handbook: Classes](https://www.typescriptlang.org/docs/handbook/2/classes.html#abstract-classes-and-members) | `Base*` provider skeletons |
 | **Vitest** | [Vitest API](https://vitest.dev/api/) | Contract compliance suites in `./testing` |
 
-## Contracts
+## Public API
 
-- `common/query.interface.ts`: `DataAccessError`, `createDataAccessError`, `QuerySpec<T>`, `FilterSpec<T>`, `SortSpec<T>`, `PaginatedResult<T>`
-- `auth/auth.interface.ts`: `IAuthProvider`, `BaseAuthProvider`, `AuthSession`, `UserClaims`, `OAuthProvider`
-- `repository/repository.interface.ts`: `IDataRepository<TEntity, TId>`, `BaseDataRepository<TEntity, TId>`
-- `storage/storage.interface.ts`: `IStorageProvider`, `BaseStorageProvider`, `StorageObjectMeta`, `SignedUrlResponse`
-- `realtime/realtime.interface.ts`: `IRealtimeProvider`, `BaseRealtimeProvider`, `RealtimeEnvelope<T>`, `PresenceState`
-- `payments/payment.interface.ts`: `IPaymentProvider`, `BasePaymentProvider`, `PaymentIntent`, `Money`, `PaymentStatus`
-- `@mono-magic/data-access-ts-interfaces/testing`: `runDataRepositoryContractTests`, `runAuthProviderContractTests`, `runStorageProviderContractTests`
+### Contracts (`@mono-magic/data-access-ts-interfaces`)
+
+| Domain | Symbols | Kind | Description |
+| :--- | :--- | :--- | :--- |
+| `common` | `DataAccessError`, `createDataAccessError` | `interface` / `function` | Canonical error (`code`, `message`, `details`, `retryable`, `cause`) and its factory |
+| `common` | `QuerySpec<T>`, `FilterSpec<T>`, `FilterOperator`, `SortSpec<T>`, `SortDirection`, `PaginatedResult<T>` | `interface` / `type` | Vendor-agnostic filtering (`eq`, `neq`, `in`, `gt`, `gte`, `lt`, `lte`, `contains`), sorting, offset / cursor pagination and paged results |
+| `auth` | `IAuthProvider`, `BaseAuthProvider`, `AuthSession`, `UserClaims`, `SignInWithEmailInput`, `SignUpWithEmailInput`, `SocialSignInOptions`, `OAuthProvider` | `interface` / `class` / `type` | Email and OAuth sign-in, sessions, token refresh / verify and auth-state stream |
+| `auth` | `ISocialAuthProvider`, `BaseSocialAuthProvider`, `I{Google,GitHub,Apple,Microsoft,Facebook,Twitter,Discord,LinkedIn,GitLab}AuthProvider` | `interface` / `class` | Opt-in per-provider social sign-in capabilities |
+| `auth` | `isSocialAuthProvider`, `has{Google,GitHub,Apple,Microsoft,Facebook,Twitter,Discord,LinkedIn,GitLab}Auth` | `function` | Runtime capability type guards |
+| `repository` | `IDataRepository<TEntity, TId>`, `BaseDataRepository<TEntity, TId>` | `interface` / `class` | `findById`, `findMany`, `create`, `update`, `delete`, `transaction` |
+| `storage` | `IStorageProvider`, `BaseStorageProvider`, `StorageObjectMeta`, `UploadOptions`, `SignedUrlOptions`, `SignedUrlResponse` | `interface` / `class` | `upload`, `download`, `getSignedUrl`, `delete`, `list` |
+| `realtime` | `IRealtimeProvider`, `BaseRealtimeProvider`, `RealtimeEnvelope<T>`, `PresenceState` | `interface` / `class` | Channel `publish`, `subscribe` and `presence` |
+| `payments` | `IPaymentProvider`, `BasePaymentProvider`, `Money`, `PaymentIntent`, `PaymentStatus`, `CreatePaymentIntentInput` | `interface` / `class` / `type` | Payment intents in minor currency units |
+| `reflective` | `IReflectiveLearningService`, `BaseReflectiveLearningService` | `interface` / `class` | Topic ingestion (+ SSE progress), chapters, MCQ quizzes, subjective grading, keyword / question curation, extractor comparison |
+| `reflective` | `ReflectiveSourceKind`, `ReflectiveIngestionStatus`, `ReflectiveGradeBand`, `IngestTopicInput`, `IngestTopicAcceptedDTO`, `IngestionProgressEvent`, `ReflectiveTopicSummaryDTO`, `TopicChapterPageDTO`, `ReflectiveParagraphDTO`, `ReflectiveKeywordDTO`, `ReflectiveMcqOptionDTO`, `ReflectiveMcqQuestionDTO`, `ReflectiveMcqQuizSessionDTO`, `McqAnswerSubmissionItem`, `McqQuestionEvaluationDTO`, `McqQuizSubmissionResultDTO`, `ReflectiveSubjectiveQuestionDTO`, `ReflectiveSubjectiveGradeResultDTO`, `ExtractorComparisonDTO` | `type` / `interface` | Reflective Learning DTOs, mirrored from `monomagic.reflective.v1` |
+
+### Protobuf Codecs (`@mono-magic/data-access-ts-interfaces/proto`)
+
+Re-exports every generated `@mono-magic/proto-contracts` namespace (`authPb`, `errorsPb`, `paginationPb`, `paymentsPb`, `realtimePb`, `reflectivePb`, `storagePb`) plus these codecs:
+
+| DTO | Encode / Decode / Roundtrip | Proto Message |
+| :--- | :--- | :--- |
+| (any) | `roundtripProtoMessage(schema, message)` | Any Protobuf-ES v2 schema |
+| `DataAccessError` | `toProtoDataAccessError`, `fromProtoDataAccessError`, `roundtripDataAccessErrorProto` | `monomagic.common.v1.DataAccessError` |
+| `QuerySpec<T>` | `toProtoQuerySpec`, `fromProtoQuerySpec`, `roundtripQuerySpecProto` | `monomagic.common.v1.QuerySpec` |
+| `UserClaims` / `AuthSession` | `toProtoUserClaims`, `fromProtoUserClaims`, `roundtripUserClaimsProto`, `toProtoAuthSession`, `fromProtoAuthSession`, `roundtripAuthSessionProto` | `monomagic.auth.v1` |
+| `StorageObjectMeta` / `SignedUrlResponse` | `toProto…`, `fromProto…`, `roundtrip…Proto` | `monomagic.storage.v1` |
+| `RealtimeEnvelope<T>` / `PresenceState` | `toProto…`, `fromProto…`, `roundtrip…Proto` | `monomagic.realtime.v1` |
+| `Money` / `PaymentIntent` | `toProto…`, `fromProto…`, `roundtrip…Proto` | `monomagic.payments.v1` |
+| `ReflectiveTopicSummaryDTO` | `toProtoTopicRecord`, `fromProtoTopicRecord`, `roundtripTopicRecordProto` (`TopicRecordCodecOptions`) | `monomagic.reflective.v1.TopicRecord` |
+| `ReflectiveMcqQuestionDTO` | `toProtoMcqQuestion`, `fromProtoMcqQuestion`, `roundtripMcqQuestionProto` (`McqQuestionCodecOptions`) | `monomagic.reflective.v1.McqQuestion` |
+| `ReflectiveSubjectiveGradeResultDTO` | `toProtoSubjectiveGradeResult`, `fromProtoSubjectiveGradeResult`, `roundtripSubjectiveGradeResultProto` (`SubjectiveGradeResultCodecOptions`) | `monomagic.reflective.v1.SubjectiveGradeResult` |
+
+### Contract Compliance Suites (`@mono-magic/data-access-ts-interfaces/testing`)
+
+| Symbol | Description |
+| :--- | :--- |
+| `runDataRepositoryContractTests`, `runAuthProviderContractTests`, `runStorageProviderContractTests`, `runRealtimeProviderContractTests`, `runPaymentProviderContractTests`, `runReflectiveLearningServiceContractTests` | Vitest `describe` blocks run against a provider factory |
+| `ContractTestEntity`, `expectOk` | Entity shape (`id`, `name`, `score`) used by the repository suite, and a helper that unwraps an ok `Result` or fails the test |
 
 ## Nx Targets
 
