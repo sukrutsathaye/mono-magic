@@ -1,6 +1,12 @@
-# `@mono-magic/vue-vuetify` (`vue-vuetify`)
+# `@mono-magic/vue-vuetify` (`libs/ui/vue-vuetify`)
 
 Vue 3 (`3.5.x`) + Vuetify 3 (`3.12.x`) Material 3 design-system component library adhering to **Atomic Design**, **contract-first interfaces** from `@mono-magic/atomic-design-interfaces`, and interactive Storybook visual regression testing (`storybook-addon-vis`).
+
+- **npm Package**: `@mono-magic/vue-vuetify` (private workspace package, ESM)
+- **Nx Project**: `vue-vuetify`
+- **Tags**: `scope:ui`, `type:ui`, `framework:vue`, `ds:material`, `lang:ts`
+- **Dependencies**: `vue ^3.5`, `vuetify ^3.13`, `@mdi/font`, `@mono-magic/atomic-design-interfaces`
+- **Domain Boundary**: Presentational components only. Depends on `atomic-design-interfaces` for contracts and must never import `libs/data-access/*`, `libs/features/*` or another UI implementation library.
 
 ## Implemented Component Catalog
 
