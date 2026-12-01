@@ -5,7 +5,8 @@ React 19 (`19.3.x`) + Material UI (`@mui/material` `9.5.x`) design-system compon
 - **npm Package**: `@mono-magic/react-mui` (private workspace package, ESM)
 - **Nx Project**: `react-mui`
 - **Tags**: `scope:ui`, `type:ui`, `framework:react`, `ds:material`, `lang:ts`
-- **Dependencies**: React `19`, `@mui/material ^9.5` (+ Emotion), `@mono-magic/atomic-design-interfaces`
+- **Framework Versions** (pinned in the root `package.json`): React `19`, `@mui/material ^9.5` (+ Emotion)
+- **Workspace Dependencies**: `@mono-magic/atomic-design-interfaces`
 - **Domain Boundary**: Presentational components only. Must never import `libs/data-access/*`, `libs/features/*` or another UI implementation library.
 
 
