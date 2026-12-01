@@ -103,6 +103,7 @@ flowchart LR
   subgraph data_access["Data Access (libs/data-access/)"]
     data_access_ts_firebase["data-access-ts-firebase"]
     data_access_ts_interfaces["data-access-ts-interfaces"]
+    data_access_ts_redis["data-access-ts-redis"]
     data_access_ts_reflective_api["data-access-ts-reflective-api"]
     data_access_ts_supabase["data-access-ts-supabase"]
     proto_contracts["proto-contracts"]
@@ -135,6 +136,8 @@ flowchart LR
   data_access_ts_firebase --> utils_ts_core
   data_access_ts_interfaces --> proto_contracts
   data_access_ts_interfaces --> utils_ts_core
+  data_access_ts_redis --> data_access_ts_interfaces
+  data_access_ts_redis --> utils_ts_core
   data_access_ts_reflective_api --> data_access_ts_interfaces
   data_access_ts_reflective_api --> utils_ts_core
   data_access_ts_supabase --> data_access_ts_interfaces
@@ -199,8 +202,8 @@ Contract-first data-access layer backed by Protobuf (`buf`) wire schemas, idioma
 | Nx Project | Location & Detailed Docs | Language / Stack | Role | Unit Coverage |
 | --- | --- | --- | --- | --- |
 | `proto-contracts` | `libs/data-access/proto-contracts` ([README.md](libs/data-access/proto-contracts/README.md)) | Protobuf (`buf`) | Canonical wire DTOs, errors, pagination, auth, storage, realtime, payments | <!-- COV:proto-contracts -->`buf lint` (100%)<!-- /COV:proto-contracts --> |
-| `data-access-ts-interfaces` | `libs/data-access/ts-interfaces` ([README.md](libs/data-access/ts-interfaces/README.md)) | TypeScript | Provider interfaces + shared contract compliance test suites | <!-- COV:data-access-ts-interfaces -->**100.0%** lines / **97.0%** branches<!-- /COV:data-access-ts-interfaces --> |
-| `py-data-access-interfaces` | `libs/data-access/py-interfaces` ([README.md](libs/data-access/py-interfaces/README.md)) | Python (`uv`) | Async `Protocol` interfaces + shared pytest contract suites | <!-- COV:py-data-access-interfaces -->**99.7%** lines / **99.7%** branches<!-- /COV:py-data-access-interfaces --> |
+| `data-access-ts-interfaces` | `libs/data-access/ts-interfaces` ([README.md](libs/data-access/ts-interfaces/README.md)) | TypeScript | Provider interfaces + shared contract compliance test suites | <!-- COV:data-access-ts-interfaces -->**100.0%** lines / **93.2%** branches<!-- /COV:data-access-ts-interfaces --> |
+| `py-data-access-interfaces` | `libs/data-access/py-interfaces` ([README.md](libs/data-access/py-interfaces/README.md)) | Python (`uv`) | Async `Protocol` interfaces + shared pytest contract suites | <!-- COV:py-data-access-interfaces -->**99.0%** lines / **99.0%** branches<!-- /COV:py-data-access-interfaces --> |
 | `data-access-ts-firebase` | `libs/data-access/ts-firebase` ([README.md](libs/data-access/ts-firebase/README.md)) | TypeScript | Firebase Auth, Firestore, Realtime, Storage providers + Docker emulator suite | <!-- COV:data-access-ts-firebase -->**91.9%** lines / **81.9%** branches<!-- /COV:data-access-ts-firebase --> |
 | `data-access-ts-supabase` | `libs/data-access/ts-supabase` ([README.md](libs/data-access/ts-supabase/README.md)) | TypeScript | Supabase Auth, Data, Realtime, Storage providers + Docker emulator suite | <!-- COV:data-access-ts-supabase -->**95.1%** lines / **81.5%** branches<!-- /COV:data-access-ts-supabase --> |
 | `data-access-ts-reflective-api` | `libs/data-access/ts-reflective-api` ([README.md](libs/data-access/ts-reflective-api/README.md)) | TypeScript | Reflective Learning API client + in-memory transport | <!-- COV:data-access-ts-reflective-api -->**94.8%** lines / **83.2%** branches<!-- /COV:data-access-ts-reflective-api --> |
