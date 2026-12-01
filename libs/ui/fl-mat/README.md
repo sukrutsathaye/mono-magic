@@ -112,6 +112,15 @@ Use `MagicTheme.resolveIntent(context, ColorIntent.success)` to resolve `(main, 
 | `MagicTabs` | Material 3 tabbed navigation & panel switcher (`primary`, `secondary`, `pills` variants, icons, badges, scrollable tabs, closable tabs) |
 | `MagicToast` | Transient notification banner supporting 6 screen positions, severity palettes, auto-hide progress indicator, and action button |
 
+
+### Organisms (3)
+
+| Component | Key Features |
+| --- | --- |
+| `MagicNavbar` | Material 3 top app bar (`PreferredSizeWidget`) composing brand identity, primary navigation, search and action slots (`MagicNavbarProps`) |
+| `MagicDataTable<T>` | Responsive data table with sorting, search, row selection, expandable drill-down rows and pagination (`MagicDataTableProps<T>`) |
+| `MagicShowcaseCatalog` | Filterable showcase grid composing `MagicCard`, `MagicChip`, `MagicBadge`, `MagicProgressIndicator` and `MagicSearchBar` (`MagicShowcaseCatalogProps`) |
+
 ---
 
 ## Usage Examples
