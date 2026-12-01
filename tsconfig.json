@@ -74,6 +74,9 @@
     },
     {
       "path": "./apps/showcase-portal"
+    },
+    {
+      "path": "./libs/data-access/ts-redis"
     }
   ]
 }
