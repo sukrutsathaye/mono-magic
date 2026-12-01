@@ -166,7 +166,7 @@ WidgetbookComponent buildMagicDialogComponent() {
             open: true,
             title: 'Custom Slots Dialog',
             headerSlot: Text('ENTERPRISE ADD-ON'),
-            footerSlot: Text('Changes take effect immediately.'),
+            actionsSlot: Text('Changes take effect immediately.'),
             child: Text('Custom projected body content.'),
           ),
         ),
