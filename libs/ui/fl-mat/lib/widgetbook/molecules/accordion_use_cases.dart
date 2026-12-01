@@ -11,6 +11,7 @@ import '../widgetbook_helpers.dart';
 WidgetbookComponent buildMagicAccordionComponent() {
   return WidgetbookComponent(
     name: 'MagicAccordion',
+    isInitiallyExpanded: false,
     useCases: <WidgetbookUseCase>[
       WidgetbookUseCase(
         name: 'Interactive Playground',

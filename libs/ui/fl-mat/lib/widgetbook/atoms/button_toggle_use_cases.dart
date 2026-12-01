@@ -30,6 +30,7 @@ const List<ButtonToggleOption<String>> _alignmentOptions =
 WidgetbookComponent buildButtonToggleComponent() {
   return WidgetbookComponent(
     name: 'MagicButtonToggle',
+    isInitiallyExpanded: false,
     useCases: <WidgetbookUseCase>[
       WidgetbookUseCase(
         name: 'Interactive Playground',

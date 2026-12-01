@@ -11,6 +11,7 @@ import '../widgetbook_helpers.dart';
 WidgetbookComponent buildMagicSelectComponent() {
   return WidgetbookComponent(
     name: 'MagicSelect',
+    isInitiallyExpanded: false,
     useCases: <WidgetbookUseCase>[
       WidgetbookUseCase(
         name: 'Interactive Single Select',

@@ -94,6 +94,7 @@ class _InteractiveNavbarPreviewState extends State<_InteractiveNavbarPreview> {
 WidgetbookComponent buildMagicNavbarComponent() {
   return WidgetbookComponent(
     name: 'MagicNavbar',
+    isInitiallyExpanded: false,
     useCases: <WidgetbookUseCase>[
       WidgetbookUseCase(
         name: 'Interactive Playground',

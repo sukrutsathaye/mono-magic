@@ -11,6 +11,7 @@ import '../widgetbook_helpers.dart';
 WidgetbookComponent buildMagicStepperComponent() {
   return WidgetbookComponent(
     name: 'MagicStepper',
+    isInitiallyExpanded: false,
     useCases: <WidgetbookUseCase>[
       WidgetbookUseCase(
         name: 'Interactive Workflow Playground',

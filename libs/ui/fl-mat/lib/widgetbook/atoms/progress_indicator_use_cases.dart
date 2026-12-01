@@ -11,6 +11,7 @@ import '../widgetbook_helpers.dart';
 WidgetbookComponent buildProgressIndicatorComponent() {
   return WidgetbookComponent(
     name: 'MagicProgressIndicator',
+    isInitiallyExpanded: false,
     useCases: <WidgetbookUseCase>[
       WidgetbookUseCase(
         name: 'Interactive Playground',

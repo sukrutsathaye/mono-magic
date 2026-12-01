@@ -21,6 +21,7 @@ const List<RadioOption<String>> _deliveryOptions = <RadioOption<String>>[
 WidgetbookComponent buildRadioButtonComponent() {
   return WidgetbookComponent(
     name: 'MagicRadioButton',
+    isInitiallyExpanded: false,
     useCases: <WidgetbookUseCase>[
       WidgetbookUseCase(
         name: 'Interactive Playground',

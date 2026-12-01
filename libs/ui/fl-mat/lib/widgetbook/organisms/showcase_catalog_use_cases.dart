@@ -89,6 +89,7 @@ Widget _frame(Widget child) {
 WidgetbookComponent buildMagicShowcaseCatalogComponent() {
   return WidgetbookComponent(
     name: 'MagicShowcaseCatalog',
+    isInitiallyExpanded: false,
     useCases: <WidgetbookUseCase>[
       WidgetbookUseCase(
         name: 'Default (Interactive)',

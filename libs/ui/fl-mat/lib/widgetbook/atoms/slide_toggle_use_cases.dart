@@ -11,6 +11,7 @@ import '../widgetbook_helpers.dart';
 WidgetbookComponent buildSlideToggleComponent() {
   return WidgetbookComponent(
     name: 'MagicSlideToggle',
+    isInitiallyExpanded: false,
     useCases: <WidgetbookUseCase>[
       WidgetbookUseCase(
         name: 'Interactive Playground',
@@ -192,15 +193,11 @@ WidgetbookComponent buildSlideToggleComponent() {
       WidgetbookUseCase(
         name: 'Error & Edge Cases',
         builder: (_) => Center(
-          child: SizedBox(
-            width: 320,
-            child: MagicSlideToggle(
-              label:
-                  'Override safety lock and allow force push to protected branches',
-              color: ColorIntent.error,
-              checked: false,
-              onChanged: (_) {},
-            ),
+          child: MagicSlideToggle(
+            label: 'Override safety lock for protected branches',
+            color: ColorIntent.error,
+            checked: false,
+            onChanged: (_) {},
           ),
         ),
       ),

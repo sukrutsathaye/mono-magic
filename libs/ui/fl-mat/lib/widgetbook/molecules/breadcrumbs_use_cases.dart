@@ -11,6 +11,7 @@ import '../widgetbook_helpers.dart';
 WidgetbookComponent buildMagicBreadcrumbsComponent() {
   return WidgetbookComponent(
     name: 'MagicBreadcrumbs',
+    isInitiallyExpanded: false,
     useCases: <WidgetbookUseCase>[
       WidgetbookUseCase(
         name: 'Interactive Trail Playground',

@@ -11,6 +11,7 @@ import '../widgetbook_helpers.dart';
 WidgetbookComponent buildCheckBoxComponent() {
   return WidgetbookComponent(
     name: 'MagicCheckBox',
+    isInitiallyExpanded: false,
     useCases: <WidgetbookUseCase>[
       WidgetbookUseCase(
         name: 'Interactive Playground',
@@ -203,16 +204,12 @@ WidgetbookComponent buildCheckBoxComponent() {
       WidgetbookUseCase(
         name: 'Error & Edge Cases',
         builder: (_) => Center(
-          child: SizedBox(
-            width: 320,
-            child: MagicCheckBox(
-              label:
-                  'You must accept the security and compliance policy before continuing',
-              color: ColorIntent.error,
-              requiredField: true,
-              checked: false,
-              onChanged: (_) {},
-            ),
+          child: MagicCheckBox(
+            label: 'Accept required security & compliance policy',
+            color: ColorIntent.error,
+            requiredField: true,
+            checked: false,
+            onChanged: (_) {},
           ),
         ),
       ),
