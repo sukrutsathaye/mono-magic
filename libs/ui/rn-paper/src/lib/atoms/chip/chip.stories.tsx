@@ -318,6 +318,52 @@ export const OrientationAndDisabled: Story = {
 };
 
 /**
+ * Error intent chips, empty input chip grid, and long label overflow edge cases.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => (
+    <View style={{ gap: 12, maxWidth: 340 }}>
+      <MagicChip
+        color="error"
+        variant="selectable"
+        removable
+        defaultChips={[
+          {
+            id: 'err-1',
+            label: 'Validation failed: invalid workspace tag name',
+            selected: true,
+          },
+          { id: 'err-2', label: 'Blocked', disabled: true },
+        ]}
+      />
+      <MagicChip
+        variant="input"
+        defaultChips={[]}
+        inputPlaceholder="No tags yet — type to add..."
+      />
+    </View>
+  ),
+};
+
+/**
+ * Custom leading icons and removable multi-chip composition.
+ */
+export const CustomSlotsAndComposition: Story = {
+  render: () => (
+    <MagicChip
+      variant="selectable"
+      color="tertiary"
+      removable
+      defaultChips={[
+        { id: 'c1', label: 'Android', leadingIcon: 'android', selected: true },
+        { id: 'c2', label: 'Cloud', leadingIcon: 'cloud', selected: false },
+        { id: 'c3', label: 'Security', leadingIcon: 'shield', selected: true },
+      ]}
+    />
+  ),
+};
+
+/**
  * Dark palette preview verifying runtime theme token adaptation.
  */
 export const DarkTheme: Story = {
