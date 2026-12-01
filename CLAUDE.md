@@ -25,7 +25,7 @@ Cloud sessions run in an ephemeral container with a restricted GitHub CLI and an
   | `gh issue edit <id> --remove-label <label>` | `gh api -X DELETE repos/sukrutsathaye/mono-magic/issues/<id>/labels/<label>` |
   | `gh pr checks` | `gh api repos/sukrutsathaye/mono-magic/commits/<sha>/check-runs` |
   | `gh issue list --label <label>` | `gh api -X GET repos/sukrutsathaye/mono-magic/issues -f labels=<label>` |
-  | `gh pr merge` | Not performed by Claude; only the repository owner merges. |
+  | `gh pr merge` | `gh api -X PUT repos/sukrutsathaye/mono-magic/pulls/<n>/merge -f merge_method=merge`: only into `dev`, only once CI is green and the owner has allowed it. Never merge into `main`. |
 
 - **Branching**: Work on the branch the session assigns (e.g. `claude/*`), created from `origin/dev`. Skip the "merge `main` into `dev` and push `dev`" part of the pre-task sync: never push `dev` or `main`. If `dev` is behind `main`, tell the owner instead.
 - **Push-per-commit without hooks**: If `.githooks` is not active in the clone, push the feature branch manually after every atomic commit.
