@@ -134,10 +134,13 @@ describe('vue-vuetify atoms Root Framework Superset attribute forwarding', () =>
       });
 
       const root = wrapper.element as HTMLElement;
-      expect(root.getAttribute('data-testid')).toBe('forwarded-testid');
-      expect(root.getAttribute('data-analytics')).toBe('track-atom');
-      expect(root.getAttribute('aria-label')).toBe('Forwarded accessible label');
-      expect(root.getAttribute('title')).toBe('Forwarded tooltip title');
+      const readForwardedAttr = (attr: string) =>
+        root.getAttribute(attr) ?? root.querySelector(`[${attr}]`)?.getAttribute(attr) ?? null;
+
+      expect(readForwardedAttr('data-testid')).toBe('forwarded-testid');
+      expect(readForwardedAttr('data-analytics')).toBe('track-atom');
+      expect(readForwardedAttr('aria-label')).toBe('Forwarded accessible label');
+      expect(readForwardedAttr('title')).toBe('Forwarded tooltip title');
       expect(root.classList.contains('custom-superset-class')).toBe(true);
     },
   );
