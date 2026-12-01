@@ -26,11 +26,22 @@
 | **uv** | [uv Workspaces](https://docs.astral.sh/uv/concepts/projects/workspaces/) | Package is a member of the root `uv` workspace |
 | **Ruff / Pyright / pytest** | [Ruff](https://docs.astral.sh/ruff/), [Pyright](https://microsoft.github.io/pyright/), [pytest-cov](https://pytest-cov.readthedocs.io/) | Lint and format, strict type checking, and coverage gate |
 
-## Modules
+## Public API
 
-- `logging`: `JsonFormatter`, `correlation_id_var`, `get_correlation_id`, `set_correlation_id`, `reset_correlation_id`, `correlation_context`, `configure_logging`, `get_logger`
-- `errors`: `ErrorCode`, `ErrorEnvelope`, `AppError`
-- `settings`: `BaseAppSettings`, `Environment`, `LogLevel`
+| Module | Symbol | Kind | Description |
+| :--- | :--- | :--- | :--- |
+| `logging` | `JsonFormatter` | `class` | `logging.Formatter` emitting one JSON object per record: `timestamp`, `level`, `logger`, `message`, `correlation_id`, plus `extra` and `exception` when present |
+| `logging` | `correlation_id_var` | `ContextVar[str \| None]` | Underlying context variable holding the current correlation ID |
+| `logging` | `get_correlation_id`, `set_correlation_id`, `reset_correlation_id` | `function` | Read, set (returns a `Token`) and restore the correlation ID |
+| `logging` | `correlation_context` | `contextmanager` | Scopes a correlation ID to a `with` block and restores the previous value on exit |
+| `logging` | `configure_logging` | `function` | Attaches a single `JsonFormatter` stream handler to the root or a named logger (idempotent) |
+| `logging` | `get_logger` | `function` | Returns a named standard-library logger |
+| `errors` | `ErrorCode` | `StrEnum` | `VALIDATION`, `NOT_FOUND`, `UNAUTHORIZED`, `FORBIDDEN`, `CONFLICT`, `RATE_LIMITED`, `TIMEOUT`, `UNAVAILABLE`, `INTERNAL` |
+| `errors` | `ErrorEnvelope` | `BaseModel` (frozen) | Wire model `{ code, message, details, retryable, correlation_id }` |
+| `errors` | `AppError` | `Exception` | Immutable exception with `code`, `message`, `details`, `retryable` and `to_envelope(correlation_id=...)` |
+| `settings` | `Environment` | `Literal` | `development` \| `staging` \| `production` \| `test` |
+| `settings` | `LogLevel` | `Literal` | `DEBUG` \| `INFO` \| `WARNING` \| `ERROR` \| `CRITICAL` |
+| `settings` | `BaseAppSettings` | `BaseSettings` (frozen) | `app_name`, `environment`, `log_level`, `debug` and the `is_production` property |
 
 ## Nx Targets & Quality Gates
 
