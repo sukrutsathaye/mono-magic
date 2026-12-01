@@ -25,6 +25,24 @@
 | **Exponential Backoff & Jitter** | [AWS Architecture Blog: Exponential Backoff and Jitter](https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/) | Full-jitter algorithm used by `retryWithBackoff` |
 | **Vitest** | [Vitest Coverage](https://vitest.dev/guide/coverage) | Unit tests with V8 coverage thresholds |
 
+## Public API
+
+| Module | Symbol | Kind | Description |
+| :--- | :--- | :--- | :--- |
+| `result` | `Result<T, E = Error>` | `type` | Discriminated union `{ ok: true; value: T }` \| `{ ok: false; error: E }` |
+| `result` | `ok`, `err` | `function` | Construct a success or failure `Result` |
+| `result` | `isOk`, `isErr` | `function` | Type guards narrowing a `Result` to its success or failure branch |
+| `result` | `mapResult`, `flatMapResult` | `function` | Transform the success value, or chain another `Result`-returning step |
+| `result` | `unwrapOr` | `function` | Return the success value or a fallback |
+| `error` | `ErrorCode` | `type` | `VALIDATION` \| `NOT_FOUND` \| `UNAUTHORIZED` \| `FORBIDDEN` \| `CONFLICT` \| `RATE_LIMITED` \| `TIMEOUT` \| `UNAVAILABLE` \| `INTERNAL` |
+| `error` | `AppErrorOptions` | `interface` | `code`, optional `details`, `cause` and `retryable` |
+| `error` | `AppError` | `class` | Structured error carrying `code`, `details` and `retryable` |
+| `error` | `invariant` | `function` | Assertion that throws `AppError` (default code `VALIDATION`) when the condition is falsy |
+| `retry` | `RetryOptions` | `interface` | `maxAttempts` (3), `baseDelayMs` (100), `maxDelayMs` (5000), `jitter` (true), `signal`, `shouldRetry` |
+| `retry` | `retryWithBackoff` | `async function` | Runs an async function with capped exponential backoff, rethrowing the last error |
+| `event-bus` | `EventListener<TPayload>` | `type` | Listener callback signature |
+| `event-bus` | `TypedEventBus<TEvents>` | `class` | Strongly typed pub/sub with `on`, `once`, `off` and `emit`; `on` / `once` return an unsubscribe function |
+
 ## Nx Targets
 
 ```bash
