@@ -1,6 +1,12 @@
 # `py-reflective-nlp` (`libs/data-access/py-reflective-nlp`)
 
-Contract-first Python (`>=3.12`, `uv`) data-access and NLP/LLM orchestration library for the **Reflective Learning** platform.
+> Contract-first Python (`>=3.12`, `uv`) data-access and NLP/LLM orchestration library for the **Reflective Learning** platform: content ingestion (Wikipedia, Markdown, PDF/EPUB), keyword extraction, chapter question generation with an LLM or deterministic fallback, semantic answer grading, and an async SQLite repository.
+
+- **Python Package**: `py-reflective-nlp` (import path `py_reflective_nlp`, PEP 561 `py.typed`)
+- **Runtime Dependencies**: `httpx >= 0.28`, `pydantic >= 2.10`, and workspace packages `py-data-access-interfaces`, `py-utils-common`, `py-utils-nlp`
+- **Nx Project**: `py-reflective-nlp`
+- **Tags**: `scope:data-access`, `type:data-access`, `lang:py`, `provider:reflective-nlp`
+- **Domain Boundary**: Implements the `reflective` Protocols and `DataRepository` from `py-data-access-interfaces` and re-exports its DTOs. Must never import `libs/features/*` or app code. Network (`httpx`), LLM and embedding backends are injected so every provider runs offline in tests.
 
 ## Architecture & Capabilities
 
