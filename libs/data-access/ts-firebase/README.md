@@ -77,6 +77,56 @@ Ports come from `docker/firebase.json` and `docker/docker-compose.yml`. See [`do
 | `firebase-memory-client` | `createInMemoryFirebaseServices` | `function` | Dependency-free in-memory `FirebaseServicesLike` for unit tests and Storybook |
 | `firebase-types` | `FirebaseServicesLike`, `FirebaseAuthClientLike`, `FirestoreClientLike`, `FirebaseStorageClientLike`, `FirebaseRealtimeClientLike`, `FirestoreWhereOp`, and the `*SnapshotLike` / `*RefLike` / `*UserLike` shapes | `interface` / `type` | Structural client contracts the providers depend on (DIP seam for the Web or Admin SDK) |
 
+## Usage Examples
+
+### 1. Repository with `Result` Error Handling
+
+```ts
+import { createInMemoryFirebaseServices, FirebaseFirestoreRepository } from '@mono-magic/data-access-ts-firebase';
+
+interface JournalEntry {
+  readonly id: string;
+  readonly title: string;
+  readonly mood: number;
+}
+
+const services = createInMemoryFirebaseServices(); // or an adapter over the Firebase Web / Admin SDK
+const entries = new FirebaseFirestoreRepository<JournalEntry, string>(services, 'journal_entries');
+
+const created = await entries.create({ title: 'First entry', mood: 4 });
+if (!created.ok) throw created.error; // DataAccessError with canonical code, e.g. CONFLICT
+
+const page = await entries.findMany({
+  filters: [{ field: 'mood', operator: 'gte', value: 3 }],
+  sort: [{ field: 'mood', direction: 'desc' }],
+  limit: 20,
+});
+if (page.ok) console.log(page.value.items, page.value.hasMore);
+```
+
+### 2. Auth Provider behind the Contract Interface
+
+```ts
+import type { IAuthProvider } from '@mono-magic/data-access-ts-interfaces';
+import { FirebaseAuthProvider } from '@mono-magic/data-access-ts-firebase';
+
+const auth: IAuthProvider = new FirebaseAuthProvider(services);
+const session = await auth.signInWithEmail({ email: 'demo@mono-magic.local', password: 'Password123!' });
+if (!session.ok && session.error.code === 'UNAUTHORIZED') {
+  // wrong credentials, mapped from auth/wrong-password or auth/invalid-credential
+}
+```
+
+### 3. Contract Compliance in Tests
+
+```ts
+import { runDataRepositoryContractTests, type ContractTestEntity } from '@mono-magic/data-access-ts-interfaces/testing';
+
+runDataRepositoryContractTests(async () =>
+  new FirebaseFirestoreRepository<ContractTestEntity, string>(createInMemoryFirebaseServices(), 'contract_entities'),
+);
+```
+
 ## Nx Targets
 
 ```bash
