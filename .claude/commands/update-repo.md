@@ -14,4 +14,4 @@ $ARGUMENTS
 1. Regenerate and verify `REPO_INDEX.md` via `node tools/ci/generate-repo-index.mjs` and `node tools/ci/generate-repo-index.mjs --check`.
 2. Sync per-library `libs/*/*/README.md` coverage tables and root `README.md` (directory tree, links to individual library READMEs, component counts, and live coverage percentages) via `node tools/ci/sync-readmes-and-coverage.mjs` and `node tools/ci/sync-readmes-and-coverage.mjs --check`.
 3. Update `ROADMAP.md` milestone checkboxes (`- [x]`) and Section 2 Phase Status table for verified deliverables.
-4. Ensure `AGENTS.md` and `GEMINI.md` reflect any new libraries, skills, specialist agents, or slash commands.
+4. Update `AGENTS.md` if shared rules changed or a new skill/agent became mandatory (no catalogs in `AGENTS.md`/`GEMINI.md`; skills, commands and agents are discovered on demand).

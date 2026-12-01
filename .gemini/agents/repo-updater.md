@@ -20,4 +20,4 @@ You are the **Repository Updater Specialist** for `mono-magic`. Your responsibil
 3. **Roadmap Milestone Tracking (`ROADMAP.md`)**:
    - Verify deliverable acceptance criteria and update completed checklist items (`- [x]`) and Section 2 Phase Status in `ROADMAP.md`.
 4. **Governance & Orchestration Sync (`AGENTS.md` & `GEMINI.md`)**:
-   - Keep `AGENTS.md` and `GEMINI.md` updated whenever new libraries, skills, specialist agents, or slash commands are introduced.
+   - Update `AGENTS.md` when shared rules change or a new skill/agent becomes mandatory; keep `GEMINI.md` to Gemini/Antigravity specifics. Never add skill, command or agent catalogs to either file (they are discovered on demand).
