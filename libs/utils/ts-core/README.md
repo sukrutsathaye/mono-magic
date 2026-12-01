@@ -43,28 +43,67 @@
 | `event-bus` | `EventListener<TPayload>` | `type` | Listener callback signature |
 | `event-bus` | `TypedEventBus<TEvents>` | `class` | Strongly typed pub/sub with `on`, `once`, `off` and `emit`; `on` / `once` return an unsubscribe function |
 
+## Usage Examples
+
+### 1. `Result<T, E>` Error Handling
+
+```ts
+import { AppError, err, flatMapResult, isErr, mapResult, ok, type Result } from '@mono-magic/utils-ts-core';
+
+function parseAge(raw: string): Result<number, AppError> {
+  const age = Number(raw);
+  return Number.isInteger(age) && age >= 0
+    ? ok(age)
+    : err(new AppError(`Invalid age: ${raw}`, { code: 'VALIDATION', details: { raw } }));
+}
+
+const result = flatMapResult(parseAge('42'), (age) =>
+  age >= 18 ? ok(age) : err(new AppError('Must be an adult', { code: 'FORBIDDEN' })),
+);
+const label = mapResult(result, (age) => `${age} years`);
+if (isErr(label)) {
+  console.error(label.error.code, label.error.message);
+}
+```
+
+### 2. Assertions & Abortable Retry
+
+```ts
+import { AppError, invariant, retryWithBackoff } from '@mono-magic/utils-ts-core';
+
+invariant(userId, 'userId is required'); // narrows `userId` to truthy, throws AppError('VALIDATION')
+
+const controller = new AbortController();
+const profile = await retryWithBackoff(
+  async () => {
+    const res = await fetch(`/api/users/${userId}`, { signal: controller.signal });
+    if (res.status === 503) throw new AppError('Service unavailable', { code: 'UNAVAILABLE' }); // retryable by default
+    return res.json();
+  },
+  { maxAttempts: 5, baseDelayMs: 200, signal: controller.signal },
+);
+```
+
+### 3. Typed Event Bus
+
+```ts
+import { TypedEventBus } from '@mono-magic/utils-ts-core';
+
+type AppEvents = { saved: { id: string }; failed: { reason: string } };
+const bus = new TypedEventBus<AppEvents>();
+
+const unsubscribe = bus.on('saved', ({ id }) => console.log('saved', id));
+bus.once('failed', ({ reason }) => console.warn(reason));
+bus.emit('saved', { id: '123' });
+unsubscribe();
+```
+
 ## Nx Targets
 
 ```bash
 pnpm nx lint utils-ts-core
 pnpm nx typecheck utils-ts-core
 pnpm nx test utils-ts-core -- --coverage
-```
-
-## Usage
-
-```ts
-import { ok, err, AppError, invariant, retryWithBackoff, TypedEventBus } from '@mono-magic/utils-ts-core';
-
-const res = ok(42);
-invariant(res.ok, 'Expected ok result');
-
-const bus = new TypedEventBus<{ saved: { id: string } }>();
-const unsubscribe = bus.on('saved', ({ id }) => console.log(id));
-bus.emit('saved', { id: '123' });
-unsubscribe();
-
-const value = await retryWithBackoff(async () => 'done', { maxAttempts: 3, baseDelayMs: 10 });
 ```
 
 ---
