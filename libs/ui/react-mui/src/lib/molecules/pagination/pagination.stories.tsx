@@ -1,8 +1,10 @@
 import { useState } from 'react';
+import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, screen, userEvent, within } from 'storybook/test';
+import { MagicMuiThemeProvider } from '../../theme/mui-theme';
 import { MagicPagination } from './pagination';
 
 /**
@@ -193,3 +195,93 @@ export const SizesAndDisabled: Story = {
     </Stack>
   ),
 };
+
+/**
+ * Default pagination wired to Storybook Controls.
+ */
+export const Default: Story = {};
+
+/**
+ * Text, outlined, and filled pagination variants across rounded and circular shapes.
+ */
+export const Variants: Story = {
+  render: () => (
+    <Stack spacing={2} sx={{ maxWidth: 680 }}>
+      <MagicPagination totalItems={80} defaultPage={2} variant="text" shape="circular" />
+      <MagicPagination totalItems={80} defaultPage={3} variant="outlined" shape="rounded" />
+      <MagicPagination totalItems={80} defaultPage={4} variant="filled" shape="circular" showFirstLast />
+    </Stack>
+  ),
+};
+
+/**
+ * Combined atomic sizes (`xs`..`xl`) across semantic palette color intents.
+ */
+export const SizesAndColors: Story = {
+  render: () => (
+    <Stack spacing={1.5} sx={{ maxWidth: 680 }}>
+      <MagicPagination totalItems={60} size="xs" color="primary" variant="filled" />
+      <MagicPagination totalItems={60} size="sm" color="secondary" variant="filled" />
+      <MagicPagination totalItems={60} size="md" color="tertiary" variant="filled" />
+      <MagicPagination totalItems={60} size="lg" color="success" variant="filled" />
+      <MagicPagination totalItems={60} size="xl" color="error" variant="filled" />
+    </Stack>
+  ),
+};
+
+/**
+ * Disabled pagination bar state.
+ */
+export const DisabledAndLoading: Story = {
+  args: {
+    disabled: true,
+    totalItems: 100,
+    showFirstLast: true,
+    showPageSizeSelector: true,
+  },
+};
+
+/**
+ * Edge cases: empty dataset (`totalItems=0`), single-page dataset, and very large dataset.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => (
+    <Stack spacing={2} sx={{ maxWidth: 680 }}>
+      <MagicPagination totalItems={0} pageSize={10} showTotalCount />
+      <MagicPagination totalItems={5} pageSize={10} showTotalCount />
+      <MagicPagination totalItems={10000} pageSize={25} defaultPage={200} color="error" showFirstLast showTotalCount />
+    </Stack>
+  ),
+};
+
+/**
+ * Full-featured pagination composed with first/last buttons, page-size selector, and range summary.
+ */
+export const CustomSlotsAndComposition: Story = {
+  args: {
+    totalItems: 250,
+    pageSize: 25,
+    pageSizeOptions: [10, 25, 50, 100],
+    showFirstLast: true,
+    showPageSizeSelector: true,
+    showTotalCount: true,
+    variant: 'filled',
+    color: 'tertiary',
+  },
+};
+
+/**
+ * Dark theme contrast verification using `cyan-orange` dark palette.
+ */
+export const DarkTheme: Story = {
+  globals: { theme: 'cyan-orange' },
+  parameters: { backgrounds: { default: 'dark' } },
+  render: (args) => (
+    <MagicMuiThemeProvider palette="cyan-orange">
+      <Box sx={{ bgcolor: 'background.default', color: 'text.primary', p: 2, borderRadius: 1 }}>
+        <MagicPagination {...args} variant="filled" />
+      </Box>
+    </MagicMuiThemeProvider>
+  ),
+};
+
