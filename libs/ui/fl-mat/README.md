@@ -18,6 +18,22 @@
 
 ---
 
+## Official Documentation & References
+
+| Topic / Technology | Reference | Why It Is Used Here |
+| :--- | :--- | :--- |
+| **Flutter** | [Flutter Documentation](https://docs.flutter.dev/) | Widget framework, `StatelessWidget` / `StatefulWidget` composition |
+| **Material 3 in Flutter** | [Material 3 for Flutter](https://docs.flutter.dev/ui/design/material) | `ColorScheme`, `ThemeData(useMaterial3: true)` and M3 widgets |
+| **Material Design 3** | [m3.material.io](https://m3.material.io/) | Color roles, variants, shapes and the 7 shared palettes |
+| **`ThemeExtension`** | [ThemeExtension API](https://api.flutter.dev/flutter/material/ThemeExtension-class.html) | `MagicSemanticColors` (`success`, `warning`, `neutral`) |
+| **Semantics & Accessibility** | [Flutter Accessibility](https://docs.flutter.dev/ui/accessibility-and-internationalization/accessibility) | `Semantics` labels and roles on every interactive widget |
+| **Icon Tree Shaking** | [`flutter build web`](https://docs.flutter.dev/deployment/web) | Constant `Icons.*` lookups keep `--tree-shake-icons` working |
+| **Widgetbook 3** | [Widgetbook Docs](https://docs.widgetbook.io/) | Interactive use-case catalog with theme, viewport and text-scale addons |
+| **flutter_test** | [Testing Flutter apps](https://docs.flutter.dev/testing/overview) | Widget tests and `flutter test --coverage` |
+| **Atomic Design** | [Atomic Design (Brad Frost)](https://atomicdesign.bradfrost.com/) | Atom → molecule → organism → template tiers |
+
+---
+
 ## Material 3 Palettes (`MagicTheme` & `MagicSemanticColors`)
 
 `MagicTheme` provides 7 Material 3 palettes matching `ng-mat`:
