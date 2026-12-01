@@ -10,7 +10,7 @@
       "cache": true,
       "outputs": ["{workspaceRoot}/dist/target/rs-pose-math/lint"],
       "options": {
-        "command": "cargo clippy --all-targets --target-dir ../../../dist/target/rs-pose-math/lint -- -D warnings",
+        "command": "cargo fmt -- --check && cargo clippy --all-targets --target-dir ../../../dist/target/rs-pose-math/lint -- -D warnings",
         "cwd": "libs/utils/rs-pose-math"
       }
     },

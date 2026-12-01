@@ -69,5 +69,5 @@ fmt.Printf("count=%d mean=%.2f p95=%.2f\n", stats.Count, stats.Mean, stats.P95)
 
 | Project | Runner | Lines | Statements | Functions | Branches | Threshold | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `go-utils-core` | Go Test (`go test -race -cover`) | **97.4%** | **97.4%** | **97.4%** | **97.4%** | `>= 90%` | Passing |
+| `go-utils-core` | Go Test (`go test -race -cover`) | **97.8%** | **97.8%** | **97.8%** | **97.8%** | `>= 90%` | Passing |
 <!-- COVERAGE_TABLE_END -->

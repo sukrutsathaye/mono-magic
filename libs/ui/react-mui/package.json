@@ -13,7 +13,7 @@
   },
   "nx": {
     "name": "react-mui",
-    "tags": ["scope:ui", "framework:react", "ds:material"]
+    "tags": ["scope:ui", "type:ui", "framework:react", "ds:material", "lang:ts"]
   },
   "dependencies": {
     "@mono-magic/atomic-design-interfaces": "workspace:*"

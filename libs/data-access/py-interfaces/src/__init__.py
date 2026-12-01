@@ -1,5 +1,7 @@
 """Framework- and vendor-agnostic Python data-access contracts for mono-magic."""
 
+from __future__ import annotations
+
 from .auth import (
     AppleAuthMixin,
     AppleAuthProvider,

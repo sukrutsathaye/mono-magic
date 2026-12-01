@@ -14,7 +14,7 @@
   },
   "nx": {
     "name": "vue-vuetify",
-    "tags": ["scope:ui", "framework:vue", "ds:material", "lang:ts"]
+    "tags": ["scope:ui", "type:ui", "framework:vue", "ds:material", "lang:ts"]
   },
   "dependencies": {
     "@mdi/font": "^7.4.47",

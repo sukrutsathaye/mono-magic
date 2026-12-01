@@ -4,7 +4,7 @@
   "root": "libs/ui/vue-vuetify",
   "sourceRoot": "libs/ui/vue-vuetify/src",
   "projectType": "library",
-  "tags": ["scope:ui", "framework:vue", "ds:material", "lang:ts"],
+  "tags": ["scope:ui", "type:ui", "framework:vue", "ds:material", "lang:ts"],
   "targets": {
     "test": {
       "executor": "nx:run-commands",

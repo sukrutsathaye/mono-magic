@@ -228,17 +228,14 @@ impl PoseSmoother {
 
         let mut smoothed_landmarks = Vec::with_capacity(frame.landmarks.len());
         for lm in &frame.landmarks {
-            let entry = self.filters.entry(lm.id).or_insert_with(|| {
-                // Parameters were validated in `PoseSmoother::new`.
-                [
-                    OneEuroFilter::new(self.min_cutoff, self.beta, self.d_cutoff)
-                        .expect("validated parameters"),
-                    OneEuroFilter::new(self.min_cutoff, self.beta, self.d_cutoff)
-                        .expect("validated parameters"),
-                    OneEuroFilter::new(self.min_cutoff, self.beta, self.d_cutoff)
-                        .expect("validated parameters"),
-                ]
-            });
+            let entry = match self.filters.entry(lm.id) {
+                std::collections::btree_map::Entry::Occupied(occ) => occ.into_mut(),
+                std::collections::btree_map::Entry::Vacant(vac) => vac.insert([
+                    OneEuroFilter::new(self.min_cutoff, self.beta, self.d_cutoff)?,
+                    OneEuroFilter::new(self.min_cutoff, self.beta, self.d_cutoff)?,
+                    OneEuroFilter::new(self.min_cutoff, self.beta, self.d_cutoff)?,
+                ]),
+            };
 
             let x = entry[0].filter(lm.position.x, frame.timestamp_secs)?;
             let y = entry[1].filter(lm.position.y, frame.timestamp_secs)?;
