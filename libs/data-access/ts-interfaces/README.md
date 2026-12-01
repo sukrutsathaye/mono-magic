@@ -49,7 +49,7 @@
 
 ### Protobuf Codecs (`@mono-magic/data-access-ts-interfaces/proto`)
 
-Re-exports every generated `@mono-magic/proto-contracts` namespace (`authPb`, `errorsPb`, `paginationPb`, `paymentsPb`, `realtimePb`, `reflectivePb`, `storagePb`) plus these codecs:
+Re-exports every generated `@mono-magic/proto-contracts` namespace (`aiPb`, `authPb`, `cachePb`, `errorsPb`, `paginationPb`, `paymentsPb`, `realtimePb`, `reflectivePb`, `storagePb`) plus these codecs:
 
 | DTO | Encode / Decode / Roundtrip | Proto Message |
 | :--- | :--- | :--- |
@@ -60,6 +60,7 @@ Re-exports every generated `@mono-magic/proto-contracts` namespace (`authPb`, `e
 | `StorageObjectMeta` / `SignedUrlResponse` | `toProto…`, `fromProto…`, `roundtrip…Proto` | `monomagic.storage.v1` |
 | `RealtimeEnvelope<T>` / `PresenceState` | `toProto…`, `fromProto…`, `roundtrip…Proto` | `monomagic.realtime.v1` |
 | `Money` / `PaymentIntent` | `toProto…`, `fromProto…`, `roundtrip…Proto` | `monomagic.payments.v1` |
+| `CacheEntry` / `LockLease` / `CacheStats` | `toProtoCacheEntry`, `fromProtoCacheEntry`, `roundtripCacheEntryProto`, `toProtoLockLease`, `fromProtoLockLease`, `roundtripLockLeaseProto`, `toProtoCacheStats`, `fromProtoCacheStats`, `roundtripCacheStatsProto` | `monomagic.cache.v1` |
 | `ReflectiveTopicSummaryDTO` | `toProtoTopicRecord`, `fromProtoTopicRecord`, `roundtripTopicRecordProto` (`TopicRecordCodecOptions`) | `monomagic.reflective.v1.TopicRecord` |
 | `ReflectiveMcqQuestionDTO` | `toProtoMcqQuestion`, `fromProtoMcqQuestion`, `roundtripMcqQuestionProto` (`McqQuestionCodecOptions`) | `monomagic.reflective.v1.McqQuestion` |
 | `ReflectiveSubjectiveGradeResultDTO` | `toProtoSubjectiveGradeResult`, `fromProtoSubjectiveGradeResult`, `roundtripSubjectiveGradeResultProto` (`SubjectiveGradeResultCodecOptions`) | `monomagic.reflective.v1.SubjectiveGradeResult` |
@@ -68,7 +69,7 @@ Re-exports every generated `@mono-magic/proto-contracts` namespace (`authPb`, `e
 
 | Symbol | Description |
 | :--- | :--- |
-| `runDataRepositoryContractTests`, `runAuthProviderContractTests`, `runStorageProviderContractTests`, `runRealtimeProviderContractTests`, `runPaymentProviderContractTests`, `runReflectiveLearningServiceContractTests` | Vitest `describe` blocks run against a provider factory |
+| `runDataRepositoryContractTests`, `runAuthProviderContractTests`, `runStorageProviderContractTests`, `runRealtimeProviderContractTests`, `runPaymentProviderContractTests`, `runCacheProviderContractTests`, `runDistributedLockContractTests`, `runReflectiveLearningServiceContractTests` | Vitest `describe` blocks run against a provider factory |
 | `ContractTestEntity`, `expectOk` | Entity shape (`id`, `name`, `score`) used by the repository suite, and a helper that unwraps an ok `Result` or fails the test |
 
 ## Usage Examples
