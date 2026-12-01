@@ -241,3 +241,91 @@ export const ErrorReadOnlyAndDisabled: Story = {
     `,
   }),
 };
+
+/**
+ * Default single-date picker wired to Storybook Controls.
+ */
+export const Default: Story = {};
+
+/**
+ * Outlined single, filled datetime (`enableTime`), and range picker variants.
+ */
+export const Variants: Story = {
+  render: () => ({
+    template: `
+      <div style="display: grid; gap: 16px; max-width: 420px;">
+        <magic-date-picker label="Outlined Single" appearance="outlined" defaultValue="2026-06-15" />
+        <magic-date-picker label="Filled Datetime" appearance="filled" [enableTime]="true" defaultValue="2026-06-15T10:30" />
+        <magic-date-picker mode="range" label="Date Range" [defaultRangeValue]="{ start: '2026-06-05', end: '2026-06-15' }" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Combined atomic sizes (`xs`..`xl`) across semantic palette color intents.
+ */
+export const SizesAndColors: Story = {
+  render: () => ({
+    template: `
+      <div style="display: grid; gap: 12px; max-width: 380px;">
+        <magic-date-picker size="xs" color="primary" label="XS Primary" defaultValue="2026-06-10" />
+        <magic-date-picker size="sm" color="secondary" label="SM Secondary" defaultValue="2026-06-12" />
+        <magic-date-picker size="md" color="tertiary" label="MD Tertiary" defaultValue="2026-06-15" />
+        <magic-date-picker size="lg" color="success" label="LG Success" defaultValue="2026-06-18" />
+        <magic-date-picker size="xl" color="error" label="XL Error" defaultValue="2026-06-20" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Disabled and read-only date picker states.
+ */
+export const DisabledAndLoading: Story = {
+  render: () => ({
+    template: `
+      <div style="display: grid; gap: 12px; max-width: 380px;">
+        <magic-date-picker [disabled]="true" label="Disabled Date" defaultValue="2026-06-15" />
+        <magic-date-picker [readOnly]="true" label="Read-Only Date" defaultValue="2026-06-15" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Required validation error and empty clearable edge cases.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => ({
+    template: `
+      <div style="display: grid; gap: 12px; max-width: 380px;">
+        <magic-date-picker [required]="true" label="Mandatory Launch Date" errorText="Launch date cannot be empty." hint="" />
+        <magic-date-picker label="Empty Clearable Date" [clearable]="true" hint="No date currently selected." />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Bounded range date picker composed inside a schedule section.
+ */
+export const CustomSlotsAndComposition: Story = {
+  render: () => ({
+    template: `
+      <div style="display: grid; gap: 8px; max-width: 420px;">
+        <strong style="font-size: 14px;">Maintenance Window Schedule</strong>
+        <magic-date-picker mode="range" appearance="filled" label="Start & End" minDate="2026-06-01" maxDate="2026-06-30" [defaultRangeValue]="{ start: '2026-06-10', end: '2026-06-14' }" hint="UTC timezone" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Dark theme contrast verification using `dark-theme` palette.
+ */
+export const DarkTheme: Story = {
+  globals: { theme: 'dark-theme' },
+  parameters: { backgrounds: { default: 'dark' } },
+};
+
