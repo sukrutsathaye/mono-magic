@@ -22,5 +22,8 @@
       "provider:redis"
     ]
   },
-  "dependencies": {}
+  "dependencies": {
+    "@mono-magic/data-access-ts-interfaces": "workspace:*",
+    "@mono-magic/utils-ts-core": "workspace:*"
+  }
 }
