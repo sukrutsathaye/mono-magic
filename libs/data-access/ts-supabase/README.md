@@ -61,6 +61,19 @@ Ports come from `docker/docker-compose.yml`. The anon and service-role keys, and
 - **Explicit Error Normalization**: Maps PostgREST, GoTrue, Storage, and Realtime errors to canonical `Result<T, DataAccessError>` envelopes via `normalizeSupabaseError`.
 - **Query Translation**: Maps vendor-agnostic `QuerySpec<T>` (`eq`, `neq`, `in`, `gt`, `gte`, `lt`, `lte`, `contains`, `sort`, `limit`, `offset`, `cursor`) to PostgREST filter builders via `applyQuerySpecToPostgrest`.
 
+## Public API
+
+| Module | Symbol | Kind | Description |
+| :--- | :--- | :--- | :--- |
+| `supabase-auth.provider` | `SupabaseAuthProvider` | `class` | `IAuthProvider` over GoTrue: `signInWithEmail`, `signUpWithEmail`, `signInWithOAuth` (plus `signInWithGoogle` / `signInWithGitHub`), `signOut`, `getCurrentSession`, `refreshToken`, `verifyToken`, `onAuthStateChanged` |
+| `supabase-data.repository` | `SupabaseDataRepository<T, ID>`, `SupabaseRepositoryOptions` | `class` / `interface` | `IDataRepository` over one PostgREST table (`tableName`, optional `idColumn`, default `id`) |
+| `supabase-storage.provider` | `SupabaseStorageProvider` | `class` | `IStorageProvider` over one bucket (default `default`): `upload`, `download`, `getSignedUrl`, `delete`, `list` |
+| `supabase-realtime.provider` | `SupabaseRealtimeProvider` | `class` | `IRealtimeProvider` over Realtime channels: `publish`, `subscribe`, `presence` |
+| `supabase-query-mapper` | `PostgrestQueryPlan<T>`, `buildPostgrestQueryPlan`, `applyPostgrestFilter`, `applyQuerySpecToPostgrest` | `interface` / `function` | Translates a vendor-agnostic `QuerySpec<T>` into PostgREST filter, order and range calls |
+| `supabase-error` | `normalizeSupabaseError` | `function` | Maps PostgREST, GoTrue, Storage and Realtime errors to a canonical `DataAccessError` |
+| `supabase-memory-client` | `createInMemorySupabaseClient` | `function` | Dependency-free in-memory `SupabaseClientLike` for unit tests and Storybook |
+| `supabase-types` | `SupabaseClientLike`, `SupabaseAuthClientLike`, `SupabaseQueryBuilderLike`, `SupabaseStorageBucketLike`, `SupabaseRealtimeChannelLike`, and the user, session, error and response shapes | `interface` | Structural client contracts the providers depend on (DIP seam for `@supabase/supabase-js`) |
+
 ## Nx Targets
 
 ```bash
