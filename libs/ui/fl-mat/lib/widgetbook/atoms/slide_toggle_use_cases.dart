@@ -144,6 +144,102 @@ WidgetbookComponent buildSlideToggleComponent() {
           );
         },
       ),
+      WidgetbookUseCase(
+        name: 'Variants & Appearances',
+        builder: (_) => Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              MagicSlideToggle(
+                label: 'Standard Checked',
+                checked: true,
+                onChanged: (_) {},
+              ),
+              MagicSlideToggle(
+                label: 'Hide Thumb Icon',
+                hideIcon: true,
+                checked: true,
+                onChanged: (_) {},
+              ),
+            ],
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Disabled & Loading States',
+        builder: (_) => Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              MagicSlideToggle(
+                label: 'Disabled Off',
+                checked: false,
+                disabled: true,
+                onChanged: (_) {},
+              ),
+              MagicSlideToggle(
+                label: 'Disabled On',
+                checked: true,
+                disabled: true,
+                onChanged: (_) {},
+              ),
+            ],
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Error & Edge Cases',
+        builder: (_) => Center(
+          child: SizedBox(
+            width: 320,
+            child: MagicSlideToggle(
+              label:
+                  'Override safety lock and allow force push to protected branches',
+              color: ColorIntent.error,
+              checked: false,
+              onChanged: (_) {},
+            ),
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Custom Slots & Icons',
+        builder: (_) => Center(
+          child: MagicSlideToggle(
+            label: 'Compact notifications (Label Before)',
+            labelPosition: SlideToggleLabelPosition.before,
+            color: ColorIntent.tertiary,
+            checked: true,
+            onChanged: (_) {},
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Dark Theme Preview',
+        builder: (_) => Center(
+          child: darkThemePreview(
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                MagicSlideToggle(
+                  label: 'Dark Mode Enabled',
+                  checked: true,
+                  onChanged: (_) {},
+                ),
+                MagicSlideToggle(
+                  label: 'Auto-Sync',
+                  color: ColorIntent.tertiary,
+                  checked: false,
+                  onChanged: (_) {},
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     ],
   );
 }
