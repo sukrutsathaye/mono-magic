@@ -12,6 +12,7 @@ import {
 import { timestampFromMs, timestampMs, ValueSchema } from '@bufbuild/protobuf/wkt';
 import {
   authPb,
+  cachePb,
   errorsPb,
   paginationPb,
   paymentsPb,
@@ -21,6 +22,7 @@ import {
 } from '@mono-magic/proto-contracts';
 import type { ErrorCode } from '@mono-magic/utils-ts-core';
 import type { AuthSession, UserClaims } from '../auth/auth.interface.js';
+import type { CacheEntry, CacheStats, LockLease } from '../caching/cache.interface.js';
 import type {
   DataAccessError,
   FilterOperator,
@@ -831,5 +833,110 @@ export function roundtripSubjectiveGradeResultProto(
       questionId: options?.questionId ?? result.questionId,
       referenceAnswer: options?.referenceAnswer ?? result.referenceAnswer,
     },
+  );
+}
+
+/**
+ * Encodes a {@link CacheEntry} into a Protobuf-ES `monomagic.cache.v1.CacheEntry`.
+ */
+export function toProtoCacheEntry(
+  entry: CacheEntry,
+): MessageShape<typeof cachePb.CacheEntrySchema> {
+  return create(cachePb.CacheEntrySchema, {
+    key: entry.key,
+    value: entry.value,
+    ttlSeconds: BigInt(Math.trunc(entry.ttlSeconds)),
+    createdAt: entry.createdAt,
+  });
+}
+
+/**
+ * Decodes a Protobuf-ES `monomagic.cache.v1.CacheEntry` into a {@link CacheEntry}.
+ */
+export function fromProtoCacheEntry(
+  proto: MessageShape<typeof cachePb.CacheEntrySchema>,
+): CacheEntry {
+  return {
+    key: proto.key,
+    value: proto.value,
+    ttlSeconds: Number(proto.ttlSeconds),
+    createdAt: proto.createdAt,
+  };
+}
+
+/**
+ * Round-trips a {@link CacheEntry} through `monomagic.cache.v1.CacheEntry` binary serialization.
+ */
+export function roundtripCacheEntryProto(entry: CacheEntry): CacheEntry {
+  return fromProtoCacheEntry(
+    roundtripProtoMessage(cachePb.CacheEntrySchema, toProtoCacheEntry(entry)),
+  );
+}
+
+/**
+ * Encodes a {@link LockLease} into a Protobuf-ES `monomagic.cache.v1.LockLease`.
+ */
+export function toProtoLockLease(lease: LockLease): MessageShape<typeof cachePb.LockLeaseSchema> {
+  return create(cachePb.LockLeaseSchema, {
+    resourceKey: lease.resourceKey,
+    token: lease.token,
+    ttlMs: BigInt(Math.trunc(lease.ttlMs)),
+    acquiredAt: lease.acquiredAt,
+  });
+}
+
+/**
+ * Decodes a Protobuf-ES `monomagic.cache.v1.LockLease` into a {@link LockLease}.
+ */
+export function fromProtoLockLease(proto: MessageShape<typeof cachePb.LockLeaseSchema>): LockLease {
+  return {
+    resourceKey: proto.resourceKey,
+    token: proto.token,
+    ttlMs: Number(proto.ttlMs),
+    acquiredAt: proto.acquiredAt,
+  };
+}
+
+/**
+ * Round-trips a {@link LockLease} through `monomagic.cache.v1.LockLease` binary serialization.
+ */
+export function roundtripLockLeaseProto(lease: LockLease): LockLease {
+  return fromProtoLockLease(
+    roundtripProtoMessage(cachePb.LockLeaseSchema, toProtoLockLease(lease)),
+  );
+}
+
+/**
+ * Encodes a {@link CacheStats} into a Protobuf-ES `monomagic.cache.v1.CacheStats`.
+ */
+export function toProtoCacheStats(
+  stats: CacheStats,
+): MessageShape<typeof cachePb.CacheStatsSchema> {
+  return create(cachePb.CacheStatsSchema, {
+    hits: BigInt(Math.trunc(stats.hits)),
+    misses: BigInt(Math.trunc(stats.misses)),
+    keyCount: BigInt(Math.trunc(stats.keyCount)),
+  });
+}
+
+/**
+ * Decodes a Protobuf-ES `monomagic.cache.v1.CacheStats` into a {@link CacheStats}.
+ */
+export function fromProtoCacheStats(
+  proto: MessageShape<typeof cachePb.CacheStatsSchema>,
+): CacheStats {
+  return {
+    hits: Number(proto.hits),
+    misses: Number(proto.misses),
+    keyCount: Number(proto.keyCount),
+  };
+}
+
+/**
+ * Round-trips a {@link CacheStats} through `monomagic.cache.v1.CacheStats` binary serialization.
+ */
+export function roundtripCacheStatsProto(stats: CacheStats): CacheStats {
+  return fromProtoCacheStats(
+    roundtripProtoMessage(cachePb.CacheStatsSchema, toProtoCacheStats(stats)),
   );
 }

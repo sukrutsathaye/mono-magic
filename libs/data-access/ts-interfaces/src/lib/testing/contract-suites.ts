@@ -1,11 +1,15 @@
 import type { Result } from '@mono-magic/utils-ts-core';
 import { describe, expect, it } from 'vitest';
 import type { IAuthProvider } from '../auth/auth.interface.js';
+import type { ICacheProvider, IDistributedLock } from '../caching/cache.interface.js';
 import type { DataAccessError, QuerySpec } from '../common/query.interface.js';
 import type { IPaymentProvider } from '../payments/payment.interface.js';
 import {
   roundtripAuthSessionProto,
+  roundtripCacheEntryProto,
+  roundtripCacheStatsProto,
   roundtripDataAccessErrorProto,
+  roundtripLockLeaseProto,
   roundtripMcqQuestionProto,
   roundtripMoneyProto,
   roundtripPaymentIntentProto,
@@ -340,6 +344,143 @@ export function runReflectiveLearningServiceContractTests(
 
       const comparison = expectOk(await service.compareExtractors(accepted.topicId));
       expect(comparison.topicId).toBe(accepted.topicId);
+    });
+  });
+}
+
+/**
+ * Shared Liskov Substitution compliance suite for {@link ICacheProvider} adapters.
+ */
+export function runCacheProviderContractTests(
+  createProvider: () => Promise<ICacheProvider>,
+): void {
+  describe('ICacheProvider Contract Compliance', () => {
+    it('supports set, get, exists, getEntry, delete, clear, stats, and proto roundtrips', async () => {
+      const cache = await createProvider();
+
+      // Miss on absent key increments misses
+      expect(expectOk(await cache.get<string>('missing:key'))).toBeNull();
+      expect(expectOk(await cache.exists('missing:key'))).toBe(false);
+      expect(expectOk(await cache.getEntry('missing:key'))).toBeNull();
+
+      // Set & get structured JSON value
+      const entry = expectOk(
+        await cache.set('user:42', { role: 'teacher', active: true }, { ttlSeconds: 60 }),
+      );
+      expect(entry.key).toBe('user:42');
+      expect(entry.ttlSeconds).toBe(60);
+      expect(roundtripCacheEntryProto(entry)).toEqual(entry);
+
+      expect(expectOk(await cache.exists('user:42'))).toBe(true);
+      const value = expectOk(await cache.get<{ role: string; active: boolean }>('user:42'));
+      expect(value).toEqual({ role: 'teacher', active: true });
+
+      const fetchedEntry = expectOk(await cache.getEntry('user:42'));
+      expect(fetchedEntry).not.toBeNull();
+      if (fetchedEntry) {
+        expect(roundtripCacheEntryProto(fetchedEntry).key).toBe('user:42');
+      }
+
+      // Stats reflect hit, miss, and keyCount
+      const stats = expectOk(await cache.getStats());
+      expect(stats.hits).toBeGreaterThanOrEqual(1);
+      expect(stats.misses).toBeGreaterThanOrEqual(1);
+      expect(stats.keyCount).toBeGreaterThanOrEqual(1);
+      expect(roundtripCacheStatsProto(stats)).toEqual(stats);
+
+      // Delete existing vs missing key
+      expect(expectOk(await cache.delete('user:42'))).toBe(true);
+      expect(expectOk(await cache.delete('user:42'))).toBe(false);
+      expect(expectOk(await cache.exists('user:42'))).toBe(false);
+
+      // Clear empties namespace
+      expectOk(await cache.set('temp:1', 'a'));
+      expectOk(await cache.set('temp:2', 'b'));
+      expectOk(await cache.clear());
+      expect(expectOk(await cache.exists('temp:1'))).toBe(false);
+      expect(expectOk(await cache.exists('temp:2'))).toBe(false);
+
+      // Empty key rejected with VALIDATION
+      const invalid = await cache.set('   ', 'bad');
+      expect(invalid.ok).toBe(false);
+      if (!invalid.ok) {
+        expect(invalid.error.code).toBe('VALIDATION');
+        expect(roundtripDataAccessErrorProto(invalid.error).code).toBe('VALIDATION');
+      }
+    });
+  });
+}
+
+/**
+ * Shared Liskov Substitution compliance suite for {@link IDistributedLock} adapters.
+ */
+export function runDistributedLockContractTests(
+  createLock: () => Promise<IDistributedLock>,
+): void {
+  describe('IDistributedLock Contract Compliance', () => {
+    it('supports acquire, contention CONFLICT, renew, fencing token enforcement, release, and re-acquire', async () => {
+      const lock = await createLock();
+
+      expect(expectOk(await lock.isLocked('order:100'))).toBe(false);
+
+      // Acquire lock
+      const lease = expectOk(await lock.acquire('order:100', 5000));
+      expect(lease.resourceKey).toBe('order:100');
+      expect(lease.token).toBeTruthy();
+      expect(lease.ttlMs).toBe(5000);
+      expect(roundtripLockLeaseProto(lease)).toEqual(lease);
+      expect(expectOk(await lock.isLocked('order:100'))).toBe(true);
+
+      // Concurrent acquire returns CONFLICT
+      const contested = await lock.acquire('order:100', 5000);
+      expect(contested.ok).toBe(false);
+      if (!contested.ok) {
+        expect(contested.error.code).toBe('CONFLICT');
+        expect(roundtripDataAccessErrorProto(contested.error).code).toBe('CONFLICT');
+      }
+
+      // Renew with valid fencing token succeeds
+      const renewed = expectOk(await lock.renew(lease, 10000));
+      expect(renewed.token).toBe(lease.token);
+      expect(renewed.ttlMs).toBe(10000);
+
+      // Wrong token cannot renew or release
+      const forgedLease = { ...lease, token: 'forged-token' };
+      const badRenew = await lock.renew(forgedLease, 5000);
+      expect(badRenew.ok).toBe(false);
+      if (!badRenew.ok) {
+        expect(badRenew.error.code).toBe('FORBIDDEN');
+      }
+
+      const badRelease = await lock.release(forgedLease);
+      expect(badRelease.ok).toBe(false);
+      if (!badRelease.ok) {
+        expect(badRelease.error.code).toBe('FORBIDDEN');
+      }
+
+      // Valid release frees lock and allows re-acquire
+      expectOk(await lock.release(renewed));
+      expect(expectOk(await lock.isLocked('order:100'))).toBe(false);
+
+      // Releasing already-released lock returns NOT_FOUND
+      const releaseAgain = await lock.release(renewed);
+      expect(releaseAgain.ok).toBe(false);
+      if (!releaseAgain.ok) {
+        expect(releaseAgain.error.code).toBe('NOT_FOUND');
+      }
+
+      // Re-acquire succeeds with a fresh fencing token
+      const secondLease = expectOk(await lock.acquire('order:100', 5000));
+      expect(secondLease.token).toBeTruthy();
+      expect(secondLease.token).not.toBe(lease.token);
+      expectOk(await lock.release(secondLease));
+
+      // Invalid TTL rejected with VALIDATION
+      const invalidTtl = await lock.acquire('order:100', 0);
+      expect(invalidTtl.ok).toBe(false);
+      if (!invalidTtl.ok) {
+        expect(invalidTtl.error.code).toBe('VALIDATION');
+      }
     });
   });
 }
