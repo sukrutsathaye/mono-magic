@@ -5,6 +5,7 @@ package retry
 import (
 	"context"
 	"errors"
+	"fmt"
 	"math"
 	"math/rand/v2"
 	"time"
@@ -127,6 +128,8 @@ func ComputeDelay(attempt int, cfg Config) time.Duration {
 
 // Do executes fn with exponential backoff and jitter until it succeeds,
 // returns a non-retryable error, exhausts cfg.MaxAttempts, or ctx is canceled.
+// Returned errors are wrapped with %w so callers can inspect the underlying cause
+// with errors.Is and errors.As.
 func Do[T any](ctx context.Context, cfg Config, fn func(context.Context) (T, error)) (T, error) {
 	var zero T
 	if fn == nil {
@@ -136,7 +139,7 @@ func Do[T any](ctx context.Context, cfg Config, fn func(context.Context) (T, err
 		ctx = context.Background()
 	}
 	if err := ctx.Err(); err != nil {
-		return zero, err
+		return zero, fmt.Errorf("retry: context canceled before start: %w", err)
 	}
 
 	norm := cfg.normalized()
@@ -144,7 +147,7 @@ func Do[T any](ctx context.Context, cfg Config, fn func(context.Context) (T, err
 
 	for attempt := 1; attempt <= norm.MaxAttempts; attempt++ {
 		if err := ctx.Err(); err != nil {
-			return zero, err
+			return zero, fmt.Errorf("retry: context canceled before attempt %d: %w", attempt, err)
 		}
 
 		res, err := fn(ctx)
@@ -154,22 +157,22 @@ func Do[T any](ctx context.Context, cfg Config, fn func(context.Context) (T, err
 		lastErr = err
 
 		if ctxErr := ctx.Err(); ctxErr != nil {
-			return zero, ctxErr
+			return zero, fmt.Errorf("retry: context canceled on attempt %d: %w", attempt, ctxErr)
 		}
 		if attempt == norm.MaxAttempts {
 			break
 		}
 		if norm.ShouldRetry != nil && !norm.ShouldRetry(err) {
-			return zero, err
+			return zero, fmt.Errorf("retry: non-retryable error on attempt %d: %w", attempt, err)
 		}
 
 		delay := ComputeDelay(attempt, norm)
 		if sleepErr := norm.Sleep(ctx, delay); sleepErr != nil {
-			return zero, sleepErr
+			return zero, fmt.Errorf("retry: backoff wait aborted after attempt %d: %w", attempt, sleepErr)
 		}
 	}
 
-	return zero, lastErr
+	return zero, fmt.Errorf("retry: exhausted %d attempts: %w", norm.MaxAttempts, lastErr)
 }
 
 func defaultSleep(ctx context.Context, d time.Duration) error {

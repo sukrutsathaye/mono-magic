@@ -7,6 +7,16 @@ use crate::vector::{Vec2, Vec3};
 ///
 /// The returned angle is in `[0.0, PI]`. Returns `None` if any coordinate is non-finite
 /// or if either limb (`b -> a` or `b -> c`) has near-zero length.
+///
+/// # Examples
+///
+/// ```
+/// use std::f64::consts::FRAC_PI_2;
+/// use rs_pose_math::{joint_angle_2d_rad, Vec2};
+///
+/// let rad = joint_angle_2d_rad(Vec2::new(1.0, 0.0), Vec2::zero(), Vec2::new(0.0, 1.0)).unwrap();
+/// assert!((rad - FRAC_PI_2).abs() < 1e-10);
+/// ```
 pub fn joint_angle_2d_rad(a: Vec2, b: Vec2, c: Vec2) -> Option<f64> {
     let ba = a.sub(b).normalize()?;
     let bc = c.sub(b).normalize()?;
@@ -17,6 +27,15 @@ pub fn joint_angle_2d_rad(a: Vec2, b: Vec2, c: Vec2) -> Option<f64> {
 /// Computes the interior angle in degrees at vertex `b` formed by rays `b -> a` and `b -> c` in 2D.
 ///
 /// The returned angle is in `[0.0, 180.0]`. Returns `None` for degenerate or non-finite inputs.
+///
+/// # Examples
+///
+/// ```
+/// use rs_pose_math::{joint_angle_2d_deg, Vec2};
+///
+/// let deg = joint_angle_2d_deg(Vec2::new(1.0, 0.0), Vec2::zero(), Vec2::new(0.0, 1.0)).unwrap();
+/// assert!((deg - 90.0).abs() < 1e-10);
+/// ```
 #[inline]
 pub fn joint_angle_2d_deg(a: Vec2, b: Vec2, c: Vec2) -> Option<f64> {
     joint_angle_2d_rad(a, b, c).map(f64::to_degrees)
@@ -26,6 +45,20 @@ pub fn joint_angle_2d_deg(a: Vec2, b: Vec2, c: Vec2) -> Option<f64> {
 ///
 /// The returned angle is in `[0.0, PI]`. Returns `None` if any coordinate is non-finite
 /// or if either limb (`b -> a` or `b -> c`) has near-zero length.
+///
+/// # Examples
+///
+/// ```
+/// use std::f64::consts::FRAC_PI_2;
+/// use rs_pose_math::{joint_angle_3d_rad, Vec3};
+///
+/// let rad = joint_angle_3d_rad(
+///     Vec3::new(1.0, 0.0, 0.0),
+///     Vec3::zero(),
+///     Vec3::new(0.0, 0.0, 1.0),
+/// ).unwrap();
+/// assert!((rad - FRAC_PI_2).abs() < 1e-10);
+/// ```
 pub fn joint_angle_3d_rad(a: Vec3, b: Vec3, c: Vec3) -> Option<f64> {
     let ba = a.sub(b).normalize()?;
     let bc = c.sub(b).normalize()?;
@@ -36,6 +69,19 @@ pub fn joint_angle_3d_rad(a: Vec3, b: Vec3, c: Vec3) -> Option<f64> {
 /// Computes the interior angle in degrees at vertex `b` formed by rays `b -> a` and `b -> c` in 3D.
 ///
 /// The returned angle is in `[0.0, 180.0]`. Returns `None` for degenerate or non-finite inputs.
+///
+/// # Examples
+///
+/// ```
+/// use rs_pose_math::{joint_angle_3d_deg, Vec3};
+///
+/// let deg = joint_angle_3d_deg(
+///     Vec3::new(1.0, 0.0, 0.0),
+///     Vec3::zero(),
+///     Vec3::new(0.0, 0.0, 1.0),
+/// ).unwrap();
+/// assert!((deg - 90.0).abs() < 1e-10);
+/// ```
 #[inline]
 pub fn joint_angle_3d_deg(a: Vec3, b: Vec3, c: Vec3) -> Option<f64> {
     joint_angle_3d_rad(a, b, c).map(f64::to_degrees)
@@ -43,6 +89,18 @@ pub fn joint_angle_3d_deg(a: Vec3, b: Vec3, c: Vec3) -> Option<f64> {
 
 /// Computes the 2D (XY-plane) joint angle in degrees across three landmarks,
 /// returning `None` if any landmark fails `min_confidence` or forms a degenerate limb.
+///
+/// # Examples
+///
+/// ```
+/// use rs_pose_math::{landmark_angle_2d_deg, Landmark, Vec3};
+///
+/// let a = Landmark::new(0, Vec3::new(1.0, 0.0, 0.0), 0.9);
+/// let b = Landmark::new(1, Vec3::zero(), 0.9);
+/// let c = Landmark::new(2, Vec3::new(0.0, 1.0, 0.0), 0.9);
+/// let deg = landmark_angle_2d_deg(&a, &b, &c, 0.5).unwrap();
+/// assert!((deg - 90.0).abs() < 1e-10);
+/// ```
 pub fn landmark_angle_2d_deg(
     a: &Landmark,
     b: &Landmark,
@@ -57,6 +115,18 @@ pub fn landmark_angle_2d_deg(
 
 /// Computes the 3D joint angle in degrees across three landmarks,
 /// returning `None` if any landmark fails `min_confidence` or forms a degenerate limb.
+///
+/// # Examples
+///
+/// ```
+/// use rs_pose_math::{landmark_angle_3d_deg, Landmark, Vec3};
+///
+/// let a = Landmark::new(0, Vec3::new(1.0, 0.0, 0.0), 0.9);
+/// let b = Landmark::new(1, Vec3::zero(), 0.9);
+/// let c = Landmark::new(2, Vec3::new(0.0, 0.0, 1.0), 0.9);
+/// let deg = landmark_angle_3d_deg(&a, &b, &c, 0.5).unwrap();
+/// assert!((deg - 90.0).abs() < 1e-10);
+/// ```
 pub fn landmark_angle_3d_deg(
     a: &Landmark,
     b: &Landmark,

@@ -44,6 +44,17 @@ impl std::error::Error for FilterError {}
 /// Single-channel Exponential Moving Average (EMA) low-pass filter.
 ///
 /// Updates state via `y_t = alpha * x_t + (1 - alpha) * y_{t-1}`.
+///
+/// # Examples
+///
+/// ```
+/// use rs_pose_math::EmaFilter;
+///
+/// let mut ema = EmaFilter::new(0.25).unwrap();
+/// assert_eq!(ema.filter(0.0), Some(0.0));
+/// assert_eq!(ema.filter(4.0), Some(1.0));
+/// assert_eq!(ema.current(), Some(1.0));
+/// ```
 #[derive(Debug, Clone)]
 pub struct EmaFilter {
     alpha: f64,
@@ -112,6 +123,17 @@ fn exponential_smoothing(alpha: f64, value: f64, prev: f64) -> f64 {
 ///
 /// Reduces jitter at low velocities using `min_cutoff` while minimizing lag during
 /// fast motion by dynamically raising the cutoff frequency proportionally to `beta`.
+///
+/// # Examples
+///
+/// ```
+/// use rs_pose_math::OneEuroFilter;
+///
+/// let mut filter = OneEuroFilter::new(1.0, 0.007, 1.0).unwrap();
+/// assert_eq!(filter.filter(0.0, 0.0).unwrap(), 0.0);
+/// let smoothed = filter.filter(1.0, 0.016).unwrap();
+/// assert!(smoothed > 0.0 && smoothed < 1.0);
+/// ```
 #[derive(Debug, Clone)]
 pub struct OneEuroFilter {
     min_cutoff: f64,
@@ -194,6 +216,20 @@ impl OneEuroFilter {
 
 /// Stateful per-landmark 3D pose smoother backed by independent [`OneEuroFilter`] instances
 /// for each landmark's `(x, y, z)` coordinates.
+///
+/// # Examples
+///
+/// ```
+/// use rs_pose_math::{Landmark, PoseFrame, PoseSmoother, Vec3};
+///
+/// let mut smoother = PoseSmoother::new(1.0, 0.05, 1.0).unwrap();
+/// let f0 = PoseFrame::new(0.0, vec![Landmark::new(0, Vec3::zero(), 0.9)]);
+/// let f1 = PoseFrame::new(0.033, vec![Landmark::new(0, Vec3::new(1.0, 0.0, 0.0), 0.9)]);
+///
+/// assert_eq!(smoother.smooth(&f0).unwrap(), f0);
+/// let out1 = smoother.smooth(&f1).unwrap();
+/// assert!(out1.landmarks[0].position.x > 0.0 && out1.landmarks[0].position.x < 1.0);
+/// ```
 #[derive(Debug, Clone)]
 pub struct PoseSmoother {
     min_cutoff: f64,

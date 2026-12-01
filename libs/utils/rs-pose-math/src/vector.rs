@@ -83,6 +83,17 @@ impl Vec2 {
 
     /// Returns a unit vector in the direction of `self`, or `None` if the vector
     /// has non-finite components or near-zero length (`<= VECTOR_EPSILON`).
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use rs_pose_math::Vec2;
+    ///
+    /// let unit = Vec2::new(3.0, 4.0).normalize().unwrap();
+    /// assert!((unit.x - 0.6).abs() < 1e-12);
+    /// assert!((unit.y - 0.8).abs() < 1e-12);
+    /// assert_eq!(Vec2::zero().normalize(), None);
+    /// ```
     #[inline]
     pub fn normalize(self) -> Option<Self> {
         if !self.is_finite() {
@@ -96,6 +107,15 @@ impl Vec2 {
     }
 
     /// Computes the Euclidean distance between `self` and `other`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use rs_pose_math::Vec2;
+    ///
+    /// let d = Vec2::new(0.0, 0.0).distance(Vec2::new(3.0, 4.0));
+    /// assert!((d - 5.0).abs() < 1e-12);
+    /// ```
     #[inline]
     pub fn distance(self, other: Self) -> f64 {
         self.sub(other).norm()
@@ -218,6 +238,16 @@ impl Vec3 {
     }
 
     /// Computes the 3D cross product `self × other`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use rs_pose_math::Vec3;
+    ///
+    /// let x = Vec3::new(1.0, 0.0, 0.0);
+    /// let y = Vec3::new(0.0, 1.0, 0.0);
+    /// assert_eq!(x.cross(y), Vec3::new(0.0, 0.0, 1.0));
+    /// ```
     #[inline]
     pub fn cross(self, other: Self) -> Self {
         Self {
@@ -241,6 +271,16 @@ impl Vec3 {
 
     /// Returns a unit vector in the direction of `self`, or `None` if the vector
     /// has non-finite components or near-zero length (`<= VECTOR_EPSILON`).
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use rs_pose_math::Vec3;
+    ///
+    /// let unit = Vec3::new(2.0, 3.0, 6.0).normalize().unwrap();
+    /// assert!((unit.norm() - 1.0).abs() < 1e-12);
+    /// assert_eq!(Vec3::zero().normalize(), None);
+    /// ```
     #[inline]
     pub fn normalize(self) -> Option<Self> {
         if !self.is_finite() {

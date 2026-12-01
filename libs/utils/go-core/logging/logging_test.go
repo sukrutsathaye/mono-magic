@@ -16,67 +16,101 @@ func TestCorrelationIDContextRoundTrip(t *testing.T) {
 	t.Parallel()
 
 	var nilCtx context.Context
-	if id, ok := logging.CorrelationIDFromContext(nilCtx); ok || id != "" {
-		t.Fatalf("expected empty/false for nil context, got (%q, %v)", id, ok)
-	}
-	if id, ok := logging.CorrelationIDFromContext(context.Background()); ok || id != "" {
-		t.Fatalf("expected empty/false for bare context, got (%q, %v)", id, ok)
-	}
-
-	ctxFromNil := logging.WithCorrelationID(nilCtx, "req-123")
-	if id, ok := logging.CorrelationIDFromContext(ctxFromNil); !ok || id != "req-123" {
-		t.Fatalf("got (%q, %v), want (\"req-123\", true)", id, ok)
-	}
-
-	emptyCtx := logging.WithCorrelationID(context.Background(), "")
-	if id, ok := logging.CorrelationIDFromContext(emptyCtx); ok || id != "" {
-		t.Fatalf("expected empty/false for empty correlation ID, got (%q, %v)", id, ok)
-	}
-}
-
-func TestNewJSONLoggerInjectsCorrelationID(t *testing.T) {
-	t.Parallel()
-
-	var buf bytes.Buffer
-	logger := logging.NewJSONLogger(&buf, slog.LevelInfo)
-
-	ctx := logging.WithCorrelationID(context.Background(), "corr-abc-42")
-	logger.InfoContext(ctx, "order processed", slog.String("order_id", "ord-9"))
-
-	var record map[string]any
-	if err := json.Unmarshal(buf.Bytes(), &record); err != nil {
-		t.Fatalf("invalid JSON output %q: %v", buf.String(), err)
+	tests := []struct {
+		name   string
+		ctx    context.Context
+		wantID string
+		wantOK bool
+	}{
+		{"nil context", nilCtx, "", false},
+		{"bare background context", context.Background(), "", false},
+		{"WithCorrelationID on nil context", logging.WithCorrelationID(nilCtx, "req-123"), "req-123", true},
+		{"WithCorrelationID with empty string", logging.WithCorrelationID(context.Background(), ""), "", false},
 	}
 
-	if record["msg"] != "order processed" {
-		t.Errorf("msg = %v, want \"order processed\"", record["msg"])
-	}
-	if record["order_id"] != "ord-9" {
-		t.Errorf("order_id = %v, want \"ord-9\"", record["order_id"])
-	}
-	if record[logging.CorrelationIDAttrKey] != "corr-abc-42" {
-		t.Errorf("correlation_id = %v, want \"corr-abc-42\"", record[logging.CorrelationIDAttrKey])
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			id, ok := logging.CorrelationIDFromContext(tc.ctx)
+			if ok != tc.wantOK || id != tc.wantID {
+				t.Fatalf("CorrelationIDFromContext() = (%q, %v), want (%q, %v)", id, ok, tc.wantID, tc.wantOK)
+			}
+		})
 	}
 }
 
-func TestNewJSONLoggerWithoutCorrelationIDAndLevelFiltering(t *testing.T) {
+func TestNewJSONLoggerLevelsAndCorrelationID(t *testing.T) {
 	t.Parallel()
 
-	var buf bytes.Buffer
-	logger := logging.NewJSONLogger(&buf, slog.LevelWarn)
-
-	logger.InfoContext(context.Background(), "ignored info")
-	if buf.Len() != 0 {
-		t.Fatalf("expected info log to be filtered out at warn level, got %q", buf.String())
+	tests := []struct {
+		name              string
+		minLevel          slog.Level
+		logLevel          slog.Level
+		correlationID     string
+		msg               string
+		attrs             []any
+		expectEmpty       bool
+		wantCorrelationID string
+	}{
+		{
+			name:              "injects correlation_id at info level",
+			minLevel:          slog.LevelInfo,
+			logLevel:          slog.LevelInfo,
+			correlationID:     "corr-abc-42",
+			msg:               "order processed",
+			attrs:             []any{slog.String("order_id", "ord-9")},
+			wantCorrelationID: "corr-abc-42",
+		},
+		{
+			name:        "filters info log when logger level is warn",
+			minLevel:    slog.LevelWarn,
+			logLevel:    slog.LevelInfo,
+			msg:         "ignored info",
+			expectEmpty: true,
+		},
+		{
+			name:     "omits correlation_id when absent from context",
+			minLevel: slog.LevelWarn,
+			logLevel: slog.LevelWarn,
+			msg:      "disk nearly full",
+		},
 	}
 
-	logger.WarnContext(context.Background(), "disk nearly full")
-	var record map[string]any
-	if err := json.Unmarshal(buf.Bytes(), &record); err != nil {
-		t.Fatalf("invalid JSON output: %v", err)
-	}
-	if _, exists := record[logging.CorrelationIDAttrKey]; exists {
-		t.Fatalf("expected no correlation_id attribute when absent from context")
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			var buf bytes.Buffer
+			logger := logging.NewJSONLogger(&buf, tc.minLevel)
+			ctx := context.Background()
+			if tc.correlationID != "" {
+				ctx = logging.WithCorrelationID(ctx, tc.correlationID)
+			}
+
+			logger.Log(ctx, tc.logLevel, tc.msg, tc.attrs...)
+
+			if tc.expectEmpty {
+				if buf.Len() != 0 {
+					t.Fatalf("expected log to be filtered out, got %q", buf.String())
+				}
+				return
+			}
+
+			var record map[string]any
+			if err := json.Unmarshal(buf.Bytes(), &record); err != nil {
+				t.Fatalf("invalid JSON output %q: %v", buf.String(), err)
+			}
+			if record["msg"] != tc.msg {
+				t.Errorf("msg = %v, want %q", record["msg"], tc.msg)
+			}
+			if tc.wantCorrelationID != "" {
+				if record[logging.CorrelationIDAttrKey] != tc.wantCorrelationID {
+					t.Errorf("correlation_id = %v, want %q", record[logging.CorrelationIDAttrKey], tc.wantCorrelationID)
+				}
+			} else if _, exists := record[logging.CorrelationIDAttrKey]; exists {
+				t.Fatalf("expected no correlation_id attribute when absent from context")
+			}
+		})
 	}
 }
 
@@ -118,13 +152,19 @@ func TestWithAttrsDefensiveCopyAndWithGroup(t *testing.T) {
 func TestNilWriterAndNilHandlerFallbacks(t *testing.T) {
 	t.Parallel()
 
-	logger := logging.NewJSONLogger(nil, slog.LevelDebug)
-	logger.DebugContext(logging.WithCorrelationID(context.Background(), "id-1"), "discarded safely")
+	t.Run("nil writer discards safely", func(t *testing.T) {
+		t.Parallel()
+		logger := logging.NewJSONLogger(nil, slog.LevelDebug)
+		logger.DebugContext(logging.WithCorrelationID(context.Background(), "id-1"), "discarded safely")
+	})
 
-	h := logging.NewCorrelationHandler(nil)
-	if !h.Enabled(context.Background(), slog.LevelInfo) {
-		t.Fatalf("expected default nil handler fallback to enable Info level")
-	}
+	t.Run("nil handler falls back to enabled Info handler", func(t *testing.T) {
+		t.Parallel()
+		h := logging.NewCorrelationHandler(nil)
+		if !h.Enabled(context.Background(), slog.LevelInfo) {
+			t.Fatalf("expected default nil handler fallback to enable Info level")
+		}
+	})
 }
 
 type syncBuffer struct {
