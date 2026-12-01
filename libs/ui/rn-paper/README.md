@@ -1,6 +1,13 @@
-# @mono-magic/rn-paper
+# `@mono-magic/rn-paper` (`libs/ui/rn-paper`)
 
 React Native (`0.85.x`) + React (`19.3.x`) + **React Native Paper v5** (`5.15.x`) + **React Native Web** (`0.21.x`) Material 3 component library adhering to **Atomic Design**, **contract-first interfaces** from `@mono-magic/atomic-design-interfaces`, **7 dynamic Material 3 theme palettes**, and cross-platform web + mobile support.
+
+- **npm Package**: `@mono-magic/rn-paper` (private workspace package, ESM)
+- **Nx Project**: `rn-paper`
+- **Tags**: `scope:ui`, `type:ui`, `framework:expo`, `ds:paper`, `lang:ts`
+- **Framework Versions** (pinned in the root `package.json`): React Native `0.85`, React Native Paper `^5.15`, React Native Web `^0.21`, `@expo/vector-icons`
+- **Workspace Dependencies**: `@mono-magic/atomic-design-interfaces`
+- **Domain Boundary**: Presentational components only. Must never import `libs/data-access/*`, `libs/features/*` or another UI implementation library.
 
 ---
 
@@ -50,6 +57,19 @@ export function AppRoot() {
 
 ---
 
+## Official Documentation & References
+
+| Topic / Technology | Reference | Why It Is Used Here |
+| :--- | :--- | :--- |
+| **React Native** | [reactnative.dev](https://reactnative.dev/) | Core primitives (`View`, `Text`, `Pressable`) and accessibility props |
+| **React Native Paper v5** | [callstack.github.io/react-native-paper](https://callstack.github.io/react-native-paper/) | MD3 components, `PaperProvider`, `MD3LightTheme` / `MD3DarkTheme` |
+| **React Native Web** | [necolas.github.io/react-native-web](https://necolas.github.io/react-native-web/) | Web rendering for Storybook and the Expo web target |
+| **Expo** | [docs.expo.dev](https://docs.expo.dev/) | Expo SDK 56 apps consuming the library (`@expo/vector-icons` Material Icons) |
+| **Material Design 3** | [m3.material.io](https://m3.material.io/) | Color roles, variants, shapes and the 7 shared palettes |
+| **Atomic Design** | [Atomic Design (Brad Frost)](https://atomicdesign.bradfrost.com/) | Atom → molecule → organism tiers with 1:1 contract parity |
+| **WCAG 2.1 AA / WAI-ARIA APG** | [WCAG 2.1](https://www.w3.org/TR/WCAG21/), [ARIA APG](https://www.w3.org/WAI/ARIA/apg/) | Accessible names, roles and keyboard patterns |
+| **Storybook** | [Storybook Docs](https://storybook.js.org/docs) | Interactive stories, `play` tests and visual regression (`storybook-addon-vis`) |
+
 ## Component Catalog
 
 ### Atoms (11)
@@ -89,6 +109,14 @@ export function AppRoot() {
 | `MagicStepper` | `StepperMoleculeProps` | Multi-step workflow wizard supporting horizontal and vertical orientations, linear/non-linear step selection, error/optional badges, and navigation buttons. |
 | `MagicTabs` | `TabsMoleculeProps` | Tabbed navigation & panel switcher supporting `primary`, `secondary`, and `pills` variants, icons, badges, horizontal scrolling, and closable tabs. |
 | `MagicToast` | `ToastMoleculeProps` | Transient snackbar notification supporting 6 placement positions, severity colors, auto-hide countdown progress bar, and action trigger. |
+
+### Organisms (3)
+
+| Component | Contract | Description |
+| --- | --- | --- |
+| `MagicNavbar` | `NavbarOrganismProps` | Responsive top app bar with brand slot, navigation items, search, theme toggle and user menu |
+| `MagicDataTable<T>` | `DataTableOrganismProps` | Sortable, filterable, selectable data table with expandable rows and pagination |
+| `MagicShowcaseCatalog` | `MagicShowcaseCatalogProps` | Filterable showcase grid composing cards, chips, badges, progress and search |
 
 ---
 

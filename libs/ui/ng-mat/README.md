@@ -1,6 +1,14 @@
-# @mono-magic/ng-mat
+# `@mono-magic/ng-mat` (`libs/ui/ng-mat`)
 
 Angular Material (`22.2.x`) design-system component library adhering to **Atomic Design**, **contract-first interfaces** from `@mono-magic/atomic-design-interfaces`, **Angular 22 signal APIs** (`input()`, `model()`, `output()`, `computed()`), **Material 3 (MD3) SCSS theming**, and dual forms integration (**Signal Forms** + **Reactive / Template-driven Forms**).
+
+- **npm Package**: `@mono-magic/ng-mat` (private workspace package; entry points `.`, `./theme` (Sass) and `./theme/styles.css`)
+- **Nx Project**: `ng-mat`
+- **Tags**: `scope:ui`, `type:ui`, `framework:angular`, `ds:material`, `lang:ts`
+- **Framework Versions** (pinned in the root `package.json`): Angular `~22.2`, Angular Material / CDK `^22.2`
+- **Workspace Dependencies**: `@mono-magic/atomic-design-interfaces`
+- **Domain Boundary**: Presentational components only. Must never import `libs/data-access/*`, `libs/features/*` or another UI implementation library.
+
 
 ## Conventions
 
@@ -9,6 +17,19 @@ Angular Material (`22.2.x`) design-system component library adhering to **Atomic
 - **Contract-first typing**: every component implements `SignalProps<*AtomProps>` or `SignalProps<*MoleculeProps>` from `@mono-magic/atomic-design-interfaces`, keeping public interfaces framework-agnostic.
 - **No demo data in component classes**: showcase fixtures live strictly in `.stories.ts` and `.spec.ts`.
 - **Atomic purity**: `magic-text-input` renders only a native `<input>`, while `magic-form-field` is the sole component rendering `mat-form-field`.
+
+## Official Documentation & References
+
+| Topic / Technology | Reference | Why It Is Used Here |
+| :--- | :--- | :--- |
+| **Angular** | [angular.dev](https://angular.dev/) | Standalone components, signal `input()` / `model()` / `output()` / `computed()` |
+| **Angular Material & CDK** | [material.angular.dev](https://material.angular.dev/) | Material 3 component primitives and the CDK overlay / a11y utilities |
+| **Material 3 Theming (Sass)** | [Angular Material Theming](https://material.angular.dev/guide/theming) | `mat.theme()` palettes behind `@mono-magic/ng-mat/theme` |
+| **Signal Forms** | [Angular Forms](https://angular.dev/guide/forms) | `FormValueControl` / `FormCheckboxControl` bridges alongside `ControlValueAccessor` |
+| **Material Design 3** | [m3.material.io](https://m3.material.io/) | Color roles, variants, shapes and the 7 shared palettes |
+| **Atomic Design** | [Atomic Design (Brad Frost)](https://atomicdesign.bradfrost.com/) | Atom → molecule → organism tiers with 1:1 contract parity |
+| **WCAG 2.1 AA / WAI-ARIA APG** | [WCAG 2.1](https://www.w3.org/TR/WCAG21/), [ARIA APG](https://www.w3.org/WAI/ARIA/apg/) | Accessible names, roles and keyboard patterns |
+| **Storybook** | [Storybook Docs](https://storybook.js.org/docs) | Interactive stories, `play` tests and visual regression (`storybook-addon-vis`) |
 
 ## Component Inventory
 
@@ -50,9 +71,15 @@ Angular Material (`22.2.x`) design-system component library adhering to **Atomic
 | `magic-tabs` | `MagicTabsComponent` | Accessible tablist & tabpanel switcher (`primary`/`secondary`/`pills`, badges, closable tabs) |
 | `magic-toast` | `MagicToastComponent` | Transient notification banner with 6 anchor positions, auto-hide progress, and action button |
 
-### Roadmap (Future Batches)
+### Organisms (3)
 
-- **Organisms & Templates**: Core Organisms (`Navbar`, `Sidebar`, `AuthForm`, `DataTable`, `NotificationFeed`), Domain Organisms, and Page Templates (see root `ROADMAP.md`).
+| Selector | Component | Description |
+| --- | --- | --- |
+| `magic-navbar` | `MagicNavbarComponent` | Responsive Material 3 top app bar with brand slot, navigation items, search, theme toggle and user menu (`NavbarOrganismProps`) |
+| `magic-data-table` | `MagicDataTableComponent` | Sortable, filterable, selectable data table with expandable rows and pagination (`DataTableOrganismProps`) |
+| `magic-showcase-catalog` | `MagicShowcaseCatalogComponent` | Filterable showcase grid composing cards, chips, badges, progress and search (`MagicShowcaseCatalogProps`) |
+
+Templates are still on the roadmap (see root `ROADMAP.md`).
 
 ## Material 3 Theming
 
@@ -67,6 +94,56 @@ Or import `@mono-magic/ng-mat/theme/styles.css`. Available palette classes: `lig
 ## Forms Integration
 
 Every form control in `ng-mat` bridges both Angular Signal Forms (`[formField]` via `FormValueControl<T>` / `FormCheckboxControl`) and Reactive / Template-driven Forms (`formControl`, `formControlName`, `[(ngModel)]` via `MagicValueAccessor` in `src/lib/forms/magic-cva.ts`).
+
+## Usage Examples
+
+### 1. Form Field + Text Input with Reactive Forms
+
+```ts
+import { Component } from '@angular/core';
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatIconModule } from '@angular/material/icon';
+import {
+  MagicButtonComponent,
+  MagicFormFieldComponent,
+  MagicPrefixDirective,
+  MagicTextInputComponent,
+} from '@mono-magic/ng-mat';
+
+@Component({
+  selector: 'app-subscribe',
+  imports: [ReactiveFormsModule, MatIconModule, MagicFormFieldComponent, MagicPrefixDirective, MagicTextInputComponent, MagicButtonComponent],
+  template: `
+    <magic-form-field label="Email" hint="We never share it" [errorText]="email.invalid && email.touched ? 'Enter a valid email' : undefined">
+      <mat-icon magicPrefix>mail</mat-icon>
+      <magic-text-input type="email" [formControl]="email" />
+    </magic-form-field>
+    <magic-button label="Subscribe" variant="filled" [disabled]="email.invalid" (clicked)="submit()" />
+  `,
+})
+export class SubscribeComponent {
+  readonly email = new FormControl('', { nonNullable: true, validators: [Validators.email] });
+  submit(): void {
+    console.log(this.email.value);
+  }
+}
+```
+
+### 2. Signal Two-Way Binding with `model()`
+
+```html
+<magic-select
+  label="Toppings"
+  [multiple]="true"
+  [optionGroups]="[
+    { label: 'Veg', options: [{ value: 'olive', label: 'Olive' }, { value: 'onion', label: 'Onion' }] },
+    { label: 'Meat', options: [{ value: 'ham', label: 'Ham' }] }
+  ]"
+  [(value)]="toppings"
+/>
+```
+
+`toppings` is a `signal<string[]>([])` in the host component. Every `model()` input (`value`, `checked`, …) supports `[( )]` banana-box binding.
 
 ## Development Commands
 
