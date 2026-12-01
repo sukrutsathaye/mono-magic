@@ -67,7 +67,7 @@ mono-magic/
 │   ├── ci/storybook-pages.mjs        # Showcase & coverage discovery, build, and GitHub Pages portal assembler
 │   └── ci/sync-readmes-and-coverage.mjs # Automated per-library & root README coverage table synchronizer
 ├── AGENTS.md                         # Nx & workspace agent rules
-├── GEMINI.md                         # Primary Gemini / Antigravity architectural & workflow instructions
+├── GEMINI.md                         # Gemini CLI / Antigravity specifics (shared rules live in AGENTS.md)
 ├── REPO_INDEX.md                     # Auto-generated workspace project & module index
 ├── ROADMAP.md                        # Chronological phase roadmap & domain deliverable checklists
 ├── Cargo.toml                        # Rust workspace configuration
