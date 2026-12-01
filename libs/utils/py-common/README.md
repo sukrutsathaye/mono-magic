@@ -64,8 +64,12 @@ with correlation_context("req-42"):
 ```python
 from py_utils_common import AppError, ErrorCode, get_correlation_id
 
+
 def load_entry(entry_id: str) -> dict[str, str]:
-    raise AppError(ErrorCode.NOT_FOUND, f"Entry {entry_id} not found", details={"entry_id": entry_id})
+    raise AppError(
+        ErrorCode.NOT_FOUND, f"Entry {entry_id} not found", details={"entry_id": entry_id}
+    )
+
 
 try:
     load_entry("abc")
@@ -80,10 +84,14 @@ except AppError as error:
 from pydantic import Field
 from py_utils_common import BaseAppSettings
 
+
 class ApiSettings(BaseAppSettings):
     database_url: str = Field(default="sqlite:///./local.db")
 
-settings = ApiSettings()  # reads APP_NAME, ENVIRONMENT, LOG_LEVEL, DEBUG, DATABASE_URL from the environment
+
+settings = (
+    ApiSettings()
+)  # reads APP_NAME, ENVIRONMENT, LOG_LEVEL, DEBUG, DATABASE_URL from the environment
 if settings.is_production:
     ...
 ```
