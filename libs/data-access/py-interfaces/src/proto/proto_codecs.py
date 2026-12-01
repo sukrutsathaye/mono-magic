@@ -16,6 +16,7 @@ from google.protobuf import struct_pb2, timestamp_pb2
 from google.protobuf.message import Message
 
 from ..auth import AuthSession, OAuthProvider, UserClaims
+from ..caching import CacheEntry, CacheStats, LockLease
 from ..common import (
     DataAccessError,
     ErrorCode,
@@ -38,6 +39,7 @@ from ..reflective import (
 from ..storage import SignedUrlResponse, StorageObjectMeta
 from .proto_interface import (
     auth_pb2,
+    cache_pb2,
     errors_pb2,
     pagination_pb2,
     payments_pb2,
@@ -739,11 +741,79 @@ def subjective_grade_result_from_proto(
     )
 
 
+def cache_entry_to_proto(entry: CacheEntry) -> cache_pb2.CacheEntry:
+    """Encode a ``CacheEntry`` DTO into ``monomagic.cache.v1.CacheEntry``."""
+    return cache_pb2.CacheEntry(
+        key=entry.key,
+        value=entry.value,
+        ttl_seconds=entry.ttl_seconds,
+        created_at=entry.created_at.isoformat(),
+    )
+
+
+def cache_entry_from_proto(msg: cache_pb2.CacheEntry) -> CacheEntry:
+    """Decode ``monomagic.cache.v1.CacheEntry`` into a ``CacheEntry`` DTO."""
+    created_at = (
+        datetime.fromisoformat(msg.created_at) if msg.created_at else datetime.now(UTC)
+    )
+    return CacheEntry(
+        key=msg.key,
+        value=msg.value,
+        ttl_seconds=msg.ttl_seconds,
+        created_at=created_at,
+    )
+
+
+def lock_lease_to_proto(lease: LockLease) -> cache_pb2.LockLease:
+    """Encode a ``LockLease`` DTO into ``monomagic.cache.v1.LockLease``."""
+    return cache_pb2.LockLease(
+        resource_key=lease.resource_key,
+        token=lease.token,
+        ttl_ms=lease.ttl_ms,
+        acquired_at=lease.acquired_at.isoformat(),
+    )
+
+
+def lock_lease_from_proto(msg: cache_pb2.LockLease) -> LockLease:
+    """Decode ``monomagic.cache.v1.LockLease`` into a ``LockLease`` DTO."""
+    acquired_at = (
+        datetime.fromisoformat(msg.acquired_at) if msg.acquired_at else datetime.now(UTC)
+    )
+    return LockLease(
+        resource_key=msg.resource_key,
+        token=msg.token,
+        ttl_ms=msg.ttl_ms,
+        acquired_at=acquired_at,
+    )
+
+
+def cache_stats_to_proto(stats: CacheStats) -> cache_pb2.CacheStats:
+    """Encode a ``CacheStats`` DTO into ``monomagic.cache.v1.CacheStats``."""
+    return cache_pb2.CacheStats(
+        hits=stats.hits,
+        misses=stats.misses,
+        key_count=stats.key_count,
+    )
+
+
+def cache_stats_from_proto(msg: cache_pb2.CacheStats) -> CacheStats:
+    """Decode ``monomagic.cache.v1.CacheStats`` into a ``CacheStats`` DTO."""
+    return CacheStats(
+        hits=msg.hits,
+        misses=msg.misses,
+        key_count=msg.key_count,
+    )
+
+
 __all__ = [
     "auth_session_from_proto",
     "auth_session_to_proto",
     "bloom_level_from_proto",
     "bloom_level_to_proto",
+    "cache_entry_from_proto",
+    "cache_entry_to_proto",
+    "cache_stats_from_proto",
+    "cache_stats_to_proto",
     "data_access_error_from_proto",
     "data_access_error_to_proto",
     "error_code_from_proto",
@@ -752,6 +822,8 @@ __all__ = [
     "filter_operator_to_proto",
     "filter_spec_from_proto",
     "filter_spec_to_proto",
+    "lock_lease_from_proto",
+    "lock_lease_to_proto",
     "mcq_question_from_proto",
     "mcq_question_to_proto",
     "money_from_proto",
