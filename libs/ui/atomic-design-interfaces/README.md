@@ -99,6 +99,72 @@ Framework-agnostic TypeScript Atomic Design component contracts (`Atoms`, `Molec
 
 ---
 
+## Usage Examples
+
+### Typing a concrete component against its contract
+
+Concrete libraries extend the contract with framework-specific props, so every implementation keeps the same core API:
+
+```ts
+import type { ButtonAtomProps } from '@mono-magic/atomic-design-interfaces';
+
+// e.g. react-mui adds its own event and ref props on top of the shared contract
+export type MagicButtonProps = ButtonAtomProps & { onClick?: () => void };
+
+const save: ButtonAtomProps = { label: 'Save', variant: 'filled', color: 'primary', size: 'md' };
+```
+
+### Generic organism props
+
+```ts
+import type {
+  DataTableOrganismProps,
+  MagicDataTableColumn,
+} from '@mono-magic/atomic-design-interfaces';
+
+interface Order {
+  id: string;
+  customer: string;
+  total: number;
+}
+
+const columns: MagicDataTableColumn<Order>[] = [
+  { id: 'customer', accessorKey: 'customer', header: 'Customer', sortable: true },
+  { id: 'total', accessorKey: 'total', header: 'Total', align: 'right', sortable: true },
+];
+
+const table: DataTableOrganismProps<Order> = {
+  columns,
+  rows: [{ id: 'o-1', customer: 'Ada', total: 42 }],
+  rowKey: (row) => row.id,
+  paginated: true,
+  pageSize: 10,
+  sortBy: 'total',
+  sortDirection: 'desc',
+};
+```
+
+### Proto entry point (`./proto`)
+
+```ts
+import { create, fromBinary, toBinary } from '@bufbuild/protobuf';
+import { uiPageGraphPb, uiTokensPb } from '@mono-magic/atomic-design-interfaces/proto';
+
+const doc = create(uiPageGraphPb.PageGraphDocumentSchema, {
+  id: 'demo',
+  appName: 'Demo',
+  schemaVersion: '1',
+  targetFramework: uiTokensPb.UiFramework.REACT_MUI,
+  entryPageId: 'home',
+  pages: [{ id: 'home', title: 'Home', routePath: '/' }],
+});
+
+const bytes = toBinary(uiPageGraphPb.PageGraphDocumentSchema, doc);
+fromBinary(uiPageGraphPb.PageGraphDocumentSchema, bytes).pages[0].routePath; // '/'
+```
+
+---
+
 ## Nx Targets
 
 ```bash
