@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { Checkbox } from 'bits-ui';
   import type {
     AtomicSize,
@@ -10,10 +11,12 @@
 
   /**
    * Svelte 5 / Bits UI + Tailwind CSS v4 props for `MagicCheckBox`, extending
-   * {@link CheckBoxAtomProps} with reactive `$bindable()` checked/indeterminate state
-   * and task-tree callbacks.
+   * {@link CheckBoxAtomProps} with native `HTMLDivElement` attributes, reactive
+   * `$bindable()` checked/indeterminate state, and task-tree callbacks.
    */
-  export interface MagicCheckBoxProps extends CheckBoxAtomProps {
+  export interface MagicCheckBoxProps
+    extends CheckBoxAtomProps,
+      Omit<HTMLAttributes<HTMLDivElement>, 'id' | 'color' | 'onchange'> {
     /** Invoked whenever the root checkbox checked state changes. */
     onchange?: (checked: boolean) => void;
     /** Invoked with the updated immutable task hierarchy when any task or subtask is toggled. */
@@ -24,6 +27,7 @@
     id,
     testId = 'magic-check-box',
     ariaLabel,
+    class: classProp,
     disabled = false,
     label = '',
     checked = $bindable(false),
@@ -39,6 +43,7 @@
     tasks,
     onchange,
     ontaskschange,
+    ...restProps
   }: MagicCheckBoxProps = $props();
 
   const BOX_SIZE_CLASSES: Readonly<Record<AtomicSize, string>> = {
@@ -182,7 +187,8 @@
   data-testid={testId}
   data-label-position={labelPosition}
   data-disable-ripple={disableRipple ? 'true' : undefined}
-  class="inline-flex flex-col gap-2"
+  class={cn('inline-flex flex-col gap-2', classProp as string | undefined)}
+  {...restProps}
 >
   <label
     class={cn(
