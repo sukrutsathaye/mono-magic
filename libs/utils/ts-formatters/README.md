@@ -1,10 +1,24 @@
-# `@mono-magic/utils-ts-formatters`
+# `@mono-magic/utils-ts-formatters` (`libs/utils/ts-formatters`)
 
-Pure, stateless, framework-agnostic TypeScript formatting and conversion utilities for currency/tax, date/time/countdowns, and fiber-crafting/apparel sizing.
+> Pure, stateless, zero-dependency TypeScript formatting and conversion utilities for currency and tax, dates, durations and countdowns, and fiber-crafting / apparel sizing. Locale-aware formatting delegates to the built-in `Intl` APIs.
 
-- **Nx project**: `utils-ts-formatters`
+- **npm Package**: `@mono-magic/utils-ts-formatters` (private workspace package, ESM, zero runtime dependencies)
+- **Nx Project**: `utils-ts-formatters`
 - **Tags**: `scope:utils`, `type:util`, `lang:ts`
+- **Domain Boundary**: Pure, deterministic functions only (`scope:utils`). Must never import from `libs/ui/*`, `libs/data-access/*`, `libs/features/*`, read the system clock implicitly (countdowns take an explicit `nowEpochMs`), or perform I/O.
 - **Coverage minimum**: `>= 90%` across lines, statements, functions, and branches.
+
+## Official Documentation & References
+
+| Topic / Standard | Reference | Why It Is Used Here |
+| :--- | :--- | :--- |
+| **`Intl.NumberFormat`** | [MDN: Intl.NumberFormat](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat) | Locale-aware currency formatting in `formatCurrency` |
+| **`Intl.DateTimeFormat`** | [MDN: Intl.DateTimeFormat](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat) | Locale and time-zone aware `formatDate` |
+| **ISO 4217 Currency Codes** | [ISO 4217](https://www.iso.org/iso-4217-currency-codes.html) | Validation of three-letter currency codes |
+| **Banker's Rounding** | [Wikipedia: Round half to even](https://en.wikipedia.org/wiki/Rounding#Rounding_half_to_even) | `half-even` mode in `roundCurrency` / `calculateTax` |
+| **Craft Yarn Council Weight System** | [CYC Standard Yarn Weight System](https://www.craftyarncouncil.com/standards/yarn-weight-system) | `YarnWeightInfo` categories `0` (Lace) to `7` (Jumbo), gauges, needle and hook sizes |
+| **Knitting Gauge** | [CYC Knitting Gauge](https://www.craftyarncouncil.com/standards/knitting-gauge) | Stitches and rows per 10 cm used by `calculateGaugeDimensions` |
+| **Vitest** | [Vitest Coverage](https://vitest.dev/guide/coverage) | Unit tests with V8 coverage thresholds |
 
 ## Nx Targets
 
