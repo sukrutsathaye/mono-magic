@@ -25,6 +25,34 @@
 | **FastAPI** | [FastAPI Documentation](https://fastapi.tiangolo.com/) | Server side of this client (planned `apps/api-reflective-learning`, default `/api/v1` prefix) |
 | **Exponential Backoff & Jitter** | [AWS Architecture Blog](https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/) | Retry policy applied through `retryOptions` |
 
+## Public API
+
+| Module | Symbol | Kind | Description |
+| :--- | :--- | :--- | :--- |
+| `reflective-api.client` | `ReflectiveLearningApiClient` | `class` | `IReflectiveLearningService` implementation (see endpoint map below) plus `buildUrl(path, query)` |
+| `reflective-api-types` | `ReflectiveApiClientConfig` | `interface` | `baseUrl`, `apiPrefix` (`/api/v1`), `getAuthToken`, `defaultHeaders`, `fetchFn`, `eventSourceFactory`, `retryOptions` |
+| `reflective-api-types` | `ReflectiveFetchFn`, `ReflectiveHttpRequestInit`, `ReflectiveHttpResponseLike` | `type` / `interface` | Minimal `fetch`-compatible transport contract |
+| `reflective-api-types` | `EventSourceFactory`, `EventSourceLike`, `SseMessageEventLike` | `type` / `interface` | Minimal `EventSource`-compatible SSE contract |
+| `reflective-api-error` | `mapHttpStatusToErrorCode`, `normalizeReflectiveApiError`, `extractErrorMessageFromBody`, `isDataAccessError` | `function` | HTTP and transport error normalization to `DataAccessError` |
+| `reflective-api-memory-transport` | `InMemoryReflectiveTransport`, `createInMemoryReflectiveTransport` | `interface` / `function` | Deterministic in-memory backend with SSE emitters and queued failure responses for tests |
+
+### Endpoint Map (`ReflectiveLearningApiClient`)
+
+| Method | HTTP | Path (under `apiPrefix`) |
+| :--- | :--- | :--- |
+| `ingestTopic` | `POST` | `/topics/ingest` |
+| `subscribeIngestionEvents` | SSE | `/topics/{topicId}/events` |
+| `listTopics` | `GET` | `/topics` |
+| `getChapters` | `GET` | `/topics/{topicId}/chapters` |
+| `createMcqQuiz` | `POST` | `/topics/{topicId}/quizzes/mcq` |
+| `submitMcqQuiz` | `POST` | `/quizzes/mcq/{sessionId}/submit` |
+| `listSubjectiveQuestions` | `GET` | `/topics/{topicId}/subjective-questions` |
+| `gradeSubjectiveAnswer` | `POST` | `/subjective-questions/{questionId}/grade` |
+| `listKeywordsForCuration` | `GET` | `/topics/{topicId}/curation/keywords` |
+| `curateKeyword` | `PATCH` | `/topics/{topicId}/curation/keywords/{keywordId}` |
+| `curateSubjectiveQuestion` | `PATCH` | `/topics/{topicId}/curation/questions/{questionId}` |
+| `compareExtractors` | `GET` | `/topics/{topicId}/debug/extractors` |
+
 ## Nx Targets
 
 ```bash
