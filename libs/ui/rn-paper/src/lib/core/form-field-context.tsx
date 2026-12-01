@@ -6,6 +6,11 @@ import type {
   FormFieldSubscriptSizing,
 } from '@mono-magic/atomic-design-interfaces';
 
+/**
+ * State and accessibility ids that `MagicFormField` shares with the single control it wraps,
+ * so the control can wire `aria-labelledby` / `aria-describedby`, error styling and floating-label
+ * focus tracking without prop drilling.
+ */
 export interface MagicFormFieldContextValue {
   controlId: string;
   labelId: string;
@@ -31,9 +36,11 @@ export interface MagicFormFieldContextValue {
   suffix?: ReactNode;
 }
 
+/** React context backing {@link MagicFormFieldProvider}. `null` when a control renders outside a form field. */
 export const MagicFormFieldContext =
   createContext<MagicFormFieldContextValue | null>(null);
 
+/** Props for {@link MagicFormFieldProvider}. */
 export interface MagicFormFieldProviderProps {
   value: MagicFormFieldContextValue;
   children: ReactNode;
@@ -50,6 +57,11 @@ export function MagicFormFieldProvider({
   return <MagicFormFieldContext value={value}>{children}</MagicFormFieldContext>;
 }
 
+/**
+ * Reads the enclosing form-field state, if any.
+ *
+ * @returns The context value, or `null` when the control is used standalone.
+ */
 export function useMagicFormFieldContext(): MagicFormFieldContextValue | null {
   return useContext(MagicFormFieldContext);
 }

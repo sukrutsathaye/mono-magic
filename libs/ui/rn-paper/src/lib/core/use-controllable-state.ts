@@ -1,5 +1,10 @@
 import { useCallback, useRef, useState } from 'react';
 
+/**
+ * Options for {@link useControllableState}.
+ *
+ * @typeParam T - State value type.
+ */
 export interface UseControllableStateOptions<T> {
   /** Controlled value. When `undefined`, the hook manages state internally. */
   value?: T;
@@ -9,6 +14,11 @@ export interface UseControllableStateOptions<T> {
   onChange?: (value: T) => void;
 }
 
+/**
+ * Next value, or a functional updater receiving the previous value.
+ *
+ * @typeParam T - State value type.
+ */
 export type ControllableStateUpdater<T> = T | ((prev: T) => T);
 
 /**
