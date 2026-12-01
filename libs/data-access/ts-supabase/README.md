@@ -1,9 +1,12 @@
-# `@mono-magic/data-access-ts-supabase`
+# `@mono-magic/data-access-ts-supabase` (`libs/data-access/ts-supabase`)
 
-> Concrete TypeScript Supabase data-access adapters implementing `@mono-magic/data-access-ts-interfaces` (`IAuthProvider`, `IDataRepository<T, ID>`, `IStorageProvider`, `IRealtimeProvider`).
+> Concrete TypeScript Supabase data-access adapters implementing `@mono-magic/data-access-ts-interfaces` (`IAuthProvider`, `IDataRepository<T, ID>`, `IStorageProvider`, `IRealtimeProvider`), plus a self-hosted local Supabase Docker stack (Postgres, GoTrue, PostgREST, Storage, Realtime, Studio) for integration tests.
 
+- **npm Package**: `@mono-magic/data-access-ts-supabase` (private workspace package, ESM)
 - **Nx Project**: `data-access-ts-supabase`
 - **Tags**: `scope:data-access`, `type:data-access`, `lang:ts`
+- **Workspace Dependencies**: `@mono-magic/data-access-ts-interfaces`, `@mono-magic/utils-ts-core`
+- **Domain Boundary**: Implements the provider contracts from `ts-interfaces` and nothing else. Must never import `libs/ui/*` or `libs/features/*`. `@supabase/supabase-js` is not imported directly: callers inject a structural `SupabaseClientLike`, so the package has no runtime dependency on the SDK.
 
 ---
 
@@ -13,7 +16,7 @@
 | :--- | :--- | :--- |
 | **Supabase Docs** | [Supabase Documentation](https://supabase.com/docs) | Core BaaS platform (Postgres, GoTrue Auth, PostgREST, Storage, Realtime). |
 | **Supabase JS SDK** | [`@supabase/supabase-js` Reference](https://supabase.com/docs/reference/javascript/introduction) | Underlying typed client injected via `SupabaseClientLike` (DIP). |
-| **Supabase Local CLI & Docker** | [Supabase Local Development](https://supabase.com/docs/guides/local-development) | Runs a complete local Postgres + Auth + Storage + Realtime stack in Docker for integration tests. |
+| **Supabase Self-Hosting with Docker** | [Self-Hosting with Docker](https://supabase.com/docs/guides/self-hosting/docker) | The local stack in `docker/` follows the self-hosted service layout (Postgres, GoTrue, PostgREST, Storage, Realtime, Kong, Studio). |
 | **PostgreSQL Row-Level Security** | [PostgreSQL RLS Docs](https://www.postgresql.org/docs/current/ddl-rowsecurity.html) | Enforces tenant- and user-scoped data isolation directly inside Postgres. |
 | **PostgREST** | [PostgREST Filter Syntax](https://docs.postgrest.org/en/stable/references/api/tables_views.html) | Target query syntax mapped from vendor-agnostic `QuerySpec<T>` via `applyQuerySpecToPostgrest`. |
 
