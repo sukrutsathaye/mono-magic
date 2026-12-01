@@ -1,6 +1,8 @@
+import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, within } from 'storybook/test';
+import { MagicMuiThemeProvider } from '../../theme/mui-theme';
 import { MagicRadioButton } from './radio-button';
 
 /**
@@ -212,3 +214,106 @@ export const DisabledAndDisabledInteractive: Story = {
     await expect(args.onChange).not.toHaveBeenCalled();
   },
 };
+
+/**
+ * Horizontal, vertical, and before/after label position variants.
+ */
+export const Variants: Story = {
+  render: () => (
+    <Stack spacing={2}>
+      <MagicRadioButton
+        ariaLabel="Horizontal"
+        defaultValue="a"
+        options={[{ value: 'a', label: 'Horizontal A' }, { value: 'b', label: 'Horizontal B' }]}
+      />
+      <MagicRadioButton
+        ariaLabel="Vertical label before"
+        vertical
+        labelPosition="before"
+        defaultValue="a"
+        options={[{ value: 'a', label: 'Vertical A' }, { value: 'b', label: 'Vertical B' }]}
+      />
+    </Stack>
+  ),
+};
+
+/**
+ * Combined atomic sizes (`xs`..`xl`) across semantic palette color intents.
+ */
+export const SizesAndColors: Story = {
+  render: () => (
+    <Stack spacing={1.5}>
+      <MagicRadioButton size="xs" color="primary" defaultValue="a" ariaLabel="XS Primary" options={[{ value: 'a', label: 'XS Primary' }]} />
+      <MagicRadioButton size="sm" color="secondary" defaultValue="a" ariaLabel="SM Secondary" options={[{ value: 'a', label: 'SM Secondary' }]} />
+      <MagicRadioButton size="md" color="tertiary" defaultValue="a" ariaLabel="MD Tertiary" options={[{ value: 'a', label: 'MD Tertiary' }]} />
+      <MagicRadioButton size="lg" color="success" defaultValue="a" ariaLabel="LG Success" options={[{ value: 'a', label: 'LG Success' }]} />
+      <MagicRadioButton size="xl" color="error" defaultValue="a" ariaLabel="XL Error" options={[{ value: 'a', label: 'XL Error' }]} />
+    </Stack>
+  ),
+};
+
+/**
+ * Natively disabled and `disabledInteractive` radio groups.
+ */
+export const DisabledAndLoading: Story = {
+  render: () => (
+    <Stack spacing={1.5}>
+      <MagicRadioButton disabled defaultValue="a" ariaLabel="Disabled" options={[{ value: 'a', label: 'Disabled A' }, { value: 'b', label: 'Disabled B' }]} />
+      <MagicRadioButton disabled disabledInteractive defaultValue="a" ariaLabel="Disabled interactive" options={[{ value: 'a', label: 'Interactive A' }, { value: 'b', label: 'Interactive B' }]} />
+    </Stack>
+  ),
+};
+
+/**
+ * Edge cases: required error intent, empty options array, and long wrapping labels.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => (
+    <Stack spacing={2} sx={{ maxWidth: 320 }}>
+      <MagicRadioButton
+        required
+        color="error"
+        vertical
+        ariaLabel="Required error radio group"
+        options={[
+          { value: 'err', label: 'Required selection with error color intent and extended description text' },
+          { value: 'alt', label: 'Alternative option' },
+        ]}
+      />
+      <MagicRadioButton ariaLabel="Empty options" options={[]} />
+    </Stack>
+  ),
+};
+
+/**
+ * Composed radio group with mixed enabled and individually disabled options.
+ */
+export const CustomSlotsAndComposition: Story = {
+  args: {
+    vertical: true,
+    color: 'tertiary',
+    defaultValue: 'standard',
+    ariaLabel: 'Shipping speed',
+    options: [
+      { value: 'standard', label: 'Standard (3-5 business days — Free)' },
+      { value: 'express', label: 'Express (1-2 business days — $12)' },
+      { value: 'overnight', label: 'Overnight (Temporarily unavailable)', disabled: true },
+    ],
+  },
+};
+
+/**
+ * Dark theme contrast verification using `cyan-orange` dark palette.
+ */
+export const DarkTheme: Story = {
+  globals: { theme: 'cyan-orange' },
+  parameters: { backgrounds: { default: 'dark' } },
+  render: (args) => (
+    <MagicMuiThemeProvider palette="cyan-orange">
+      <Box sx={{ bgcolor: 'background.default', color: 'text.primary', p: 2, borderRadius: 1 }}>
+        <MagicRadioButton {...args} vertical defaultValue="pro" />
+      </Box>
+    </MagicMuiThemeProvider>
+  ),
+};
+

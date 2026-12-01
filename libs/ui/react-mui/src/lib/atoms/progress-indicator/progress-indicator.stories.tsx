@@ -1,6 +1,9 @@
+import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, within } from 'storybook/test';
+import { MagicMuiThemeProvider } from '../../theme/mui-theme';
 import { MagicProgressIndicator } from './progress-indicator';
 
 /**
@@ -248,3 +251,94 @@ export const Disabled: Story = {
     mode: 'determinate',
   },
 };
+
+/**
+ * Linear bar modes (`determinate`, `buffer`) and circular spinner variants.
+ */
+export const Variants: Story = {
+  render: () => (
+    <Stack spacing={2} sx={{ maxWidth: 420 }}>
+      <MagicProgressIndicator type="bar" mode="determinate" value={65} ariaLabel="Determinate bar" />
+      <MagicProgressIndicator type="bar" mode="buffer" value={45} bufferValue={75} ariaLabel="Buffer bar" />
+      <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
+        <MagicProgressIndicator type="spinner" mode="determinate" value={70} ariaLabel="Determinate spinner" />
+        <MagicProgressIndicator type="spinner" mode="indeterminate" color="secondary" ariaLabel="Indeterminate spinner" />
+      </Stack>
+    </Stack>
+  ),
+};
+
+/**
+ * Combined atomic sizes (`xs`..`xl`) across semantic palette color intents.
+ */
+export const SizesAndColors: Story = {
+  render: () => (
+    <Stack spacing={1.5} sx={{ maxWidth: 420 }}>
+      <MagicProgressIndicator size="xs" color="primary" value={30} ariaLabel="XS primary" />
+      <MagicProgressIndicator size="sm" color="secondary" value={45} ariaLabel="SM secondary" />
+      <MagicProgressIndicator size="md" color="tertiary" value={60} ariaLabel="MD tertiary" />
+      <MagicProgressIndicator size="lg" color="success" value={80} ariaLabel="LG success" />
+      <MagicProgressIndicator size="xl" color="error" value={95} ariaLabel="XL error" />
+    </Stack>
+  ),
+};
+
+/**
+ * Disabled progress bar and indeterminate loading spinner states.
+ */
+export const DisabledAndLoading: Story = {
+  render: () => (
+    <Stack spacing={2} sx={{ maxWidth: 420 }}>
+      <MagicProgressIndicator disabled value={50} ariaLabel="Disabled bar" />
+      <MagicProgressIndicator mode="indeterminate" ariaLabel="Loading bar" />
+      <MagicProgressIndicator type="spinner" mode="indeterminate" ariaLabel="Loading spinner" />
+    </Stack>
+  ),
+};
+
+/**
+ * Boundary values (`0%`, `100%`) and error intent progress state.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => (
+    <Stack spacing={2} sx={{ maxWidth: 420 }}>
+      <MagicProgressIndicator value={0} color="neutral" ariaLabel="Zero percent" />
+      <MagicProgressIndicator value={100} color="success" ariaLabel="Complete" />
+      <MagicProgressIndicator value={35} color="error" ariaLabel="Failed upload progress" />
+    </Stack>
+  ),
+};
+
+/**
+ * Progress indicators composed with percentage labels and custom spinner geometry.
+ */
+export const CustomSlotsAndComposition: Story = {
+  render: () => (
+    <Stack spacing={1.5} sx={{ maxWidth: 360 }}>
+      <Stack direction="row" sx={{ justifyContent: 'space-between' }}>
+        <Typography variant="body2">Uploading bundle</Typography>
+        <Typography variant="body2" fontWeight={600}>72%</Typography>
+      </Stack>
+      <MagicProgressIndicator value={72} color="tertiary" ariaLabel="Upload progress" />
+    </Stack>
+  ),
+};
+
+/**
+ * Dark theme contrast verification using `cyan-orange` dark palette.
+ */
+export const DarkTheme: Story = {
+  globals: { theme: 'cyan-orange' },
+  parameters: { backgrounds: { default: 'dark' } },
+  render: () => (
+    <MagicMuiThemeProvider palette="cyan-orange">
+      <Box sx={{ bgcolor: 'background.default', color: 'text.primary', p: 2, borderRadius: 1, maxWidth: 420 }}>
+        <Stack spacing={2}>
+          <MagicProgressIndicator value={65} color="primary" ariaLabel="Dark primary bar" />
+          <MagicProgressIndicator type="spinner" mode="determinate" value={80} color="secondary" ariaLabel="Dark spinner" />
+        </Stack>
+      </Box>
+    </MagicMuiThemeProvider>
+  ),
+};
+

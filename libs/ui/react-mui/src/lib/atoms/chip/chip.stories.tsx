@@ -1,6 +1,8 @@
+import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, within } from 'storybook/test';
+import { MagicMuiThemeProvider } from '../../theme/mui-theme';
 import { MagicChip } from './chip';
 
 /**
@@ -317,3 +319,122 @@ export const AvatarsIconsAndVertical: Story = {
     ],
   },
 };
+
+/**
+ * All four chip interaction variants (`basic`, `selectable`, `input`, `draggable`).
+ */
+export const Variants: Story = {
+  render: () => (
+    <Stack spacing={2}>
+      <MagicChip variant="basic" defaultChips={[{ id: 'b1', label: 'Basic Chip' }]} />
+      <MagicChip
+        variant="selectable"
+        defaultChips={[
+          { id: 's1', label: 'Selected Filter', selected: true },
+          { id: 's2', label: 'Unselected Filter', selected: false },
+        ]}
+      />
+      <MagicChip variant="input" removable defaultChips={[{ id: 'i1', label: 'Input Token' }]} />
+      <MagicChip
+        variant="draggable"
+        defaultChips={[
+          { id: 'd1', label: 'Drag 1' },
+          { id: 'd2', label: 'Drag 2' },
+        ]}
+      />
+    </Stack>
+  ),
+};
+
+/**
+ * Combined atomic sizes (`xs`..`xl`) across semantic palette color intents.
+ */
+export const SizesAndColors: Story = {
+  render: () => (
+    <Stack direction="row" spacing={1.5} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
+      <MagicChip size="xs" color="primary" variant="selectable" defaultChips={[{ id: '1', label: 'XS Primary', selected: true }]} />
+      <MagicChip size="sm" color="secondary" variant="selectable" defaultChips={[{ id: '2', label: 'SM Secondary', selected: true }]} />
+      <MagicChip size="md" color="tertiary" variant="selectable" defaultChips={[{ id: '3', label: 'MD Tertiary', selected: true }]} />
+      <MagicChip size="lg" color="success" variant="selectable" defaultChips={[{ id: '4', label: 'LG Success', selected: true }]} />
+      <MagicChip size="xl" color="warning" variant="selectable" defaultChips={[{ id: '5', label: 'XL Warning', selected: true }]} />
+      <MagicChip size="md" color="error" variant="selectable" defaultChips={[{ id: '6', label: 'MD Error', selected: true }]} />
+      <MagicChip size="md" color="neutral" variant="selectable" defaultChips={[{ id: '7', label: 'MD Neutral', selected: true }]} />
+    </Stack>
+  ),
+};
+
+/**
+ * Disabled chip list preventing removal and selection.
+ */
+export const DisabledAndLoading: Story = {
+  args: {
+    disabled: true,
+    removable: true,
+    defaultChips: [
+      { id: 'dis-1', label: 'Locked Tag' },
+      { id: 'dis-2', label: 'Read-only Filter', selected: true },
+    ],
+  },
+};
+
+/**
+ * Edge cases: error intent, empty chip collection, and long wrapping chip labels.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => (
+    <Stack spacing={1.5} sx={{ maxWidth: 320 }}>
+      <MagicChip
+        color="error"
+        removable
+        defaultChips={[
+          { id: 'err-1', label: 'Invalid tag format', leadingIcon: 'error' },
+          { id: 'err-2', label: 'Exceptionally long chip label verifying overflow handling' },
+        ]}
+      />
+      <MagicChip variant="basic" defaultChips={[]} />
+    </Stack>
+  ),
+};
+
+/**
+ * Leading avatar and Material Icon composition inside chips.
+ */
+export const CustomSlotsAndComposition: Story = {
+  args: {
+    variant: 'basic',
+    removable: true,
+    defaultChips: [
+      {
+        id: 'ada',
+        label: 'Ada Lovelace',
+        avatarSrc:
+          'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><circle cx="12" cy="12" r="12" fill="%23005cbb"/></svg>',
+        avatarAlt: 'Ada Avatar',
+      },
+      { id: 'star', label: 'Featured', leadingIcon: 'star' },
+    ],
+  },
+};
+
+/**
+ * Dark theme contrast verification using `cyan-orange` dark palette.
+ */
+export const DarkTheme: Story = {
+  globals: { theme: 'cyan-orange' },
+  parameters: { backgrounds: { default: 'dark' } },
+  render: () => (
+    <MagicMuiThemeProvider palette="cyan-orange">
+      <Box sx={{ bgcolor: 'background.default', color: 'text.primary', p: 2, borderRadius: 1 }}>
+        <MagicChip
+          variant="selectable"
+          removable
+          defaultChips={[
+            { id: 'd1', label: 'Dark Primary', selected: true, leadingIcon: 'palette' },
+            { id: 'd2', label: 'Unselected', selected: false },
+          ]}
+        />
+      </Box>
+    </MagicMuiThemeProvider>
+  ),
+};
+
