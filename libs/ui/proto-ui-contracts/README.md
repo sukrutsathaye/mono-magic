@@ -14,7 +14,7 @@
 | **Atomic Design** | [Atomic Design by Brad Frost](https://atomicdesign.bradfrost.com/) | Defines the `AtomicTier` (`ATOM`, `MOLECULE`, `ORGANISM`, `TEMPLATE`) hierarchy modeled in `page_graph.proto`. |
 | **Protocol Buffers v3** | [Protobuf v3 Language Guide](https://protobuf.dev/programming-guides/proto3/) | Canonical schema language for language-agnostic enums, tokens, and serializable `PageGraphDocument` ASTs. |
 | **Buf v2 CLI** | [Buf Documentation](https://buf.build/docs/) | Enforces `STANDARD` lint rules (`v1` package versioning via `PACKAGE_VERSION_SUFFIX`), `FILE` breaking checks, and deterministic codegen. |
-| **Protobuf-ES** | [`@bufbuild/protobuf` & `protoc-gen-es`](https://github.com/bufbuild/protobuf-es) | Offline-safe TypeScript code generation wired into `libs/ui/atomic-design-interfaces/src/gen`. |
+| **Protobuf-ES** | [`@bufbuild/protobuf` & `protoc-gen-es`](https://github.com/bufbuild/protobuf-es) | Offline-safe TypeScript code generation into `libs/ui/proto-ui-contracts/generated/ts`, re-exported by `@mono-magic/atomic-design-interfaces/proto`. |
 | **XYFlow** | [XYFlow / React Flow Docs](https://reactflow.dev/) | Visual node-and-edge canvas engine consuming `PageGraphDocument` for the Flow UI Builder. |
 
 ---
@@ -30,7 +30,7 @@ pnpm nx lint proto-ui-contracts
 # Check backward compatibility against main
 pnpm nx breaking proto-ui-contracts
 
-# Generate TypeScript wire types directly into libs/ui/atomic-design-interfaces/src/gen
+# Regenerate TypeScript wire types into libs/ui/proto-ui-contracts/generated/ts
 pnpm nx run proto-ui-contracts:generate
 ```
 
