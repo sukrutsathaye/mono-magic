@@ -1,6 +1,6 @@
 # `py-data-access-interfaces` (`libs/data-access/py-interfaces`)
 
-> Framework- and vendor-agnostic Python data-access contracts: immutable Pydantic v2 DTOs, SOLID `Protocol` / `ABC` traits (auth, repository, storage, realtime, payments, Reflective Learning), Protobuf boundary codecs, and reusable `pytest` contract compliance suites for `mono-magic`.
+> Framework- and vendor-agnostic Python data-access contracts: immutable Pydantic v2 DTOs, SOLID `Protocol` / `ABC` traits (auth, repository, storage, realtime, payments, caching and distributed locks, Reflective Learning), Protobuf boundary codecs, and reusable `pytest` contract compliance suites for `mono-magic`.
 
 - **Python Package**: `py-data-access-interfaces` (import path `py_data_access_interfaces`, PEP 561 `py.typed`, `requires-python >= 3.12`)
 - **Runtime Dependencies**: `pydantic >= 2.10`, `py-proto-contracts` (workspace, generated `*_pb2` modules)
@@ -39,14 +39,17 @@ All symbols below are re-exported from the package root unless a submodule is na
 | `storage` | `StorageProvider`, `BaseStorageProvider`, `StorageObjectMeta`, `SignedUrlResponse` | `Protocol` / `ABC` / `BaseModel` | Object storage |
 | `realtime` | `RealtimeProvider`, `BaseRealtimeProvider`, `RealtimeEnvelope`, `PresenceState`, `RealtimeHandler`, `UnsubscribeFn` | `Protocol` / `ABC` / `BaseModel` / type | Channels, presence and subscriptions |
 | `payments` | `PaymentProvider`, `BasePaymentProvider`, `Money`, `PaymentIntent`, `PaymentStatus` | `Protocol` / `ABC` / `BaseModel` / `StrEnum` | Payment intents in minor currency units |
+| `caching` | `CacheProvider`, `BaseCacheProvider`, `CacheEntry`, `CacheStats` | `Protocol` / `ABC` / `BaseModel` | Key/value cache: `get`, `set` (optional TTL), `delete`, `exists`, `get_entry`, `get_stats`, `clear` |
+| `caching` | `DistributedLock`, `BaseDistributedLock`, `LockLease` | `Protocol` / `ABC` / `BaseModel` | Lease-based distributed lock: `acquire`, `renew`, `release`, `is_locked` |
 | `reflective` | `SourceKind`, `IngestionStatus`, `GradeBand`, `BloomLevel` | `StrEnum` | Ingestion sources, lifecycle, grading bands, Bloom levels |
 | `reflective` | `ContentSourceRequest`, `ParagraphDTO`, `KeywordDTO`, `MCQQuestionDTO`, `SubjectiveQuestionDTO`, `SubjectiveGradeResult`, `DistractorChoice`, `SmartMCQItem`, `SmartSubjectiveItem`, `ChapterQuestionBundle`, `TopicSummaryDTO` | `BaseModel` (frozen) | Reflective Learning DTOs, mirrored from `monomagic.reflective.v1` |
 | `reflective` | `ContentSourceProvider`, `DocumentParserAdapter`, `EmbeddingBackend`, `SemanticGrader`, `KeywordExtractor`, `StructuredLLMClient`, `LLMQuestionGenerator` | `Protocol` | Pluggable ingestion, parsing, embedding, grading, keyword and LLM question-generation strategies |
 | `proto` | `{error_code,data_access_error,filter_operator,filter_spec,sort_direction,sort_spec,query_spec}_{to,from}_proto` | function | Common contracts ↔ `monomagic.common.v1` messages |
 | `proto` | `{oauth_provider,user_claims,auth_session,storage_object_meta,signed_url_response,realtime_envelope,presence_state,money,payment_status,payment_intent}_{to,from}_proto` | function | Auth, storage, realtime and payment DTOs ↔ proto |
+| `proto` | `{cache_entry,lock_lease,cache_stats}_{to,from}_proto` | function | Caching DTOs ↔ `monomagic.cache.v1` |
 | `proto` | `{source_kind,bloom_level,topic_summary,mcq_question,subjective_grade_result}_{to,from}_proto` | function | Reflective Learning DTOs ↔ `monomagic.reflective.v1` |
 | `proto` | `roundtrip_proto_bytes` | function | Serialize any message to wire bytes and parse it back |
-| `testing` | `assert_repository_contract`, `assert_auth_contract`, `assert_storage_contract`, `assert_realtime_contract`, `assert_payment_contract` | async function | Liskov Substitution compliance checks for concrete adapters |
+| `testing` | `assert_repository_contract`, `assert_auth_contract`, `assert_storage_contract`, `assert_realtime_contract`, `assert_payment_contract`, `assert_cache_contract`, `assert_distributed_lock_contract` | async function | Liskov Substitution compliance checks for concrete adapters |
 
 ## Usage Examples
 
