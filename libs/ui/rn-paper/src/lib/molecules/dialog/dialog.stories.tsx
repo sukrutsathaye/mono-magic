@@ -175,6 +175,100 @@ export const Scrollable: Story = {
 };
 
 /**
+ * Dialog size presets (`sm`, `md`, `lg`) compared inline.
+ */
+export const SizesAndColors: Story = {
+  render: () => (
+    <View style={{ gap: 16, width: '100%' }}>
+      <MagicDialog
+        open
+        inline
+        size="sm"
+        title="Small Confirmation"
+        content="Compact dialog surface for brief prompts."
+        actions={[{ id: 'ok', label: 'Got it', variant: 'filled', color: 'primary' }]}
+      />
+      <MagicDialog
+        open
+        inline
+        size="lg"
+        title="Large Workspace Review"
+        content="Expanded dialog width for detailed configuration summaries."
+        actions={[{ id: 'save', label: 'Save Changes', variant: 'filled', color: 'tertiary' }]}
+      />
+    </View>
+  ),
+};
+
+/**
+ * Non-dismissible dialog with disabled/busy footer actions.
+ */
+export const DisabledAndLoading: Story = {
+  render: () => (
+    <MagicDialog
+      open
+      inline
+      dismissible={false}
+      showCloseButton={false}
+      title="Applying Migration..."
+      subtitle="Please wait while schemas synchronize"
+      content="Closing is disabled until the database migration finishes."
+      actions={[
+        { id: 'cancel', label: 'Cancel', variant: 'text', disabled: true },
+        { id: 'busy', label: 'Migrating...', variant: 'filled', disabled: true },
+      ]}
+    />
+  ),
+};
+
+/**
+ * Destructive error confirmation dialog with warning semantics.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => (
+    <MagicDialog
+      open
+      inline
+      size="sm"
+      title="Delete Production Environment?"
+      subtitle="This action cannot be undone"
+      content="All stored snapshots, tokens, and deployment history for this environment will be permanently removed."
+      actions={[
+        { id: 'cancel', label: 'Keep', variant: 'outlined', color: 'neutral' },
+        { id: 'delete', label: 'Delete Forever', variant: 'filled', color: 'error', icon: 'delete' },
+      ]}
+    />
+  ),
+};
+
+/**
+ * Custom `headerSlot`, `children`, and `footerSlot` composition.
+ */
+export const CustomSlotsAndComposition: Story = {
+  render: () => (
+    <MagicDialog
+      open
+      inline
+      title="Custom Slots Dialog"
+      headerSlot={
+        <Text style={{ fontSize: 12, fontWeight: '700', color: '#005cbb' }}>
+          ENTERPRISE ADD-ON
+        </Text>
+      }
+      footerSlot={
+        <Text style={{ fontSize: 12, color: '#565e71' }}>
+          Changes take effect immediately across all sessions.
+        </Text>
+      }
+    >
+      <Text style={{ fontSize: 14, color: '#44474e' }}>
+        Custom projected body content rendered inside the dialog slot.
+      </Text>
+    </MagicDialog>
+  ),
+};
+
+/**
  * Dialog rendered inside a dark Material 3 palette.
  */
 export const DarkTheme: Story = {
