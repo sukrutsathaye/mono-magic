@@ -69,6 +69,18 @@ const customDarkTheme = createMagicMuiTheme('cyan-orange');
 
 ---
 
+## Official Documentation & References
+
+| Topic / Technology | Reference | Why It Is Used Here |
+| :--- | :--- | :--- |
+| **React 19** | [react.dev](https://react.dev/) | Function components, ref-as-prop, controlled / uncontrolled state |
+| **Material UI v9** | [MUI Material UI](https://mui.com/material-ui/getting-started/) | Component primitives, `createTheme`, `ThemeProvider`, `sx` |
+| **MUI Theming** | [MUI Theming](https://mui.com/material-ui/customization/theming/) | 7 Material 3 palettes and semantic intent tokens |
+| **Material Design 3** | [m3.material.io](https://m3.material.io/) | Color roles, variants, shapes and the 7 shared palettes |
+| **Atomic Design** | [Atomic Design (Brad Frost)](https://atomicdesign.bradfrost.com/) | Atom → molecule → organism tiers with 1:1 contract parity |
+| **WCAG 2.1 AA / WAI-ARIA APG** | [WCAG 2.1](https://www.w3.org/TR/WCAG21/), [ARIA APG](https://www.w3.org/WAI/ARIA/apg/) | Accessible names, roles and keyboard patterns |
+| **Storybook** | [Storybook Docs](https://storybook.js.org/docs) | Interactive stories, `play` tests and visual regression (`storybook-addon-vis`) |
+
 ## Component Catalog
 
 ### Atoms (11)
