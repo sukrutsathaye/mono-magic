@@ -1,7 +1,9 @@
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, within } from 'storybook/test';
+import { MagicMuiThemeProvider } from '../../theme/mui-theme';
 import { MagicSlider } from './slider';
 
 /**
@@ -299,3 +301,99 @@ export const DisabledAndNoRipple: Story = {
     await expect(disabledInput).toBeDisabled();
   },
 };
+
+/**
+ * Continuous, discrete with tick marks, and dual-thumb range variants.
+ */
+export const Variants: Story = {
+  render: () => (
+    <Stack spacing={2.5} sx={{ width: 320, px: 2 }}>
+      <MagicSlider ariaLabel="Continuous slider" defaultValue={35} />
+      <MagicSlider ariaLabel="Discrete slider" step={10} defaultValue={50} discrete showTickMarks />
+      <MagicSlider ariaLabel="Range slider" range defaultStartValue={20} defaultEndValue={75} discrete />
+    </Stack>
+  ),
+};
+
+/**
+ * Combined atomic sizes (`xs`..`xl`) across semantic palette color intents.
+ */
+export const SizesAndColors: Story = {
+  render: () => (
+    <Stack spacing={2} sx={{ width: 320, px: 2 }}>
+      <MagicSlider size="xs" color="primary" ariaLabel="XS Primary" defaultValue={30} />
+      <MagicSlider size="sm" color="secondary" ariaLabel="SM Secondary" defaultValue={45} />
+      <MagicSlider size="md" color="tertiary" ariaLabel="MD Tertiary" defaultValue={60} />
+      <MagicSlider size="lg" color="success" ariaLabel="LG Success" defaultValue={75} />
+      <MagicSlider size="xl" color="error" ariaLabel="XL Error" defaultValue={90} />
+    </Stack>
+  ),
+};
+
+/**
+ * Disabled single-thumb and range slider states.
+ */
+export const DisabledAndLoading: Story = {
+  render: () => (
+    <Stack spacing={2} sx={{ width: 320, px: 2 }}>
+      <MagicSlider disabled ariaLabel="Disabled single" defaultValue={55} />
+      <MagicSlider disabled range ariaLabel="Disabled range" defaultStartValue={25} defaultEndValue={70} />
+    </Stack>
+  ),
+};
+
+/**
+ * Boundary values (`min`, `max`), negative range, and error intent slider.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => (
+    <Stack spacing={2} sx={{ width: 320, px: 2 }}>
+      <MagicSlider min={0} max={100} defaultValue={0} ariaLabel="Minimum bound" />
+      <MagicSlider min={0} max={100} defaultValue={100} ariaLabel="Maximum bound" />
+      <MagicSlider min={-50} max={50} defaultValue={-25} color="error" ariaLabel="Error negative range" />
+    </Stack>
+  ),
+};
+
+/**
+ * Slider composed with custom formatted `displayWith` label readout.
+ */
+export const CustomSlotsAndComposition: Story = {
+  render: () => (
+    <Stack spacing={1} sx={{ width: 320, px: 2 }}>
+      <Typography variant="body2" fontWeight={600}>
+        Target Temperature (°C)
+      </Typography>
+      <MagicSlider
+        ariaLabel="Target temperature"
+        min={10}
+        max={35}
+        step={1}
+        defaultValue={22}
+        discrete
+        showTickMarks
+        color="tertiary"
+        displayWith={(v: number) => `${v}°C`}
+      />
+    </Stack>
+  ),
+};
+
+/**
+ * Dark theme contrast verification using `cyan-orange` dark palette.
+ */
+export const DarkTheme: Story = {
+  globals: { theme: 'cyan-orange' },
+  parameters: { backgrounds: { default: 'dark' } },
+  render: () => (
+    <MagicMuiThemeProvider palette="cyan-orange">
+      <Box sx={{ bgcolor: 'background.default', color: 'text.primary', p: 2, borderRadius: 1, width: 340 }}>
+        <Stack spacing={2}>
+          <MagicSlider ariaLabel="Dark primary" color="primary" defaultValue={60} discrete />
+          <MagicSlider ariaLabel="Dark range" color="secondary" range defaultStartValue={25} defaultEndValue={80} />
+        </Stack>
+      </Box>
+    </MagicMuiThemeProvider>
+  ),
+};
+
