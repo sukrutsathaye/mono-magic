@@ -69,6 +69,53 @@ Re-exports every generated `@mono-magic/proto-contracts` namespace (`authPb`, `e
 | `runDataRepositoryContractTests`, `runAuthProviderContractTests`, `runStorageProviderContractTests`, `runRealtimeProviderContractTests`, `runPaymentProviderContractTests`, `runReflectiveLearningServiceContractTests` | Vitest `describe` blocks run against a provider factory |
 | `ContractTestEntity`, `expectOk` | Entity shape (`id`, `name`, `score`) used by the repository suite, and a helper that unwraps an ok `Result` or fails the test |
 
+## Usage Examples
+
+### 1. Writing a New Provider
+
+```ts
+import {
+  BaseDataRepository,
+  createDataAccessError,
+  type DataAccessError,
+  type PaginatedResult,
+  type QuerySpec,
+} from '@mono-magic/data-access-ts-interfaces';
+import { err, ok, type Result } from '@mono-magic/utils-ts-core';
+
+export class MapRepository<T extends { readonly id: string }> extends BaseDataRepository<T, string> {
+  private readonly rows = new Map<string, T>();
+
+  public async findById(id: string): Promise<Result<T | null, DataAccessError>> {
+    return ok(this.rows.get(id) ?? null);
+  }
+
+  public async delete(id: string): Promise<Result<void, DataAccessError>> {
+    return this.rows.delete(id) ? ok(undefined) : err(createDataAccessError('NOT_FOUND', `No row ${id}`));
+  }
+  // ...findMany, create, update
+}
+```
+
+### 2. Proving Substitutability
+
+```ts
+import { runDataRepositoryContractTests, type ContractTestEntity } from '@mono-magic/data-access-ts-interfaces/testing';
+
+runDataRepositoryContractTests(async () => new MapRepository<ContractTestEntity>());
+```
+
+### 3. Exchanging DTOs over Protobuf
+
+```ts
+import { toBinary } from '@bufbuild/protobuf';
+import { fromProtoQuerySpec, paginationPb, toProtoQuerySpec } from '@mono-magic/data-access-ts-interfaces/proto';
+
+const wire = toBinary(paginationPb.QuerySpecSchema, toProtoQuerySpec({ limit: 20, sort: [{ field: 'score', direction: 'desc' }] }));
+// ...send `wire` to a Python or Go service, or decode a response:
+const query = fromProtoQuerySpec(response);
+```
+
 ## Nx Targets
 
 ```bash
