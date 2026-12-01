@@ -52,6 +52,27 @@ pnpm nx run proto-ui-contracts:generate
 
 ---
 
+## Usage Example
+
+```ts
+import { create, toJsonString } from '@bufbuild/protobuf';
+import { uiPageGraphPb, uiTokensPb } from '@mono-magic/atomic-design-interfaces/proto';
+
+const doc = create(uiPageGraphPb.PageGraphDocumentSchema, {
+  id: 'demo',
+  appName: 'Demo',
+  schemaVersion: '1',
+  targetFramework: uiTokensPb.UiFramework.REACT_MUI,
+  entryPageId: 'home',
+  pages: [{ id: 'home', title: 'Home', routePath: '/' }],
+});
+
+// Canonical proto3 JSON, e.g. for persisting a Flow UI Builder canvas
+toJsonString(uiPageGraphPb.PageGraphDocumentSchema, doc);
+```
+
+---
+
 <!-- COVERAGE_TABLE_START -->
 ## Schema Validation & Coverage Summary
 
