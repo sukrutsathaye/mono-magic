@@ -1,6 +1,14 @@
-# @mono-magic/react-mui
+# `@mono-magic/react-mui` (`libs/ui/react-mui`)
 
 React 19 (`19.3.x`) + Material UI (`@mui/material` `9.5.x`) design-system component library adhering to **Atomic Design**, **contract-first interfaces** from `@mono-magic/atomic-design-interfaces`, **Material 3 (MD3) theming** across 7 curated palettes, and dual controlled/uncontrolled React ergonomics with direct React 19 `ref` prop forwarding.
+
+- **npm Package**: `@mono-magic/react-mui` (private workspace package, ESM)
+- **Nx Project**: `react-mui`
+- **Tags**: `scope:ui`, `type:ui`, `framework:react`, `ds:material`, `lang:ts`
+- **Framework Versions** (pinned in the root `package.json`): React `19`, `@mui/material ^9.5` (+ Emotion)
+- **Workspace Dependencies**: `@mono-magic/atomic-design-interfaces`
+- **Domain Boundary**: Presentational components only. Must never import `libs/data-access/*`, `libs/features/*` or another UI implementation library.
+
 
 ## Architecture & Conventions
 
@@ -61,6 +69,18 @@ const customDarkTheme = createMagicMuiTheme('cyan-orange');
 
 ---
 
+## Official Documentation & References
+
+| Topic / Technology | Reference | Why It Is Used Here |
+| :--- | :--- | :--- |
+| **React 19** | [react.dev](https://react.dev/) | Function components, ref-as-prop, controlled / uncontrolled state |
+| **Material UI v9** | [MUI Material UI](https://mui.com/material-ui/getting-started/) | Component primitives, `createTheme`, `ThemeProvider`, `sx` |
+| **MUI Theming** | [MUI Theming](https://mui.com/material-ui/customization/theming/) | 7 Material 3 palettes and semantic intent tokens |
+| **Material Design 3** | [m3.material.io](https://m3.material.io/) | Color roles, variants, shapes and the 7 shared palettes |
+| **Atomic Design** | [Atomic Design (Brad Frost)](https://atomicdesign.bradfrost.com/) | Atom → molecule → organism tiers with 1:1 contract parity |
+| **WCAG 2.1 AA / WAI-ARIA APG** | [WCAG 2.1](https://www.w3.org/TR/WCAG21/), [ARIA APG](https://www.w3.org/WAI/ARIA/apg/) | Accessible names, roles and keyboard patterns |
+| **Storybook** | [Storybook Docs](https://storybook.js.org/docs) | Interactive stories, `play` tests and visual regression (`storybook-addon-vis`) |
+
 ## Component Catalog
 
 ### Atoms (11)
@@ -100,6 +120,14 @@ const customDarkTheme = createMagicMuiTheme('cyan-orange');
 | `MagicStepper` | `StepperMoleculeProps` | Multi-step workflow wizard supporting horizontal and vertical layouts, linear and non-linear navigation, optional/error step states, and step action controls. |
 | `MagicTabs` | `TabsMoleculeProps` | Accessible `role="tablist"` and `role="tabpanel"` switcher supporting `primary`, `secondary`, and `pills` variants, icons, badges, scrollable overflow, and closable tabs. |
 | `MagicToast` | `ToastMoleculeProps` | Transient snackbar notification supporting 6 viewport anchor positions, severity theming, auto-hide countdown progress bar, action button, and pause-on-hover. |
+
+### Organisms (3)
+
+| Component | Contract | Description |
+| --- | --- | --- |
+| `MagicNavbar` | `NavbarOrganismProps` | Responsive top app bar with brand slot, navigation items, search, theme toggle and user menu |
+| `MagicDataTable<T>` | `DataTableOrganismProps` | Sortable, filterable, selectable data table with expandable rows and pagination |
+| `MagicShowcaseCatalog` | `MagicShowcaseCatalogProps` | Filterable showcase grid composing cards, chips, badges, progress and search |
 
 ---
 
