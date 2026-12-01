@@ -15,8 +15,9 @@
 | :--- | :--- | :--- |
 | **Protocol Buffers v3** | [Protobuf v3 Language Guide](https://protobuf.dev/programming-guides/proto3/) | Canonical schema definition language for vendor-agnostic wire DTOs, enums, and RPC envelopes. |
 | **Buf v2 CLI** | [Buf Documentation](https://buf.build/docs/) | Enforces `STANDARD` lint rules (including `v1` major-version package suffixes via `PACKAGE_VERSION_SUFFIX`) and `FILE` backward-compatibility checks. |
-| **Protobuf-ES** | [`@bufbuild/protobuf` & `protoc-gen-es`](https://github.com/bufbuild/protobuf-es) | Local, offline-safe TypeScript ES + `.d.ts` generator wired directly into `libs/data-access/ts-interfaces/src/gen`. |
-| **Python Protobuf (`grpcio-tools`)** | [Protocol Buffers Python Reference](https://protobuf.dev/reference/python/) | Local, offline-safe Python `*_pb2.py` + `*_pb2.pyi` stub generator wired directly into `libs/data-access/py-interfaces/src/py_data_access_interfaces/gen`. |
+| **Protobuf-ES** | [`@bufbuild/protobuf` & `protoc-gen-es`](https://github.com/bufbuild/protobuf-es) | Local, offline-safe TypeScript ES + `.d.ts` generator writing to `generated/ts/`, re-exported by `@mono-magic/data-access-ts-interfaces/proto`. |
+| **Well-Known Types** | [Protobuf Well-Known Types](https://protobuf.dev/reference/protobuf/google.protobuf/) | `google.protobuf.Timestamp` and `Struct` for timestamps and free-form `details` payloads. |
+| **Python Protobuf (`grpcio-tools`)** | [Protocol Buffers Python Reference](https://protobuf.dev/reference/python/) | Local, offline-safe Python `*_pb2.py` + `*_pb2.pyi` stub generator writing to `generated/py/`, packaged as `py-proto-contracts` and consumed by `py_data_access_interfaces.proto`. |
 
 ---
 
