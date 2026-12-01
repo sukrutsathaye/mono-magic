@@ -34,7 +34,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node tools/ci/checkpoint-wip.mjs --mode=precompact"
+            "command": "node \"$CLAUDE_PROJECT_DIR/tools/ci/checkpoint-wip.mjs\" --mode=precompact"
           }
         ]
       }
@@ -44,7 +44,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node tools/ci/checkpoint-wip.mjs --mode=stop"
+            "command": "node \"$CLAUDE_PROJECT_DIR/tools/ci/checkpoint-wip.mjs\" --mode=stop"
           }
         ]
       }
