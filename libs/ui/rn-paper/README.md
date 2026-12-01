@@ -110,6 +110,14 @@ export function AppRoot() {
 | `MagicTabs` | `TabsMoleculeProps` | Tabbed navigation & panel switcher supporting `primary`, `secondary`, and `pills` variants, icons, badges, horizontal scrolling, and closable tabs. |
 | `MagicToast` | `ToastMoleculeProps` | Transient snackbar notification supporting 6 placement positions, severity colors, auto-hide countdown progress bar, and action trigger. |
 
+### Organisms (3)
+
+| Component | Contract | Description |
+| --- | --- | --- |
+| `MagicNavbar` | `NavbarOrganismProps` | Responsive top app bar with brand slot, navigation items, search, theme toggle and user menu |
+| `MagicDataTable<T>` | `DataTableOrganismProps` | Sortable, filterable, selectable data table with expandable rows and pagination |
+| `MagicShowcaseCatalog` | `MagicShowcaseCatalogProps` | Filterable showcase grid composing cards, chips, badges, progress and search |
+
 ---
 
 ## Usage Examples
