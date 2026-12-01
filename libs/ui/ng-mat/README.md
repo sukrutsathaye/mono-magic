@@ -1,6 +1,13 @@
-# @mono-magic/ng-mat
+# `@mono-magic/ng-mat` (`libs/ui/ng-mat`)
 
 Angular Material (`22.2.x`) design-system component library adhering to **Atomic Design**, **contract-first interfaces** from `@mono-magic/atomic-design-interfaces`, **Angular 22 signal APIs** (`input()`, `model()`, `output()`, `computed()`), **Material 3 (MD3) SCSS theming**, and dual forms integration (**Signal Forms** + **Reactive / Template-driven Forms**).
+
+- **npm Package**: `@mono-magic/ng-mat` (private workspace package; entry points `.`, `./theme` (Sass) and `./theme/styles.css`)
+- **Nx Project**: `ng-mat`
+- **Tags**: `scope:ui`, `type:ui`, `framework:angular`, `ds:material`, `lang:ts`
+- **Dependencies**: Angular `~22.2`, Angular Material / CDK `^22.2`, `@mono-magic/atomic-design-interfaces`
+- **Domain Boundary**: Presentational components only. Must never import `libs/data-access/*`, `libs/features/*` or another UI implementation library.
+
 
 ## Conventions
 
