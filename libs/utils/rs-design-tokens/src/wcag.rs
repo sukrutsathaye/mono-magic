@@ -18,6 +18,7 @@ pub const WCAG_AA_NORMAL_MIN: f64 = 4.5;
 pub const WCAG_AAA_NORMAL_MIN: f64 = 7.0;
 
 /// Highest WCAG 2.1 conformance tier met by a foreground/background color pair.
+#[repr(C)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum WcagLevel {
     /// Contrast ratio `< 3.0` (fails WCAG 2.1 AA even for large text).
@@ -42,6 +43,7 @@ impl fmt::Display for WcagLevel {
 }
 
 /// Detailed WCAG 2.1 contrast evaluation report for a color pair.
+#[repr(C)]
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct ContrastReport {
     /// Foreground (text/icon) color.
