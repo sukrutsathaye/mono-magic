@@ -22,3 +22,15 @@
 
 
 <!-- nx configuration end-->
+
+# mono-magic Workspace Rules (Single Source of Truth)
+
+@AGENTS.md
+@GEMINI.md
+
+## Claude Code Specifics
+
+- **Skills & Specialist Agents**: Symlinked from `.gemini/` into `.claude/skills` and `.claude/agents` (edit `.gemini/` as the single source of truth).
+- **Slash Commands & MCP Servers**: `.claude/commands/*.md` and root `.mcp.json` are generated deterministically from `.gemini/commands/*.toml` and `.gemini/settings.json` via `node tools/ci/sync-claude-config.mjs` (enforced with `--check` in CI).
+- **Anti-Exhaustion Checkpoint Hooks**: `.claude/settings.json` runs `node tools/ci/checkpoint-wip.mjs` on `PreCompact` and `Stop` to auto-push feature-branch commits and snapshot any dirty edits onto `origin/wip/<branch>` without polluting `<branch>` history.
+- **Local Git Hooks**: Activate workspace hooks once per clone via `git config core.hooksPath .githooks` (blocks direct `main`/`dev` commits, validates Conventional Commits, and auto-pushes feature-branch commits).

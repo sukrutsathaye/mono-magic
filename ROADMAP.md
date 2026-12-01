@@ -168,7 +168,7 @@ flowchart TD
 - [x] **`Rating` (`MagicRating`)**: Interactive and read-only star/icon rating, half-step precision, review count label (used for hand-knitted item reviews and class ratings).
 
 #### Phase 2B — Wave 1 Core Organisms (Composing Atoms + Wave 1/2 Molecules)
-- [ ] **`Navbar` / `AppHeader` (`MagicNavbar`)**:
+- [x] **`Navbar` / `AppHeader` (`MagicNavbar`)**:
   - *Composes*: `Button`, `SearchBar`, `Badge`, `Avatar`, `Menu`, `ToolTip`.
   - *Acceptance Criteria*: Responsive top app bar with brand slot, navigation links, integrated `MagicSearchBar`, notification/cart badge triggers, and user profile `MagicMenu`.
 - [ ] **`NavigationDrawer` / `Sidebar` (`MagicSidebar`)**:
@@ -177,7 +177,7 @@ flowchart TD
 - [ ] **`AuthForm` (`MagicAuthForm`)**:
   - *Composes*: `Card`, `FormField`, `TextInput`, `CheckBox`, `Button`, `Alert`, `Tabs`.
   - *Acceptance Criteria*: Supports Sign-In, Sign-Up, Forgot Password, and OAuth/Social provider buttons with validation states and loading indicators.
-- [ ] **`DataTable` (`MagicDataTable`)**:
+- [x] **`DataTable` (`MagicDataTable`)**:
   - *Composes*: `CheckBox`, `Button`, `SearchBar`, `Select`, `Chip`, `Pagination`, `ProgressIndicator`, `Menu`.
   - *Acceptance Criteria*: Typed column definitions, client/server sorting, row selection, search/filter toolbar, empty/loading states, and pagination footer.
 - [ ] **`NotificationFeed` / `AlertPanel` (`MagicNotificationFeed`)**:
@@ -211,8 +211,8 @@ flowchart TD
 
 #### Phase 4B — Additional UI Frameworks & Design Systems (`libs/ui/*`)
 - [ ] **`react-shadcn` (`libs/ui/react-shadcn`)**: React 19 + Tailwind CSS + `shadcn/ui` (Radix primitives) implementing `@mono-magic/atomic-design-interfaces` + Storybook.
-- [x] **`vue-ui` (`libs/ui/vue-vuetify`)**: Vue 3 + Vuetify 3 implementing 11 Atoms of `@mono-magic/atomic-design-interfaces` + Storybook (Molecules deferred to Wave 3).
-- [x] **`svelte-ui` (`libs/ui/svelte-tw`)**: Svelte 5 + Tailwind / Bits UI implementing 11 Atoms of `@mono-magic/atomic-design-interfaces` + Storybook (Molecules deferred to Wave 3).
+- [x] **`vue-ui` (`libs/ui/vue-vuetify`)**: Vue 3 + Vuetify 3 implementing all 11 Atoms, 17 Molecules, and 3 Core Organisms (`MagicNavbar`, `MagicDataTable`, `MagicShowcaseCatalog`) of `@mono-magic/atomic-design-interfaces` + Storybook & `__vis__/` baselines.
+- [x] **`svelte-ui` (`libs/ui/svelte-tw`)**: Svelte 5 + Tailwind / Bits UI implementing all 11 Atoms, 17 Molecules, and 3 Core Organisms (`MagicNavbar`, `MagicDataTable`, `MagicShowcaseCatalog`) of `@mono-magic/atomic-design-interfaces` + Storybook & `__vis__/` baselines.
 
 ---
 
