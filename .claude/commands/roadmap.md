@@ -1,5 +1,6 @@
 ---
 description: "Inspect ROADMAP.md status, recommend or plan the next unblocked task, or update milestone checkboxes upon completion."
+disable-model-invocation: true
 ---
 <!-- Auto-generated from .gemini/commands/roadmap.toml by tools/ci/sync-claude-config.mjs. Do NOT hand-edit. -->
 

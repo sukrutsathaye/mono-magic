@@ -43,7 +43,7 @@ jobs:
           node tools/ci/generate-repo-index.mjs --check
           node tools/ci/sync-readmes-and-coverage.mjs --check
           node tools/ci/sync-claude-config.mjs --check
-          node --test tools/ci/checkpoint-wip.spec.mjs
+          node --test tools/ci/checkpoint-wip.spec.mjs tools/ci/sync-claude-config.spec.mjs
       - name: Verify PR base branch & Conventional Commit title
         if: github.event_name == 'pull_request'
         env:

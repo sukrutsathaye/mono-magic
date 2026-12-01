@@ -1,5 +1,6 @@
 ---
 description: "Audit and update one or more project-level README.md files with official framework/language/algorithm/design-system links, local Docker/emulator setup runbooks, and codegen commands where applicable."
+disable-model-invocation: true
 ---
 <!-- Auto-generated from .gemini/commands/update-project-readmes.toml by tools/ci/sync-claude-config.mjs. Do NOT hand-edit. -->
 

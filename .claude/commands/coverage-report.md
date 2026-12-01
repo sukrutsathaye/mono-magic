@@ -1,5 +1,6 @@
 ---
 description: "Run and inspect unit test coverage, Storybook browser test coverage, lint, and typecheck across JS/TS, Flutter, and Python projects."
+disable-model-invocation: true
 ---
 <!-- Auto-generated from .gemini/commands/coverage-report.toml by tools/ci/sync-claude-config.mjs. Do NOT hand-edit. -->
 
