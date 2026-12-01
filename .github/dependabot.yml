@@ -1,0 +1,95 @@
+# Weekly, grouped dependency updates. All PRs target `dev` (feature PRs never target `main`).
+# Minor/patch bumps are grouped per ecosystem to keep PR count low; majors arrive individually.
+version: 2
+
+updates:
+  - package-ecosystem: github-actions
+    directories:
+      - '/'
+      - '/.github/actions/*'
+    target-branch: dev
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: ci
+      include: scope
+    groups:
+      github-actions:
+        patterns: ['*']
+
+  - package-ecosystem: npm
+    directory: '/'
+    target-branch: dev
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: build
+      include: scope
+    groups:
+      nx:
+        patterns: ['nx', '@nx/*']
+      angular:
+        patterns: ['@angular/*', '@angular-devkit/*', '@schematics/angular']
+      storybook:
+        patterns: ['storybook', '@storybook/*']
+      npm-minor-patch:
+        update-types: ['minor', 'patch']
+
+  - package-ecosystem: uv
+    directory: '/'
+    target-branch: dev
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 2
+    commit-message:
+      prefix: build
+      include: scope
+    groups:
+      python-minor-patch:
+        update-types: ['minor', 'patch']
+
+  - package-ecosystem: cargo
+    directory: '/'
+    target-branch: dev
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 2
+    commit-message:
+      prefix: build
+      include: scope
+    groups:
+      rust-minor-patch:
+        update-types: ['minor', 'patch']
+
+  - package-ecosystem: gomod
+    directory: '/libs/utils/go-core'
+    target-branch: dev
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 2
+    commit-message:
+      prefix: build
+      include: scope
+    groups:
+      go-minor-patch:
+        update-types: ['minor', 'patch']
+
+  - package-ecosystem: pub
+    directory: '/libs/ui/fl-mat'
+    target-branch: dev
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 2
+    commit-message:
+      prefix: build
+      include: scope
+    groups:
+      flutter-minor-patch:
+        update-types: ['minor', 'patch']
