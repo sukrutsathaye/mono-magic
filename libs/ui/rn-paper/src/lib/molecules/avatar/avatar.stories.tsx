@@ -133,6 +133,52 @@ export const GroupOverflow: Story = {
 };
 
 /**
+ * All 5 size tokens (`xs`..`xl`) paired with all 7 semantic color intents.
+ */
+export const SizesAndColors: Story = {
+  render: () => (
+    <View style={{ gap: 16 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <MagicAvatar size="xs" color="primary" name="XS User" />
+        <MagicAvatar size="sm" color="secondary" name="SM User" />
+        <MagicAvatar size="md" color="tertiary" name="MD User" />
+        <MagicAvatar size="lg" color="success" name="LG User" />
+        <MagicAvatar size="xl" color="error" name="XL User" />
+      </View>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <MagicAvatar color="warning" initials="WR" />
+        <MagicAvatar color="neutral" initials="NT" />
+      </View>
+    </View>
+  ),
+};
+
+/**
+ * Offline / muted presence states across individual and grouped avatars.
+ */
+export const DisabledAndLoading: Story = {
+  render: () => (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+      <MagicAvatar name="Offline User" color="neutral" status="offline" />
+      <MagicAvatar icon="hourglass_empty" color="neutral" />
+    </View>
+  ),
+};
+
+/**
+ * Fallback edge cases: empty name icon fallback, single-word name, and empty avatar group.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+      <MagicAvatar color="error" />
+      <MagicAvatar name="Cher" color="warning" />
+      <MagicAvatarGroup items={[]} max={3} />
+    </View>
+  ),
+};
+
+/**
  * Avatars and group rendered inside a dark Material 3 palette.
  */
 export const DarkTheme: Story = {
