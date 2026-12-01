@@ -1,6 +1,6 @@
 # `@mono-magic/data-access-ts-interfaces` (`libs/data-access/ts-interfaces`)
 
-> Framework- and vendor-agnostic TypeScript data-access contracts (auth, repository, storage, realtime, payments, Reflective Learning), abstract base classes, Protobuf wire codecs, and Liskov Substitution contract compliance suites that every concrete provider must pass.
+> Framework- and vendor-agnostic TypeScript data-access contracts (auth, repository, storage, realtime, payments, caching and distributed locks, Reflective Learning), abstract base classes, Protobuf wire codecs, and Liskov Substitution contract compliance suites that every concrete provider must pass.
 
 - **npm Package**: `@mono-magic/data-access-ts-interfaces` (private workspace package, ESM) with three entry points: `.` (contracts), `./testing` (compliance suites) and `./proto` (Protobuf-ES messages and codecs)
 - **Nx Project**: `data-access-ts-interfaces`
@@ -42,6 +42,8 @@
 | `storage` | `IStorageProvider`, `BaseStorageProvider`, `StorageObjectMeta`, `UploadOptions`, `SignedUrlOptions`, `SignedUrlResponse` | `interface` / `class` | `upload`, `download`, `getSignedUrl`, `delete`, `list` |
 | `realtime` | `IRealtimeProvider`, `BaseRealtimeProvider`, `RealtimeEnvelope<T>`, `PresenceState` | `interface` / `class` | Channel `publish`, `subscribe` and `presence` |
 | `payments` | `IPaymentProvider`, `BasePaymentProvider`, `Money`, `PaymentIntent`, `PaymentStatus`, `CreatePaymentIntentInput` | `interface` / `class` / `type` | Payment intents in minor currency units |
+| `caching` | `ICacheProvider`, `BaseCacheProvider`, `CacheEntry`, `CacheSetOptions`, `CacheStats` | `interface` / `class` | Key/value cache: `get`, `set` (optional `ttlSeconds`), `delete`, `exists`, `getEntry`, `getStats` (hits, misses, key count), `clear` |
+| `caching` | `IDistributedLock`, `BaseDistributedLock`, `LockLease` | `interface` / `class` | Lease-based distributed lock: `acquire(resourceKey, ttlMs)`, `renew`, `release`, `isLocked` |
 | `reflective` | `IReflectiveLearningService`, `BaseReflectiveLearningService` | `interface` / `class` | Topic ingestion (+ SSE progress), chapters, MCQ quizzes, subjective grading, keyword / question curation, extractor comparison |
 | `reflective` | `ReflectiveSourceKind`, `ReflectiveIngestionStatus`, `ReflectiveGradeBand`, `IngestTopicInput`, `IngestTopicAcceptedDTO`, `IngestionProgressEvent`, `ReflectiveTopicSummaryDTO`, `TopicChapterPageDTO`, `ReflectiveParagraphDTO`, `ReflectiveKeywordDTO`, `ReflectiveMcqOptionDTO`, `ReflectiveMcqQuestionDTO`, `ReflectiveMcqQuizSessionDTO`, `McqAnswerSubmissionItem`, `McqQuestionEvaluationDTO`, `McqQuizSubmissionResultDTO`, `ReflectiveSubjectiveQuestionDTO`, `ReflectiveSubjectiveGradeResultDTO`, `ExtractorComparisonDTO` | `type` / `interface` | Reflective Learning DTOs, mirrored from `monomagic.reflective.v1` |
 
