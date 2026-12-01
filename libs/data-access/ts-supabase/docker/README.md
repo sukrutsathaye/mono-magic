@@ -6,12 +6,14 @@ Self-contained local Supabase emulator stack for zero-cloud development and cont
 
 | Service | Container | Local Port | Description |
 | --- | --- | --- | --- |
+| **Supabase Studio** | `mono-magic-supabase-studio` | [`http://localhost:54323`](http://localhost:54323) | Web console: table and SQL editor, auth users, storage buckets |
 | API Gateway (Kong) | `mono-magic-supabase-gateway` | `http://localhost:54321` | Unified entrypoint (`/auth/v1`, `/rest/v1`, `/storage/v1`, `/realtime/v1`) |
 | Postgres 15 | `mono-magic-supabase-db` | `54322` | PostgreSQL database initialized with `init.sql` (`public.contract_entities`) |
 | GoTrue Auth | `mono-magic-supabase-auth` | internal `9999` | Email/password & OAuth authentication (`GOTRUE_MAILER_AUTOCONFIRM=true`) |
 | PostgREST | `mono-magic-supabase-rest` | internal `3000` | RESTful table queries mapped from `QuerySpec<T>` |
 | Storage API | `mono-magic-supabase-storage` | internal `5000` | Local filesystem-backed object storage |
 | Realtime | `mono-magic-supabase-realtime` | internal `4000` | Broadcast & presence channels |
+| postgres-meta | `mono-magic-supabase-meta` | internal `8080` | Schema metadata API used by Studio |
 
 ## Static Local Keys (Zero Cloud Account Required)
 
