@@ -25,15 +25,28 @@
 | **Bloom's Taxonomy** | [Vanderbilt CFT: Bloom's Taxonomy](https://cft.vanderbilt.edu/guides-sub-pages/blooms-taxonomy/) | `BloomLevel` on generated assessment questions |
 | **pytest** | [pytest Documentation](https://docs.pytest.org/) | Contract compliance helpers in `testing` |
 
-## Modules
+## Public API
 
-- `common`: `ErrorCode`, `DataAccessError`, `Result[T, E]`, `Ok[T]`, `Err[E]`, `ok`, `err`, `is_ok`, `is_err`, `SortDirection`, `SortSpec`, `FilterOperator`, `FilterSpec`, `QuerySpec`, `PaginatedResult[T]`
-- `auth`: `OAuthProvider`, `UserClaims`, `AuthSession`, `AuthProvider`, `BaseAuthProvider`
-- `repository`: `DataRepository[TEntity, TId]`, `BaseDataRepository[TEntity, TId]`
-- `storage`: `StorageObjectMeta`, `SignedUrlResponse`, `StorageProvider`, `BaseStorageProvider`
-- `realtime`: `RealtimeEnvelope`, `PresenceState`, `RealtimeProvider`, `BaseRealtimeProvider`
-- `payments`: `Money`, `PaymentStatus`, `PaymentIntent`, `PaymentProvider`, `BasePaymentProvider`
-- `testing`: `assert_repository_contract`, `assert_auth_contract`, `assert_storage_contract`, `assert_realtime_contract`, `assert_payment_contract`
+All symbols below are re-exported from the package root unless a submodule is named.
+
+| Module | Symbols | Kind | Description |
+| :--- | :--- | :--- | :--- |
+| `common` | `ErrorCode`, `DataAccessError`, `Result[T, E]`, `DataAccessResult`, `Ok[T]`, `Err[E]`, `ok`, `err`, `is_ok`, `is_err` | `StrEnum` / `BaseModel` / type / function | Canonical errors and a `Result` type with `map` |
+| `common` | `QuerySpec`, `FilterSpec`, `FilterOperator`, `SortSpec`, `SortDirection`, `PaginatedResult[T]` | `BaseModel` / `StrEnum` | Vendor-agnostic filtering (`filters`), sorting (`sorts`), `limit` / `offset` / cursor pagination |
+| `auth` | `AuthProvider`, `BaseAuthProvider`, `AuthSession`, `UserClaims`, `OAuthProvider` | `Protocol` / `ABC` / `BaseModel` / `StrEnum` | Email and OAuth sign-in, sessions and claims |
+| `auth` | `SocialAuthProvider`, `BaseSocialAuthProvider`, `{Google,GitHub,Apple,Microsoft,Facebook,Twitter,Discord,LinkedIn,GitLab}AuthProvider`, matching `*AuthMixin` classes | `Protocol` / `ABC` mixin | Opt-in per-provider social sign-in via `sign_in_with_oauth` |
+| `repository` | `DataRepository[TEntity, TId]`, `BaseDataRepository[TEntity, TId]` | `Protocol` / `ABC` | `find_by_id`, `find_many`, `create`, `update`, `delete` |
+| `storage` | `StorageProvider`, `BaseStorageProvider`, `StorageObjectMeta`, `SignedUrlResponse` | `Protocol` / `ABC` / `BaseModel` | Object storage |
+| `realtime` | `RealtimeProvider`, `BaseRealtimeProvider`, `RealtimeEnvelope`, `PresenceState`, `RealtimeHandler`, `UnsubscribeFn` | `Protocol` / `ABC` / `BaseModel` / type | Channels, presence and subscriptions |
+| `payments` | `PaymentProvider`, `BasePaymentProvider`, `Money`, `PaymentIntent`, `PaymentStatus` | `Protocol` / `ABC` / `BaseModel` / `StrEnum` | Payment intents in minor currency units |
+| `reflective` | `SourceKind`, `IngestionStatus`, `GradeBand`, `BloomLevel` | `StrEnum` | Ingestion sources, lifecycle, grading bands, Bloom levels |
+| `reflective` | `ContentSourceRequest`, `ParagraphDTO`, `KeywordDTO`, `MCQQuestionDTO`, `SubjectiveQuestionDTO`, `SubjectiveGradeResult`, `DistractorChoice`, `SmartMCQItem`, `SmartSubjectiveItem`, `ChapterQuestionBundle`, `TopicSummaryDTO` | `BaseModel` (frozen) | Reflective Learning DTOs, mirrored from `monomagic.reflective.v1` |
+| `reflective` | `ContentSourceProvider`, `DocumentParserAdapter`, `EmbeddingBackend`, `SemanticGrader`, `KeywordExtractor`, `StructuredLLMClient`, `LLMQuestionGenerator` | `Protocol` | Pluggable ingestion, parsing, embedding, grading, keyword and LLM question-generation strategies |
+| `proto` | `{error_code,data_access_error,filter_operator,filter_spec,sort_direction,sort_spec,query_spec}_{to,from}_proto` | function | Common contracts ↔ `monomagic.common.v1` messages |
+| `proto` | `{oauth_provider,user_claims,auth_session,storage_object_meta,signed_url_response,realtime_envelope,presence_state,money,payment_status,payment_intent}_{to,from}_proto` | function | Auth, storage, realtime and payment DTOs ↔ proto |
+| `proto` | `{source_kind,bloom_level,topic_summary,mcq_question,subjective_grade_result}_{to,from}_proto` | function | Reflective Learning DTOs ↔ `monomagic.reflective.v1` |
+| `proto` | `roundtrip_proto_bytes` | function | Serialize any message to wire bytes and parse it back |
+| `testing` | `assert_repository_contract`, `assert_auth_contract`, `assert_storage_contract`, `assert_realtime_contract`, `assert_payment_contract` | async function | Liskov Substitution compliance checks for concrete adapters |
 
 ## Nx Targets & Quality Gates
 
