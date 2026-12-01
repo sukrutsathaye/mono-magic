@@ -1,12 +1,16 @@
-"""Domain DTOs and Pydantic v2 schemas for Reflective Learning data-access and NLP."""
+"""Vendor-agnostic Reflective Learning DTOs and Protocols mirrored from ``reflective.proto``."""
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from datetime import UTC, datetime
 from enum import StrEnum
+from typing import Protocol, runtime_checkable
 from uuid import UUID, uuid4
 
 from pydantic import BaseModel, ConfigDict, Field
+
+from ..common import DataAccessError, Result
 
 
 class SourceKind(StrEnum):
@@ -40,11 +44,12 @@ class GradeBand(StrEnum):
 
 
 class BloomLevel(StrEnum):
-    """Bloom's taxonomy cognitive level for generated questions."""
+    """Bloom's taxonomy cognitive level for generated assessment questions."""
 
     RECALL = "recall"
     UNDERSTAND = "understand"
     APPLY = "apply"
+    ANALYZE = "analyze"
 
 
 class ParagraphDTO(BaseModel):
@@ -119,6 +124,14 @@ class MCQQuestionDTO(BaseModel):
         max_length=3,
         description="Three plausible distractor options.",
     )
+    bloom_level: BloomLevel = Field(
+        default=BloomLevel.UNDERSTAND,
+        description="Bloom's taxonomy cognitive tier.",
+    )
+    explanation: str = Field(
+        default="",
+        description="Optional explanation shown after answering.",
+    )
     approved: bool = Field(default=True, description="Whether the question is approved.")
 
 
@@ -156,6 +169,16 @@ class SubjectiveGradeResult(BaseModel):
         description="Actionable rubric or semantic match feedback.",
     )
     reference_answer: str = Field(..., description="Joined reference definition.")
+    final_score: float | None = Field(
+        default=None,
+        ge=0.0,
+        le=1.0,
+        description="Optional normalized final score in [0.0, 1.0] (defaults to similarity_score).",
+    )
+    used_llm_rubric: bool = Field(
+        default=False,
+        description="Whether Tier 2 LLM rubric grading was invoked.",
+    )
 
 
 class DistractorChoice(BaseModel):
@@ -238,8 +261,106 @@ class TopicSummaryDTO(BaseModel):
     paragraph_count: int = Field(default=0, ge=0, description="Total paragraphs.")
     keyword_count: int = Field(default=0, ge=0, description="Total keywords.")
     approved_keyword_count: int = Field(default=0, ge=0, description="Approved keywords.")
+    keywords: list[str] = Field(
+        default_factory=list[str],
+        description="Approved domain keywords extracted for this topic.",
+    )
     status: IngestionStatus = Field(default=IngestionStatus.PENDING, description="Status.")
     updated_at: datetime = Field(
         default_factory=lambda: datetime.now(tz=UTC),
         description="Last update timestamp.",
     )
+
+
+@runtime_checkable
+class ContentSourceProvider(Protocol):
+    """Open/Closed ingestion strategy supporting Wikipedia, Raw Text/Markdown, and PDF/EPUB."""
+
+    @property
+    def supported_kinds(self) -> tuple[SourceKind, ...]:
+        """Return the ``SourceKind`` variants handled by this provider."""
+        ...
+
+    async def fetch_paragraphs(
+        self,
+        source: ContentSourceRequest,
+    ) -> Result[list[ParagraphDTO], DataAccessError]:
+        """Extract cleaned, section-tagged paragraphs from ``source``."""
+        ...
+
+
+@runtime_checkable
+class DocumentParserAdapter(Protocol):
+    """Pluggable binary document parser for PDF and EPUB books."""
+
+    def extract_sections(
+        self,
+        kind: SourceKind,
+        payload: bytes,
+    ) -> list[tuple[str | None, str]]:
+        """Parse binary document bytes into ``(heading, section_text)`` pairs."""
+        ...
+
+
+@runtime_checkable
+class EmbeddingBackend(Protocol):
+    """Injectable sentence embedding backend (ONNX ``fastembed`` or deterministic offline model)."""
+
+    def embed(self, texts: Sequence[str]) -> list[list[float]]:
+        """Compute embedding vectors for each text in ``texts``."""
+        ...
+
+
+@runtime_checkable
+class SemanticGrader(Protocol):
+    """Protocol for semantic evaluation of open-ended student responses."""
+
+    async def grade(
+        self,
+        question: SubjectiveQuestionDTO,
+        user_answer: str,
+    ) -> Result[SubjectiveGradeResult, DataAccessError]:
+        """Score ``user_answer`` against ``question.reference_sentences``."""
+        ...
+
+
+@runtime_checkable
+class KeywordExtractor(Protocol):
+    """Protocol for multi-algorithm or LLM keyword extraction across topic paragraphs."""
+
+    async def extract(
+        self,
+        paragraphs: Sequence[ParagraphDTO],
+    ) -> Result[list[KeywordDTO], DataAccessError]:
+        """Extract canonical keywords aligned with paragraph indices."""
+        ...
+
+
+@runtime_checkable
+class StructuredLLMClient(Protocol):
+    """Injectable async LLM client returning JSON or structured ``ChapterQuestionBundle`` text."""
+
+    async def generate_structured_json(
+        self,
+        prompt: str,
+        *,
+        model: str,
+    ) -> str:
+        """Execute ``prompt`` against ``model`` and return a JSON string matching the schema."""
+        ...
+
+
+@runtime_checkable
+class LLMQuestionGenerator(Protocol):
+    """Protocol for chapter-batched conceptual MCQ and subjective question generation."""
+
+    async def generate_for_chapter(
+        self,
+        topic: str,
+        chapter_paragraphs: Sequence[ParagraphDTO],
+        *,
+        max_mcqs: int = 8,
+        max_subjective: int = 3,
+    ) -> Result[ChapterQuestionBundle, DataAccessError]:
+        """Generate a ``ChapterQuestionBundle`` grounded in ``chapter_paragraphs``."""
+        ...

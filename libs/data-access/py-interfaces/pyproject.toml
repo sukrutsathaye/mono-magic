@@ -34,6 +34,7 @@ packages = [
     "py_data_access_interfaces.payments",
     "py_data_access_interfaces.proto",
     "py_data_access_interfaces.realtime",
+    "py_data_access_interfaces.reflective",
     "py_data_access_interfaces.repository",
     "py_data_access_interfaces.storage",
     "py_data_access_interfaces.testing",

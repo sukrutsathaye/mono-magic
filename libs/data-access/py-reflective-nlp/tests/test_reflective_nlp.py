@@ -472,3 +472,116 @@ async def test_sqlite_reflective_repository_contract_and_filters() -> None:
     assert [item.id for item in items] == ["t-4", "t-2"]
 
     await repo.close()
+
+
+@pytest.mark.asyncio
+async def test_shared_py_interfaces_protocols_and_proto_codecs() -> None:
+    """Verify py-reflective-nlp providers satisfy py_data_access_interfaces.reflective contracts."""
+    from py_data_access_interfaces import (
+        MCQQuestionDTO,
+        mcq_question_from_proto,
+        mcq_question_to_proto,
+        roundtrip_proto_bytes,
+        subjective_grade_result_from_proto,
+        subjective_grade_result_to_proto,
+        topic_summary_from_proto,
+        topic_summary_to_proto,
+    )
+    from py_data_access_interfaces.reflective import (
+        ContentSourceProvider as SharedContentSourceProvider,
+    )
+    from py_data_access_interfaces.reflective import (
+        DocumentParserAdapter as SharedDocumentParserAdapter,
+    )
+    from py_data_access_interfaces.reflective import (
+        EmbeddingBackend as SharedEmbeddingBackend,
+    )
+    from py_data_access_interfaces.reflective import (
+        KeywordExtractor as SharedKeywordExtractor,
+    )
+    from py_data_access_interfaces.reflective import (
+        LLMQuestionGenerator as SharedLLMQuestionGenerator,
+    )
+    from py_data_access_interfaces.reflective import (
+        SemanticGrader as SharedSemanticGrader,
+    )
+    from py_data_access_interfaces.reflective import (
+        TopicSummaryDTO as SharedTopicSummaryDTO,
+    )
+    from py_reflective_nlp import DefaultDocumentParserAdapter
+
+    # Re-exports are identical to py_data_access_interfaces.reflective (zero duplicate contracts)
+    assert ContentSourceProvider is SharedContentSourceProvider
+    assert SemanticGrader is SharedSemanticGrader
+    assert LLMQuestionGenerator is SharedLLMQuestionGenerator
+    assert TopicSummaryDTO is SharedTopicSummaryDTO
+
+    # Concrete implementations satisfy shared @runtime_checkable Protocols
+    assert isinstance(WikipediaApiSource(), SharedContentSourceProvider)
+    assert isinstance(MarkdownTextSource(), SharedContentSourceProvider)
+    assert isinstance(DocumentBookSource(), SharedContentSourceProvider)
+    assert isinstance(DefaultDocumentParserAdapter(), SharedDocumentParserAdapter)
+    assert isinstance(DeterministicHashEmbeddingBackend(), SharedEmbeddingBackend)
+    assert isinstance(FastEmbedSemanticGrader(), SharedSemanticGrader)
+    assert isinstance(HybridKeywordExtractor(), SharedKeywordExtractor)
+    assert isinstance(TemplateLLMQuestionGenerator(), SharedLLMQuestionGenerator)
+
+    # Proto codec roundtrips for reflective DTOs produced/consumed by py-reflective-nlp
+    topic = TopicSummaryDTO(
+        id="topic-bh",
+        title="Black Hole",
+        slug="black-hole",
+        source_kind=SourceKind.WIKIPEDIA,
+        paragraph_count=4,
+        keyword_count=2,
+        approved_keyword_count=2,
+        keywords=["event horizon", "singularity"],
+        status=IngestionStatus.READY,
+    )
+    rt_topic = topic_summary_from_proto(
+        roundtrip_proto_bytes(topic_summary_to_proto(topic)),
+        slug=topic.slug,
+    )
+    assert rt_topic.id == topic.id
+    assert rt_topic.keywords == ["event horizon", "singularity"]
+
+    mcq = MCQQuestionDTO(
+        paragraph_index=0,
+        keyword="event horizon",
+        prompt="What defines the boundary of a black hole?",
+        correct_answer="Event horizon",
+        distractors=["Accretion disk", "Neutron star", "White dwarf"],
+        bloom_level=BloomLevel.UNDERSTAND,
+        explanation="Light cannot escape past the event horizon.",
+    )
+    rt_mcq = mcq_question_from_proto(
+        roundtrip_proto_bytes(mcq_question_to_proto(mcq)),
+        keyword=mcq.keyword,
+    )
+    assert rt_mcq.id == mcq.id
+    assert rt_mcq.correct_answer == mcq.correct_answer
+
+    grader = FastEmbedSemanticGrader(DeterministicHashEmbeddingBackend())
+    question = SubjectiveQuestionDTO(
+        id=uuid4(),
+        keyword="event horizon",
+        prompt="Define event horizon.",
+        reference_sentences=[
+            "The event horizon is the boundary around a black hole "
+            "beyond which light cannot escape."
+        ],
+    )
+    grade_res = await grader.grade(
+        question,
+        "The event horizon is the boundary around a black hole beyond which light cannot escape.",
+    )
+    assert is_ok(grade_res)
+    grade = grade_res.unwrap()
+    rt_grade = subjective_grade_result_from_proto(
+        roundtrip_proto_bytes(subjective_grade_result_to_proto(grade)),
+        question_id=grade.question_id,
+        reference_answer=grade.reference_answer,
+    )
+    assert rt_grade.question_id == grade.question_id
+    assert rt_grade.band == grade.band
+    assert abs(rt_grade.similarity_score - grade.similarity_score) < 1e-6

@@ -5,16 +5,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 from py_data_access_interfaces import DataAccessError, Err, ErrorCode, Result, err, ok
-from py_utils_nlp import (
-    extract_keywords_textrank,
-    extract_keywords_tfidf,
-    extract_keywords_yake,
-    mask_keyword_in_sentence,
-    split_sentences,
-)
-
-from .protocols import StructuredLLMClient
-from .schemas import (
+from py_data_access_interfaces.reflective import (
     BloomLevel,
     ChapterQuestionBundle,
     DistractorChoice,
@@ -22,6 +13,14 @@ from .schemas import (
     ParagraphDTO,
     SmartMCQItem,
     SmartSubjectiveItem,
+    StructuredLLMClient,
+)
+from py_utils_nlp import (
+    extract_keywords_textrank,
+    extract_keywords_tfidf,
+    extract_keywords_yake,
+    mask_keyword_in_sentence,
+    split_sentences,
 )
 
 CHAPTER_PROMPT_TEMPLATE = """

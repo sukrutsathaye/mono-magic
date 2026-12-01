@@ -9,10 +9,13 @@ import re
 from collections.abc import Sequence
 
 from py_data_access_interfaces import DataAccessError, ErrorCode, Result, err, ok
+from py_data_access_interfaces.reflective import (
+    EmbeddingBackend,
+    GradeBand,
+    SubjectiveGradeResult,
+    SubjectiveQuestionDTO,
+)
 from py_utils_nlp import clean_text, cosine_similarity
-
-from .protocols import EmbeddingBackend
-from .schemas import GradeBand, SubjectiveGradeResult, SubjectiveQuestionDTO
 
 _TOKEN_RE = re.compile(r"[a-z0-9]+")
 
