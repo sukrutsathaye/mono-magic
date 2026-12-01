@@ -98,6 +98,103 @@ WidgetbookComponent buildMagicPaginationComponent() {
           ),
         ),
       ),
+      WidgetbookUseCase(
+        name: 'Sizes & Color Intents',
+        builder: (_) => Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              MagicPagination(
+                totalItems: 60,
+                defaultPage: 2,
+                size: AtomicSize.sm,
+                color: ColorIntent.primary,
+                variant: MagicPaginationVariant.filled,
+                onPageChange: (_) {},
+              ),
+              const SizedBox(height: 12),
+              MagicPagination(
+                totalItems: 60,
+                defaultPage: 2,
+                size: AtomicSize.lg,
+                color: ColorIntent.tertiary,
+                variant: MagicPaginationVariant.outlined,
+                onPageChange: (_) {},
+              ),
+            ],
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Disabled & Loading States',
+        builder: (_) => Center(
+          child: MagicPagination(
+            totalItems: 100,
+            defaultPage: 3,
+            disabled: true,
+            showFirstLast: true,
+            showTotalCount: true,
+            onPageChange: (_) {},
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Error & Edge Cases',
+        builder: (_) => Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              MagicPagination(
+                totalItems: 0,
+                pageSize: 10,
+                showTotalCount: true,
+                color: ColorIntent.error,
+                onPageChange: (_) {},
+              ),
+              const SizedBox(height: 12),
+              MagicPagination(
+                totalItems: 5,
+                pageSize: 10,
+                showTotalCount: true,
+                onPageChange: (_) {},
+              ),
+            ],
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Custom Slots & Icons',
+        builder: (_) => Center(
+          child: MagicPagination(
+            totalItems: 240,
+            defaultPage: 6,
+            pageSize: 25,
+            showFirstLast: true,
+            showTotalCount: true,
+            showPageSizeSelector: true,
+            variant: MagicPaginationVariant.filled,
+            shape: MagicPaginationShape.circular,
+            color: ColorIntent.tertiary,
+            onPageChange: (_) {},
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Dark Theme Preview',
+        builder: (_) => Center(
+          child: darkThemePreview(
+            MagicPagination(
+              totalItems: 120,
+              defaultPage: 5,
+              showFirstLast: true,
+              showTotalCount: true,
+              variant: MagicPaginationVariant.filled,
+              shape: MagicPaginationShape.circular,
+              onPageChange: (_) {},
+            ),
+          ),
+        ),
+      ),
     ],
   );
 }

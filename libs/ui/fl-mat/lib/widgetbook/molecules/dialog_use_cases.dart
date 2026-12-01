@@ -5,6 +5,8 @@ import 'package:fl_mat/fl_mat.dart';
 import 'package:flutter/material.dart';
 import 'package:widgetbook/widgetbook.dart';
 
+import '../widgetbook_helpers.dart';
+
 /// Builds the [WidgetbookComponent] catalog entry for [MagicDialog].
 WidgetbookComponent buildMagicDialogComponent() {
   return WidgetbookComponent(
@@ -88,6 +90,104 @@ WidgetbookComponent buildMagicDialogComponent() {
                 onActionClick: (_) => Navigator.of(context).maybePop(),
               );
             },
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Sizes & Color Intents',
+        builder: (_) => const Center(
+          child: MagicDialog(
+            open: true,
+            size: DialogSize.sm,
+            title: 'Compact Small Dialog',
+            content: 'Small dialog preset for brief confirmations.',
+            actions: <DialogActionItem>[
+              DialogActionItem(
+                id: 'ok',
+                label: 'Got it',
+                variant: ButtonVariant.filled,
+                color: ColorIntent.tertiary,
+              ),
+            ],
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Disabled & Loading States',
+        builder: (_) => const Center(
+          child: MagicDialog(
+            open: true,
+            showCloseButton: false,
+            disabled: true,
+            title: 'Applying Migration...',
+            subtitle: 'Please wait',
+            content: 'Controls are disabled while schemas synchronize.',
+            actions: <DialogActionItem>[
+              DialogActionItem(
+                id: 'cancel',
+                label: 'Cancel',
+                variant: ButtonVariant.text,
+                disabled: true,
+              ),
+            ],
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Error & Edge Cases',
+        builder: (_) => const Center(
+          child: MagicDialog(
+            open: true,
+            size: DialogSize.sm,
+            title: 'Delete Production Environment?',
+            subtitle: 'This action cannot be undone',
+            content: 'All stored snapshots and tokens will be permanently removed.',
+            actions: <DialogActionItem>[
+              DialogActionItem(
+                id: 'keep',
+                label: 'Keep',
+                variant: ButtonVariant.outlined,
+                color: ColorIntent.neutral,
+              ),
+              DialogActionItem(
+                id: 'delete',
+                label: 'Delete Forever',
+                variant: ButtonVariant.filled,
+                color: ColorIntent.error,
+              ),
+            ],
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Custom Slots & Icons',
+        builder: (_) => const Center(
+          child: MagicDialog(
+            open: true,
+            title: 'Custom Slots Dialog',
+            headerSlot: Text('ENTERPRISE ADD-ON'),
+            footerSlot: Text('Changes take effect immediately.'),
+            child: Text('Custom projected body content.'),
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Dark Theme Preview',
+        builder: (_) => Center(
+          child: darkThemePreview(
+            const MagicDialog(
+              open: true,
+              title: 'Dark Mode Dialog',
+              subtitle: 'Material 3 elevation level 3',
+              content: 'Adaptive dark dialog surface and contrast.',
+              actions: <DialogActionItem>[
+                DialogActionItem(
+                  id: 'ok',
+                  label: 'Continue',
+                  variant: ButtonVariant.filled,
+                ),
+              ],
+            ),
           ),
         ),
       ),
