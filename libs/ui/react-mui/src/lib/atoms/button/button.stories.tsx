@@ -1,8 +1,10 @@
+import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import { MagicIcon } from '../../core/icon';
+import { MagicMuiThemeProvider } from '../../theme/mui-theme';
 import { MagicButton } from './button';
 
 /**
@@ -20,6 +22,7 @@ import { MagicButton } from './button';
 const meta: Meta<typeof MagicButton> = {
   title: 'Atoms/Button',
   component: MagicButton,
+  tags: ['autodocs', 'snapshot'],
   args: {
     label: 'Button',
     variant: 'filled',
@@ -452,3 +455,89 @@ export const CustomChildren: Story = {
     await expect(canvas.queryByText('Ignored Fallback')).not.toBeInTheDocument();
   },
 };
+
+/**
+ * Combined atomic sizes (`xs`..`xl`) across semantic palette color intents.
+ */
+export const SizesAndColors: Story = {
+  render: () => (
+    <Stack direction="row" spacing={1.5} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
+      <MagicButton size="xs" color="primary" label="XS Primary" />
+      <MagicButton size="sm" color="secondary" label="SM Secondary" />
+      <MagicButton size="md" color="tertiary" label="MD Tertiary" />
+      <MagicButton size="lg" color="success" label="LG Success" />
+      <MagicButton size="xl" color="warning" label="XL Warning" />
+      <MagicButton size="md" color="error" label="MD Error" />
+      <MagicButton size="md" color="neutral" label="MD Neutral" />
+    </Stack>
+  ),
+};
+
+/**
+ * Disabled, `disabledInteractive`, and async loading button states.
+ */
+export const DisabledAndLoading: Story = {
+  render: () => (
+    <Stack direction="row" spacing={1.5} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
+      <MagicButton disabled label="Disabled" />
+      <MagicButton disabled disabledInteractive label="Disabled Interactive" />
+      <MagicButton loading loadingLabel="Submitting..." label="Submit" />
+    </Stack>
+  ),
+};
+
+/**
+ * Error intent destructive action and long label truncation edge cases.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => (
+    <Stack spacing={1.5} sx={{ maxWidth: 320 }}>
+      <MagicButton variant="filled" color="error" leadingIcon="delete" label="Delete Permanently" />
+      <MagicButton
+        variant="outlined"
+        color="error"
+        fullWidth
+        label="Action with an exceptionally long button label to verify wrapping and layout stability"
+      />
+    </Stack>
+  ),
+};
+
+/**
+ * Leading/trailing icons and rich projected slot composition.
+ */
+export const CustomSlotsAndComposition: Story = {
+  render: () => (
+    <Stack direction="row" spacing={1.5} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
+      <MagicButton variant="filled" leadingIcon="send" trailingIcon="arrow_forward" label="Send Now" />
+      <MagicButton variant="tonal" color="tertiary">
+        <MagicIcon icon="auto_awesome" />
+        <Typography component="span" sx={{ fontWeight: 700, ml: 0.75 }}>
+          AI Generate
+        </Typography>
+      </MagicButton>
+    </Stack>
+  ),
+};
+
+/**
+ * Dark theme contrast verification using `cyan-orange` dark palette.
+ */
+export const DarkTheme: Story = {
+  globals: { theme: 'cyan-orange' },
+  parameters: { backgrounds: { default: 'dark' } },
+  render: () => (
+    <MagicMuiThemeProvider palette="cyan-orange">
+      <Box sx={{ bgcolor: 'background.default', color: 'text.primary', p: 2, borderRadius: 1 }}>
+        <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: 'wrap' }}>
+          <MagicButton variant="filled" color="primary" label="Filled" />
+          <MagicButton variant="tonal" color="secondary" label="Tonal" />
+          <MagicButton variant="outlined" color="tertiary" label="Outlined" />
+          <MagicButton variant="elevated" color="success" label="Elevated" />
+          <MagicButton variant="text" color="error" label="Text" />
+        </Stack>
+      </Box>
+    </MagicMuiThemeProvider>
+  ),
+};
+
