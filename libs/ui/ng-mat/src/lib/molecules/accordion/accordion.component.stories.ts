@@ -100,3 +100,81 @@ export const MultiExpandRaised: Story = {
     defaultExpandedIds: ['tokens', 'a11y'],
   },
 };
+
+/**
+ * Outlined vs. raised accordion appearance variants.
+ */
+export const Variants: Story = {
+  render: (args) => ({
+    props: args,
+    template: `
+      <div style="display: grid; gap: 16px; max-width: 620px;">
+        <magic-accordion appearance="outlined" [items]="items.slice(0, 2)" [defaultExpandedIds]="['tokens']" />
+        <magic-accordion appearance="raised" [multiple]="true" [items]="items.slice(0, 2)" [defaultExpandedIds]="['tokens', 'a11y']" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Atomic size scale (`xs`..`xl`) comparison across accordion panels.
+ */
+export const SizesAndColors: Story = {
+  render: () => ({
+    template: `
+      <div style="display: grid; gap: 12px; max-width: 620px;">
+        <magic-accordion size="xs" [items]="[{ id: 'xs', title: 'XS Accordion', content: 'Compact density.' }]" [defaultExpandedIds]="['xs']" />
+        <magic-accordion size="md" [items]="[{ id: 'md', title: 'MD Accordion', content: 'Default density.' }]" [defaultExpandedIds]="['md']" />
+        <magic-accordion size="xl" appearance="raised" [items]="[{ id: 'xl', title: 'XL Accordion', content: 'Spacious density.' }]" [defaultExpandedIds]="['xl']" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Disabled accordion panels preventing expansion.
+ */
+export const DisabledAndLoading: Story = {
+  args: {
+    defaultExpandedIds: [],
+    items: [
+      { id: 'l1', title: 'Locked Section', summary: 'Admin only', icon: 'lock', disabled: true, content: 'Hidden' },
+      { id: 'l2', title: 'Archived Policy', icon: 'archive', disabled: true, content: 'Unavailable' },
+    ],
+  },
+};
+
+/**
+ * Edge cases: empty item list and long wrapping title/content overflow.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => ({
+    template: `
+      <div style="display: grid; gap: 16px; max-width: 420px;">
+        <magic-accordion [items]="[]" />
+        <magic-accordion [defaultExpandedIds]="['long']" [items]="[{ id: 'long', title: 'An exceptionally long accordion header title verifying wrapping across narrow containers', summary: 'Error details', icon: 'error', content: 'Detailed validation summary text wrapping cleanly inside the expanded region.' }]" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Accordion items composed with icons, summaries, and multi-expand content.
+ */
+export const CustomSlotsAndComposition: Story = {
+  args: {
+    appearance: 'raised',
+    multiple: true,
+    defaultExpandedIds: ['tokens', 'a11y'],
+  },
+};
+
+/**
+ * Dark theme contrast verification using `dark-theme` palette.
+ */
+export const DarkTheme: Story = {
+  globals: { theme: 'dark-theme' },
+  parameters: { backgrounds: { default: 'dark' } },
+  args: { appearance: 'raised', defaultExpandedIds: ['tokens'] },
+};
+
