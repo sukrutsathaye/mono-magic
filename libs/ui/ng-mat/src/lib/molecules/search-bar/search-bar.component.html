@@ -15,11 +15,12 @@
     <magic-text-input
       type="search"
       [placeholder]="placeholder()"
-      [disabled]="disabled()"
+      [disabled]="isDisabled()"
       [size]="size()"
       [value]="query()"
       [testId]="testId() ? testId() + '-input' : undefined"
-      (valueChange)="query.set($event)"
+      (valueChange)="onQueryInput($event)"
+      (touch)="onInputTouch()"
     />
   </magic-form-field>
   <magic-button
@@ -28,7 +29,7 @@
     [variant]="buttonVariant()"
     [color]="buttonColor()"
     [size]="size()"
-    [disabled]="disabled()"
+    [disabled]="isDisabled()"
     [loading]="loading()"
     [testId]="testId() ? testId() + '-submit' : undefined"
   />
