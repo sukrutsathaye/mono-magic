@@ -1,0 +1,20 @@
+{
+  "$comment": "Claude-only command map read by tools/ci/sync-claude-config.mjs. Gemini CLI / Antigravity never read this file, and .gemini/commands/*.toml stay unchanged. 'exclude': not mirrored to .claude/commands (value = skill Claude invokes instead as /<skill>, or null). 'manualOnly': mirrored with 'disable-model-invocation: true', so the short /<alias> still works when typed but its description is not loaded into Claude's per-turn context (value = the skill it wraps, which Claude can still pick automatically).",
+  "exclude": {
+    "grill-me": "grill-me",
+    "monitor-ci": null
+  },
+  "manualOnly": {
+    "add-data-access": "data-access-provider",
+    "atomic-commit": "git-workflow",
+    "audit-ui-parity": "polyglot-ui-component",
+    "coverage-report": "coverage-and-quality",
+    "doc-gen": "code-doc-generator",
+    "roadmap": "roadmap-tracker",
+    "unit-test": "polyglot-unit-testing",
+    "update-project-readmes": "project-readme-standard",
+    "update-repo": "repo-updater",
+    "visual-test": "storybook-visual-testing",
+    "write-stories": "interactive-stories"
+  }
+}
