@@ -4,7 +4,8 @@
 
 - **Nx Project**: `py-utils-nlp`
 - **Tags**: `scope:utils`, `type:util`, `lang:py`
-- **Python Package**: `py-utils-nlp` (import path `py_utils_nlp`, PEP 561 `py.typed`, **zero external runtime dependencies**)
+- **Python Package**: `py-utils-nlp` (import path `py_utils_nlp`, PEP 561 `py.typed`, **zero external runtime dependencies**, `requires-python >= 3.12`)
+- **Domain Boundary**: Pure, deterministic standard-library functions only (`scope:utils`). Must never import `libs/data-access/*` or `libs/features/*`, load ML models, or perform I/O. Model-backed NLP (spaCy, embeddings) lives in `libs/data-access/py-reflective-nlp`, which composes these helpers.
 
 ---
 
