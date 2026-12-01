@@ -37,6 +37,10 @@ export interface MagicChipProps extends ChipAtomProps {
   onAdded?: (label: string) => void;
   /** Emits the updated chip item after inline editing commits in `input` mode. */
   onEdited?: (chip: ChipItem) => void;
+  /** Press handler fired when a chip is activated and not disabled. */
+  onPress?: (chip: ChipItem) => void;
+  /** Ergonomic web alias fired alongside `onPress`. */
+  onClick?: (chip: ChipItem) => void;
   /** Optional projected content for single-chip fallback in `basic` mode. */
   children?: ReactNode;
   /** Optional style override applied to the root chip container. */
@@ -175,6 +179,8 @@ export function MagicChip({
   onSelectionChange,
   onAdded,
   onEdited,
+  onPress,
+  onClick,
   children,
   style,
 }: MagicChipProps) {
@@ -382,12 +388,31 @@ export function MagicChip({
       'aria-selected': isSelectableVariant ? isSelected : undefined,
     } as Record<string, unknown>;
 
+    const hasPressHandler = Boolean(onPress || onClick);
+    const handleChipPress =
+      isSelectableVariant || (isEditable && !isEditingThis) || hasPressHandler
+        ? () => {
+            if (itemDisabled) {
+              return;
+            }
+            if (isSelectableVariant) {
+              handleToggleSelect(index);
+            } else if (isEditable && !isEditingThis) {
+              startEditingChip(index);
+            }
+            onPress?.(chip);
+            onClick?.(chip);
+          }
+        : undefined;
+
     return (
       <Pressable
         key={chip.id ?? `${chip.label}-${index}`}
         testID={chipTestId}
         accessible
-        accessibilityRole={isSelectableVariant ? 'button' : 'text'}
+        accessibilityRole={
+          isSelectableVariant || hasPressHandler ? 'button' : 'text'
+        }
         accessibilityLabel={chip.label}
         accessibilityState={{
           disabled: itemDisabled,
@@ -399,13 +424,7 @@ export function MagicChip({
             ? undefined
             : { color: intent.container, borderless: false }
         }
-        onPress={
-          isSelectableVariant
-            ? () => handleToggleSelect(index)
-            : isEditable && !isEditingThis
-              ? () => startEditingChip(index)
-              : undefined
-        }
+        onPress={handleChipPress}
         style={[
           styles.chipSurface,
           {

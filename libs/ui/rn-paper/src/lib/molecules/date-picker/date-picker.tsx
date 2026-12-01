@@ -45,6 +45,10 @@ export interface MagicDatePickerProps extends DatePickerMoleculeProps {
   onRangeChange?: (range: DateRangeValue) => void;
   /** Fired when the calendar popover opens or closes. */
   onOpenChange?: (open: boolean) => void;
+  /** Render the calendar popover inline within parent layout flow. */
+  inline?: boolean;
+  /** Keep the calendar popover mounted locally without portaling. */
+  disablePortal?: boolean;
   /** Style override applied to the outer date picker wrapper. */
   style?: StyleProp<ViewStyle>;
   /** React 19 ref forwarded to the outer wrapper `View`. */
@@ -465,6 +469,8 @@ export function MagicDatePicker({
   onChange,
   onRangeChange,
   onOpenChange,
+  inline = false,
+  disablePortal = false,
   style,
   ref,
 }: MagicDatePickerProps) {
@@ -871,8 +877,19 @@ export function MagicDatePicker({
       {open && !disabled && !readOnly ? (
         <View
           testID={testId ? `${testId}-calendar` : undefined}
+          {...(Platform.OS === 'web'
+            ? ({
+                dataSet: {
+                  inline: String(inline),
+                  disablePortal: String(disablePortal),
+                },
+              } as Record<string, unknown>)
+            : {})}
           style={[
             styles.popover,
+            inline
+              ? { position: 'relative', zIndex: 1 }
+              : { zIndex: disablePortal ? 40 : 95 },
             {
               borderRadius: theme.roundness,
               borderColor: dividerColor,
