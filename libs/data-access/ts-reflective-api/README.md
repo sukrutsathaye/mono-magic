@@ -53,6 +53,54 @@
 | `curateSubjectiveQuestion` | `PATCH` | `/topics/{topicId}/curation/questions/{questionId}` |
 | `compareExtractors` | `GET` | `/topics/{topicId}/debug/extractors` |
 
+## Usage Examples
+
+### 1. Browser Client with Auth, Retry and SSE Progress
+
+```ts
+import { ReflectiveLearningApiClient } from '@mono-magic/data-access-ts-reflective-api';
+
+const client = new ReflectiveLearningApiClient({
+  baseUrl: 'http://localhost:8000',
+  getAuthToken: () => sessionStorage.getItem('token'),
+  eventSourceFactory: (url) => new EventSource(url),
+  retryOptions: { maxAttempts: 4, baseDelayMs: 250 },
+});
+
+const accepted = await client.ingestTopic({ title: 'Photosynthesis', sourceKind: 'wikipedia', queryOrUri: 'Photosynthesis' });
+if (!accepted.ok) throw accepted.error; // DataAccessError, e.g. VALIDATION or UNAVAILABLE
+
+const unsubscribe = await client.subscribeIngestionEvents(accepted.value.topicId, (event) => {
+  console.log(event.status, `${event.progressPercent}%`, event.message);
+});
+```
+
+### 2. Chapter-Gated MCQ Quiz
+
+```ts
+const quiz = await client.createMcqQuiz(topicId, /* maxParagraphIndex */ 9, /* count */ 5);
+if (quiz.ok) {
+  render(quiz.value); // server-shuffled options
+}
+```
+
+### 3. Offline Tests with the In-Memory Transport
+
+```ts
+import { createInMemoryReflectiveTransport, ReflectiveLearningApiClient } from '@mono-magic/data-access-ts-reflective-api';
+import { runReflectiveLearningServiceContractTests } from '@mono-magic/data-access-ts-interfaces/testing';
+
+const transport = createInMemoryReflectiveTransport();
+const client = new ReflectiveLearningApiClient({
+  baseUrl: 'http://localhost:8000',
+  fetchFn: transport.fetchFn,
+  eventSourceFactory: transport.eventSourceFactory,
+});
+
+transport.queueFailureResponse(503, { detail: 'warming up' }, 1); // first call fails, retry succeeds
+runReflectiveLearningServiceContractTests(async () => client);
+```
+
 ## Nx Targets
 
 ```bash
