@@ -20,6 +20,29 @@
 | **Knitting Gauge** | [CYC Knitting Gauge](https://www.craftyarncouncil.com/standards/knitting-gauge) | Stitches and rows per 10 cm used by `calculateGaugeDimensions` |
 | **Vitest** | [Vitest Coverage](https://vitest.dev/guide/coverage) | Unit tests with V8 coverage thresholds |
 
+## Public API
+
+| Module | Symbol | Kind | Description |
+| :--- | :--- | :--- | :--- |
+| `currency` | `RoundingMode` | `type` | `half-up` \| `half-even` (banker's rounding) |
+| `currency` | `TaxCalculationOptions`, `TaxBreakdown` | `interface` | Tax options (`inclusive`, `decimals`, `roundingMode`) and frozen `{ subtotal, taxAmount, total, taxRate, inclusive }` result |
+| `currency` | `roundCurrency` | `function` | Deterministic decimal rounding (`0`-`10` digits) without floating-point drift |
+| `currency` | `formatCurrency` | `function` | Formats an amount as an ISO 4217 currency string for a locale |
+| `currency` | `calculateTax` | `function` | Computes a tax-exclusive or tax-inclusive breakdown |
+| `datetime` | `DateInput` | `type` | `Date` \| epoch ms `number` \| ISO `string` |
+| `datetime` | `DurationFormatOptions`, `CountdownOptions`, `CountdownResult` | `interface` | Duration style (`compact` / `long`, `includeSeconds`), countdown options, and countdown breakdown |
+| `datetime` | `formatDate` | `function` | `Intl.DateTimeFormat` wrapper accepting any `DateInput` |
+| `datetime` | `formatDuration` | `function` | Formats seconds as `1h 23m 45s` or `1 hour, 23 minutes, 45 seconds` |
+| `datetime` | `formatCountdown` | `function` | Pure countdown from explicit target and now epochs (`1d 01:00:00`) |
+| `crafting` | `YarnWeightCategory`, `NumericRange`, `YarnWeightInfo` | `type` / `interface` | CYC yarn weight category `0`-`7` and its reference specifications |
+| `crafting` | `LengthUnit`, `GaugeDimensions` | `type` / `interface` | `mm` \| `cm` \| `m` \| `in` \| `ft` \| `yd`, and finished fabric size in cm and inches |
+| `crafting` | `ClothingSizeSystem`, `ClothingCategory`, `ClothingSizeValue` | `type` | `US` \| `UK` \| `EU` \| `JP` \| `INTL`, `womens` \| `mens` \| `unisex`, and size label or number |
+| `crafting` | `getYarnWeightInfo`, `convertYarnWeight` | `function` | Look up CYC specs by category number, or by name / alias (e.g. `Worsted`) |
+| `crafting` | `metersToYards`, `yardsToMeters`, `convertLength` | `function` | Yardage and general length conversions |
+| `crafting` | `stitchesPerInchToCm`, `stitchesPerCmToInch` | `function` | Gauge unit conversions |
+| `crafting` | `calculateGaugeDimensions` | `function` | Finished width and height from stitch / row counts and a per-10 cm swatch gauge |
+| `crafting` | `convertClothingSize` | `function` | Converts apparel sizes between international systems |
+
 ## Nx Targets
 
 ```bash
