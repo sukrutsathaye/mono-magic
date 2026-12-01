@@ -1,6 +1,13 @@
-# @mono-magic/react-mui
+# `@mono-magic/react-mui` (`libs/ui/react-mui`)
 
 React 19 (`19.3.x`) + Material UI (`@mui/material` `9.5.x`) design-system component library adhering to **Atomic Design**, **contract-first interfaces** from `@mono-magic/atomic-design-interfaces`, **Material 3 (MD3) theming** across 7 curated palettes, and dual controlled/uncontrolled React ergonomics with direct React 19 `ref` prop forwarding.
+
+- **npm Package**: `@mono-magic/react-mui` (private workspace package, ESM)
+- **Nx Project**: `react-mui`
+- **Tags**: `scope:ui`, `type:ui`, `framework:react`, `ds:material`, `lang:ts`
+- **Dependencies**: React `19`, `@mui/material ^9.5` (+ Emotion), `@mono-magic/atomic-design-interfaces`
+- **Domain Boundary**: Presentational components only. Must never import `libs/data-access/*`, `libs/features/*` or another UI implementation library.
+
 
 ## Architecture & Conventions
 
