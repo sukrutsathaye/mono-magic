@@ -80,3 +80,19 @@ FormFieldAppearance formFieldAppearanceKnob(
     labelBuilder: (value) => value.name,
   );
 }
+
+/// Wraps a Widgetbook use-case preview [child] inside a Material 3 dark theme
+/// surface container for deterministic dark-mode verification.
+Widget darkThemePreview(Widget child) {
+  final darkTheme = ThemeData.dark(useMaterial3: true);
+  return Theme(
+    data: darkTheme,
+    child: ColoredBox(
+      color: darkTheme.colorScheme.surface,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: child,
+      ),
+    ),
+  );
+}
