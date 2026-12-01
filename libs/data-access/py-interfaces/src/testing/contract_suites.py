@@ -8,6 +8,27 @@ from typing import Any
 from ..auth import AuthProvider, OAuthProvider
 from ..common import DataAccessError, Err, ErrorCode, Ok, QuerySpec, Result, err, is_err, is_ok, ok
 from ..payments import Money, PaymentProvider, PaymentStatus
+from ..proto import (
+    auth_session_from_proto,
+    auth_session_to_proto,
+    data_access_error_from_proto,
+    data_access_error_to_proto,
+    payment_intent_from_proto,
+    payment_intent_to_proto,
+    presence_state_from_proto,
+    presence_state_to_proto,
+    query_spec_from_proto,
+    query_spec_to_proto,
+    realtime_envelope_from_proto,
+    realtime_envelope_to_proto,
+    roundtrip_proto_bytes,
+    signed_url_response_from_proto,
+    signed_url_response_to_proto,
+    storage_object_meta_from_proto,
+    storage_object_meta_to_proto,
+    user_claims_from_proto,
+    user_claims_to_proto,
+)
 from ..realtime import RealtimeEnvelope, RealtimeProvider
 from ..repository import DataRepository
 from ..storage import StorageProvider
@@ -27,6 +48,12 @@ def _unwrap_err(
     assert result.error.code == expected_code, (
         f"Expected {expected_code} for {context}, got {result.error.code}: {result.error.message}"
     )
+    rt_err = data_access_error_from_proto(
+        roundtrip_proto_bytes(data_access_error_to_proto(result.error))
+    )
+    assert rt_err.code == result.error.code
+    assert rt_err.message == result.error.message
+    assert rt_err.retryable == result.error.retryable
     return result.error
 
 
@@ -83,8 +110,12 @@ async def assert_repository_contract[TEntity, TId](
     _unwrap_ok(await repo.create(entity_2), "create(entity_2)")
     _unwrap_ok(await repo.create(entity_3), "create(entity_3)")
 
+    query_1 = QuerySpec(limit=2, offset=0)
+    rt_query_1 = query_spec_from_proto(roundtrip_proto_bytes(query_spec_to_proto(query_1)))
+    assert rt_query_1 == query_1
+
     page_1 = _unwrap_ok(
-        await repo.find_many(QuerySpec(limit=2, offset=0)),
+        await repo.find_many(query_1),
         "find_many(limit=2, offset=0)",
     )
     assert len(page_1.items) == 2
@@ -176,10 +207,16 @@ async def assert_auth_contract(
         "sign_in_with_email",
     )
     assert session.user.email == email
+    rt_session = auth_session_from_proto(roundtrip_proto_bytes(auth_session_to_proto(session)))
+    assert rt_session.access_token == session.access_token
+    assert rt_session.user.user_id == session.user.user_id
 
     # 5. Verify valid & invalid tokens
     claims = _unwrap_ok(await provider.verify_token(session.access_token), "verify_token(valid)")
     assert claims.user_id == session.user.user_id
+    rt_claims = user_claims_from_proto(roundtrip_proto_bytes(user_claims_to_proto(claims)))
+    assert rt_claims.user_id == claims.user_id
+    assert rt_claims.email == claims.email
     _unwrap_err(
         await provider.verify_token("invalid-access-token"),
         ErrorCode.UNAUTHORIZED,
@@ -256,6 +293,12 @@ async def assert_storage_contract(
     assert meta.key == key_1
     assert meta.size_bytes == len(payload)
     assert meta.content_type == "text/plain"
+    rt_meta = storage_object_meta_from_proto(
+        roundtrip_proto_bytes(storage_object_meta_to_proto(meta))
+    )
+    assert rt_meta.key == meta.key
+    assert rt_meta.size_bytes == meta.size_bytes
+    assert rt_meta.content_type == meta.content_type
 
     downloaded = _unwrap_ok(await provider.download(key_1), "download(key_1)")
     assert downloaded == payload
@@ -272,6 +315,11 @@ async def assert_storage_contract(
     )
     assert signed.url
     assert signed.method == "GET"
+    rt_signed = signed_url_response_from_proto(
+        roundtrip_proto_bytes(signed_url_response_to_proto(signed))
+    )
+    assert rt_signed.url == signed.url
+    assert rt_signed.method == signed.method
 
     # 3. List objects with prefix
     _unwrap_ok(await provider.upload(key_2, b"\x00\x01\x02"), "upload(key_2)")
@@ -317,9 +365,21 @@ async def assert_realtime_contract(
     assert published.event == "ping"
     assert len(received) == 1
     assert received[0].payload == {"seq": 1}
+    rt_envelope = realtime_envelope_from_proto(
+        roundtrip_proto_bytes(realtime_envelope_to_proto(published))
+    )
+    assert rt_envelope.channel == published.channel
+    assert rt_envelope.event == published.event
+    assert rt_envelope.payload == published.payload
 
     presence_list = _unwrap_ok(await provider.presence(channel), "presence")
     assert isinstance(presence_list, list)
+    for presence_item in presence_list:
+        rt_presence = presence_state_from_proto(
+            roundtrip_proto_bytes(presence_state_to_proto(presence_item))
+        )
+        assert rt_presence.user_id == presence_item.user_id
+        assert rt_presence.channel == presence_item.channel
 
     await unsubscribe()
     _unwrap_ok(await provider.publish(channel, "ping", {"seq": 2}), "publish(2) after unsub")
@@ -345,6 +405,9 @@ async def assert_payment_contract(
     )
     assert created.amount.amount_minor == amount_minor
     assert created.amount.currency == currency
+    rt_created = payment_intent_from_proto(roundtrip_proto_bytes(payment_intent_to_proto(created)))
+    assert rt_created.id == created.id
+    assert rt_created.amount == created.amount
 
     fetched = _unwrap_ok(await provider.get_payment_intent(created.id), "get_payment_intent")
     assert fetched.id == created.id
@@ -360,9 +423,17 @@ async def assert_payment_contract(
         "confirm_payment_intent",
     )
     assert confirmed.status == PaymentStatus.SUCCEEDED
+    rt_confirmed = payment_intent_from_proto(
+        roundtrip_proto_bytes(payment_intent_to_proto(confirmed))
+    )
+    assert rt_confirmed.status == PaymentStatus.SUCCEEDED
 
     refunded = _unwrap_ok(
         await provider.refund_payment(created.id, amount_minor=amount_minor, reason="test"),
         "refund_payment",
     )
     assert refunded.status == PaymentStatus.REFUNDED
+    rt_refunded = payment_intent_from_proto(
+        roundtrip_proto_bytes(payment_intent_to_proto(refunded))
+    )
+    assert rt_refunded.status == PaymentStatus.REFUNDED
