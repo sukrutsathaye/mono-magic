@@ -95,6 +95,56 @@ Or import `@mono-magic/ng-mat/theme/styles.css`. Available palette classes: `lig
 
 Every form control in `ng-mat` bridges both Angular Signal Forms (`[formField]` via `FormValueControl<T>` / `FormCheckboxControl`) and Reactive / Template-driven Forms (`formControl`, `formControlName`, `[(ngModel)]` via `MagicValueAccessor` in `src/lib/forms/magic-cva.ts`).
 
+## Usage Examples
+
+### 1. Form Field + Text Input with Reactive Forms
+
+```ts
+import { Component } from '@angular/core';
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatIconModule } from '@angular/material/icon';
+import {
+  MagicButtonComponent,
+  MagicFormFieldComponent,
+  MagicPrefixDirective,
+  MagicTextInputComponent,
+} from '@mono-magic/ng-mat';
+
+@Component({
+  selector: 'app-subscribe',
+  imports: [ReactiveFormsModule, MatIconModule, MagicFormFieldComponent, MagicPrefixDirective, MagicTextInputComponent, MagicButtonComponent],
+  template: `
+    <magic-form-field label="Email" hint="We never share it" [errorText]="email.invalid && email.touched ? 'Enter a valid email' : undefined">
+      <mat-icon magicPrefix>mail</mat-icon>
+      <magic-text-input type="email" [formControl]="email" />
+    </magic-form-field>
+    <magic-button label="Subscribe" variant="filled" [disabled]="email.invalid" (clicked)="submit()" />
+  `,
+})
+export class SubscribeComponent {
+  readonly email = new FormControl('', { nonNullable: true, validators: [Validators.email] });
+  submit(): void {
+    console.log(this.email.value);
+  }
+}
+```
+
+### 2. Signal Two-Way Binding with `model()`
+
+```html
+<magic-select
+  label="Toppings"
+  [multiple]="true"
+  [optionGroups]="[
+    { label: 'Veg', options: [{ value: 'olive', label: 'Olive' }, { value: 'onion', label: 'Onion' }] },
+    { label: 'Meat', options: [{ value: 'ham', label: 'Ham' }] }
+  ]"
+  [(value)]="toppings"
+/>
+```
+
+`toppings` is a `signal<string[]>([])` in the host component. Every `model()` input (`value`, `checked`, …) supports `[( )]` banana-box binding.
+
 ## Development Commands
 
 ```bash
