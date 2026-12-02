@@ -3,6 +3,9 @@ import {
   ALERT_SEVERITIES,
   ALERT_VARIANTS,
   ATOMIC_TIERS,
+  INGESTION_SOURCES,
+  INGESTION_STAGES,
+  KEYWORD_DECISIONS,
   AUTH_FORM_MODES,
   AUTH_OAUTH_PROVIDERS,
   AVATAR_GROUP_SPACINGS,
@@ -18,6 +21,7 @@ import {
   NOTIFICATION_SEVERITIES,
   PAGINATION_SHAPES,
   PAGINATION_VARIANTS,
+  QUESTION_CURATION_FILTERS,
   RATING_PRECISIONS,
   SHOWCASE_COLUMNS,
   SHOWCASE_STATUSES,
@@ -62,6 +66,15 @@ import {
   type MagicAuthFormMode,
   type MagicAuthFormProps,
   type MagicChapterReaderProps,
+  type KeywordCurationDeckOrganismProps,
+  type MagicCurationKeyword,
+  type MagicCurationQuestion,
+  type MagicIngestionValues,
+  type MagicKeywordCurationDeckProps,
+  type MagicQuestionCurationPanelProps,
+  type MagicTopicIngestionPanelProps,
+  type QuestionCurationPanelOrganismProps,
+  type TopicIngestionPanelOrganismProps,
   type MagicMcqAnswers,
   type MagicMcqFeedback,
   type MagicMcqQuestion,
@@ -1172,5 +1185,140 @@ describe('atomic-design-interfaces', () => {
 
     expect(magicRunner.grade?.band).toBe('likely-ok');
     expect(calls).toEqual(['change:x', 'submit:x', 'next', 'retry']);
+  });
+
+  it('supports compliant MagicKeywordCurationDeck organism contract', () => {
+    expect(KEYWORD_DECISIONS).toEqual(['approved', 'rejected']);
+    const keyword: MagicCurationKeyword = {
+      id: 'k1',
+      term: 'event horizon',
+      contextSnippet: 'The event horizon is the boundary.',
+      frequency: 7,
+      tags: ['NN NN'],
+      decision: undefined,
+    };
+    const calls: string[] = [];
+    const deck: KeywordCurationDeckOrganismProps = {
+      id: 'deck',
+      testId: 'deck',
+      ariaLabel: 'Keyword review',
+      topicTitle: 'Black Hole',
+      keywords: [keyword, { id: 'k2', term: 'quasar', decision: 'rejected' }],
+      currentIndex: 0,
+      defaultIndex: 0,
+      autoAdvance: true,
+      showContext: true,
+      highlightInContext: true,
+      approveLabel: 'Keep',
+      rejectLabel: 'Drop',
+      completeMessage: 'All reviewed',
+      emptyMessage: 'No keywords',
+      elevated: true,
+      color: 'primary',
+      size: 'md',
+      disabled: false,
+      loading: false,
+      onDecision: (id, decision) => calls.push(`${id}:${decision}`),
+      onIndexChange: (index) => calls.push(`go:${index}`),
+      onFinish: () => calls.push('finish'),
+    };
+    const magicDeck: MagicKeywordCurationDeckProps = deck;
+    magicDeck.onDecision?.('k1', 'approved');
+    magicDeck.onIndexChange?.(1);
+    magicDeck.onFinish?.();
+    expect(magicDeck.keywords[1]?.decision).toBe('rejected');
+    expect(calls).toEqual(['k1:approved', 'go:1', 'finish']);
+  });
+
+  it('supports compliant MagicQuestionCurationPanel organism contract and filters', () => {
+    expect(QUESTION_CURATION_FILTERS).toEqual(['all', 'pending', 'approved']);
+    const question: MagicCurationQuestion = {
+      id: 'q1',
+      keyword: 'event horizon',
+      prompt: 'What is an event horizon?',
+      referenceAnswer: 'The boundary beyond which nothing escapes.',
+      approved: false,
+    };
+    const calls: string[] = [];
+    const panel: QuestionCurationPanelOrganismProps = {
+      id: 'questions',
+      testId: 'questions',
+      ariaLabel: 'Question curation',
+      title: 'Written questions',
+      questions: [question],
+      filter: 'pending',
+      defaultFilter: 'all',
+      searchable: true,
+      searchQuery: 'horizon',
+      savingIds: ['q1'],
+      maxPromptLength: 1000,
+      emptyMessage: 'None yet',
+      emptyFilterMessage: 'No match',
+      elevated: false,
+      color: 'secondary',
+      size: 'sm',
+      disabled: false,
+      loading: false,
+      onApprovalChange: (id, approved) => calls.push(`${id}:${approved}`),
+      onPromptSave: (id, prompt) => calls.push(`${id}=${prompt}`),
+      onFilterChange: (filter) => calls.push(filter),
+      onSearchChange: (query) => calls.push(`?${query}`),
+    };
+    const magicPanel: MagicQuestionCurationPanelProps = panel;
+    magicPanel.onApprovalChange?.('q1', true);
+    magicPanel.onPromptSave?.('q1', 'Define it');
+    magicPanel.onFilterChange?.('approved');
+    magicPanel.onSearchChange?.('x');
+    expect(magicPanel.questions[0]?.approved).toBe(false);
+    expect(calls).toEqual(['q1:true', 'q1=Define it', 'approved', '?x']);
+  });
+
+  it('supports compliant MagicTopicIngestionPanel organism contract and source/stage constants', () => {
+    expect(INGESTION_SOURCES).toEqual(['wikipedia', 'raw-text', 'markdown', 'pdf', 'epub']);
+    expect(INGESTION_STAGES).toEqual([
+      'pending',
+      'scraping',
+      'extracting',
+      'generating',
+      'ready',
+      'failed',
+    ]);
+    const values: MagicIngestionValues = {
+      title: 'Black Hole',
+      source: 'wikipedia',
+      query: 'Black hole',
+      content: undefined,
+      useLlm: false,
+    };
+    const calls: string[] = [];
+    const panel: TopicIngestionPanelOrganismProps = {
+      id: 'ingest',
+      testId: 'ingest',
+      ariaLabel: 'Add a topic',
+      title: 'Add a topic',
+      values,
+      defaultValues: { source: 'markdown' },
+      availableSources: ['wikipedia', 'markdown'],
+      showLlmToggle: true,
+      llmAvailable: false,
+      progress: { stage: 'extracting', percent: 40, message: 'Extracting keywords' },
+      errors: { title: 'Required' },
+      submitLabel: 'Start',
+      resetLabel: 'Add another',
+      elevated: true,
+      color: 'primary',
+      size: 'md',
+      disabled: false,
+      loading: false,
+      onValuesChange: (v) => calls.push(`change:${v.title}`),
+      onSubmit: (v) => calls.push(`submit:${v.source}`),
+      onReset: () => calls.push('reset'),
+    };
+    const magicPanel: MagicTopicIngestionPanelProps = panel;
+    magicPanel.onValuesChange?.(values);
+    magicPanel.onSubmit?.(values);
+    magicPanel.onReset?.();
+    expect(magicPanel.progress?.stage).toBe('extracting');
+    expect(calls).toEqual(['change:Black Hole', 'submit:wikipedia', 'reset']);
   });
 });
