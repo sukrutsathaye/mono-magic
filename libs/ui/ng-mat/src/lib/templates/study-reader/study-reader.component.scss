@@ -128,3 +128,11 @@
     position: static;
   }
 }
+
+.magic-study-reader-template__launcher-body magic-slider {
+  display: block;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding-inline: 8px;
+  overflow: hidden;
+}
