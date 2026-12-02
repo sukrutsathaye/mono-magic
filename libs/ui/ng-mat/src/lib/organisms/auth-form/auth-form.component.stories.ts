@@ -100,11 +100,19 @@ type Story = StoryObj<MagicAuthFormComponent>;
 export const Default: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    const email = canvas.getByPlaceholderText('you@example.com');
-    const password = canvas.getByPlaceholderText('Enter password');
+    const email = canvasElement.querySelector<HTMLInputElement>(
+      'input[name="email"]',
+    );
+    const password = canvasElement.querySelector<HTMLInputElement>(
+      'input[name="password"]',
+    );
+    await expect(email).toBeTruthy();
+    await expect(password).toBeTruthy();
 
-    await userEvent.type(email, 'ada@magic.dev');
-    await userEvent.type(password, 'magic-pass');
+    if (email && password) {
+      await userEvent.type(email, 'ada@magic.dev');
+      await userEvent.type(password, 'magic-pass');
+    }
     await userEvent.click(canvas.getByRole('button', { name: 'Sign In' }));
 
     await expect(args.formSubmitted).toHaveBeenCalledWith(
