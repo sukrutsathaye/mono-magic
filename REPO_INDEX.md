@@ -54,6 +54,7 @@
 | `rs-utils-pose-math` | utils | `libs/utils/rs-pose-math` | `scope:utils` `type:util` `lang:rust` | `libs/utils/rs-pose-math/src/lib.rs` | build, lint, test |
 | `utils-ts-core` | utils | `libs/utils/ts-core` | `scope:utils` `type:util` `lang:ts` | `libs/utils/ts-core/src/index.ts` | lint, test, test-ci, typecheck |
 | `utils-ts-formatters` | utils | `libs/utils/ts-formatters` | `scope:utils` `type:util` `lang:ts` | `libs/utils/ts-formatters/src/index.ts` | lint, test, test-ci, typecheck |
+| `api-gateway` | app | `apps/api-gateway` | `scope:app` `type:app` `lang:ts` | `apps/api-gateway/src/index.ts` | lint, test, test-ci, typecheck |
 | `api-go-realtime-telemetry` | app | `apps/api-go-realtime-telemetry` | `scope:app` `type:app` `lang:go` | `apps/api-go-realtime-telemetry/go.mod` | build, lint, serve, test |
 | `api-reflective-learning` | app | `apps/api-reflective-learning` | `scope:app` `type:app` `lang:py` `framework:fastapi` | `apps/api-reflective-learning/pyproject.toml` | lint, openapi, seed, serve, test, test-integration, typecheck |
 | `sandbox-expo` | app | `apps/sandbox-expo` | `scope:app` `type:app` `lang:ts` `framework:expo` `ds:paper` | `apps/sandbox-expo/package.json` | build, eas-build, eas-build-post-install, eas-build-pre-install, export, install, lint, prebuild, run-android, run-ios, serve, start, submit, test, test-ci, typecheck |
@@ -98,6 +99,7 @@
 - **`rs-utils-pose-math`** (`libs/utils/rs-pose-math`): modules: angle, filter, pose, similarity, vector
 - **`utils-ts-core`** (`libs/utils/ts-core`): modules: error, event-bus, result, retry
 - **`utils-ts-formatters`** (`libs/utils/ts-formatters`): modules: crafting, currency, datetime
+- **`api-gateway`** (`apps/api-gateway`): modules: gateway-modules, gateway-server
 - **`api-go-realtime-telemetry`** (`apps/api-go-realtime-telemetry`): modules: cmd, internal
 - **`api-reflective-learning`** (`apps/api-reflective-learning`): modules: api_reflective_learning/auth, api_reflective_learning/content, api_reflective_learning/errors, api_reflective_learning/ingestion, api_reflective_learning/main, api_reflective_learning/openapi, api_reflective_learning/records, api_reflective_learning/routes_curation, api_reflective_learning/routes_ingest, api_reflective_learning/routes_quiz, api_reflective_learning/routes_topics, api_reflective_learning/seed, api_reflective_learning/settings, api_reflective_learning/store, api_reflective_learning/wire
 - **`sandbox-expo`** (`apps/sandbox-expo`): modules: app/(tabs), app/+not-found, app/_layout, components/atoms-playground, components/molecules-playground, components/sandbox-playgrounds.spec, components/theme-context, components/theme-settings, components/welcome, components/welcome.spec
