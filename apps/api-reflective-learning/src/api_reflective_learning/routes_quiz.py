@@ -51,6 +51,15 @@ def option_id(question_id: str, text: str) -> str:
 
 
 def _public_question(question: McqQuestionRecord, rng: random.Random) -> McqQuestionOut:
+    """Convert a stored MCQ into the client shape, hiding the answer.
+
+    Args:
+        question: Stored question with its correct answer and distractors.
+        rng: Random source used to shuffle the options.
+
+    Returns:
+        The question with shuffled, de-duplicated options and stable option ids.
+    """
     texts = list(dict.fromkeys([question.correct_answer, *question.distractors]))
     rng.shuffle(texts)
     return McqQuestionOut(
@@ -177,6 +186,10 @@ async def submit_mcq_quiz(
 
 
 def _as_uuid(value: str) -> UUID:
+    """Parse ``value`` as a UUID, or derive a stable UUIDv5 from it.
+
+    Lets non-UUID question ids (such as seeded legacy ids) be used as UUID keys.
+    """
     try:
         return UUID(value)
     except ValueError:

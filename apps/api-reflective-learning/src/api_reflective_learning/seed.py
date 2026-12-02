@@ -70,6 +70,12 @@ async def seed_legacy_topics(store: ReflectiveStore) -> Result[list[str], DataAc
 
 
 async def _main() -> int:  # pragma: no cover - thin CLI over the tested functions
+    """Seed the legacy topics into the database from ``DATABASE_URL``.
+
+    Returns:
+        The process exit code: 0 on success, 1 when the database is unreachable
+        or seeding fails.
+    """
     import asyncpg  # pyright: ignore[reportMissingTypeStubs]
 
     from .settings import get_settings

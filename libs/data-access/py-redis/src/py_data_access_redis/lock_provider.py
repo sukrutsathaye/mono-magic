@@ -63,6 +63,18 @@ class RedisDistributedLock(BaseDistributedLock):
         resource_key: str,
         ttl_ms: int,
     ) -> Result[LockLease, DataAccessError]:
+        """Acquire the lock on ``resource_key`` if nobody holds it.
+
+        Uses ``SET NX PX`` with a random fencing token.
+
+        Args:
+            resource_key: Resource to lock, without the namespace prefix.
+            ttl_ms: Lease length in milliseconds; must be positive.
+
+        Returns:
+            ``Ok`` with the new ``LockLease``; ``Err`` with ``CONFLICT`` when the lock is
+            held, ``VALIDATION`` for bad arguments, or a mapped Redis error.
+        """
         if not resource_key.strip() or ttl_ms <= 0:
             return err(
                 DataAccessError(
@@ -109,6 +121,16 @@ class RedisDistributedLock(BaseDistributedLock):
         lease: LockLease,
         ttl_ms: int,
     ) -> Result[LockLease, DataAccessError]:
+        """Extend a lease the caller still holds.
+
+        Args:
+            lease: Lease returned by ``acquire``.
+            ttl_ms: New lease length in milliseconds; must be positive.
+
+        Returns:
+            ``Ok`` with the renewed lease; ``Err`` with ``NOT_FOUND`` when the lock has
+            expired, ``FORBIDDEN`` when another holder owns it, or ``VALIDATION``.
+        """
         if ttl_ms <= 0:
             return err(
                 DataAccessError(
@@ -154,6 +176,15 @@ class RedisDistributedLock(BaseDistributedLock):
             )
 
     async def release(self, lease: LockLease) -> Result[None, DataAccessError]:
+        """Release a lease atomically, only if its fencing token still matches.
+
+        Args:
+            lease: Lease returned by ``acquire`` or ``renew``.
+
+        Returns:
+            ``Ok(None)``; ``Err`` with ``NOT_FOUND`` when no lock is active, or
+            ``FORBIDDEN`` on a fencing token mismatch.
+        """
         try:
             code = int(
                 await self._client.eval(
@@ -190,6 +221,14 @@ class RedisDistributedLock(BaseDistributedLock):
             )
 
     async def is_locked(self, resource_key: str) -> Result[bool, DataAccessError]:
+        """Report whether anyone currently holds the lock on ``resource_key``.
+
+        Args:
+            resource_key: Resource to check, without the namespace prefix.
+
+        Returns:
+            ``Ok`` with ``True`` when locked; ``Err`` with ``VALIDATION`` for an empty key.
+        """
         if not resource_key.strip():
             return err(
                 DataAccessError(

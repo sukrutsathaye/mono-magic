@@ -26,7 +26,16 @@ _ASYMMETRIC_ALGORITHMS = ["ES256", "RS256", "EdDSA"]
 class SigningKeyResolver(Protocol):
     """Resolves the public signing key for a token (``jwt.PyJWKClient`` satisfies this)."""
 
-    def get_signing_key_from_jwt(self, token: str) -> Any: ...
+    def get_signing_key_from_jwt(self, token: str) -> Any:
+        """Return the signing key for ``token``, chosen by its ``kid`` header.
+
+        Args:
+            token: Encoded JWT whose header names the key.
+
+        Returns:
+            An object with a ``key`` attribute usable by ``jwt.decode``.
+        """
+        ...
 
 
 def claims_from_payload(payload: Mapping[str, Any]) -> UserClaims:

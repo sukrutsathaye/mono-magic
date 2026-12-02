@@ -33,7 +33,16 @@ target-version = "py312"
 line-length = 100
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "N", "W", "UP", "B", "SIM", "RUF"]
+select = ["E", "F", "I", "N", "W", "UP", "B", "SIM", "RUF", "D"]
+# Docstrings: Google style on public modules, classes and functions (engineering-standards).
+# `__init__` and magic methods are documented on the class; tests are exempt.
+ignore = ["D105", "D107"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["D"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

@@ -78,6 +78,7 @@ class InMemoryAsyncRedisClient:
         return record
 
     async def get(self, key: str) -> str | None:
+        """Return the value at ``key``, or ``None`` when absent or expired."""
         record = self._get_active(key)
         return record.value if record is not None else None
 
@@ -90,6 +91,11 @@ class InMemoryAsyncRedisClient:
         px: int | None = None,
         nx: bool = False,
     ) -> bool | None:
+        """Store ``value`` at ``key``, honouring the ``ex``/``px``/``nx`` flags.
+
+        Returns:
+            ``True`` when stored, or ``None`` when ``nx`` is set and the key exists.
+        """
         if nx and self._get_active(key) is not None:
             return None
         expires_at: float | None = None
@@ -101,6 +107,7 @@ class InMemoryAsyncRedisClient:
         return True
 
     async def delete(self, *keys: str) -> int:
+        """Delete each of ``keys`` and return how many existed."""
         removed = 0
         for key in keys:
             if self._get_active(key) is not None:
@@ -109,9 +116,11 @@ class InMemoryAsyncRedisClient:
         return removed
 
     async def exists(self, key: str) -> int:
+        """Return ``1`` when ``key`` exists and has not expired, else ``0``."""
         return 1 if self._get_active(key) is not None else 0
 
     async def pttl(self, key: str) -> int:
+        """Return remaining TTL in ms, ``-1`` for no expiry, or ``-2`` if missing."""
         record = self._get_active(key)
         if record is None:
             return -2
@@ -120,6 +129,7 @@ class InMemoryAsyncRedisClient:
         return max(0, int((record.expires_at - self._clock()) * 1000))
 
     async def keys(self, pattern: str) -> list[str]:
+        """Return all unexpired keys matching the glob ``pattern``."""
         matched: list[str] = []
         for key in list(self._store.keys()):
             if self._get_active(key) is not None and fnmatch.fnmatch(key, pattern):
@@ -132,6 +142,18 @@ class InMemoryAsyncRedisClient:
         numkeys: int,
         *keys_and_args: str,
     ) -> int:
+        """Emulate the lock renew and release Lua scripts.
+
+        Only scripts containing ``pexpire`` (renew) or ``del`` (release) are supported.
+
+        Returns:
+            ``1`` on success, ``0`` when the token does not match, ``-1`` when the key
+            is missing.
+
+        Raises:
+            ValueError: For an unsupported script, missing key/token arguments, or a
+                non-positive renew TTL.
+        """
         if numkeys < 1 or len(keys_and_args) < numkeys + 1:
             raise ValueError("INVALID: Lua script requires at least one key and token")
         key = keys_and_args[0]

@@ -33,6 +33,11 @@ class ApiError(Exception):
     """Raised inside handlers to return a ``DataAccessError`` as an HTTP error."""
 
     def __init__(self, error: DataAccessError) -> None:
+        """Wrap ``error`` so the error handlers can render it.
+
+        Args:
+            error: Data-access error to return to the client.
+        """
         super().__init__(error.message)
         self.error = error
 
@@ -50,6 +55,16 @@ def unwrap[TValue](result: Result[TValue, DataAccessError]) -> TValue:
 
 
 def _body(code: ErrorCode, message: str, retryable: bool) -> dict[str, object]:
+    """Build the JSON body of an ``ErrorOut`` response.
+
+    Args:
+        code: Wire error code.
+        message: Human-readable explanation.
+        retryable: Whether the client may retry the same request.
+
+    Returns:
+        The camelCase ``ErrorOut`` payload as a plain dict.
+    """
     return ErrorOut(code=code.value, message=message, retryable=retryable).model_dump(by_alias=True)
 
 
@@ -57,6 +72,10 @@ def install_error_handlers(app: FastAPI) -> None:
     """Register handlers so every error uses the ``ErrorOut`` shape."""
 
     async def on_api_error(_request: Request, exc: Exception) -> JSONResponse:
+        """Render an ``ApiError`` with the HTTP status mapped from its code.
+
+        Adds ``WWW-Authenticate: Bearer`` to ``UNAUTHORIZED`` responses.
+        """
         assert isinstance(exc, ApiError)
         error = exc.error
         headers = {"WWW-Authenticate": "Bearer"} if error.code == ErrorCode.UNAUTHORIZED else None
@@ -67,6 +86,10 @@ def install_error_handlers(app: FastAPI) -> None:
         )
 
     async def on_validation_error(_request: Request, exc: Exception) -> JSONResponse:
+        """Render a request validation failure as a ``VALIDATION`` error.
+
+        Only the first issue is reported, prefixed with its location (``body.url``).
+        """
         assert isinstance(exc, RequestValidationError)
         issues = cast(list[dict[str, Any]], list(exc.errors()))
         first: dict[str, Any] = issues[0] if issues else {}

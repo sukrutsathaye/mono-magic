@@ -65,6 +65,19 @@ def _keyword_records(
     paragraphs: Sequence[ParagraphDTO],
     approved_terms: set[str] | None,
 ) -> list[KeywordRecord]:
+    """Turn extracted keywords into records and apply curated approvals.
+
+    Args:
+        topic_id: Topic the keywords belong to.
+        extracted: Keywords returned by the NLP extractor.
+        paragraphs: Topic paragraphs, searched for curated terms the extractor missed.
+        approved_terms: Curated terms (case-insensitive). Matching keywords are approved
+            and the rest rejected; curated terms found in the text but not extracted are
+            added as approved. ``None`` leaves every keyword undecided.
+
+    Returns:
+        One ``KeywordRecord`` per distinct term, keyed case-insensitively.
+    """
     approved_lower = {t.lower() for t in approved_terms} if approved_terms is not None else None
     records: dict[str, KeywordRecord] = {}
     for kw in extracted:
@@ -188,6 +201,16 @@ async def build_topic_content(
 async def _store_bundle(
     store: ReflectiveStore, topic_id: str, bundle: ChapterQuestionBundle
 ) -> Result[None, DataAccessError]:
+    """Persist every generated MCQ and subjective question for a topic.
+
+    Args:
+        store: Repository bundle to write into.
+        topic_id: Topic the questions belong to.
+        bundle: Questions generated for one chapter.
+
+    Returns:
+        ``Ok(None)`` when every insert succeeds, otherwise the first ``Err``.
+    """
     for item in bundle.mcqs:
         created = await store.mcq_questions.create(
             McqQuestionRecord(

@@ -50,6 +50,7 @@ class ProgressBroker:
     """
 
     def __init__(self) -> None:
+        """Start with no subscribers."""
         self._subscribers: dict[str, set[asyncio.Queue[IngestionEventOut]]] = defaultdict(set)
 
     def subscribe(self, topic_id: str) -> asyncio.Queue[IngestionEventOut]:
@@ -78,6 +79,13 @@ class IngestionService:
     def __init__(
         self, store: ReflectiveStore, registry: ContentSourceRegistry, broker: ProgressBroker
     ) -> None:
+        """Create the service.
+
+        Args:
+            store: Repository bundle that ingestion writes topics and content into.
+            registry: Content sources that fetch paragraphs for a request.
+            broker: Broker that receives a progress event for every status change.
+        """
         self._store = store
         self._registry = registry
         self.broker = broker
@@ -99,6 +107,15 @@ class IngestionService:
     async def _set_status(
         self, topic_id: str, status: IngestionStatus, message: str | None = None
     ) -> None:
+        """Update a topic's status and publish the matching progress event.
+
+        Failures are logged rather than raised so a background job never crashes.
+
+        Args:
+            topic_id: Topic to update.
+            status: New ingestion status.
+            message: Optional status message shown to the user.
+        """
         updated = await self._store.topics.update(
             topic_id, {"status": status, "status_message": message, "updated_at": utc_now()}
         )
@@ -108,6 +125,14 @@ class IngestionService:
         self.broker.publish(event_for(updated.value, message))
 
     async def _run(self, topic: TopicRecord, request: ContentSourceRequest) -> None:
+        """Fetch, process and store one topic, reporting each stage.
+
+        Any error moves the topic to ``FAILED`` with the error message.
+
+        Args:
+            topic: Topic record created when the job was accepted.
+            request: Where to fetch the source text from.
+        """
         try:
             await self._set_status(topic.id, IngestionStatus.SCRAPING, "Fetching the source.")
             paragraphs = await self._registry.fetch_paragraphs(request)
@@ -119,6 +144,7 @@ class IngestionService:
                 return
 
             async def on_stage(status: IngestionStatus) -> None:
+                """Publish each processing stage as a status update."""
                 await self._set_status(topic.id, status)
 
             built = await build_topic_content(
