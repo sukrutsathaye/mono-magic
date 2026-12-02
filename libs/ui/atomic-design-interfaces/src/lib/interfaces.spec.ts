@@ -24,6 +24,7 @@ import {
   SIDEBAR_POSITIONS,
   SIDEBAR_VARIANTS,
   STEP_STATUSES,
+  SUBJECTIVE_GRADE_BANDS,
   STEPPER_ORIENTATIONS,
   TABS_ORIENTATIONS,
   TABS_VARIANTS,
@@ -61,6 +62,14 @@ import {
   type MagicAuthFormMode,
   type MagicAuthFormProps,
   type MagicChapterReaderProps,
+  type MagicMcqAnswers,
+  type MagicMcqFeedback,
+  type MagicMcqQuestion,
+  type MagicMcqQuizRunnerProps,
+  type MagicSubjectiveGrade,
+  type MagicSubjectiveQuizRunnerProps,
+  type McqQuizRunnerOrganismProps,
+  type SubjectiveQuizRunnerOrganismProps,
   type MagicReaderParagraph,
   type MagicTopicCardAction,
   type MagicTopicCardItem,
@@ -1053,5 +1062,115 @@ describe('atomic-design-interfaces', () => {
     expect(magicReader.paragraphs).toHaveLength(2);
     expect(magicReader.paragraphs[0]?.heading).toBe('Formation');
     expect(requested).toEqual([2, -1, 99]);
+  });
+
+  it('supports compliant MagicMcqQuizRunner organism contract', () => {
+    const question: MagicMcqQuestion = {
+      id: 'q1',
+      prompt: 'The boundary of a black hole is the ____.',
+      options: [
+        { id: 'a', label: 'event horizon' },
+        { id: 'b', label: 'photon sphere' },
+      ],
+      contextLabel: 'From paragraph 12',
+    };
+    const feedback: MagicMcqFeedback = {
+      questionId: 'q1',
+      correctOptionId: 'a',
+      isCorrect: false,
+      explanation: 'Nothing escapes past the event horizon.',
+    };
+    const calls: string[] = [];
+    const runner: McqQuizRunnerOrganismProps = {
+      id: 'quiz',
+      testId: 'quiz',
+      ariaLabel: 'Chapter quiz',
+      title: 'Black Hole · Chapter 2',
+      questions: [question],
+      questionIndex: 0,
+      defaultQuestionIndex: 0,
+      answers: { q1: 'b' },
+      feedback: [feedback],
+      allowPartialSubmit: false,
+      showProgress: true,
+      submitLabel: 'Submit',
+      finishLabel: 'Done',
+      previousLabel: 'Back',
+      nextLabel: 'Next',
+      errorMessage: undefined,
+      emptyMessage: 'No questions.',
+      elevated: true,
+      color: 'primary',
+      size: 'md',
+      disabled: false,
+      loading: false,
+      onAnswerChange: (questionId, optionId) => calls.push(`${questionId}=${optionId}`),
+      onQuestionChange: (index) => calls.push(`go:${index}`),
+      onSubmit: (answers: MagicMcqAnswers) => calls.push(`submit:${Object.keys(answers).length}`),
+      onFinish: () => calls.push('finish'),
+    };
+    const magicRunner: MagicMcqQuizRunnerProps = runner;
+    magicRunner.onAnswerChange?.('q1', 'a');
+    magicRunner.onQuestionChange?.(0);
+    magicRunner.onSubmit?.({ q1: 'a' });
+    magicRunner.onFinish?.();
+
+    expect(magicRunner.questions[0]?.options).toHaveLength(2);
+    expect(magicRunner.feedback?.[0]?.isCorrect).toBe(false);
+    expect(calls).toEqual(['q1=a', 'go:0', 'submit:1', 'finish']);
+  });
+
+  it('supports compliant MagicSubjectiveQuizRunner organism contract and grade bands', () => {
+    expect(SUBJECTIVE_GRADE_BANDS).toEqual([
+      'correct',
+      'likely-ok',
+      'likely-wrong',
+      'wrong',
+    ]);
+    const grade: MagicSubjectiveGrade = {
+      similarityScore: 0.82,
+      band: 'likely-ok',
+      referenceAnswer: 'The boundary beyond which nothing can escape.',
+      feedback: 'Mention that light cannot escape either.',
+    };
+    const calls: string[] = [];
+    const runner: SubjectiveQuizRunnerOrganismProps = {
+      id: 'written',
+      testId: 'written',
+      ariaLabel: 'Written answer',
+      title: 'Black Hole',
+      questionNumber: 1,
+      totalQuestions: 5,
+      prompt: 'What is an event horizon?',
+      keyword: 'event horizon',
+      answer: 'Where nothing escapes',
+      answerLabel: 'Your answer',
+      answerPlaceholder: 'Explain in your own words',
+      minAnswerLength: 10,
+      maxAnswerLength: 1000,
+      grade,
+      submitLabel: 'Check answer',
+      nextLabel: 'Next question',
+      retryLabel: 'Try again',
+      allowRetry: true,
+      errorMessage: undefined,
+      elevated: false,
+      color: 'secondary',
+      size: 'lg',
+      disabled: false,
+      loading: false,
+      onAnswerChange: (answer) => calls.push(`change:${answer}`),
+      onSubmit: (answer) => calls.push(`submit:${answer}`),
+      onNext: () => calls.push('next'),
+      onRetry: () => calls.push('retry'),
+    };
+    const magicRunner: MagicSubjectiveQuizRunnerProps = runner;
+    magicRunner.onAnswerChange?.('x');
+    magicRunner.onSubmit?.('x');
+    magicRunner.onNext?.();
+    magicRunner.onRetry?.();
+
+    expect(magicRunner.grade?.band).toBe('likely-ok');
+    expect(calls).toEqual(['change:x', 'submit:x', 'next', 'retry']);
   });
 });
