@@ -208,8 +208,8 @@ flowchart TD
   - `AuthTemplate` (`MagicAuthTemplate`, ng-mat done #119): Brand panel beside `AuthForm` with a Student/Teacher role picker while signing up.
   - `TopicLibraryTemplate` (`MagicTopicLibraryTemplate`, ng-mat done #119): Composes `Navbar`, `SearchBar`, and `TopicCatalogGrid`.
   - `StudyReaderTemplate` (`MagicStudyReaderTemplate`, ng-mat done #119): Composes `ChapterReader` and chapter-scoped quiz launcher (`Select`/`Slider`).
-  - `AssessmentTemplate` (`MagicAssessmentTemplate`): Composes `McqQuizRunner`, `SubjectiveQuizRunner`, and score/rubric analysis summary.
-  - `CurationWorkspaceTemplate` (`MagicCurationWorkspaceTemplate`): Composes `Tabs`, `KeywordCurationDeck`, `QuestionCurationPanel`, and `TopicIngestionPanel`.
+  - `AssessmentTemplate` (`MagicAssessmentTemplate`, ng-mat done #119): Composes `McqQuizRunner`, `SubjectiveQuizRunner`, and score/rubric analysis summary.
+  - `CurationWorkspaceTemplate` (`MagicCurationWorkspaceTemplate`, ng-mat done #119): Composes `Tabs`, `KeywordCurationDeck`, `QuestionCurationPanel`, and `TopicIngestionPanel`.
 
 #### Phase 4B — Additional UI Frameworks & Design Systems (`libs/ui/*`)
 - [ ] **`react-shadcn` (`libs/ui/react-shadcn`)**: React 19 + Tailwind CSS + `shadcn/ui` (Radix primitives) implementing `@mono-magic/atomic-design-interfaces` + Storybook.
