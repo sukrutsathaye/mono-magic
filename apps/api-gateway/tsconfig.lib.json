@@ -13,7 +13,14 @@
   "include": [
     "src/**/*.ts"
   ],
-  "references": [],
+  "references": [
+    {
+      "path": "../../libs/data-access/ts-nestjs/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/data-access/ts-interfaces/tsconfig.lib.json"
+    }
+  ],
   "exclude": [
     "vite.config.ts",
     "vite.config.mts",

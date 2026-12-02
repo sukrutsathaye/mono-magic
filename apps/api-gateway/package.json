@@ -20,5 +20,8 @@
       "lang:ts"
     ]
   },
-  "dependencies": {}
+  "dependencies": {
+    "@mono-magic/data-access-ts-interfaces": "workspace:*",
+    "@mono-magic/data-access-ts-nestjs": "workspace:*"
+  }
 }
