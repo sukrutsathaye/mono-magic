@@ -33,6 +33,18 @@
     },
     "openapi": {
       "command": "uv run --package api-reflective-learning python -m api_reflective_learning.openapi"
+    },
+    "emulator-up": {
+      "command": "pnpm exec supabase start --workdir apps/api-reflective-learning -x studio,imgproxy,mailpit,vector,logflare,supavisor,postgres-meta,storage-api,realtime,edge-runtime"
+    },
+    "emulator-down": {
+      "command": "pnpm exec supabase stop --workdir apps/api-reflective-learning"
+    },
+    "emulator-reset": {
+      "command": "pnpm exec supabase db reset --workdir apps/api-reflective-learning"
+    },
+    "emulator-status": {
+      "command": "pnpm exec supabase status --workdir apps/api-reflective-learning"
     }
   }
 }
