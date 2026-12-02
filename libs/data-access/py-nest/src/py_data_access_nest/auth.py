@@ -85,7 +85,13 @@ class _StoredUser:
 
 
 def _hash_password(password: str, salt: str) -> str:
-    return hashlib.sha256(f"{salt}:{password}".encode()).hexdigest()
+    return hashlib.scrypt(
+        password.encode("utf-8"),
+        salt=salt.encode("utf-8"),
+        n=16384,
+        r=8,
+        p=1,
+    ).hex()
 
 
 class NestAuthProvider(BaseSocialAuthProvider):
