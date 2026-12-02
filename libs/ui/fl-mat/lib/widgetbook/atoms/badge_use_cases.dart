@@ -11,6 +11,7 @@ import '../widgetbook_helpers.dart';
 WidgetbookComponent buildBadgeComponent() {
   return WidgetbookComponent(
     name: 'MagicBadge',
+    isInitiallyExpanded: false,
     useCases: <WidgetbookUseCase>[
       WidgetbookUseCase(
         name: 'Interactive Playground',
@@ -170,6 +171,80 @@ WidgetbookComponent buildBadgeComponent() {
             ),
           );
         },
+      ),
+      WidgetbookUseCase(
+        name: 'Disabled & Loading States',
+        builder: (_) => const Center(
+          child: Wrap(
+            spacing: 24,
+            children: <Widget>[
+              MagicBadge(
+                content: '5',
+                disabled: true,
+                child: Icon(Icons.mail_outline, size: 28),
+              ),
+              MagicBadge(
+                content: '12',
+                hidden: true,
+                child: Icon(Icons.notifications_outlined, size: 28),
+              ),
+            ],
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Error & Edge Cases',
+        builder: (_) => const Center(
+          child: Wrap(
+            spacing: 24,
+            children: <Widget>[
+              MagicBadge(
+                content: '999+',
+                color: ColorIntent.error,
+                child: Icon(Icons.error_outline, size: 28),
+              ),
+              MagicBadge(
+                content: '0',
+                overlap: false,
+                color: ColorIntent.neutral,
+                label: 'Zero Count Label',
+              ),
+            ],
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Custom Slots & Icons',
+        builder: (_) => const Center(
+          child: MagicBadge(
+            content: 'NEW',
+            color: ColorIntent.tertiary,
+            overlap: false,
+            child: Chip(label: Text('Releases')),
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Dark Theme Preview',
+        builder: (_) => Center(
+          child: darkThemePreview(
+            const Wrap(
+              spacing: 24,
+              children: <Widget>[
+                MagicBadge(
+                  content: '7',
+                  color: ColorIntent.primary,
+                  child: Icon(Icons.mail_outline, size: 28),
+                ),
+                MagicBadge(
+                  content: '99+',
+                  color: ColorIntent.error,
+                  child: Icon(Icons.notifications_outlined, size: 28),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     ],
   );

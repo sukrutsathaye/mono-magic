@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { View } from 'react-native';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import { MagicFormField } from '../../molecules/form-field/form-field';
+import { MagicPaperProvider } from '../../theme/paper-theme';
 import { MagicTextInput } from './text-input';
 
 /**
@@ -21,6 +22,7 @@ import { MagicTextInput } from './text-input';
 const meta: Meta<typeof MagicTextInput> = {
   title: 'Atoms/TextInput',
   component: MagicTextInput,
+  tags: ['autodocs', 'snapshot'],
   args: {
     type: 'text',
     placeholder: 'Enter text...',
@@ -246,4 +248,56 @@ function ControlledValidationExample() {
  */
 export const ControlledValidation: Story = {
   render: () => <ControlledValidationExample />,
+};
+
+/**
+ * Error state with maxLength overflow and invalid empty required input.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => (
+    <View style={{ gap: 12, maxWidth: 360, width: '100%' }}>
+      <MagicTextInput
+        invalid
+        required
+        defaultValue="invalid-value-exceeding-normal-width-for-truncation-check"
+        ariaLabel="Invalid long input"
+      />
+      <MagicTextInput
+        invalid
+        placeholder="Required field cannot be empty"
+        ariaLabel="Empty invalid input"
+      />
+    </View>
+  ),
+};
+
+/**
+ * Dynamic Material 3 dark theme verification for `MagicTextInput`.
+ */
+export const DarkTheme: Story = {
+  render: () => (
+    <MagicPaperProvider palette="dark-theme">
+      <View
+        style={{
+          backgroundColor: '#121410',
+          padding: 16,
+          borderRadius: 12,
+          gap: 12,
+          maxWidth: 360,
+          width: '100%',
+        }}
+      >
+        <MagicTextInput
+          defaultValue="dark-mode@mono-magic.dev"
+          type="email"
+          ariaLabel="Dark mode email"
+        />
+        <MagicTextInput
+          invalid
+          defaultValue="bad-token"
+          ariaLabel="Dark mode invalid input"
+        />
+      </View>
+    </MagicPaperProvider>
+  ),
 };

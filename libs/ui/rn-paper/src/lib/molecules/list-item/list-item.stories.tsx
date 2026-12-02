@@ -209,6 +209,73 @@ export const AppearancesAndSizes: Story = {
 };
 
 /**
+ * Disabled interactive and selectable list item states.
+ */
+export const DisabledAndLoading: Story = {
+  render: () => (
+    <View style={{ maxWidth: 440, width: '100%', gap: 10 }}>
+      <MagicListItem
+        primaryText="Locked Organization"
+        secondaryText="Read-only permissions applied"
+        leadingIcon="lock"
+        appearance="outlined"
+        disabled
+      />
+      <MagicListItem
+        primaryText="Syncing Artifact Cache..."
+        secondaryText="Selection disabled while indexing"
+        leadingIcon="sync"
+        appearance="filled"
+        selectable
+        selected
+        disabled
+      />
+    </View>
+  ),
+};
+
+/**
+ * Error intent and long text truncation/wrapping edge cases.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => (
+    <View style={{ maxWidth: 320, width: '100%', gap: 10 }}>
+      <MagicListItem
+        overlineText="ALERT"
+        primaryText="Critical Deployment Rollback Triggered Across Primary Region"
+        secondaryText="Health check timed out after 3 consecutive retries on cluster node us-east-1a."
+        leadingIcon="error"
+        trailingBadge="!"
+        color="error"
+        appearance="outlined"
+      />
+    </View>
+  ),
+};
+
+/**
+ * Rich slot composition combining avatar, overline, trailing badge, text, and icon.
+ */
+export const CustomSlotsAndComposition: Story = {
+  render: () => (
+    <View style={{ maxWidth: 440, width: '100%' }}>
+      <MagicListItem
+        overlineText="RELEASE MANAGER"
+        primaryText="Katherine Johnson"
+        secondaryText="Orbital Trajectory & Verification"
+        leadingAvatarText="KJ"
+        trailingText="Lead"
+        trailingBadge={5}
+        trailingIcon="chevron_right"
+        appearance="outlined"
+        color="tertiary"
+        divider
+      />
+    </View>
+  ),
+};
+
+/**
  * List items rendered inside a dark Material 3 palette.
  */
 export const DarkTheme: Story = {

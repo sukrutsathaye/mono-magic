@@ -11,6 +11,7 @@ import '../widgetbook_helpers.dart';
 WidgetbookComponent buildButtonComponent() {
   return WidgetbookComponent(
     name: 'MagicButton',
+    isInitiallyExpanded: false,
     useCases: <WidgetbookUseCase>[
       WidgetbookUseCase(
         name: 'Interactive Playground',
@@ -278,6 +279,62 @@ WidgetbookComponent buildButtonComponent() {
             ),
           );
         },
+      ),
+      WidgetbookUseCase(
+        name: 'Error & Edge Cases',
+        builder: (_) => Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              MagicButton(
+                label: 'Delete Workspace Permanently',
+                color: ColorIntent.error,
+                leadingIcon: Icons.delete_outline,
+                onPressed: () {},
+              ),
+              const SizedBox(height: 12),
+              MagicButton(
+                label: 'Confirm Irreversible Action With Very Long Label',
+                variant: ButtonVariant.outlined,
+                color: ColorIntent.error,
+                onPressed: () {},
+              ),
+            ],
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Dark Theme Preview',
+        builder: (_) => Center(
+          child: darkThemePreview(
+            Wrap(
+              spacing: 12,
+              runSpacing: 12,
+              children: <Widget>[
+                MagicButton(
+                  label: 'Filled',
+                  variant: ButtonVariant.filled,
+                  onPressed: () {},
+                ),
+                MagicButton(
+                  label: 'Tonal',
+                  variant: ButtonVariant.tonal,
+                  onPressed: () {},
+                ),
+                MagicButton(
+                  label: 'Outlined',
+                  variant: ButtonVariant.outlined,
+                  onPressed: () {},
+                ),
+                MagicButton(
+                  label: 'Error',
+                  color: ColorIntent.error,
+                  onPressed: () {},
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     ],
   );
