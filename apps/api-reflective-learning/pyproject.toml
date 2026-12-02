@@ -11,6 +11,9 @@ dependencies = [
     "pydantic-settings>=2.6.0",
     "py-data-access-interfaces",
     "py-data-access-supabase",
+    "py-reflective-nlp",
+    "py-utils-nlp",
+    "asyncpg>=0.30.0",
     "uvicorn[standard]>=0.32.0",
 ]
 
@@ -26,6 +29,8 @@ dev = [
 [tool.uv.sources]
 py-data-access-interfaces = { workspace = true }
 py-data-access-supabase = { workspace = true }
+py-reflective-nlp = { workspace = true }
+py-utils-nlp = { workspace = true }
 
 [build-system]
 requires = ["hatchling"]
