@@ -36,6 +36,7 @@ class TopicRecord(BaseModel):
     paragraph_count: int = Field(default=0, ge=0)
     keyword_count: int = Field(default=0, ge=0)
     approved_keyword_count: int = Field(default=0, ge=0)
+    status_message: str | None = Field(default=None, description="Latest ingestion message.")
     updated_at: datetime = Field(default_factory=utc_now)
 
 

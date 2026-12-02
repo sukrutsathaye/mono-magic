@@ -8,7 +8,7 @@ an LLM client can be injected into the generator later without changing this mod
 from __future__ import annotations
 
 import re
-from collections.abc import Sequence
+from collections.abc import Awaitable, Callable, Sequence
 
 from py_data_access_interfaces import DataAccessError, Err, Result, ok
 from py_data_access_interfaces.reflective import (
@@ -33,6 +33,9 @@ from .store import ReflectiveStore
 
 CHAPTER_SIZE = 10
 """Paragraphs per chapter; matches the client's default ``pageSize``."""
+
+StageCallback = Callable[[IngestionStatus], Awaitable[None]]
+"""Notified when the pipeline enters the extracting and generating stages."""
 
 MCQS_PER_CHAPTER = 6
 SUBJECTIVE_PER_CHAPTER = 1
@@ -99,6 +102,7 @@ async def build_topic_content(
     approved_terms: set[str] | None = None,
     curated_questions: Sequence[CuratedSubjectiveQuestion] | None = None,
     generator: TemplateLLMQuestionGenerator | None = None,
+    on_stage: StageCallback | None = None,
 ) -> Result[TopicRecord, DataAccessError]:
     """Store paragraphs, keywords and questions for ``topic`` and mark it ready.
 
@@ -109,6 +113,7 @@ async def build_topic_content(
         approved_terms: Teacher-approved keywords (legacy curation), if any.
         curated_questions: Teacher-written subjective questions, stored as approved.
         generator: Question generator; defaults to the deterministic template generator.
+        on_stage: Optional progress hook for live ingestion.
 
     Returns:
         The updated topic record with counts and ``READY`` status.
@@ -126,6 +131,8 @@ async def build_topic_content(
         if isinstance(created, Err):
             return created
 
+    if on_stage is not None:
+        await on_stage(IngestionStatus.EXTRACTING)
     extracted = await HybridKeywordExtractor().extract(paragraphs)
     if isinstance(extracted, Err):
         return extracted
@@ -135,6 +142,8 @@ async def build_topic_content(
         if isinstance(created_kw, Err):
             return created_kw
 
+    if on_stage is not None:
+        await on_stage(IngestionStatus.GENERATING)
     gen = generator or TemplateLLMQuestionGenerator()
     want_generated_subjective = not curated_questions
     for start in range(0, len(paragraphs), CHAPTER_SIZE):
