@@ -1,0 +1,25 @@
+{
+  "name": "py-data-access-supabase",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/data-access/py-supabase/src",
+  "tags": [
+    "scope:data-access",
+    "type:data-access",
+    "lang:py"
+  ],
+  "targets": {
+    "lint": {
+      "cache": true,
+      "command": "uv run --package py-data-access-supabase ruff check --config libs/data-access/py-supabase/pyproject.toml libs/data-access/py-supabase && uv run --package py-data-access-supabase ruff format --check --config libs/data-access/py-supabase/pyproject.toml libs/data-access/py-supabase"
+    },
+    "typecheck": {
+      "cache": true,
+      "command": "uv run --package py-data-access-supabase pyright --project libs/data-access/py-supabase/pyproject.toml"
+    },
+    "test": {
+      "cache": true,
+      "command": "COVERAGE_FILE=libs/data-access/py-supabase/.coverage uv run --package py-data-access-supabase pytest -c libs/data-access/py-supabase/pyproject.toml libs/data-access/py-supabase/tests --cov=libs/data-access/py-supabase/src --cov-report=term-missing --cov-report=json:libs/data-access/py-supabase/coverage.json --cov-fail-under=80"
+    }
+  }
+}
