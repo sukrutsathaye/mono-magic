@@ -217,7 +217,7 @@ export const ErrorAndEdgeCases: Story = {
         ariaLabel="Required error group"
         color="error"
         required
-        orientation="vertical"
+        vertical
         options={[
           {
             value: 'accept',
