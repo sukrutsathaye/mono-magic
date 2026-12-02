@@ -1,0 +1,105 @@
+<div class="magic-assessment-template__page" [attr.id]="id() || null" [attr.data-testid]="testId() || null">
+  <header class="magic-assessment-template__header">
+    <magic-button
+      testId="assessment-back"
+      variant="text"
+      leadingIcon="arrow_back"
+      [label]="backLabel()"
+      (clicked)="back.emit()"
+    />
+    <div class="magic-assessment-template__titles">
+      <h1 class="magic-assessment-template__topic">{{ topicTitle() }}</h1>
+      @if (chapterLabel()) {
+        <p class="magic-assessment-template__chapter">{{ chapterLabel() }}</p>
+      }
+    </div>
+  </header>
+
+  <main class="magic-assessment-template__main" [attr.aria-label]="regionLabel()">
+    @switch (mode()) {
+      @case ('mcq') {
+        <magic-mcq-quiz-runner
+          testId="assessment-mcq"
+          [title]="mcq().title"
+          [questions]="mcq().questions"
+          [questionIndex]="mcq().questionIndex"
+          [defaultQuestionIndex]="mcq().defaultQuestionIndex ?? 0"
+          [answers]="mcq().answers"
+          [feedback]="mcq().feedback"
+          [allowPartialSubmit]="mcq().allowPartialSubmit ?? false"
+          [showProgress]="mcq().showProgress ?? true"
+          [submitLabel]="mcq().submitLabel ?? 'Submit answers'"
+          [finishLabel]="mcq().finishLabel ?? 'Done'"
+          [previousLabel]="mcq().previousLabel ?? 'Previous'"
+          [nextLabel]="mcq().nextLabel ?? 'Next'"
+          [errorMessage]="mcq().errorMessage"
+          [emptyMessage]="mcq().emptyMessage ?? 'No questions are available yet.'"
+          [elevated]="mcq().elevated ?? true"
+          [color]="mcq().color ?? 'primary'"
+          [size]="mcq().size ?? 'md'"
+          [disabled]="mcq().disabled ?? false"
+          [loading]="mcq().loading ?? false"
+          (answerChange)="mcqAnswerChange.emit($event)"
+          (questionChange)="mcqQuestionChange.emit($event)"
+          (submitted)="mcqSubmitted.emit($event)"
+          (finished)="mcqFinished.emit()"
+        />
+      }
+      @case ('subjective') {
+        <magic-subjective-quiz-runner
+          testId="assessment-subjective"
+          [title]="subjective().title"
+          [questionNumber]="subjective().questionNumber"
+          [totalQuestions]="subjective().totalQuestions"
+          [prompt]="subjective().prompt"
+          [keyword]="subjective().keyword"
+          [answer]="subjective().answer"
+          [answerLabel]="subjective().answerLabel ?? 'Your answer'"
+          [answerPlaceholder]="subjective().answerPlaceholder ?? 'Explain in your own words'"
+          [minAnswerLength]="subjective().minAnswerLength ?? 1"
+          [maxAnswerLength]="subjective().maxAnswerLength"
+          [grade]="subjective().grade"
+          [submitLabel]="subjective().submitLabel ?? 'Check my answer'"
+          [nextLabel]="subjective().nextLabel ?? 'Next question'"
+          [retryLabel]="subjective().retryLabel ?? 'Try again'"
+          [allowRetry]="subjective().allowRetry ?? true"
+          [errorMessage]="subjective().errorMessage"
+          [elevated]="subjective().elevated ?? true"
+          [color]="subjective().color ?? 'primary'"
+          [size]="subjective().size ?? 'md'"
+          [disabled]="subjective().disabled ?? false"
+          [loading]="subjective().loading ?? false"
+          (answerChange)="subjectiveAnswerChange.emit($event)"
+          (submitted)="subjectiveSubmitted.emit($event)"
+          (next)="subjectiveNext.emit()"
+          (retry)="subjectiveRetry.emit()"
+        />
+      }
+      @case ('result') {
+        <magic-quiz-result-summary
+          testId="assessment-result"
+          [title]="result().title"
+          [kind]="result().kind ?? 'mcq'"
+          [correctCount]="result().correctCount"
+          [totalCount]="result().totalCount"
+          [passPercent]="result().passPercent ?? 60"
+          [items]="result().items ?? []"
+          [filter]="result().filter"
+          [defaultFilter]="result().defaultFilter ?? 'all'"
+          [showRetry]="result().showRetry ?? true"
+          [showContinue]="result().showContinue ?? true"
+          [retryLabel]="result().retryLabel ?? 'Try again'"
+          [continueLabel]="result().continueLabel ?? 'Back to reading'"
+          [elevated]="result().elevated ?? false"
+          [color]="result().color ?? 'primary'"
+          [size]="result().size ?? 'md'"
+          [disabled]="result().disabled ?? false"
+          [loading]="result().loading ?? false"
+          (filterChange)="resultFilterChange.emit($event)"
+          (retry)="resultRetry.emit()"
+          (continued)="resultContinue.emit()"
+        />
+      }
+    }
+  </main>
+</div>

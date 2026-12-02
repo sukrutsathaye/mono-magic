@@ -13,7 +13,7 @@ Framework-agnostic TypeScript Atomic Design component contracts (`Atoms`, `Molec
   - `src/lib/atoms/` — 11 foundational Atom contracts (`*AtomProps`).
   - `src/lib/molecules/` — 17 composite Molecule contracts (`*MoleculeProps`).
   - `src/lib/organisms/` — 6 Core Organism contracts (`AuthFormOrganismProps`, `DataTableOrganismProps`, `NavbarOrganismProps`, `NotificationFeedOrganismProps`, `MagicShowcaseCatalogProps`, `SidebarOrganismProps`) and Reflective Learning domain organisms (`TopicCatalogGridOrganismProps`, `ChapterReaderOrganismProps`, `McqQuizRunnerOrganismProps`, `SubjectiveQuizRunnerOrganismProps`, `KeywordCurationDeckOrganismProps`, `QuestionCurationPanelOrganismProps`, `TopicIngestionPanelOrganismProps`, `QuizResultSummaryOrganismProps`).
-  - `src/lib/templates/` — Page Template contracts: `PageLayoutTemplateProps` extension point plus Reflective Learning `AuthTemplateProps`, `TopicLibraryTemplateProps` and `StudyReaderTemplateProps`.
+  - `src/lib/templates/` — Page Template contracts: `PageLayoutTemplateProps` extension point plus Reflective Learning `AuthTemplateProps`, `TopicLibraryTemplateProps`, `StudyReaderTemplateProps`, `AssessmentTemplateProps` and `CurationWorkspaceTemplateProps`.
   - `src/proto.ts` (`./proto`) — Re-exports generated TypeScript enums, tokens, and `PageGraphDocument` AST from workspace package `@mono-magic/proto-ui-contracts` ([`libs/ui/proto-ui-contracts`](../proto-ui-contracts/README.md)).
 
 ---
@@ -99,6 +99,8 @@ Framework-agnostic TypeScript Atomic Design component contracts (`Atoms`, `Molec
 | `AuthTemplateProps` (`MagicAuthTemplateProps`) | `templates/auth.interface.ts` | Sign-in/sign-up page: brand panel (`brandTitle`, `tagline`, `highlights`), forwarded `form: MagicAuthTemplateFormProps`, controlled/uncontrolled `mode`, sign-up `roles` (`AUTH_TEMPLATE_ROLES`: `student`/`teacher`) and `role`; `onSubmit(values, mode, role?)` |
 | `TopicLibraryTemplateProps` (`MagicTopicLibraryTemplateProps`) | `templates/topic-library.interface.ts` | Home page: navbar (`brandTitle`, `navItems`, `userName`, `userMenuItems`), `heading`, headline `stats`, role-gated `primaryActionLabel`, forwarded `catalog: MagicTopicLibraryCatalogProps`; navigation, search, filter and card action callbacks |
 | `StudyReaderTemplateProps` (`MagicStudyReaderTemplateProps`) | `templates/study-reader.interface.ts` | Study page: forwarded `reader: MagicStudyReaderReaderProps`, chapter outline (`MagicStudyChapter[]`), quiz launcher (`availableMcqCount`, `availableSubjectiveCount`, controlled/uncontrolled `mcqCount`); `onStartQuiz(MagicQuizLaunchRequest)` |
+| `AssessmentTemplateProps` (`MagicAssessmentTemplateProps`) | `templates/assessment.interface.ts` | Quiz page: header (`topicTitle`, `chapterLabel`, `backLabel`), `mode` (`ASSESSMENT_MODES`: `mcq`/`subjective`/`result`) selecting forwarded `mcq`, `subjective` or `result` organism props; organism callbacks lifted as `onMcq*`, `onSubjective*`, `onResult*` |
+| `CurationWorkspaceTemplateProps` (`MagicCurationWorkspaceTemplateProps`) | `templates/curation-workspace.interface.ts` | Teacher/admin topic workspace: header, tabs (`CURATION_WORKSPACE_TABS`: `keywords`/`questions`/`ingestion`, `availableTabs`, controlled/uncontrolled `activeTab`) over forwarded `keywords`, `questions` and `ingestion` organism props; callbacks lifted as `onKeyword*`, `onQuestion*`, `onIngestion*` |
 
 ### Shared Primitives (`common/atomic.interface.ts`)
 

@@ -90,13 +90,15 @@ Angular Material (`22.2.x`) design-system component library adhering to **Atomic
 | `magic-topic-ingestion-panel` | `MagicTopicIngestionPanelComponent` | Reflective Learning admin ingestion form: title, source select (Wikipedia, pasted text/Markdown, PDF/EPUB URL), source-specific query or content field, optional LLM-tier toggle, then a locked stage tracker with progress, failure alert and reset (`MagicTopicIngestionPanelProps`) |
 | `magic-quiz-result-summary` | `MagicQuizResultSummaryComponent` | Reflective Learning end-of-quiz analysis: score ring with pass/fail chip, All/Missed/Correct review filter, per-question answers with similarity bar and grade band for written answers, Retry and Continue actions (`MagicQuizResultSummaryProps`) |
 
-### Templates (3)
+### Templates (5)
 
 | Selector | Component | Description |
 | --- | --- | --- |
 | `magic-auth-template` | `MagicAuthTemplateComponent` | Reflective Learning sign-in/sign-up page: brand panel beside `magic-auth-form`, with a Student/Teacher `magic-button-toggle` role picker in sign-up mode; emits `submitted` with `{ values, mode, role? }` (`MagicAuthTemplateProps`) |
 | `magic-topic-library-template` | `MagicTopicLibraryTemplateComponent` | Reflective Learning home page: `magic-navbar`, heading, headline stats, a primary action for teachers and admins, then the role-aware `magic-topic-catalog-grid` (`MagicTopicLibraryTemplateProps`) |
 | `magic-study-reader-template` | `MagicStudyReaderTemplateComponent` | Reflective Learning study page: back link, chapter outline, `magic-chapter-reader`, and a quiz launcher card with a question-count slider and MCQ/written quiz buttons (`MagicStudyReaderTemplateProps`) |
+| `magic-assessment-template` | `MagicAssessmentTemplateComponent` | Reflective Learning quiz page: header with back link, then `magic-mcq-quiz-runner`, `magic-subjective-quiz-runner` or `magic-quiz-result-summary` by `mode`; outputs re-emitted as `mcq*`, `subjective*`, `result*` (`MagicAssessmentTemplateProps`) |
+| `magic-curation-workspace-template` | `MagicCurationWorkspaceTemplateComponent` | Reflective Learning teacher/admin workspace: header, then `magic-tabs` over the keyword deck, question panel and ingestion panel, with pending-count badges; outputs re-emitted as `keyword*`, `question*`, `ingestion*` (`MagicCurationWorkspaceTemplateProps`) |
 
 ## Material 3 Theming
 
