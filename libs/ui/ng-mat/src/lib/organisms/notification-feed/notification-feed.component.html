@@ -1,1 +1,185 @@
-<span class="magic-notification-feed">{{ label() }}</span>
+<section
+  class="magic-notification-feed__shell"
+  [attr.id]="id() || null"
+  [attr.data-testid]="testId() || null"
+  [attr.aria-label]="ariaLabel() || title()"
+  [attr.aria-disabled]="disabled() || null"
+  [attr.aria-busy]="loading() || null"
+>
+  <magic-card
+    [appearance]="elevated() ? 'raised' : 'outlined'"
+    [ariaLabel]="ariaLabel() || title()"
+  >
+    <header class="magic-notification-feed__header">
+      <div class="magic-notification-feed__title-group">
+        <magic-badge
+          [content]="unreadCount() > 0 ? unreadCount() : undefined"
+          [hidden]="unreadCount() === 0"
+          [color]="color()"
+          size="sm"
+        >
+          <mat-icon aria-hidden="true">notifications</mat-icon>
+        </magic-badge>
+        <h2 class="magic-notification-feed__title">{{ title() }}</h2>
+      </div>
+
+      <div class="magic-notification-feed__header-actions">
+        @if (showMarkAllRead()) {
+          <magic-button
+            variant="text"
+            label="Mark all read"
+            [color]="color()"
+            size="sm"
+            [disabled]="disabled() || unreadCount() === 0"
+            (clicked)="handleMarkAllRead()"
+          />
+        }
+        @if (showClearAll()) {
+          <magic-button
+            variant="text"
+            label="Clear all"
+            color="error"
+            size="sm"
+            [disabled]="disabled() || items().length === 0"
+            (clicked)="handleClearAll()"
+          />
+        }
+      </div>
+    </header>
+
+    @if (loading()) {
+      <div class="magic-notification-feed__progress">
+        <magic-progress-indicator
+          type="bar"
+          mode="indeterminate"
+          size="xs"
+          [color]="color()"
+          ariaLabel="Loading notifications"
+        />
+      </div>
+    }
+
+    @if (showFilters()) {
+      <div class="magic-notification-feed__filters">
+        <magic-tabs
+          [items]="filterTabs()"
+          [activeTabId]="currentFilter()"
+          [color]="color()"
+          [size]="size()"
+          ariaLabel="Notification filters"
+          (activeTabChange)="handleFilterChange($event)"
+        />
+      </div>
+    }
+
+    <div
+      class="magic-notification-feed__list"
+      [style.max-height]="maxHeightCss()"
+      role="list"
+    >
+      @if (items().length === 0) {
+        <div class="magic-notification-feed__empty" role="status">
+          <mat-icon aria-hidden="true">notifications_none</mat-icon>
+          <p>{{ emptyMessage() }}</p>
+        </div>
+      } @else if (filteredItems().length === 0) {
+        <div class="magic-notification-feed__empty" role="status">
+          <mat-icon aria-hidden="true">filter_list_off</mat-icon>
+          <p>{{ emptyFilterMessage() }}</p>
+        </div>
+      } @else {
+        @for (item of filteredItems(); track item.id) {
+          <article
+            class="magic-notification-feed__item"
+            [class.magic-notification-feed__item--unread]="!item.read"
+            [class.magic-notification-feed__item--critical]="Boolean(item.critical)"
+            [class.magic-notification-feed__item--disabled]="disabled() || !!item.disabled"
+            role="listitem"
+            [attr.data-notification-id]="item.id"
+          >
+            <div class="magic-notification-feed__item-main">
+              @if (item.avatarSrc || item.avatarText) {
+                <magic-avatar
+                  [src]="item.avatarSrc"
+                  [name]="item.avatarText"
+                  size="sm"
+                  [color]="getSeverityColor(item.severity)"
+                />
+              }
+
+              <div class="magic-notification-feed__item-content">
+                <magic-list-item
+                  [primaryText]="item.title"
+                  [secondaryText]="item.message"
+                  [leadingIcon]="getItemIcon(item)"
+                  [trailingText]="item.timestamp"
+                  [interactive]="true"
+                  [disabled]="disabled() || !!item.disabled"
+                  [dense]="dense()"
+                  [color]="getSeverityColor(item.severity)"
+                  [size]="size()"
+                  [ariaLabel]="item.title"
+                  (clicked)="handleItemClick(item)"
+                />
+
+                <div class="magic-notification-feed__meta">
+                  <div class="magic-notification-feed__tags">
+                    @if (!item.read) {
+                      <span class="magic-notification-feed__unread-dot" aria-label="Unread"></span>
+                    }
+                    @if (item.critical) {
+                      <magic-chip label="Critical" color="error" size="xs" />
+                    }
+                    @if (showCategoryChips() && item.category) {
+                      <magic-chip
+                        [label]="item.category"
+                        [color]="getSeverityColor(item.severity)"
+                        size="xs"
+                      />
+                    }
+                  </div>
+
+                  <div class="magic-notification-feed__controls">
+                    <magic-button
+                      kind="icon"
+                      variant="text"
+                      [leadingIcon]="item.read ? 'mark_email_unread' : 'done'"
+                      size="xs"
+                      [disabled]="disabled() || !!item.disabled"
+                      [ariaLabel]="item.read ? 'Mark as unread: ' + item.title : 'Mark as read: ' + item.title"
+                      (clicked)="handleToggleRead($event, item)"
+                    />
+                    <magic-button
+                      kind="icon"
+                      variant="text"
+                      leadingIcon="close"
+                      size="xs"
+                      [disabled]="disabled() || !!item.disabled"
+                      [ariaLabel]="'Dismiss: ' + item.title"
+                      (clicked)="handleDismiss($event, item)"
+                    />
+                  </div>
+                </div>
+
+                @if (item.actions && item.actions.length > 0) {
+                  <div class="magic-notification-feed__item-actions">
+                    @for (action of item.actions; track action.id) {
+                      <magic-button
+                        [label]="action.label"
+                        [variant]="action.variant || 'outlined'"
+                        [color]="action.color || color()"
+                        size="xs"
+                        [disabled]="disabled() || !!item.disabled"
+                        (clicked)="handleActionClick($event, item, action)"
+                      />
+                    }
+                  </div>
+                }
+              </div>
+            </div>
+          </article>
+        }
+      }
+    </div>
+  </magic-card>
+</section>
