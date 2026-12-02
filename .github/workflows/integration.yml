@@ -93,8 +93,8 @@ jobs:
     env:
       # Local Supabase CLI stack only: these are the CLI's fixed demo endpoints,
       # not secrets.
-      MM_SUPABASE_URL: http://127.0.0.1:54321
-      MM_TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+      MM_SUPABASE_URL: http://127.0.0.1:55321
+      MM_TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:55322/postgres
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-pnpm

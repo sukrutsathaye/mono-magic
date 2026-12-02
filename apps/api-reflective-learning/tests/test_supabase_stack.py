@@ -2,7 +2,7 @@
 
 Run ``supabase start`` in ``apps/api-reflective-learning`` first, then
 ``pnpm nx run api-reflective-learning:test-integration``. Skipped unless
-``MM_SUPABASE_URL`` is set (``http://127.0.0.1:54321`` for the local stack).
+``MM_SUPABASE_URL`` is set (``http://127.0.0.1:55321`` for the local stack).
 """
 
 from __future__ import annotations
