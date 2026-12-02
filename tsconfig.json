@@ -80,6 +80,9 @@
     },
     {
       "path": "./libs/data-access/ts-nestjs"
+    },
+    {
+      "path": "./apps/api-gateway"
     }
   ]
 }
