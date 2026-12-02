@@ -86,35 +86,17 @@
             [testId]="'topic-card-' + topic.id"
             [appearance]="elevated() ? 'raised' : 'outlined'"
             [ariaLabel]="topic.title"
+            [title]="topic.title"
+            [subtitle]="metaLabel(topic)"
           >
-            <div magicCardHeader class="magic-topic-catalog-grid__card-header">
-              <div class="magic-topic-catalog-grid__heading">
-                <h3 class="magic-topic-catalog-grid__card-title">
-                  {{ topic.title }}
-                </h3>
-                @if (topic.sourceLabel || topic.updatedLabel) {
-                  <p class="magic-topic-catalog-grid__meta">
-                    {{ topic.sourceLabel }}
-                    @if (topic.sourceLabel && topic.updatedLabel) {
-                      ·
-                    }
-                    {{ topic.updatedLabel }}
-                  </p>
-                }
-              </div>
-              <span
-                class="magic-topic-catalog-grid__status"
-                [attr.data-testid]="'topic-status-' + topic.id"
-              >
-                <magic-badge
-                  [color]="statusColor(topic)"
-                  size="sm"
-                  [ariaLabel]="topic.title + ' status: ' + statusLabel(topic)"
-                >
-                  <span class="magic-topic-catalog-grid__status-anchor"></span>
-                </magic-badge>
-                {{ statusLabel(topic) }}
-              </span>
+            <div class="magic-topic-catalog-grid__status-row">
+              <magic-chip
+                [testId]="'topic-status-' + topic.id"
+                [label]="statusLabel(topic)"
+                [color]="statusColor(topic)"
+                [ariaLabel]="topic.title + ' status: ' + statusLabel(topic)"
+                size="xs"
+              />
             </div>
 
             <div class="magic-topic-catalog-grid__body">
@@ -170,7 +152,7 @@
             </div>
 
             @if (visibleActions().length > 0) {
-              <div magicCardFooter class="magic-topic-catalog-grid__actions">
+              <div magicCardActions class="magic-topic-catalog-grid__actions">
                 @for (action of visibleActions(); track action.id; let i = $index) {
                   <magic-button
                     [testId]="'topic-action-' + action.id + '-' + topic.id"

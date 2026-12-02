@@ -78,40 +78,9 @@
   opacity: 0.65;
 }
 
-.magic-topic-catalog-grid__card-header {
+.magic-topic-catalog-grid__status-row {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  width: 100%;
-}
-
-.magic-topic-catalog-grid__card-title {
-  margin: 0;
-  font-size: 1.125rem;
-  font-weight: 600;
-  color: var(--mat-sys-on-surface, #1d1b20);
-}
-
-.magic-topic-catalog-grid__meta {
-  margin: 2px 0 0;
-  font-size: 0.8125rem;
-  color: var(--mat-sys-on-surface-variant, #49454f);
-}
-
-.magic-topic-catalog-grid__status {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  white-space: nowrap;
-  font-size: 0.8125rem;
-  color: var(--mat-sys-on-surface-variant, #49454f);
-}
-
-.magic-topic-catalog-grid__status-anchor {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
+  justify-content: flex-start;
 }
 
 .magic-topic-catalog-grid__body {
@@ -165,6 +134,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+  margin-top: auto;
 }
 
 :host(.magic-topic-catalog-grid--size-xs),

@@ -20,15 +20,13 @@ import type {
   TopicCatalogGridOrganismProps,
 } from '@mono-magic/atomic-design-interfaces';
 import { TOPIC_CATALOG_FILTERS } from '@mono-magic/atomic-design-interfaces';
-import { MagicBadgeComponent } from '../../atoms/badge/badge.component';
 import { MagicButtonComponent } from '../../atoms/button/button.component';
 import { MagicChipComponent } from '../../atoms/chip/chip.component';
 import { MagicProgressIndicatorComponent } from '../../atoms/progress-indicator/progress-indicator.component';
 import type { SignalProps } from '../../core/signal-props';
 import {
+  MagicCardActionsDirective,
   MagicCardComponent,
-  MagicCardFooterDirective,
-  MagicCardHeaderDirective,
 } from '../../molecules/card/card.component';
 import { MagicSearchBarComponent } from '../../molecules/search-bar/search-bar.component';
 
@@ -102,11 +100,9 @@ const FILTER_LABEL: Record<MagicTopicCatalogFilter, string> = {
   selector: 'magic-topic-catalog-grid',
   standalone: true,
   imports: [
-    MagicBadgeComponent,
     MagicButtonComponent,
+    MagicCardActionsDirective,
     MagicCardComponent,
-    MagicCardFooterDirective,
-    MagicCardHeaderDirective,
     MagicChipComponent,
     MagicProgressIndicatorComponent,
     MagicSearchBarComponent,
@@ -256,6 +252,10 @@ export class MagicTopicCatalogGridComponent
 
   protected statusColor(topic: MagicTopicCardItem): ColorIntent {
     return STATUS_COLOR[statusOf(topic)];
+  }
+
+  protected metaLabel(topic: MagicTopicCardItem): string {
+    return [topic.sourceLabel, topic.updatedLabel].filter(Boolean).join(' · ');
   }
 
   protected chapterCount(topic: MagicTopicCardItem): number {
