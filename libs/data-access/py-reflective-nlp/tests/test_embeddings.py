@@ -8,7 +8,13 @@ from collections.abc import Iterator, Sequence
 import pytest
 from py_data_access_interfaces import is_ok
 from py_data_access_interfaces.reflective import EmbeddingBackend, GradeBand, SubjectiveQuestionDTO
-from py_reflective_nlp import DEFAULT_EMBEDDING_MODEL, FastEmbedBackend, FastEmbedSemanticGrader
+from py_reflective_nlp import (
+    DEFAULT_EMBEDDING_MODEL,
+    MODEL_GRADE_THRESHOLDS,
+    FastEmbedBackend,
+    FastEmbedSemanticGrader,
+    GradeThresholds,
+)
 
 
 class _FakeModel:
@@ -41,9 +47,28 @@ def test_loads_model_lazily_once_and_returns_float_lists() -> None:
     assert model.calls == 2
 
 
+def test_warm_up_loads_the_model_before_the_first_answer() -> None:
+    loaded: list[str] = []
+    backend = FastEmbedBackend(model_factory=lambda name: loaded.append(name) or _FakeModel())
+    backend.warm_up()
+    backend.warm_up()
+    assert loaded == [DEFAULT_EMBEDDING_MODEL]
+
+
+def test_uses_calibrated_thresholds_and_rejects_uncalibrated_models() -> None:
+    assert FastEmbedBackend().grade_thresholds == MODEL_GRADE_THRESHOLDS[DEFAULT_EMBEDDING_MODEL]
+    with pytest.raises(ValueError, match="grade_thresholds"):
+        FastEmbedBackend("someone/unknown-model")
+    custom = GradeThresholds(correct=0.9, likely_correct=0.8, likely_wrong=0.7)
+    backend = FastEmbedBackend("someone/unknown-model", grade_thresholds=custom)
+    assert backend.grade_thresholds is custom
+
+
 async def test_plugs_into_the_semantic_grader() -> None:
     backend = FastEmbedBackend(model_factory=lambda _name: _FakeModel())
     grader = FastEmbedSemanticGrader(backend)
+    assert grader.model_name == DEFAULT_EMBEDDING_MODEL
+    assert grader.thresholds == backend.grade_thresholds
     question = SubjectiveQuestionDTO(
         keyword="cell", prompt="What is a cell?", reference_sentences=["abc"]
     )
