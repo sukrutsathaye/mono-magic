@@ -12,6 +12,17 @@
   "targets": {
     "openapi-types": {
       "command": "openapi-typescript apps/api-reflective-learning/openapi.json --immutable --default-non-nullable false -o libs/data-access/ts-reflective-api/src/lib/generated/reflective-api.openapi.ts"
+    },
+    "typecheck": {
+      "dependsOn": [
+        {
+          "projects": [
+            "data-access-ts-interfaces",
+            "utils-ts-core"
+          ],
+          "target": "typecheck"
+        }
+      ]
     }
   },
   "implicitDependencies": [
