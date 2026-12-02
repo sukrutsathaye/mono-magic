@@ -181,7 +181,7 @@
             <magic-check-box
               label="Remember me"
               name="rememberMe"
-              [checked]="Boolean(currentValues().rememberMe)"
+              [checked]="!!currentValues().rememberMe"
               [color]="color()"
               [size]="size()"
               [disabled]="isInteractiveDisabled() || readOnly()"
@@ -205,7 +205,7 @@
           <magic-check-box
             [label]="termsLabel()"
             name="acceptTerms"
-            [checked]="Boolean(currentValues().acceptTerms)"
+            [checked]="!!currentValues().acceptTerms"
             [color]="color()"
             [size]="size()"
             [disabled]="isInteractiveDisabled() || readOnly()"

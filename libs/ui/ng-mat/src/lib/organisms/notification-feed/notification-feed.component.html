@@ -92,7 +92,7 @@
           <article
             class="magic-notification-feed__item"
             [class.magic-notification-feed__item--unread]="!item.read"
-            [class.magic-notification-feed__item--critical]="Boolean(item.critical)"
+            [class.magic-notification-feed__item--critical]="!!item.critical"
             [class.magic-notification-feed__item--disabled]="disabled() || !!item.disabled"
             role="listitem"
             [attr.data-notification-id]="item.id"
