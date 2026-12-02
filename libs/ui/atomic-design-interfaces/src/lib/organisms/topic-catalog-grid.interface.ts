@@ -140,10 +140,10 @@ export interface TopicCatalogGridOrganismProps extends BaseOrganismProps {
   /** Fires when the status filter changes. */
   onStatusFilterChange?: (filter: MagicTopicCatalogFilter) => void;
   /** Fires when a card action is activated. */
-  onActionClick?: (event: {
-    topic: MagicTopicCardItem;
-    action: MagicTopicCardAction;
-  }) => void;
+  onActionClick?: (
+    topic: MagicTopicCardItem,
+    action: MagicTopicCardAction,
+  ) => void;
 }
 
 /** Public alias for `TopicCatalogGridOrganismProps`. */
