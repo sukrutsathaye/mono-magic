@@ -64,6 +64,14 @@ describe('MagicNotificationFeedComponent (ng-mat)', () => {
     expect(el.textContent).toContain('Activity Stream');
     expect(el.textContent).toContain('Posture');
 
+    const tabBadges = el.querySelectorAll('magic-tabs magic-badge');
+    expect(tabBadges.length).toBe(3);
+    expect(Array.from(tabBadges).map((b) => b.textContent?.trim())).toEqual([
+      '3',
+      '2',
+      '1',
+    ]);
+
     fixture.componentRef.setInput('activeFilter', 'unread');
     fixture.detectChanges();
     expect(fixture.componentInstance.filteredItems().map((i) => i.id)).toEqual([
