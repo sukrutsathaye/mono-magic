@@ -70,8 +70,8 @@ function normalizeAuthValues(
   values?: Partial<MagicAuthFormValues>,
 ): MagicAuthFormValues {
   return {
-    email: '',
     ...values,
+    email: values?.email ?? '',
   };
 }
 
