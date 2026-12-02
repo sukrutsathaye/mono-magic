@@ -3,6 +3,8 @@ import {
   ALERT_SEVERITIES,
   ALERT_VARIANTS,
   ATOMIC_TIERS,
+  AUTH_FORM_MODES,
+  AUTH_OAUTH_PROVIDERS,
   AVATAR_GROUP_SPACINGS,
   AVATAR_SHAPES,
   AVATAR_STATUSES,
@@ -12,11 +14,15 @@ import {
   DIALOG_SIZES,
   LIST_ITEM_APPEARANCES,
   NAVBAR_THEME_MODES,
+  NOTIFICATION_FILTERS,
+  NOTIFICATION_SEVERITIES,
   PAGINATION_SHAPES,
   PAGINATION_VARIANTS,
   RATING_PRECISIONS,
   SHOWCASE_COLUMNS,
   SHOWCASE_STATUSES,
+  SIDEBAR_POSITIONS,
+  SIDEBAR_VARIANTS,
   STEP_STATUSES,
   STEPPER_ORIENTATIONS,
   TABS_ORIENTATIONS,
@@ -25,6 +31,7 @@ import {
   type AccordionItem,
   type AccordionMoleculeProps,
   type AlertMoleculeProps,
+  type AuthFormOrganismProps,
   type AvatarGroupItem,
   type AvatarGroupMoleculeProps,
   type AvatarMoleculeProps,
@@ -45,6 +52,12 @@ import {
   type ListItemMoleculeProps,
   type MagicAccordionProps,
   type MagicAlertProps,
+  type MagicAuthFormErrors,
+  type MagicAuthFormMode,
+  type MagicAuthFormProps,
+  type MagicAuthFormValues,
+  type MagicAuthOAuthProvider,
+  type MagicAuthOAuthProviderId,
   type MagicAvatarGroupProps,
   type MagicAvatarProps,
   type MagicBreadcrumbItem,
@@ -57,6 +70,12 @@ import {
   type MagicListItemProps,
   type MagicNavbarProps,
   type MagicNavItem,
+  type MagicNotificationAction,
+  type MagicNotificationActionVariant,
+  type MagicNotificationFeedProps,
+  type MagicNotificationFilter,
+  type MagicNotificationItem,
+  type MagicNotificationSeverity,
   type MagicPaginationProps,
   type MagicRatingProps,
   type MagicShowcaseCatalogProps,
@@ -64,6 +83,11 @@ import {
   type MagicShowcaseItem,
   type MagicShowcaseMetric,
   type MagicShowcaseStatus,
+  type MagicSidebarGroup,
+  type MagicSidebarItem,
+  type MagicSidebarPosition,
+  type MagicSidebarProps,
+  type MagicSidebarVariant,
   type MagicSortDirection,
   type MagicStepItem,
   type MagicStepperProps,
@@ -72,6 +96,7 @@ import {
   type MagicToastProps,
   type MenuMoleculeProps,
   type NavbarOrganismProps,
+  type NotificationFeedOrganismProps,
   type PaginationMoleculeProps,
   type ProgressIndicatorAtomProps,
   type RadioButtonAtomProps,
@@ -79,6 +104,7 @@ import {
   type SearchBarMoleculeProps,
   type SelectMoleculeProps,
   type ShowcaseCatalogOrganismProps,
+  type SidebarOrganismProps,
   type SlideToggleAtomProps,
   type SliderAtomProps,
   type StepItem,
@@ -678,5 +704,223 @@ describe('atomic-design-interfaces', () => {
     expect(organismAlias.items[0]?.metrics?.[0]?.value).toBe(92.4);
     expect(organismAlias.items[0]?.status).toBe('passing');
     expect(organismAlias.columns).toBe(3);
+  });
+
+  it('supports compliant MagicSidebar organism contract and variant/position constants', () => {
+    expect(SIDEBAR_VARIANTS).toEqual(['persistent', 'mini', 'modal']);
+    expect(SIDEBAR_POSITIONS).toEqual(['left', 'right']);
+
+    const variant: MagicSidebarVariant = 'mini';
+    const position: MagicSidebarPosition = 'left';
+    const nestedChild: MagicSidebarItem = {
+      id: 'analytics-realtime',
+      label: 'Realtime',
+      icon: 'bolt',
+      href: '#/analytics/realtime',
+      badgeCount: 2,
+      badgeColor: 'error',
+    };
+    const items: readonly MagicSidebarItem[] = [
+      {
+        id: 'dashboard',
+        label: 'Dashboard',
+        icon: 'dashboard',
+        href: '#/dashboard',
+        active: true,
+        tooltip: 'Dashboard overview',
+        children: [nestedChild],
+      },
+    ];
+    const groups: readonly MagicSidebarGroup[] = [
+      {
+        id: 'workspace',
+        title: 'Workspace',
+        icon: 'folder',
+        collapsible: true,
+        defaultExpanded: true,
+        items,
+      },
+    ];
+
+    let selectedId = '';
+    const sidebar: SidebarOrganismProps = {
+      id: 'app-sidebar',
+      testId: 'app-sidebar',
+      ariaLabel: 'Primary sidebar navigation',
+      variant,
+      position,
+      open: true,
+      collapsed: false,
+      defaultCollapsed: false,
+      width: 260,
+      collapsedWidth: 72,
+      headerTitle: 'mono-magic',
+      headerSubtitle: 'Phase 2B',
+      headerLogo: 'logo-node',
+      footerContent: 'v1.0.0',
+      items,
+      groups,
+      activeItemId: 'dashboard',
+      expandedGroupIds: ['workspace'],
+      showCollapseToggle: true,
+      disablePortal: true,
+      color: 'primary',
+      size: 'md',
+      disabled: false,
+      loading: false,
+      onSelect: (item) => {
+        selectedId = item.id;
+      },
+    };
+    const magicSidebar: MagicSidebarProps = sidebar;
+    magicSidebar.onSelect?.(nestedChild);
+
+    expect(magicSidebar.variant).toBe('mini');
+    expect(magicSidebar.position).toBe('left');
+    expect(magicSidebar.groups?.[0]?.items[0]?.children?.[0]?.badgeCount).toBe(
+      2
+    );
+    expect(magicSidebar.disablePortal).toBe(true);
+    expect(selectedId).toBe('analytics-realtime');
+  });
+
+  it('supports compliant MagicAuthForm organism contract and mode/OAuth constants', () => {
+    expect(AUTH_FORM_MODES).toEqual(['sign-in', 'sign-up', 'forgot-password']);
+    expect(AUTH_OAUTH_PROVIDERS).toEqual([
+      'google',
+      'github',
+      'apple',
+      'microsoft',
+    ]);
+
+    const mode: MagicAuthFormMode = 'sign-up';
+    const providerId: MagicAuthOAuthProviderId = 'github';
+    const providers: readonly MagicAuthOAuthProvider[] = [
+      { id: providerId, label: 'Continue with GitHub', icon: 'code' },
+      { id: 'okta-sso', label: 'Continue with Okta', disabled: true },
+    ];
+    const values: MagicAuthFormValues = {
+      email: 'ada@example.com',
+      password: 'secret-password',
+      confirmPassword: 'secret-password',
+      fullName: 'Ada Lovelace',
+      rememberMe: true,
+      acceptTerms: true,
+    };
+    const errors: MagicAuthFormErrors = {
+      form: 'Invalid credentials',
+      email: 'Email is required',
+    };
+
+    let submittedMode: MagicAuthFormMode | undefined;
+    const authForm: AuthFormOrganismProps = {
+      id: 'portal-auth-form',
+      testId: 'portal-auth-form',
+      ariaLabel: 'Account authentication',
+      mode,
+      defaultMode: 'sign-in',
+      availableModes: AUTH_FORM_MODES,
+      title: 'Welcome back',
+      subtitle: 'Sign in to continue',
+      logo: 'brand-mark',
+      values,
+      errors,
+      statusMessage: 'Password reset link sent',
+      statusSeverity: 'success',
+      oauthProviders: providers,
+      showRememberMe: true,
+      showTermsCheckbox: true,
+      showPasswordToggle: true,
+      submitLabel: 'Create account',
+      termsLabel: 'I accept the Terms of Service',
+      elevated: true,
+      color: 'primary',
+      size: 'md',
+      disabled: false,
+      loading: false,
+      readOnly: false,
+      onSubmit: (_vals, activeMode) => {
+        submittedMode = activeMode;
+      },
+    };
+    const magicAuthForm: MagicAuthFormProps = authForm;
+    magicAuthForm.onSubmit?.(values, mode);
+
+    expect(magicAuthForm.mode).toBe('sign-up');
+    expect(magicAuthForm.oauthProviders).toHaveLength(2);
+    expect(magicAuthForm.errors?.form).toBe('Invalid credentials');
+    expect(magicAuthForm.statusSeverity).toBe('success');
+    expect(submittedMode).toBe('sign-up');
+  });
+
+  it('supports compliant MagicNotificationFeed organism contract and filter/severity constants', () => {
+    expect(NOTIFICATION_FILTERS).toEqual(['all', 'unread', 'critical']);
+    expect(NOTIFICATION_SEVERITIES).toEqual([
+      'info',
+      'success',
+      'warning',
+      'error',
+    ]);
+
+    const filter: MagicNotificationFilter = 'critical';
+    const severity: MagicNotificationSeverity = 'warning';
+    const actionVariant: MagicNotificationActionVariant = 'outlined';
+    const action: MagicNotificationAction = {
+      id: 'review',
+      label: 'Review posture',
+      color: 'warning',
+      variant: actionVariant,
+    };
+    const items: readonly MagicNotificationItem[] = [
+      {
+        id: 'notif-1',
+        title: 'Posture drift detected',
+        message: 'Student shoulder alignment dropped below threshold.',
+        timestamp: '2m ago',
+        severity,
+        read: false,
+        critical: true,
+        category: 'Coaching',
+        avatarText: 'AL',
+        icon: 'warning',
+        actions: [action],
+        disabled: false,
+      },
+    ];
+
+    let clickedActionId = '';
+    const feed: NotificationFeedOrganismProps = {
+      id: 'coaching-notifications',
+      testId: 'coaching-notifications',
+      ariaLabel: 'Real-time alert panel',
+      title: 'Live Alerts',
+      items,
+      activeFilter: filter,
+      defaultFilter: 'all',
+      showFilters: true,
+      showMarkAllRead: true,
+      showClearAll: true,
+      showCategoryChips: true,
+      maxHeight: 420,
+      emptyMessage: 'All caught up!',
+      emptyFilterMessage: 'No critical alerts.',
+      elevated: true,
+      dense: false,
+      color: 'primary',
+      size: 'md',
+      disabled: false,
+      loading: false,
+      onActionClick: (_item, act) => {
+        clickedActionId = act.id;
+      },
+    };
+    const magicFeed: MagicNotificationFeedProps = feed;
+    magicFeed.onActionClick?.(items[0], action);
+
+    expect(magicFeed.activeFilter).toBe('critical');
+    expect(magicFeed.items).toHaveLength(1);
+    expect(magicFeed.items[0]?.critical).toBe(true);
+    expect(magicFeed.items[0]?.actions?.[0]?.variant).toBe('outlined');
+    expect(clickedActionId).toBe('review');
   });
 });
