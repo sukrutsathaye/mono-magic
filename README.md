@@ -139,6 +139,8 @@ flowchart LR
 
   api_reflective_learning --> py_data_access_interfaces
   api_reflective_learning --> py_data_access_supabase
+  api_reflective_learning --> py_reflective_nlp
+  api_reflective_learning --> py_utils_nlp
   atomic_design_interfaces --> proto_ui_contracts
   data_access_ts_firebase --> data_access_ts_interfaces
   data_access_ts_firebase --> utils_ts_core
