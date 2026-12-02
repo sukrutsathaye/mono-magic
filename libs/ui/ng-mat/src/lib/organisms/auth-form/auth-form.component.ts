@@ -256,7 +256,7 @@ export class MagicAuthFormComponent
     field: K,
     value: MagicAuthFormValues[K],
   ): void {
-    if (this.disabled() || this.readOnly()) {
+    if (this.isInteractiveDisabled() || this.readOnly()) {
       return;
     }
     const next = normalizeAuthValues({
