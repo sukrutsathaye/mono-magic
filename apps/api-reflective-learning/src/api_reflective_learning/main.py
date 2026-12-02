@@ -17,6 +17,7 @@ from py_reflective_nlp import FastEmbedBackend, FastEmbedSemanticGrader
 
 from .auth import TokenVerifier
 from .errors import install_error_handlers
+from .routes_curation import router as curation_router
 from .routes_quiz import router as quiz_router
 from .routes_topics import router as topics_router
 from .seed import seed_legacy_topics
@@ -95,6 +96,7 @@ def create_app(
     install_error_handlers(app)
     app.include_router(topics_router)
     app.include_router(quiz_router)
+    app.include_router(curation_router)
 
     @app.get("/healthz", tags=["health"], summary="Liveness probe")
     async def healthz() -> dict[str, str]:
