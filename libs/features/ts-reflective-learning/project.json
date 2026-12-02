@@ -1,0 +1,13 @@
+{
+  "name": "features-ts-reflective-learning",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/features/ts-reflective-learning/src",
+  "projectType": "library",
+  "tags": [
+    "scope:features",
+    "type:feature",
+    "lang:ts"
+  ],
+  "// targets": "to see all targets run: nx show project features-ts-reflective-learning --web",
+  "targets": {}
+}
