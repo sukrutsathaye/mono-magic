@@ -1,1 +1,157 @@
-<span class="magic-mcq-quiz-runner">{{ label() }}</span>
+<section
+  class="magic-mcq-quiz-runner__shell"
+  [attr.id]="id() || null"
+  [attr.data-testid]="testId() || null"
+  [attr.aria-label]="ariaLabel() || title() || 'Multiple-choice quiz'"
+  [attr.aria-busy]="loading() || null"
+>
+  <magic-card
+    [appearance]="elevated() ? 'raised' : 'outlined'"
+    [title]="title()"
+    [subtitle]="
+      questions().length > 0
+        ? 'Question ' + (currentIndex() + 1) + ' of ' + questions().length
+        : undefined
+    "
+  >
+    @if (showProgress() && questions().length > 0) {
+      <div class="magic-mcq-quiz-runner__progress">
+        <magic-progress-indicator
+          testId="mcq-quiz-progress"
+          type="bar"
+          mode="determinate"
+          size="sm"
+          [value]="progressPercent()"
+          [color]="reviewMode() ? 'success' : color()"
+          [ariaLabel]="
+            reviewMode()
+              ? 'Score ' + scorePercent() + '%'
+              : answeredCount() + ' of ' + questions().length + ' answered'
+          "
+        />
+        <span class="magic-mcq-quiz-runner__progress-label">
+          @if (reviewMode()) {
+            {{ correctCount() }} / {{ questions().length }} correct ({{ scorePercent() }}%)
+          } @else {
+            {{ answeredCount() }} / {{ questions().length }} answered
+          }
+        </span>
+      </div>
+    }
+
+    @if (errorMessage()) {
+      <magic-alert
+        testId="mcq-quiz-error"
+        severity="error"
+        variant="outlined"
+        [message]="errorMessage() ?? ''"
+      />
+    }
+
+    @if (currentQuestion(); as question) {
+      <div class="magic-mcq-quiz-runner__question">
+        @if (question.contextLabel) {
+          <magic-chip [label]="question.contextLabel" size="xs" />
+        }
+        <p class="magic-mcq-quiz-runner__prompt" [attr.id]="'mcq-prompt-' + question.id">
+          {{ question.prompt }}
+        </p>
+
+        @if (reviewMode()) {
+          <ul class="magic-mcq-quiz-runner__review" data-testid="mcq-quiz-review">
+            @for (option of question.options; track option.id) {
+              <li
+                class="magic-mcq-quiz-runner__review-option"
+                [class]="'magic-mcq-quiz-runner__review-option--' + optionState(option)"
+                [attr.data-option-state]="optionState(option)"
+              >
+                <mat-icon aria-hidden="true">{{
+                  optionState(option) === 'correct'
+                    ? 'check_circle'
+                    : optionState(option) === 'incorrect'
+                      ? 'cancel'
+                      : 'radio_button_unchecked'
+                }}</mat-icon>
+                <span>{{ option.label }}</span>
+                @if (optionState(option) === 'correct') {
+                  <span class="magic-mcq-quiz-runner__sr">(correct answer)</span>
+                } @else if (optionState(option) === 'incorrect') {
+                  <span class="magic-mcq-quiz-runner__sr">(your answer)</span>
+                }
+              </li>
+            }
+          </ul>
+          @if (currentFeedback()?.explanation) {
+            <p class="magic-mcq-quiz-runner__explanation">
+              {{ currentFeedback()?.explanation }}
+            </p>
+          }
+        } @else {
+          <magic-radio-button
+            testId="mcq-quiz-options"
+            [ariaLabel]="question.prompt"
+            [name]="'mcq-' + question.id"
+            [options]="radioOptions()"
+            [value]="currentAnswers()[question.id]"
+            [vertical]="true"
+            [disabled]="locked()"
+            [color]="color()"
+            [size]="size()"
+            (changed)="selectOption($event)"
+          />
+        }
+      </div>
+    } @else {
+      <p class="magic-mcq-quiz-runner__empty" role="status">{{ emptyMessage() }}</p>
+    }
+
+    <div magicCardActions class="magic-mcq-quiz-runner__actions">
+      <magic-button
+        testId="mcq-quiz-previous"
+        variant="outlined"
+        leadingIcon="chevron_left"
+        size="sm"
+        [label]="previousLabel()"
+        [color]="color()"
+        [disabled]="disabled() || currentIndex() === 0"
+        (clicked)="goTo(currentIndex() - 1)"
+      />
+      <div class="magic-mcq-quiz-runner__actions-end">
+        @if (currentIndex() < questions().length - 1) {
+          <magic-button
+            testId="mcq-quiz-next"
+            variant="outlined"
+            trailingIcon="chevron_right"
+            size="sm"
+            [label]="nextLabel()"
+            [color]="color()"
+            [disabled]="disabled()"
+            (clicked)="goTo(currentIndex() + 1)"
+          />
+        }
+        @if (reviewMode()) {
+          <magic-button
+            testId="mcq-quiz-finish"
+            variant="filled"
+            size="sm"
+            [label]="finishLabel()"
+            [color]="color()"
+            [disabled]="disabled()"
+            (clicked)="finish()"
+          />
+        } @else {
+          <magic-button
+            testId="mcq-quiz-submit"
+            variant="filled"
+            size="sm"
+            [label]="submitLabel()"
+            [color]="color()"
+            [loading]="loading()"
+            [disabled]="!canSubmit()"
+            (clicked)="submit()"
+          />
+        }
+      </div>
+    </div>
+  </magic-card>
+</section>
