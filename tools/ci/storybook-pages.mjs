@@ -499,6 +499,13 @@ const NON_SHOWCASE_LIBRARIES = [
     tags: ['scope:data-access', 'type:data-access', 'lang:ts'],
   },
   {
+    name: 'py-data-access-supabase',
+    packageName: 'py-data-access-supabase',
+    root: 'libs/data-access/py-supabase',
+    domain: 'data-access',
+    tags: ['scope:data-access', 'type:data-access', 'lang:py'],
+  },
+  {
     name: 'py-reflective-nlp',
     packageName: 'py-reflective-nlp',
     root: 'libs/data-access/py-reflective-nlp',
