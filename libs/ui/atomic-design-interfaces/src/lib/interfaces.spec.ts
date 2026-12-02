@@ -1,5 +1,11 @@
 import {
   ACCORDION_APPEARANCES,
+  ASSESSMENT_MODES,
+  CURATION_WORKSPACE_TABS,
+  type AssessmentTemplateProps,
+  type CurationWorkspaceTemplateProps,
+  type MagicAssessmentTemplateProps,
+  type MagicCurationWorkspaceTemplateProps,
   AUTH_TEMPLATE_ROLES,
   QUIZ_RESULT_FILTERS,
   QUIZ_RESULT_KINDS,
@@ -1463,5 +1469,95 @@ describe('atomic-design-interfaces', () => {
     magic.onStartQuiz?.({ kind: 'mcq', chapterIndex: 1, questionCount: 6 });
     magic.onRetry?.();
     expect(calls).toEqual(['back', 'chapter:1', 'count:6', 'quiz:mcq:1:6', 'retry']);
+  });
+
+  it('defines the Assessment template contract', () => {
+    expect(ASSESSMENT_MODES).toEqual(['mcq', 'subjective', 'result']);
+    const calls: string[] = [];
+    const assessment: AssessmentTemplateProps = {
+      testId: 'assessment',
+      topicTitle: 'Black Hole',
+      chapterLabel: 'Chapter 2',
+      backLabel: 'Back',
+      mode: 'mcq',
+      mcq: { questions: [{ id: 'q1', prompt: 'What?', options: [{ id: 'a', label: 'A' }] }] },
+      subjective: { prompt: 'Define an event horizon.' },
+      result: { correctCount: 1, totalCount: 2 },
+      onBack: () => calls.push('back'),
+      onMcqAnswerChange: (q, o) => calls.push(`answer:${q}:${o}`),
+      onMcqQuestionChange: (i) => calls.push(`question:${i}`),
+      onMcqSubmit: (a) => calls.push(`submit:${Object.keys(a).length}`),
+      onMcqFinish: () => calls.push('finish'),
+      onSubjectiveAnswerChange: (a) => calls.push(`text:${a}`),
+      onSubjectiveSubmit: (a) => calls.push(`check:${a}`),
+      onSubjectiveNext: () => calls.push('next'),
+      onSubjectiveRetry: () => calls.push('retry'),
+      onResultFilterChange: (f) => calls.push(`filter:${f}`),
+      onResultRetry: () => calls.push('again'),
+      onResultContinue: () => calls.push('continue'),
+    };
+    const magic: MagicAssessmentTemplateProps = assessment;
+    magic.onBack?.();
+    magic.onMcqAnswerChange?.('q1', 'a');
+    magic.onMcqQuestionChange?.(1);
+    magic.onMcqSubmit?.({ q1: 'a' });
+    magic.onMcqFinish?.();
+    magic.onSubjectiveAnswerChange?.('x');
+    magic.onSubjectiveSubmit?.('x');
+    magic.onSubjectiveNext?.();
+    magic.onSubjectiveRetry?.();
+    magic.onResultFilterChange?.('missed');
+    magic.onResultRetry?.();
+    magic.onResultContinue?.();
+    expect(calls).toEqual([
+      'back', 'answer:q1:a', 'question:1', 'submit:1', 'finish', 'text:x', 'check:x', 'next', 'retry',
+      'filter:missed', 'again', 'continue',
+    ]);
+  });
+
+  it('defines the CurationWorkspace template contract', () => {
+    expect(CURATION_WORKSPACE_TABS).toEqual(['keywords', 'questions', 'ingestion']);
+    const calls: string[] = [];
+    const values = { title: 'Black Hole', source: 'wikipedia' as const, query: 'Black hole' };
+    const workspace: CurationWorkspaceTemplateProps = {
+      topicTitle: 'Black Hole',
+      subtitle: 'Wikipedia · needs review',
+      backLabel: 'Back',
+      availableTabs: ['keywords', 'questions'],
+      activeTab: 'questions',
+      defaultTab: 'keywords',
+      keywords: { keywords: [{ id: 'k1', term: 'event horizon' }] },
+      questions: { questions: [{ id: 'q1', keyword: 'event horizon', prompt: 'What?', approved: false }] },
+      ingestion: { llmAvailable: false },
+      onBack: () => calls.push('back'),
+      onTabChange: (t) => calls.push(`tab:${t}`),
+      onKeywordDecision: (k, d) => calls.push(`decide:${k}:${d}`),
+      onKeywordIndexChange: (i) => calls.push(`index:${i}`),
+      onKeywordFinish: () => calls.push('finish'),
+      onQuestionApprovalChange: (q, a) => calls.push(`approve:${q}:${a}`),
+      onQuestionPromptSave: (q, p) => calls.push(`save:${q}:${p}`),
+      onQuestionFilterChange: (f) => calls.push(`filter:${f}`),
+      onQuestionSearchChange: (q) => calls.push(`search:${q}`),
+      onIngestionValuesChange: (v) => calls.push(`values:${v.title}`),
+      onIngestionSubmit: (v) => calls.push(`ingest:${v.source}`),
+      onIngestionReset: () => calls.push('reset'),
+    };
+    const magic: MagicCurationWorkspaceTemplateProps = workspace;
+    magic.onBack?.();
+    magic.onTabChange?.('ingestion');
+    magic.onKeywordDecision?.('k1', 'approved');
+    magic.onKeywordIndexChange?.(1);
+    magic.onKeywordFinish?.();
+    magic.onQuestionApprovalChange?.('q1', true);
+    magic.onQuestionPromptSave?.('q1', 'Why?');
+    magic.onQuestionFilterChange?.('pending');
+    magic.onQuestionSearchChange?.('horizon');
+    magic.onIngestionValuesChange?.(values);
+    magic.onIngestionSubmit?.(values);
+    magic.onIngestionReset?.();
+    expect(calls).toEqual([
+      'back', 'tab:ingestion', 'decide:k1:approved', 'index:1', 'finish', 'approve:q1:true', 'save:q1:Why?',
+      'filter:pending', 'search:horizon', 'values:Black Hole', 'ingest:wikipedia', 'reset',
+    ]);
   });
 });
