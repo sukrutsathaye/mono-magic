@@ -41,8 +41,8 @@ topics = PostgresJsonRepository[Topic, str](
 created = await topics.create(Topic(id="t1", title="Photosynthesis"))
 
 verifier = SupabaseJwtVerifier(
-    jwks_url="http://127.0.0.1:54321/auth/v1/.well-known/jwks.json",
-    issuer="http://127.0.0.1:54321/auth/v1",
+    jwks_url="http://127.0.0.1:55321/auth/v1/.well-known/jwks.json",
+    issuer="http://127.0.0.1:55321/auth/v1",
 )
 claims = await verifier.verify_token(bearer_token)  # Ok(UserClaims(roles=["teacher"], ...))
 ```
@@ -51,7 +51,7 @@ claims = await verifier.verify_token(bearer_token)  # Ok(UserClaims(roles=["teac
 
 The integration suite needs a Postgres database and is skipped without `MM_TEST_DATABASE_URL`.
 Either start the Reflective Learning Supabase stack (`supabase start` in
-`apps/api-reflective-learning`, database on port 54322) or a plain container:
+`apps/api-reflective-learning`, database on port 55322) or a plain container:
 
 ```bash
 docker run -d --name mm-pg -e POSTGRES_PASSWORD=postgres -p 54329:5432 postgres:15-alpine
