@@ -9,6 +9,6 @@ export interface PageLayoutTemplateProps extends BaseTemplateProps {
   title?: string;
   maxWidth?: 'sm' | 'md' | 'lg' | 'xl' | 'full';
 }
-export * from './auth.interface';
-export * from './topic-library.interface';
-export * from './study-reader.interface';
+export * from './auth.interface.js';
+export * from './topic-library.interface.js';
+export * from './study-reader.interface.js';
