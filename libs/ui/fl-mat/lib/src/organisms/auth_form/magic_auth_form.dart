@@ -214,7 +214,7 @@ class _MagicAuthFormState extends State<MagicAuthForm> {
     if (widget.mode == null) {
       setState(() => _internalMode = next);
     }
-    widget.onModeChange?.(next);
+    widget.onModeChange?.call(next);
   }
 
   void _updateValues(MagicAuthFormValues next) {
@@ -222,12 +222,12 @@ class _MagicAuthFormState extends State<MagicAuthForm> {
     if (widget.values == null) {
       setState(() => _internalValues = next);
     }
-    widget.onValuesChange?.(next);
+    widget.onValuesChange?.call(next);
   }
 
   void _handleSubmit() {
     if (_isFormDisabled || widget.readOnly) return;
-    widget.onSubmit?.(_currentValues, _currentMode);
+    widget.onSubmit?.call(_currentValues, _currentMode);
   }
 
   void _handleForgotPassword() {
@@ -278,7 +278,7 @@ class _MagicAuthFormState extends State<MagicAuthForm> {
               else if (widget.logoName != null)
                 Center(
                   child: MagicIcon(
-                    name: widget.logoName,
+                    iconName: widget.logoName,
                     size: 28,
                     color: intent.main,
                   ),
@@ -317,7 +317,7 @@ class _MagicAuthFormState extends State<MagicAuthForm> {
                   color: widget.color,
                   size: widget.size,
                   variant: TabsVariant.primary,
-                  onTabChange: (tabId, _) => _setMode(_modeFromId(tabId)),
+                  onTabChange: (tab) => _setMode(_modeFromId(tab.id)),
                 ),
               ],
               if (widget.errors?.form != null) ...<Widget>[
@@ -347,7 +347,7 @@ class _MagicAuthFormState extends State<MagicAuthForm> {
                   requiredField: true,
                   disabled: _isFormDisabled,
                   errorText: widget.errors?.fullName,
-                  prefix: const MagicIcon(name: 'person', size: 18),
+                  prefix: const MagicIcon(iconName: 'person', size: 18),
                   child: MagicTextInput(
                     type: TextInputTypeKind.text,
                     placeholder: 'Ada Lovelace',
@@ -369,7 +369,7 @@ class _MagicAuthFormState extends State<MagicAuthForm> {
                 requiredField: true,
                 disabled: _isFormDisabled,
                 errorText: widget.errors?.email,
-                prefix: const MagicIcon(name: 'mail', size: 18),
+                prefix: const MagicIcon(iconName: 'mail', size: 18),
                 child: MagicTextInput(
                   type: TextInputTypeKind.email,
                   placeholder: 'you@example.com',
@@ -391,7 +391,7 @@ class _MagicAuthFormState extends State<MagicAuthForm> {
                   requiredField: true,
                   disabled: _isFormDisabled,
                   errorText: widget.errors?.password,
-                  prefix: const MagicIcon(name: 'lock', size: 18),
+                  prefix: const MagicIcon(iconName: 'lock', size: 18),
                   suffix: widget.showPasswordToggle
                       ? MagicButton(
                           kind: ButtonKind.icon,
@@ -439,7 +439,7 @@ class _MagicAuthFormState extends State<MagicAuthForm> {
                   requiredField: true,
                   disabled: _isFormDisabled,
                   errorText: widget.errors?.confirmPassword,
-                  prefix: const MagicIcon(name: 'lock_reset', size: 18),
+                  prefix: const MagicIcon(iconName: 'lock_reset', size: 18),
                   suffix: widget.showPasswordToggle
                       ? MagicButton(
                           kind: ButtonKind.icon,
@@ -513,14 +513,31 @@ class _MagicAuthFormState extends State<MagicAuthForm> {
               if (mode == MagicAuthFormMode.signUp &&
                   widget.showTermsCheckbox) ...<Widget>[
                 const SizedBox(height: 8),
-                MagicCheckBox(
-                  label: widget.termsLabel,
-                  checked: vals.acceptTerms,
-                  disabled: _isFormDisabled || widget.readOnly,
-                  color: widget.color,
-                  size: widget.size,
-                  onChanged: (v) =>
-                      _updateValues(vals.copyWith(acceptTerms: v)),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: <Widget>[
+                    MagicCheckBox(
+                      checked: vals.acceptTerms,
+                      disabled: _isFormDisabled || widget.readOnly,
+                      color: widget.color,
+                      size: widget.size,
+                      onChanged: (v) =>
+                          _updateValues(vals.copyWith(acceptTerms: v)),
+                    ),
+                    Expanded(
+                      child: GestureDetector(
+                        onTap: (_isFormDisabled || widget.readOnly)
+                            ? null
+                            : () => _updateValues(
+                                vals.copyWith(acceptTerms: !vals.acceptTerms),
+                              ),
+                        child: Text(
+                          widget.termsLabel,
+                          style: theme.textTheme.bodyMedium,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
                 if (widget.errors?.acceptTerms != null)
                   Padding(
@@ -582,7 +599,7 @@ class _MagicAuthFormState extends State<MagicAuthForm> {
                           : null,
                       onPressed: () {
                         if (!_isFormDisabled && !provider.disabled) {
-                          widget.onOAuthClick?.(provider);
+                          widget.onOAuthClick?.call(provider);
                         }
                       },
                     ),

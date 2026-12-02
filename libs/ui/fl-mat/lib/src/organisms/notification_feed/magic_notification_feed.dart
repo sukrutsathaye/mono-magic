@@ -201,7 +201,7 @@ class _MagicNotificationFeedState extends State<MagicNotificationFeed> {
     if (widget.activeFilter == null) {
       setState(() => _internalFilter = next);
     }
-    widget.onFilterChange?.(next);
+    widget.onFilterChange?.call(next);
   }
 
   @override
@@ -323,7 +323,7 @@ class _MagicNotificationFeedState extends State<MagicNotificationFeed> {
                     : null,
                 onTap: () {
                   if (!itemDisabled) {
-                    widget.onItemClick?.(item);
+                    widget.onItemClick?.call(item);
                   }
                 },
               ),
@@ -381,7 +381,7 @@ class _MagicNotificationFeedState extends State<MagicNotificationFeed> {
                                       : null,
                                   onPressed: () {
                                     if (!itemDisabled) {
-                                      widget.onActionClick?.(item, action);
+                                      widget.onActionClick?.call(item, action);
                                     }
                                   },
                                 ),
@@ -464,7 +464,7 @@ class _MagicNotificationFeedState extends State<MagicNotificationFeed> {
                                 : null,
                             onPressed: () {
                               if (!widget.disabled) {
-                                widget.onMarkAllRead?.();
+                                widget.onMarkAllRead?.call();
                               }
                             },
                           ),
@@ -480,7 +480,7 @@ class _MagicNotificationFeedState extends State<MagicNotificationFeed> {
                                 : null,
                             onPressed: () {
                               if (!widget.disabled) {
-                                widget.onClearAll?.();
+                                widget.onClearAll?.call();
                               }
                             },
                           ),
@@ -517,7 +517,7 @@ class _MagicNotificationFeedState extends State<MagicNotificationFeed> {
                     color: widget.color,
                     size: widget.dense ? AtomicSize.sm : widget.size,
                     variant: TabsVariant.secondary,
-                    onTabChange: (tabId, _) => _setFilter(_filterFromId(tabId)),
+                    onTabChange: (tab) => _setFilter(_filterFromId(tab.id)),
                   ),
                 ],
                 const Divider(height: 16),
@@ -532,7 +532,7 @@ class _MagicNotificationFeedState extends State<MagicNotificationFeed> {
                           mainAxisSize: MainAxisSize.min,
                           children: <Widget>[
                             MagicIcon(
-                              name: 'notifications_none',
+                              iconName: 'notifications_none',
                               size: 28,
                               color: theme.colorScheme.onSurfaceVariant,
                             ),

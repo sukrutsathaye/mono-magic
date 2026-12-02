@@ -229,14 +229,14 @@ class _MagicSidebarState extends State<MagicSidebar> {
     if (widget.open == null) {
       setState(() => _internalOpen = next);
     }
-    widget.onOpenChange?.(next);
+    widget.onOpenChange?.call(next);
   }
 
   void _handleSelectItem(MagicSidebarItem item) {
     if (widget.disabled || item.disabled) {
       return;
     }
-    widget.onSelect?.(item);
+    widget.onSelect?.call(item);
     if (widget.variant == MagicSidebarVariant.modal) {
       _setOpen(false);
     }
@@ -250,7 +250,7 @@ class _MagicSidebarState extends State<MagicSidebar> {
     if (widget.collapsed == null) {
       setState(() => _internalCollapsed = next);
     }
-    widget.onCollapsedChange?.(next);
+    widget.onCollapsedChange?.call(next);
   }
 
   void _handleCloseModal() {
@@ -273,7 +273,7 @@ class _MagicSidebarState extends State<MagicSidebar> {
     if (widget.expandedGroupIds == null) {
       setState(() => _internalExpandedGroups = updated);
     }
-    widget.onExpandedGroupsChange?.(updated);
+    widget.onExpandedGroupsChange?.call(updated);
   }
 
   Widget _buildNavItem(BuildContext context, _FlattenedSidebarEntry entry) {
@@ -362,7 +362,7 @@ class _MagicSidebarState extends State<MagicSidebar> {
             AccordionItem(
               id: group.id,
               title: group.title ?? group.id,
-              icon: group.icon,
+              iconName: group.icon,
               disabled: widget.disabled,
             ),
           ],
@@ -393,7 +393,7 @@ class _MagicSidebarState extends State<MagicSidebar> {
                 children: <Widget>[
                   if (group.icon != null) ...<Widget>[
                     MagicIcon(
-                      name: group.icon,
+                      iconName: group.icon,
                       size: 14,
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
@@ -492,7 +492,7 @@ class _MagicSidebarState extends State<MagicSidebar> {
                               widget.headerLogo!
                             else if (widget.headerLogoName != null)
                               MagicIcon(
-                                name: widget.headerLogoName,
+                                iconName: widget.headerLogoName,
                                 size: 20,
                                 color: intent.main,
                               ),
