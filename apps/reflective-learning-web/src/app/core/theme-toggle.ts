@@ -28,7 +28,14 @@ import { ThemeService } from './theme.service';
       right: 20px;
       bottom: 20px;
       z-index: 10;
+      display: grid;
+      place-items: center;
+      width: 48px;
+      height: 48px;
       border-radius: 999px;
+      background: var(--mat-sys-secondary-container);
+      --magic-intent: var(--mat-sys-on-secondary-container);
+      --mat-icon-button-icon-color: var(--mat-sys-on-secondary-container);
       box-shadow: var(--rl-shadow-card);
     }
   `,
