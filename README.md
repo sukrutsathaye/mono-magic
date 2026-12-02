@@ -113,6 +113,7 @@ flowchart LR
     data_access_ts_supabase["data-access-ts-supabase"]
     proto_contracts["proto-contracts"]
     py_data_access_interfaces["py-data-access-interfaces"]
+    py_data_access_nest["py-data-access-nest"]
     py_data_access_redis["py-data-access-redis"]
     py_data_access_supabase["py-data-access-supabase"]
     py_reflective_nlp["py-reflective-nlp"]
@@ -170,6 +171,8 @@ flowchart LR
   mm_ui --> mm_svelte
   ng_mat --> atomic_design_interfaces
   py_data_access_interfaces --> proto_contracts
+  py_data_access_nest --> py_data_access_interfaces
+  py_data_access_nest --> py_data_access_redis
   py_data_access_redis --> py_data_access_interfaces
   py_data_access_supabase --> py_data_access_interfaces
   py_reflective_nlp --> py_data_access_interfaces
