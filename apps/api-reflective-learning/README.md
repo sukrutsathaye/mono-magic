@@ -63,7 +63,7 @@ from the offline generator.
 
 | File | Purpose |
 | --- | --- |
-| `supabase/config.toml` | Local Supabase CLI stack (API on 54321, Postgres on 54322). Storage, Realtime, Edge Functions and Analytics are off. |
+| `supabase/config.toml` | Local Supabase CLI stack (API on 55321, Postgres on 55322). Storage, Realtime, Edge Functions and Analytics are off. |
 | `migrations/…_reflective_document_tables.sql` | Private `reflective` schema with JSONB document tables (`topics`, `paragraphs`, `keywords`, `mcq_questions`, `subjective_questions`, `quiz_sessions`, `quiz_answers`, `reading_progress`, `ingestion_jobs`) in the layout `PostgresJsonRepository` uses. |
 | `migrations/…_auth_requested_role.sql` | Trigger on `auth.users` that copies the sign-up `requested_role` (`student` or `teacher`) into `app_metadata.role`; anything else becomes `student`. |
 | `supabase/seed.sql` | Local-only demo accounts `admin@`, `teacher@` and `student@reflective.local`, password `password123`. |
@@ -92,6 +92,11 @@ pnpm nx serve api-reflective-learning        # http://127.0.0.1:8000/docs
 ```
 
 Sign in as `student@reflective.local` / `password123` through Supabase Auth to get a token.
+The stack uses ports 55320-55329 so it can run next to the `ts-supabase` Docker stack,
+which owns 54321-54323 with a different Postgres password. If `seed` reports a password
+or connection error, check `docker ps` for another stack on 55322 and that
+`REFLECTIVE_DATABASE_URL` (or `.env`) points at `127.0.0.1:55322`.
+
 Run `npx` outside the repo root (or install the CLI) if pnpm's `devEngines` check blocks it.
 The keys `supabase start` prints are the CLI's fixed demo keys and only work locally. Real
 keys never go in git: CI uses GitHub repository secrets, and local overrides go in a
@@ -106,7 +111,7 @@ pnpm nx run api-reflective-learning:openapi
 pnpm nx lint api-reflective-learning
 pnpm nx typecheck api-reflective-learning
 pnpm nx test api-reflective-learning
-MM_SUPABASE_URL=http://127.0.0.1:54321 pnpm nx run api-reflective-learning:test-integration
+MM_SUPABASE_URL=http://127.0.0.1:55321 pnpm nx run api-reflective-learning:test-integration
 ```
 
 `test-integration` checks sign-up roles, seeded logins (tokens verified through the local

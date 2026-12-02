@@ -22,12 +22,12 @@ class Settings(BaseSettings):
     )
 
     database_url: str = Field(
-        default="postgresql://postgres:postgres@127.0.0.1:54322/postgres",
+        default="postgresql://postgres:postgres@127.0.0.1:55322/postgres",
         description="Postgres DSN the API uses to reach the private `reflective` schema.",
     )
     database_schema: str = Field(default="reflective", description="Schema holding the tables.")
     supabase_url: str = Field(
-        default="http://127.0.0.1:54321",
+        default="http://127.0.0.1:55321",
         description="Supabase project URL; JWKS and issuer are derived from it.",
     )
     jwt_secret: str | None = Field(
