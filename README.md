@@ -88,6 +88,7 @@ mono-magic/
 ```mermaid
 flowchart LR
   subgraph apps["Apps (apps/)"]
+    api_go_realtime_telemetry["api-go-realtime-telemetry"]
     api_reflective_learning["api-reflective-learning"]
     sandbox_expo["sandbox-expo"]
     sandbox_ng["sandbox-ng"]
@@ -137,6 +138,7 @@ flowchart LR
     mm_ui["mm-ui"]
   end
 
+  api_go_realtime_telemetry --> go_utils_core
   api_reflective_learning --> py_data_access_interfaces
   api_reflective_learning --> py_data_access_supabase
   api_reflective_learning --> py_reflective_nlp

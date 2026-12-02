@@ -1,24 +1,37 @@
-# `api-go-realtime-telemetry` (`monomagic/api-go-realtime-telemetry`)
+# `api-go-realtime-telemetry` (`apps/api-go-realtime-telemetry`)
 
-High-throughput Go telemetry aggregator and webhook/event router for live conferencing rooms using go-utils-core.
+> **Domain**: `apps` (`scope:app`, `type:app`, `lang:go`)  
+> **Shared Core**: `go-utils-core` (`libs/utils/go-core` — `apperror`, `logging`, `retry`, `telemetry`)
 
-- **Nx Project Name**: `api-go-realtime-telemetry`
-- **Root**: `apps/api-go-realtime-telemetry`
-- **Tags**: `scope:app`, `type:app`, `lang:go`
+High-throughput, low-latency Go (`1.24.3`) telemetry aggregator and webhook/event router for live conferencing rooms.
 
-## Nx Targets
+---
+
+## Endpoints
+
+| Method | Path | Description |
+| --- | --- | --- |
+| `GET` | `/healthz` | Service liveness health probe. |
+| `POST` | `/v1/telemetry/events` | Ingest a conferencing room telemetry sample and fan out matching webhooks with exponential-backoff retry. |
+| `GET` | `/v1/telemetry/rooms` | List active conferencing room IDs. |
+| `GET` | `/v1/telemetry/rooms/{roomId}/stats` | Retrieve sliding-window stats (`Count`, `Sum`, `Min`, `Max`, `Mean`, `P95`) and recent ring-buffer events for a room. |
+| `POST` | `/v1/webhooks` | Register a webhook subscription (`room_id` / `event_type` wildcards supported). |
+| `GET` | `/v1/webhooks` | List registered webhook subscriptions. |
+
+---
+
+## Verification
 
 ```bash
-pnpm nx serve api-go-realtime-telemetry
-pnpm nx lint api-go-realtime-telemetry
-pnpm nx test api-go-realtime-telemetry
-pnpm nx build api-go-realtime-telemetry
+pnpm nx run-many -t lint test build -p api-go-realtime-telemetry
 ```
 
 <!-- COVERAGE_TABLE_START -->
 ## Test & Coverage Summary
 
+> Auto-synced by `node tools/ci/sync-readmes-and-coverage.mjs`. Updated whenever new functions or unit tests are written.
+
 | Project | Runner | Lines | Statements | Functions | Branches | Threshold | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `api-go-realtime-telemetry` | Go Test (`go test -race -cover`) | **100.0%** | **100.0%** | **100.0%** | **100.0%** | `>= 80%` | Passing |
+| `api-go-realtime-telemetry` | Go Test (`go test -race`) | **83.9%** | **83.9%** | **83.9%** | **83.9%** | `>= 80%` | Passing |
 <!-- COVERAGE_TABLE_END -->
