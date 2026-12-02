@@ -76,7 +76,16 @@ async def _main() -> int:  # pragma: no cover - thin CLI over the tested functio
     from .store import postgres_store
 
     settings = get_settings()
-    pool = await asyncpg.create_pool(settings.database_url)  # pyright: ignore[reportUnknownMemberType]
+    try:
+        pool = await asyncpg.create_pool(settings.database_url)  # pyright: ignore[reportUnknownMemberType]
+    except (OSError, asyncpg.PostgresError) as exc:  # pyright: ignore[reportUnknownMemberType]
+        print(
+            f"Could not connect to {settings.database_url.split('@')[-1]}: {exc}\n"
+            "Start the stack with `supabase start` in apps/api-reflective-learning "
+            "(Postgres on 55322), and stop other local Supabase stacks that may hold "
+            "the port, or set REFLECTIVE_DATABASE_URL."
+        )
+        return 1
     try:
         result = await seed_legacy_topics(postgres_store(pool, schema=settings.database_schema))
     finally:
