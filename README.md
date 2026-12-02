@@ -32,6 +32,8 @@ mono-magic/
 ├── .gemini/                          # Primary AI orchestrator (skills, slash commands, agent profiles, settings)
 ├── apps/                             # Deployable applications & polyglot microservices
 │   ├── api-reflective-learning/      # FastAPI service + Supabase migrations for the Reflective Learning app
+│   ├── reflective-learning-web/      # Angular 22 Reflective Learning app (ng-mat templates + features controllers)
+│   ├── reflective-learning-web-e2e/  # Playwright journeys for reflective-learning-web against the local stack
 │   ├── sandbox-expo/                 # Expo SDK 56 (expo-router) kitchen-sink sandbox for @mono-magic/rn-paper
 │   ├── sandbox-ng/                   # Angular 22 standalone kitchen-sink sandbox for @mono-magic/ng-mat
 │   └── showcase-portal/              # React 19 + @mono-magic/react-mui GitHub Pages showcase & coverage portal
@@ -92,6 +94,8 @@ flowchart LR
     api_gateway["api-gateway"]
     api_go_realtime_telemetry["api-go-realtime-telemetry"]
     api_reflective_learning["api-reflective-learning"]
+    reflective_learning_web["reflective-learning-web"]
+    reflective_learning_web_e2e["reflective-learning-web-e2e"]
     sandbox_expo["sandbox-expo"]
     sandbox_ng["sandbox-ng"]
     showcase_portal["showcase-portal"]
@@ -189,6 +193,13 @@ flowchart LR
   py_reflective_nlp --> py_utils_common
   py_reflective_nlp --> py_utils_nlp
   react_mui --> atomic_design_interfaces
+  reflective_learning_web_e2e --> reflective_learning_web
+  reflective_learning_web --> atomic_design_interfaces
+  reflective_learning_web --> data_access_ts_interfaces
+  reflective_learning_web --> data_access_ts_reflective_api
+  reflective_learning_web --> features_ts_reflective_learning
+  reflective_learning_web --> ng_mat
+  reflective_learning_web --> utils_ts_core
   rn_paper --> atomic_design_interfaces
   sandbox_expo --> rn_paper
   sandbox_ng --> atomic_design_interfaces
