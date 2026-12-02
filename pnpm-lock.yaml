@@ -672,6 +672,18 @@ importers:
         specifier: workspace:*
         version: link:../../utils/ts-core
 
+  libs/features/ts-reflective-learning:
+    dependencies:
+      '@mono-magic/atomic-design-interfaces':
+        specifier: workspace:*
+        version: link:../../ui/atomic-design-interfaces
+      '@mono-magic/data-access-ts-interfaces':
+        specifier: workspace:*
+        version: link:../../data-access/ts-interfaces
+      '@mono-magic/utils-ts-core':
+        specifier: workspace:*
+        version: link:../../utils/ts-core
+
   libs/ui/atomic-design-interfaces:
     dependencies:
       '@mono-magic/proto-ui-contracts':

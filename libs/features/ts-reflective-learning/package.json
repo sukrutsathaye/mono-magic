@@ -13,5 +13,9 @@
     },
     "./package.json": "./package.json"
   },
-  "dependencies": {}
+  "dependencies": {
+    "@mono-magic/atomic-design-interfaces": "workspace:*",
+    "@mono-magic/data-access-ts-interfaces": "workspace:*",
+    "@mono-magic/utils-ts-core": "workspace:*"
+  }
 }

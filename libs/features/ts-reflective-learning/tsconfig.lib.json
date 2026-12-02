@@ -13,7 +13,17 @@
   "include": [
     "src/**/*.ts"
   ],
-  "references": [],
+  "references": [
+    {
+      "path": "../../utils/ts-core/tsconfig.lib.json"
+    },
+    {
+      "path": "../../data-access/ts-interfaces/tsconfig.lib.json"
+    },
+    {
+      "path": "../../ui/atomic-design-interfaces/tsconfig.lib.json"
+    }
+  ],
   "exclude": [
     "vite.config.ts",
     "vite.config.mts",
