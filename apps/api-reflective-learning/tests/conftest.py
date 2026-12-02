@@ -79,7 +79,7 @@ async def _services(settings: Settings, stack: AsyncExitStack) -> AppState:
 
 @pytest.fixture
 def settings() -> Settings:
-    return Settings(supabase_url=SUPABASE_URL, seed_legacy_topics=False)
+    return Settings(supabase_url=SUPABASE_URL, seed_legacy_topics=False, embedding_backend="hash")
 
 
 @pytest.fixture

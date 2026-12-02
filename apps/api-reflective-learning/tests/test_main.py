@@ -6,12 +6,18 @@ from contextlib import AsyncExitStack
 
 import httpx
 from api_reflective_learning.ingestion import IngestionService, ProgressBroker
-from api_reflective_learning.main import AppState, build_grader, create_app
+from api_reflective_learning.main import (
+    AppState,
+    build_embedding_backend,
+    build_grader,
+    create_app,
+    warm_up_embeddings,
+)
 from api_reflective_learning.settings import Settings
 from api_reflective_learning.store import sqlite_store
 from py_data_access_interfaces import is_ok
 from py_data_access_supabase import SupabaseJwtVerifier
-from py_reflective_nlp import ContentSourceRegistry
+from py_reflective_nlp import ContentSourceRegistry, FastEmbedBackend
 
 
 async def test_healthz_endpoint(client: httpx.AsyncClient) -> None:
@@ -65,9 +71,35 @@ def test_settings_derive_supabase_auth_urls() -> None:
 
 
 def test_grader_follows_the_embedding_setting() -> None:
-    from py_reflective_nlp import FastEmbedSemanticGrader
+    from py_reflective_nlp import DEFAULT_EMBEDDING_MODEL, FastEmbedSemanticGrader
 
-    assert isinstance(build_grader(Settings(embedding_backend="hash")), FastEmbedSemanticGrader)
-    assert isinstance(
-        build_grader(Settings(embedding_backend="fastembed")), FastEmbedSemanticGrader
+    real = build_grader(Settings())
+    assert isinstance(real, FastEmbedSemanticGrader)
+    assert real.model_name == DEFAULT_EMBEDDING_MODEL
+    hashed = build_grader(Settings(embedding_backend="hash"))
+    assert isinstance(hashed, FastEmbedSemanticGrader)
+    assert hashed.model_name == "deterministic-hash"
+    bge = build_embedding_backend(
+        Settings(embedding_backend="fastembed", embedding_model="BAAI/bge-small-en-v1.5")
     )
+    assert isinstance(bge, FastEmbedBackend)
+    assert bge.model_name == "BAAI/bge-small-en-v1.5"
+
+
+async def test_warm_up_loads_only_real_models() -> None:
+    from py_reflective_nlp import DeterministicHashEmbeddingBackend
+
+    loaded: list[str] = []
+
+    class _Model:
+        def embed(self, texts: list[str]) -> list[list[float]]:
+            return [[1.0] for _ in texts]
+
+    def factory(name: str) -> _Model:
+        loaded.append(name)
+        return _Model()
+
+    await warm_up_embeddings(DeterministicHashEmbeddingBackend())
+    assert loaded == []
+    await warm_up_embeddings(FastEmbedBackend(model_factory=factory))
+    assert len(loaded) == 1
