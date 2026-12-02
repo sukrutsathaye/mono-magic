@@ -12,8 +12,14 @@ import { AuthService } from '../core/auth.service';
 import { REFLECTIVE_SERVICE, stateSignal } from '../core/reflective.providers';
 
 const ACTIONS: readonly MagicTopicCardAction[] = [
-  { id: 'read', label: 'Read', icon: 'menu_book' },
-  { id: 'curate', label: 'Curate', icon: 'fact_check', roles: ['teacher', 'admin'] },
+  { id: 'read', label: 'Read', icon: 'menu_book', enabledStatuses: ['ready', 'needs-review'] },
+  {
+    id: 'curate',
+    label: 'Curate',
+    icon: 'fact_check',
+    roles: ['teacher', 'admin'],
+    enabledStatuses: ['ready', 'needs-review'],
+  },
 ];
 
 /** Topic catalog: students read and quiz, teachers also curate and add topics. */
@@ -33,7 +39,7 @@ const ACTIONS: readonly MagicTopicCardAction[] = [
       [stats]="stats()"
       [primaryActionLabel]="auth.canCurate() ? 'Add topic' : undefined"
       [catalog]="{
-        topics: state().cards,
+        topics: cards(),
         actions: actions,
         loading: state().loading,
         searchable: true,
@@ -54,11 +60,21 @@ export class LibraryPage implements OnInit {
   protected readonly actions = ACTIONS;
   protected readonly userMenu: readonly MenuItem[] = DEFAULT_LIBRARY_USER_MENU;
   protected readonly state = stateSignal(this.library);
+  /** Students study topics still awaiting keyword review, so they see them as ready. */
+  protected readonly cards = computed<MagicTopicCardItem[]>(() =>
+    this.auth.canCurate()
+      ? [...this.state().cards]
+      : this.state().cards.map((card) => (card.status === 'needs-review' ? { ...card, status: 'ready' } : card)),
+  );
   protected readonly stats = computed<MagicTopicLibraryStat[]>(() => {
-    const cards = this.state().cards;
+    const cards = this.cards();
     return [
       { id: 'topics', label: 'Topics', value: cards.length },
-      { id: 'ready', label: 'Ready to study', value: cards.filter((c) => c.status === 'ready').length },
+      {
+        id: 'ready',
+        label: 'Ready to study',
+        value: cards.filter((c) => c.status === 'ready' || c.status === 'needs-review').length,
+      },
       {
         id: 'paragraphs',
         label: 'Paragraphs',
