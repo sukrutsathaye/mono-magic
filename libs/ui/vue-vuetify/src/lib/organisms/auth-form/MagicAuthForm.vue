@@ -275,6 +275,7 @@ function handleOAuth(provider: MagicAuthOAuthProvider) {
           :error-text="errors?.fullName"
         >
           <MagicTextInput
+            label=""
             type="text"
             placeholder="Ada Lovelace"
             :value="currentValues.fullName ?? ''"
@@ -292,6 +293,7 @@ function handleOAuth(provider: MagicAuthOAuthProvider) {
           :error-text="errors?.email"
         >
           <MagicTextInput
+            label=""
             type="email"
             placeholder="you@example.com"
             :value="currentValues.email"
@@ -312,6 +314,7 @@ function handleOAuth(provider: MagicAuthOAuthProvider) {
           <div class="d-flex align-center ga-1">
             <div class="flex-grow-1">
               <MagicTextInput
+                label=""
                 :type="showPassword ? 'text' : 'password'"
                 placeholder="Enter password"
                 :value="currentValues.password ?? ''"
@@ -347,6 +350,7 @@ function handleOAuth(provider: MagicAuthOAuthProvider) {
           <div class="d-flex align-center ga-1">
             <div class="flex-grow-1">
               <MagicTextInput
+                label=""
                 :type="showConfirmPassword ? 'text' : 'password'"
                 placeholder="Confirm password"
                 :value="currentValues.confirmPassword ?? ''"
@@ -385,7 +389,7 @@ function handleOAuth(provider: MagicAuthOAuthProvider) {
             :disabled="isFormDisabled || readOnly"
             :color="color"
             :size="size"
-            @update:checked="(checked) => updateField('rememberMe', checked)"
+            @update:checked="(checked: boolean) => updateField('rememberMe', checked)"
           />
           <MagicButton
             variant="text"
@@ -405,7 +409,7 @@ function handleOAuth(provider: MagicAuthOAuthProvider) {
             :disabled="isFormDisabled || readOnly"
             :color="color"
             :size="size"
-            @update:checked="(checked) => updateField('acceptTerms', checked)"
+            @update:checked="(checked: boolean) => updateField('acceptTerms', checked)"
           />
           <div v-if="errors?.acceptTerms" role="alert" class="text-caption text-error mt-1">
             {{ errors.acceptTerms }}
