@@ -46,6 +46,7 @@ mono-magic/
 │   │   ├── ts-reflective-api/        # Reflective Learning TypeScript API client
 │   │   └── py-reflective-nlp/        # Reflective Learning Python NLP & repository providers
 │   ├── features/                     # Domain feature modules composing ui, data-access, and utils
+│   │   └── ts-reflective-learning/   # Reflective Learning framework-agnostic state controllers
 │   ├── ui/
 │   │   ├── atomic-design-interfaces/ # Framework-agnostic Atomic Design TypeScript contracts
 │   │   ├── react-mui/                # React + MUI Material UI library + Storybook
@@ -94,6 +95,9 @@ flowchart LR
     sandbox_expo["sandbox-expo"]
     sandbox_ng["sandbox-ng"]
     showcase_portal["showcase-portal"]
+  end
+  subgraph features["Features (libs/features/)"]
+    features_ts_reflective_learning["features-ts-reflective-learning"]
   end
   subgraph ui["UI Libraries (libs/ui/)"]
     atomic_design_interfaces["atomic-design-interfaces"]
@@ -162,6 +166,9 @@ flowchart LR
   data_access_ts_reflective_api --> utils_ts_core
   data_access_ts_supabase --> data_access_ts_interfaces
   data_access_ts_supabase --> utils_ts_core
+  features_ts_reflective_learning --> atomic_design_interfaces
+  features_ts_reflective_learning --> data_access_ts_interfaces
+  features_ts_reflective_learning --> utils_ts_core
   mm_expo --> mm_devkit
   mm_fl --> mm_devkit
   mm_go --> mm_devkit
@@ -235,6 +242,14 @@ Contract-first data-access layer backed by Protobuf (`buf`) wire schemas, idioma
 | `py-data-access-supabase` | `libs/data-access/py-supabase` ([README.md](libs/data-access/py-supabase/README.md)) | Python (`uv`) | Supabase JWT verification + async Postgres JSONB repository | <!-- COV:py-data-access-supabase -->**97.3%** lines / **97.3%** branches<!-- /COV:py-data-access-supabase --> |
 | `data-access-ts-reflective-api` | `libs/data-access/ts-reflective-api` ([README.md](libs/data-access/ts-reflective-api/README.md)) | TypeScript | Reflective Learning API client + in-memory transport | <!-- COV:data-access-ts-reflective-api -->**94.8%** lines / **83.2%** branches<!-- /COV:data-access-ts-reflective-api --> |
 | `py-reflective-nlp` | `libs/data-access/py-reflective-nlp` ([README.md](libs/data-access/py-reflective-nlp/README.md)) | Python (`uv`) | Reflective Learning NLP grading, LLM generator, and repository providers | <!-- COV:py-reflective-nlp -->**89.2%** lines / **89.2%** branches<!-- /COV:py-reflective-nlp --> |
+
+## Feature Libraries (`libs/features/`)
+
+Framework-agnostic domain state that composes `ui` contracts, `data-access` interfaces and `utils` (`>= 80%` unit coverage threshold):
+
+| Nx Project | Location & Detailed Docs | Language | Role | Unit Coverage |
+| --- | --- | --- | --- | --- |
+| `features-ts-reflective-learning` | `libs/features/ts-reflective-learning` ([README.md](libs/features/ts-reflective-learning/README.md)) | TypeScript | Reflective Learning library, reader, quiz, curation and ingestion controllers + DTO mappers | <!-- COV:features-ts-reflective-learning -->**99.7%** lines / **98.8%** branches<!-- /COV:features-ts-reflective-learning --> |
 
 ## Polyglot Utility Libraries (`libs/utils/`)
 
