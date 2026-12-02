@@ -12,10 +12,10 @@
     "branches": 89.5
   },
   "ng-mat": {
-    "lines": 95.8,
-    "statements": 95.3,
+    "lines": 95.9,
+    "statements": 95.4,
     "functions": 95.3,
-    "branches": 83.8
+    "branches": 84
   },
   "rn-paper": {
     "lines": 95.4,

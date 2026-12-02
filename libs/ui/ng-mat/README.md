@@ -175,5 +175,5 @@ pnpm nx build-storybook ng-mat --configuration=ci
 
 | Project | Runner | Lines | Statements | Functions | Branches | Threshold | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `ng-mat` | Vitest V8 (AnalogJS) + Storybook Vitest | **95.8%** | **95.3%** | **95.3%** | **83.8%** | `>= 80%` | Passing |
+| `ng-mat` | Vitest V8 (AnalogJS) + Storybook Vitest | **95.9%** | **95.4%** | **95.3%** | **84.0%** | `>= 80%` | Passing |
 <!-- COVERAGE_TABLE_END -->
