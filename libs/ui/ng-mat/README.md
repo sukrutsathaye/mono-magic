@@ -71,7 +71,7 @@ Angular Material (`22.2.x`) design-system component library adhering to **Atomic
 | `magic-tabs` | `MagicTabsComponent` | Accessible tablist & tabpanel switcher (`primary`/`secondary`/`pills`, badges, closable tabs) |
 | `magic-toast` | `MagicToastComponent` | Transient notification banner with 6 anchor positions, auto-hide progress, and action button |
 
-### Organisms (6)
+### Organisms (8)
 
 | Selector | Component | Description |
 | --- | --- | --- |
@@ -81,6 +81,8 @@ Angular Material (`22.2.x`) design-system component library adhering to **Atomic
 | `magic-sidebar` | `MagicSidebarComponent` | Persistent, collapsible mini-rail, and modal navigation drawer with nested items, collapsible groups, and active route highlighting (`MagicSidebarProps`) |
 | `magic-auth-form` | `MagicAuthFormComponent` | Multi-mode authentication card (`sign-in`, `sign-up`, `forgot-password`) with OAuth providers, validation alerts, and password visibility toggle (`MagicAuthFormProps`) |
 | `magic-notification-feed` | `MagicNotificationFeedComponent` | Filterable real-time activity/alert stream (`all`, `unread`, `critical`) with unread/critical badges, category chips, and item actions (`MagicNotificationFeedProps`) |
+| `magic-topic-catalog-grid` | `MagicTopicCatalogGridComponent` | Reflective Learning topic library: searchable, status-filterable card grid with role-aware actions (students read, teachers and admins also curate), reading or ingestion progress and curation counts (`MagicTopicCatalogGridProps`) |
+| `magic-chapter-reader` | `MagicChapterReaderComponent` | Reflective Learning chapter reader: one chapter at a time with whole-word keyword highlighting, reading progress, Previous/Next navigation, a chapter quiz action and loading/empty/error states (`MagicChapterReaderProps`) |
 
 Templates are still on the roadmap (see root `ROADMAP.md`).
 

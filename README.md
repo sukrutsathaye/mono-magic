@@ -217,7 +217,9 @@ Each UI library follows **Atomic Design** (`atoms/`, `molecules/`, `organisms/`,
   - `Badge`, `Button`, `ButtonToggle`, `CheckBox`, `Chip`, `ProgressIndicator`, `RadioButton`, `SlideToggle`, `Slider`, `TextInput`, `ToolTip`
 - **Molecules (`17`)**:
   - `Accordion`, `Alert`, `Avatar`, `Breadcrumbs`, `Card`, `DatePicker`, `Dialog`, `FormField`, `ListItem`, `Menu`, `Pagination`, `Rating`, `SearchBar`, `Select`, `Stepper`, `Tabs`, `Toast`
-- **Organisms & Templates**: Tier entrypoints ready for higher-order components (see [ROADMAP.md](ROADMAP.md)).
+- **Core Organisms (`6`)**: `AuthForm`, `DataTable`, `Navbar`, `NotificationFeed`, `ShowcaseCatalog`, `Sidebar`.
+- **Reflective Learning Organisms (ng-mat first)**: `TopicCatalogGrid`, `ChapterReader`; other libraries follow in parity issues.
+- **Templates**: Tier entrypoints ready for page layouts (see [ROADMAP.md](ROADMAP.md)).
 
 ## Data-Access Libraries (`libs/data-access/`)
 

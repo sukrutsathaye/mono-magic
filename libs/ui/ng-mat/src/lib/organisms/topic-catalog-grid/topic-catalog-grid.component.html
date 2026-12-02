@@ -1,0 +1,176 @@
+<section
+  class="magic-topic-catalog-grid__shell"
+  [attr.id]="id() || null"
+  [attr.data-testid]="testId() || null"
+  [attr.aria-label]="ariaLabel() || title() || 'Topic catalog'"
+  [attr.aria-disabled]="disabled() || null"
+  [attr.aria-busy]="loading() || null"
+  [style.--magic-topic-cols]="columns()"
+>
+  @if (title() || subtitle()) {
+    <header class="magic-topic-catalog-grid__header">
+      @if (title()) {
+        <h2 class="magic-topic-catalog-grid__title">{{ title() }}</h2>
+      }
+      @if (subtitle()) {
+        <p class="magic-topic-catalog-grid__subtitle">{{ subtitle() }}</p>
+      }
+    </header>
+  }
+
+  @if (searchable() || statusFilterVisible()) {
+    <div class="magic-topic-catalog-grid__toolbar">
+      @if (statusFilterVisible()) {
+        <magic-chip
+          testId="topic-catalog-filters"
+          ariaLabel="Filter topics by status"
+          variant="selectable"
+          [multiple]="false"
+          [color]="color()"
+          size="sm"
+          [disabled]="disabled()"
+          [chips]="filterChips()"
+          (selectionChanged)="handleFilterChipChanged($event)"
+        />
+      }
+      @if (searchable()) {
+        <div class="magic-topic-catalog-grid__search">
+          <magic-search-bar
+            testId="topic-catalog-search"
+            label=""
+            [ariaLabel]="searchPlaceholder()"
+            [placeholder]="searchPlaceholder()"
+            [query]="searchQuery()"
+            [disabled]="disabled()"
+            [size]="searchBarSize()"
+            [buttonColor]="color()"
+            (queryChange)="handleSearchChange($event)"
+            (searched)="handleSearchChange($event)"
+          />
+        </div>
+      }
+    </div>
+  }
+
+  @if (loading()) {
+    <magic-progress-indicator
+      testId="topic-catalog-loading"
+      type="bar"
+      mode="indeterminate"
+      size="sm"
+      [color]="color()"
+      ariaLabel="Loading topics"
+    />
+  }
+
+  @if (topics().length === 0) {
+    @if (!loading()) {
+      <p class="magic-topic-catalog-grid__empty" role="status">
+        {{ emptyMessage() }}
+      </p>
+    }
+  } @else if (filteredTopics().length === 0) {
+    <p class="magic-topic-catalog-grid__empty" role="status">
+      {{ emptyFilterMessage() }}
+    </p>
+  } @else {
+    <ul class="magic-topic-catalog-grid__grid" role="list">
+      @for (topic of filteredTopics(); track topic.id) {
+        <li
+          class="magic-topic-catalog-grid__item"
+          [attr.data-topic-id]="topic.id"
+        >
+          <magic-card
+            class="magic-topic-catalog-grid__card"
+            [class.magic-topic-catalog-grid__card--disabled]="disabled() || !!topic.disabled"
+            [testId]="'topic-card-' + topic.id"
+            [appearance]="elevated() ? 'raised' : 'outlined'"
+            [ariaLabel]="topic.title"
+            [title]="topic.title"
+            [subtitle]="metaLabel(topic)"
+          >
+            <div class="magic-topic-catalog-grid__status-row">
+              <magic-chip
+                [testId]="'topic-status-' + topic.id"
+                [label]="statusLabel(topic)"
+                [color]="statusColor(topic)"
+                [ariaLabel]="topic.title + ' status: ' + statusLabel(topic)"
+                size="xs"
+              />
+            </div>
+
+            <div class="magic-topic-catalog-grid__body">
+              @if (topic.summary) {
+                <p class="magic-topic-catalog-grid__summary">
+                  {{ topic.summary }}
+                </p>
+              }
+
+              <dl class="magic-topic-catalog-grid__stats">
+                <div>
+                  <dt>Chapters</dt>
+                  <dd>{{ chapterCount(topic) }}</dd>
+                </div>
+                <div>
+                  <dt>Paragraphs</dt>
+                  <dd>{{ topic.paragraphCount }}</dd>
+                </div>
+                @if (isCurator() && topic.keywordCount !== undefined) {
+                  <div [attr.data-testid]="'topic-keywords-' + topic.id">
+                    <dt>Approved keywords</dt>
+                    <dd>
+                      {{ topic.approvedKeywordCount ?? 0 }} / {{ topic.keywordCount }}
+                    </dd>
+                  </div>
+                }
+              </dl>
+
+              @if (topic.tags && topic.tags.length > 0) {
+                <magic-chip
+                  variant="basic"
+                  size="xs"
+                  [disabled]="disabled()"
+                  [chips]="tagChips(topic)"
+                />
+              }
+
+              @if (progressOf(topic) !== undefined) {
+                <div class="magic-topic-catalog-grid__progress">
+                  <span class="magic-topic-catalog-grid__progress-label">
+                    {{ progressLabel(topic) }} {{ progressOf(topic) }}%
+                  </span>
+                  <magic-progress-indicator
+                    type="bar"
+                    mode="determinate"
+                    size="sm"
+                    [value]="progressOf(topic) ?? 0"
+                    [color]="color()"
+                    [ariaLabel]="topic.title + ' ' + progressLabel(topic) + ' ' + progressOf(topic) + '%'"
+                  />
+                </div>
+              }
+            </div>
+
+            @if (visibleActions().length > 0) {
+              <div magicCardActions class="magic-topic-catalog-grid__actions">
+                @for (action of visibleActions(); track action.id; let i = $index) {
+                  <magic-button
+                    [testId]="'topic-action-' + action.id + '-' + topic.id"
+                    [label]="action.label"
+                    [leadingIcon]="action.icon"
+                    [variant]="actionVariant(action, i)"
+                    [color]="action.color || color()"
+                    size="sm"
+                    [disabled]="isActionDisabled(topic, action)"
+                    [ariaLabel]="action.label + ' ' + topic.title"
+                    (clicked)="handleAction(topic, action)"
+                  />
+                }
+              </div>
+            }
+          </magic-card>
+        </li>
+      }
+    </ul>
+  }
+</section>

@@ -193,8 +193,8 @@ flowchart TD
   - `VideoParticipantGrid` / `MediaStage` (`MagicMediaStage`): Responsive speaker/grid video stage with participant tiles, mute/camera/screen-share `ButtonToggle` control bar, connection quality `Badge`, and pose-overlay canvas slot.
   - `PoseTelemetrySidePanel` (`MagicPoseTelemetryPanel`): Real-time student posture accuracy meter (`ProgressIndicator`, `Slider`, `Chip`), active joint-angle warnings (`Alert`), and instant teacher feedback actions.
 - [ ] **Reflective Learning Organisms** (see [`docs/projects/reflective-learning.md`](docs/projects/reflective-learning.md)):
-  - `TopicCatalogGrid` (`MagicTopicCatalogGrid`): Filterable/searchable catalog of study topics (`Card`, `Chip`, `Badge`, `SearchBar`) with role-aware actions (`student`, `teacher`, `admin`).
-  - `ChapterReader` (`MagicChapterReader`): Paginated chapter reader (10 paragraphs/chapter) with section headings, `ProgressIndicator`, and chapter-progress tracking (`Button`).
+  - `TopicCatalogGrid` (`MagicTopicCatalogGrid`, ng-mat done #114): Filterable/searchable catalog of study topics (`Card`, `Chip`, `Badge`, `SearchBar`) with role-aware actions (`student`, `teacher`, `admin`).
+  - `ChapterReader` (`MagicChapterReader`, ng-mat done #114): Paginated chapter reader (10 paragraphs/chapter) with section headings, `ProgressIndicator`, and chapter-progress tracking (`Button`).
   - `McqQuizRunner` (`MagicMcqQuizRunner`): Chapter-scoped multiple-choice assessment composing `Card`, `RadioButton`, `ProgressIndicator`, `Badge`, and misconception feedback.
   - `SubjectiveQuizRunner` (`MagicSubjectiveQuizRunner`): Open-ended definition/concept prompt with `FormField`/`TextInput`, semantic similarity `ProgressIndicator`, and rubric feedback.
   - `KeywordCurationDeck` (`MagicKeywordCurationDeck`): Teacher review deck (`Card`, `ProgressIndicator`, Approve/Reject `Button`s, `Chip` counters) with resumable queue state.

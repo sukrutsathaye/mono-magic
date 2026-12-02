@@ -28,10 +28,15 @@ import {
   TABS_ORIENTATIONS,
   TABS_VARIANTS,
   TOAST_POSITIONS,
+  TOPIC_CARD_STATUSES,
+  TOPIC_CATALOG_COLUMNS,
+  TOPIC_CATALOG_FILTERS,
+  TOPIC_CATALOG_ROLES,
   type AccordionItem,
   type AccordionMoleculeProps,
   type AlertMoleculeProps,
   type AuthFormOrganismProps,
+  type ChapterReaderOrganismProps,
   type AvatarGroupItem,
   type AvatarGroupMoleculeProps,
   type AvatarMoleculeProps,
@@ -55,6 +60,13 @@ import {
   type MagicAuthFormErrors,
   type MagicAuthFormMode,
   type MagicAuthFormProps,
+  type MagicChapterReaderProps,
+  type MagicReaderParagraph,
+  type MagicTopicCardAction,
+  type MagicTopicCardItem,
+  type MagicTopicCatalogFilter,
+  type MagicTopicCatalogGridProps,
+  type TopicCatalogGridOrganismProps,
   type MagicAuthFormValues,
   type MagicAuthOAuthProvider,
   type MagicAuthOAuthProviderId,
@@ -922,5 +934,124 @@ describe('atomic-design-interfaces', () => {
     expect(magicFeed.items[0]?.critical).toBe(true);
     expect(magicFeed.items[0]?.actions?.[0]?.variant).toBe('outlined');
     expect(clickedActionId).toBe('review');
+  });
+
+  it('supports compliant MagicTopicCatalogGrid organism contract and status/role constants', () => {
+    expect(TOPIC_CARD_STATUSES).toEqual([
+      'ready',
+      'ingesting',
+      'needs-review',
+      'failed',
+    ]);
+    expect(TOPIC_CATALOG_FILTERS).toEqual(['all', ...TOPIC_CARD_STATUSES]);
+    expect(TOPIC_CATALOG_ROLES).toEqual(['student', 'teacher', 'admin']);
+    expect(TOPIC_CATALOG_COLUMNS).toEqual([1, 2, 3, 4]);
+
+    const topic: MagicTopicCardItem = {
+      id: 'black-hole',
+      title: 'Black Hole',
+      summary: 'Regions of spacetime where gravity prevents escape.',
+      sourceLabel: 'Wikipedia',
+      paragraphCount: 128,
+      chapterCount: 13,
+      keywordCount: 85,
+      approvedKeywordCount: 85,
+      status: 'ready',
+      progressPercent: 40,
+      tags: ['physics'],
+      updatedLabel: '2 days ago',
+      disabled: false,
+    };
+    const curate: MagicTopicCardAction = {
+      id: 'curate',
+      label: 'Curate',
+      icon: 'rule',
+      roles: ['teacher', 'admin'],
+      enabledStatuses: ['ready', 'needs-review'],
+      variant: 'outlined',
+      color: 'secondary',
+    };
+    const filter: MagicTopicCatalogFilter = 'needs-review';
+
+    let activated = '';
+    const catalog: TopicCatalogGridOrganismProps = {
+      id: 'topics',
+      testId: 'topics',
+      ariaLabel: 'Topic library',
+      title: 'Topics',
+      subtitle: 'Pick a topic to study',
+      topics: [topic],
+      role: 'teacher',
+      actions: [curate],
+      searchable: true,
+      searchQuery: 'hole',
+      searchPlaceholder: 'Search topics',
+      showStatusFilter: true,
+      statusFilter: filter,
+      defaultStatusFilter: 'all',
+      columns: 3,
+      emptyMessage: 'No topics yet.',
+      emptyFilterMessage: 'No topics match.',
+      elevated: true,
+      color: 'primary',
+      size: 'md',
+      disabled: false,
+      loading: false,
+      onActionClick: (item, action) => {
+        activated = `${action.id}:${item.id}`;
+      },
+    };
+    const magicCatalog: MagicTopicCatalogGridProps = catalog;
+    magicCatalog.onActionClick?.(topic, curate);
+
+    expect(magicCatalog.topics[0]?.status).toBe('ready');
+    expect(magicCatalog.statusFilter).toBe('needs-review');
+    expect(activated).toBe('curate:black-hole');
+  });
+
+  it('supports compliant MagicChapterReader organism contract', () => {
+    const paragraphs: readonly MagicReaderParagraph[] = [
+      { index: 10, heading: 'Formation', text: 'Stellar black holes form…' },
+      { index: 11, text: 'An event horizon marks the boundary…' },
+    ];
+    const requested: number[] = [];
+    const reader: ChapterReaderOrganismProps = {
+      id: 'reader',
+      testId: 'reader',
+      ariaLabel: 'Chapter reader',
+      topicTitle: 'Black Hole',
+      chapterTitle: 'Formation',
+      chapterIndex: 1,
+      totalChapters: 13,
+      paragraphs,
+      chaptersReadCount: 1,
+      highlightTerms: ['event horizon'],
+      showParagraphNumbers: true,
+      showProgress: true,
+      showQuizAction: true,
+      quizActionLabel: 'Quiz me',
+      previousLabel: 'Back',
+      nextLabel: 'Continue',
+      canGoPrevious: true,
+      canGoNext: true,
+      errorMessage: undefined,
+      emptyMessage: 'Nothing to read.',
+      elevated: false,
+      color: 'tertiary',
+      size: 'lg',
+      disabled: false,
+      loading: false,
+      onChapterChange: (index) => requested.push(index),
+      onQuizClick: (index) => requested.push(-index),
+      onRetry: () => requested.push(99),
+    };
+    const magicReader: MagicChapterReaderProps = reader;
+    magicReader.onChapterChange?.(2);
+    magicReader.onQuizClick?.(1);
+    magicReader.onRetry?.();
+
+    expect(magicReader.paragraphs).toHaveLength(2);
+    expect(magicReader.paragraphs[0]?.heading).toBe('Formation');
+    expect(requested).toEqual([2, -1, 99]);
   });
 });

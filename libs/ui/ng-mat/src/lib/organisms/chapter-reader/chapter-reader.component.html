@@ -1,0 +1,114 @@
+<section
+  class="magic-chapter-reader__shell"
+  [attr.id]="id() || null"
+  [attr.data-testid]="testId() || null"
+  [attr.aria-label]="ariaLabel() || topicTitle() || 'Chapter reader'"
+  [attr.aria-busy]="loading() || null"
+>
+  <magic-card
+    [appearance]="elevated() ? 'raised' : 'outlined'"
+    [title]="topicTitle()"
+    [subtitle]="resolvedChapterTitle()"
+  >
+    @if (showProgress()) {
+      <div class="magic-chapter-reader__progress">
+        <magic-progress-indicator
+          testId="chapter-reader-progress"
+          type="bar"
+          mode="determinate"
+          size="sm"
+          [value]="progressPercent()"
+          [color]="color()"
+          [ariaLabel]="'Reading progress ' + progressPercent() + '%'"
+        />
+        <span class="magic-chapter-reader__progress-label">
+          {{ progressPercent() }}% read
+        </span>
+      </div>
+    }
+
+    @if (errorMessage()) {
+      <magic-alert
+        testId="chapter-reader-error"
+        severity="error"
+        variant="outlined"
+        title="Could not load this chapter"
+        [message]="errorMessage() ?? ''"
+        actionLabel="Retry"
+        (actionClicked)="handleRetry()"
+      />
+    } @else if (loading()) {
+      <magic-progress-indicator
+        testId="chapter-reader-loading"
+        type="bar"
+        mode="indeterminate"
+        size="sm"
+        [color]="color()"
+        ariaLabel="Loading chapter"
+      />
+    } @else if (paragraphViews().length === 0) {
+      <p class="magic-chapter-reader__empty" role="status">
+        {{ emptyMessage() }}
+      </p>
+    } @else {
+      <article
+        class="magic-chapter-reader__body"
+        [class.magic-chapter-reader__body--numbered]="showParagraphNumbers()"
+        aria-live="polite"
+      >
+        @for (paragraph of paragraphViews(); track paragraph.index) {
+          @if (paragraph.heading) {
+            <h3 class="magic-chapter-reader__heading">{{ paragraph.heading }}</h3>
+          }
+          <p
+            class="magic-chapter-reader__paragraph"
+            [attr.data-paragraph-index]="paragraph.index"
+          >
+            @if (showParagraphNumbers()) {
+              <span class="magic-chapter-reader__number" aria-hidden="true">{{
+                paragraph.index + 1
+              }}</span>
+            }
+            <!-- Kept on one line: whitespace between segments would add stray spaces. -->
+            @for (segment of paragraph.segments; track $index) {@if (segment.highlighted) {<mark class="magic-chapter-reader__highlight">{{ segment.text }}</mark>} @else {<span>{{ segment.text }}</span>}}
+          </p>
+        }
+      </article>
+    }
+
+    <div magicCardActions class="magic-chapter-reader__actions">
+      <magic-button
+        testId="chapter-reader-previous"
+        variant="outlined"
+        leadingIcon="chevron_left"
+        size="sm"
+        [label]="previousLabel()"
+        [color]="color()"
+        [disabled]="!previousEnabled()"
+        (clicked)="goPrevious()"
+      />
+      @if (showQuizAction()) {
+        <magic-button
+          testId="chapter-reader-quiz"
+          variant="tonal"
+          leadingIcon="quiz"
+          size="sm"
+          [label]="quizActionLabel()"
+          [color]="color()"
+          [disabled]="disabled() || loading() || paragraphViews().length === 0"
+          (clicked)="startQuiz()"
+        />
+      }
+      <magic-button
+        testId="chapter-reader-next"
+        variant="filled"
+        trailingIcon="chevron_right"
+        size="sm"
+        [label]="nextLabel()"
+        [color]="color()"
+        [disabled]="!nextEnabled()"
+        (clicked)="goNext()"
+      />
+    </div>
+  </magic-card>
+</section>
