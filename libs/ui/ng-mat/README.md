@@ -71,7 +71,7 @@ Angular Material (`22.2.x`) design-system component library adhering to **Atomic
 | `magic-tabs` | `MagicTabsComponent` | Accessible tablist & tabpanel switcher (`primary`/`secondary`/`pills`, badges, closable tabs) |
 | `magic-toast` | `MagicToastComponent` | Transient notification banner with 6 anchor positions, auto-hide progress, and action button |
 
-### Organisms (13)
+### Organisms (14)
 
 | Selector | Component | Description |
 | --- | --- | --- |
@@ -88,8 +88,15 @@ Angular Material (`22.2.x`) design-system component library adhering to **Atomic
 | `magic-keyword-curation-deck` | `MagicKeywordCurationDeckComponent` | Reflective Learning teacher review deck: one extracted keyword at a time with highlighted context snippet, frequency and tag chips, Approve/Reject buttons, auto-advance, live approved/rejected/pending counters and a Finish action (`MagicKeywordCurationDeckProps`) |
 | `magic-question-curation-panel` | `MagicQuestionCurationPanelComponent` | Reflective Learning question review list: All/Pending/Approved filter chips with counts, keyword/prompt search, slide-toggle approval, in-place prompt editing with length validation and per-question saving spinners (`MagicQuestionCurationPanelProps`) |
 | `magic-topic-ingestion-panel` | `MagicTopicIngestionPanelComponent` | Reflective Learning admin ingestion form: title, source select (Wikipedia, pasted text/Markdown, PDF/EPUB URL), source-specific query or content field, optional LLM-tier toggle, then a locked stage tracker with progress, failure alert and reset (`MagicTopicIngestionPanelProps`) |
+| `magic-quiz-result-summary` | `MagicQuizResultSummaryComponent` | Reflective Learning end-of-quiz analysis: score ring with pass/fail chip, All/Missed/Correct review filter, per-question answers with similarity bar and grade band for written answers, Retry and Continue actions (`MagicQuizResultSummaryProps`) |
 
-Templates are still on the roadmap (see root `ROADMAP.md`).
+### Templates (3)
+
+| Selector | Component | Description |
+| --- | --- | --- |
+| `magic-auth-template` | `MagicAuthTemplateComponent` | Reflective Learning sign-in/sign-up page: brand panel beside `magic-auth-form`, with a Student/Teacher `magic-button-toggle` role picker in sign-up mode; emits `submitted` with `{ values, mode, role? }` (`MagicAuthTemplateProps`) |
+| `magic-topic-library-template` | `MagicTopicLibraryTemplateComponent` | Reflective Learning home page: `magic-navbar`, heading, headline stats, a primary action for teachers and admins, then the role-aware `magic-topic-catalog-grid` (`MagicTopicLibraryTemplateProps`) |
+| `magic-study-reader-template` | `MagicStudyReaderTemplateComponent` | Reflective Learning study page: back link, chapter outline, `magic-chapter-reader`, and a quiz launcher card with a question-count slider and MCQ/written quiz buttons (`MagicStudyReaderTemplateProps`) |
 
 ## Material 3 Theming
 
