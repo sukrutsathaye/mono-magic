@@ -195,8 +195,8 @@ flowchart TD
 - [ ] **Reflective Learning Organisms** (see [`docs/projects/reflective-learning.md`](docs/projects/reflective-learning.md)):
   - `TopicCatalogGrid` (`MagicTopicCatalogGrid`, ng-mat done #114): Filterable/searchable catalog of study topics (`Card`, `Chip`, `Badge`, `SearchBar`) with role-aware actions (`student`, `teacher`, `admin`).
   - `ChapterReader` (`MagicChapterReader`, ng-mat done #114): Paginated chapter reader (10 paragraphs/chapter) with section headings, `ProgressIndicator`, and chapter-progress tracking (`Button`).
-  - `McqQuizRunner` (`MagicMcqQuizRunner`): Chapter-scoped multiple-choice assessment composing `Card`, `RadioButton`, `ProgressIndicator`, `Badge`, and misconception feedback.
-  - `SubjectiveQuizRunner` (`MagicSubjectiveQuizRunner`): Open-ended definition/concept prompt with `FormField`/`TextInput`, semantic similarity `ProgressIndicator`, and rubric feedback.
+  - `McqQuizRunner` (`MagicMcqQuizRunner`, ng-mat done #115): Chapter-scoped multiple-choice assessment composing `Card`, `RadioButton`, `ProgressIndicator`, `Badge`, and misconception feedback.
+  - `SubjectiveQuizRunner` (`MagicSubjectiveQuizRunner`, ng-mat done #115): Open-ended definition/concept prompt with `FormField`/`TextInput`, semantic similarity `ProgressIndicator`, and rubric feedback.
   - `KeywordCurationDeck` (`MagicKeywordCurationDeck`): Teacher review deck (`Card`, `ProgressIndicator`, Approve/Reject `Button`s, `Chip` counters) with resumable queue state.
   - `QuestionCurationPanel` (`MagicQuestionCurationPanel`): Filterable question list with inline `FormField` editing and approval toggles (`SlideToggle` / `Tabs`).
   - `TopicIngestionPanel` (`MagicTopicIngestionPanel`): Multi-source ingestion launcher (Wikipedia, Raw Text/Markdown, Books/PDF/EPUB) with LLM mode toggle and SSE `ProgressIndicator`.
