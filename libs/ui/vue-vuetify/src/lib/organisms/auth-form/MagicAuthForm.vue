@@ -181,7 +181,6 @@ function handleFormSubmit() {
     return;
   }
   const normalized = normalizeValues(currentValues.value);
-  props.onSubmit?.(normalized, currentMode.value);
   emit('submit', normalized, currentMode.value);
 }
 
@@ -189,7 +188,6 @@ function handleForgotPassword() {
   if (isFormDisabled.value) {
     return;
   }
-  props.onForgotPasswordClick?.();
   emit('forgotPasswordClick');
   if (!props.onForgotPasswordClick && props.availableModes.includes('forgot-password')) {
     setMode('forgot-password');

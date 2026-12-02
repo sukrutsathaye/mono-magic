@@ -173,7 +173,6 @@ function handleSelectItem(item: MagicSidebarItem) {
   if (props.disabled || item.disabled) {
     return;
   }
-  props.onSelect?.(item);
   emit('select', item);
   if (props.variant === 'modal') {
     setOpen(false);

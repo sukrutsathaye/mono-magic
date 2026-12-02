@@ -141,7 +141,6 @@ function handleFilterChange(next: MagicNotificationFilter) {
 
 function handleItemClick(item: MagicNotificationItem) {
   if (props.disabled || item.disabled) return;
-  props.onItemClick?.(item);
   emit('itemClick', item);
 }
 
@@ -150,32 +149,27 @@ function handleActionClick(
   action: MagicNotificationAction,
 ) {
   if (props.disabled || item.disabled) return;
-  props.onActionClick?.(item, action);
   emit('actionClick', item, action);
 }
 
 function handleMarkRead(item: MagicNotificationItem) {
   if (props.disabled || item.disabled) return;
   const nextRead = !item.read;
-  props.onMarkRead?.(item.id, nextRead);
   emit('markRead', item.id, nextRead);
 }
 
 function handleMarkAllRead() {
   if (props.disabled) return;
-  props.onMarkAllRead?.();
   emit('markAllRead');
 }
 
 function handleDismiss(item: MagicNotificationItem) {
   if (props.disabled || item.disabled) return;
-  props.onDismiss?.(item.id);
   emit('dismiss', item.id);
 }
 
 function handleClearAll() {
   if (props.disabled) return;
-  props.onClearAll?.();
   emit('clearAll');
 }
 
