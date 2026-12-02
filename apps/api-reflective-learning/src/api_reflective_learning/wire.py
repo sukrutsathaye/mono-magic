@@ -181,3 +181,23 @@ class GradeOut(CamelModel):
     band: GradeBand
     reference_answer: str
     feedback: str | None = None
+
+
+class KeywordCurateIn(CamelModel):
+    """Body of `PATCH /topics/{topicId}/curation/keywords/{keywordId}`."""
+
+    approved: bool
+
+
+class QuestionCurateIn(CamelModel):
+    """Body of `PATCH /topics/{topicId}/curation/questions/{questionId}`."""
+
+    prompt: str | None = Field(default=None, min_length=1, max_length=1000)
+    approved: bool
+
+
+class ExtractorComparisonOut(CamelModel):
+    """`ExtractorComparisonDTO`: top terms per keyword extractor."""
+
+    topic_id: str
+    extractors: dict[str, list[str]]
