@@ -248,6 +248,24 @@ describe('MagicTabsComponent', () => {
       expect(fixture.componentInstance.currentTabId()).toBe('only-disabled');
     });
 
+    it('renders [magicTabPanel] templates in lazy horizontal mode', async () => {
+      const hostFixture = TestBed.createComponent(CustomPanelsHostComponent);
+      hostFixture.componentInstance.orientation.set('horizontal');
+      hostFixture.detectChanges();
+      await hostFixture.whenStable();
+      hostFixture.detectChanges();
+
+      const el = hostFixture.nativeElement as HTMLElement;
+      expect(el.querySelector('.projected-overview')).toBeTruthy();
+      expect(el.querySelector('.projected-settings')).toBeNull();
+
+      hostFixture.componentInstance.lazy.set(false);
+      hostFixture.detectChanges();
+      await hostFixture.whenStable();
+      hostFixture.detectChanges();
+      expect(el.querySelector('.projected-overview')).toBeTruthy();
+    });
+
     it('supports lazy panel mounting and [magicTabPanel] templates in vertical orientation', () => {
       const hostFixture = TestBed.createComponent(CustomPanelsHostComponent);
       hostFixture.detectChanges();
