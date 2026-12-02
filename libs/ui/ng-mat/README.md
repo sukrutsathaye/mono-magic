@@ -71,7 +71,7 @@ Angular Material (`22.2.x`) design-system component library adhering to **Atomic
 | `magic-tabs` | `MagicTabsComponent` | Accessible tablist & tabpanel switcher (`primary`/`secondary`/`pills`, badges, closable tabs) |
 | `magic-toast` | `MagicToastComponent` | Transient notification banner with 6 anchor positions, auto-hide progress, and action button |
 
-### Organisms (8)
+### Organisms (10)
 
 | Selector | Component | Description |
 | --- | --- | --- |
@@ -83,6 +83,8 @@ Angular Material (`22.2.x`) design-system component library adhering to **Atomic
 | `magic-notification-feed` | `MagicNotificationFeedComponent` | Filterable real-time activity/alert stream (`all`, `unread`, `critical`) with unread/critical badges, category chips, and item actions (`MagicNotificationFeedProps`) |
 | `magic-topic-catalog-grid` | `MagicTopicCatalogGridComponent` | Reflective Learning topic library: searchable, status-filterable card grid with role-aware actions (students read, teachers and admins also curate), reading or ingestion progress and curation counts (`MagicTopicCatalogGridProps`) |
 | `magic-chapter-reader` | `MagicChapterReaderComponent` | Reflective Learning chapter reader: one chapter at a time with whole-word keyword highlighting, reading progress, Previous/Next navigation, a chapter quiz action and loading/empty/error states (`MagicChapterReaderProps`) |
+| `magic-mcq-quiz-runner` | `MagicMcqQuizRunnerComponent` | Reflective Learning multiple-choice quiz: one question at a time with Previous/Next, answered-count progress, single submit, then a read-only review with correct/incorrect marks, score and explanations (`MagicMcqQuizRunnerProps`) |
+| `magic-subjective-quiz-runner` | `MagicSubjectiveQuizRunnerComponent` | Reflective Learning written-answer question: Material textarea in `magic-form-field`, minimum-length gate, then a similarity meter, grade band chip, reference answer, feedback, and Try again / Next actions (`MagicSubjectiveQuizRunnerProps`) |
 
 Templates are still on the roadmap (see root `ROADMAP.md`).
 
