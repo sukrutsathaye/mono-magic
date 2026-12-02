@@ -270,7 +270,7 @@ export const ErrorAndEdgeCases: Story = {
 export const CustomSlotsAndComposition: Story = {
   render: () => (
     <Stack spacing={1} sx={{ maxWidth: 440 }}>
-      <Typography variant="subtitle2" fontWeight={700}>
+      <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
         Maintenance Window Schedule
       </Typography>
       <MagicDatePicker

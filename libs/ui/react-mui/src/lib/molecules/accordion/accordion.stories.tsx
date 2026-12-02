@@ -214,7 +214,7 @@ export const CustomSlotsAndComposition: Story = {
     defaultExpandedIds: ['tokens'],
     renderItemContent: (item) => (
       <Stack spacing={1}>
-        <Typography variant="subtitle2" fontWeight={700}>
+        <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
           Custom Slot — {item.title}
         </Typography>
         <Typography variant="body2" color="text.secondary">

@@ -264,7 +264,7 @@ export const ErrorAndEdgeCases: Story = {
 export const CustomSlotsAndComposition: Story = {
   render: () => (
     <Stack spacing={1} sx={{ maxWidth: 520 }}>
-      <Typography variant="subtitle2" fontWeight={700}>
+      <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
         Workspace Component Explorer
       </Typography>
       <MagicSearchBar

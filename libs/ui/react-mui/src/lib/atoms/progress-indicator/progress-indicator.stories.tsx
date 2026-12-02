@@ -317,7 +317,7 @@ export const CustomSlotsAndComposition: Story = {
     <Stack spacing={1.5} sx={{ maxWidth: 360 }}>
       <Stack direction="row" sx={{ justifyContent: 'space-between' }}>
         <Typography variant="body2">Uploading bundle</Typography>
-        <Typography variant="body2" fontWeight={600}>72%</Typography>
+        <Typography variant="body2" sx={{ fontWeight: 600 }}>72%</Typography>
       </Stack>
       <MagicProgressIndicator value={72} color="tertiary" ariaLabel="Upload progress" />
     </Stack>

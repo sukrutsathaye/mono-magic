@@ -285,6 +285,7 @@ export const CustomSlotsAndComposition: Story = {
         severity="success"
         variant="outlined"
         title="Release Ready"
+        message="Release pipeline checks are complete."
         iconSlot={<MagicIcon icon="rocket_launch" />}
         actionLabel="Deploy"
       >

@@ -361,7 +361,7 @@ export const ErrorAndEdgeCases: Story = {
 export const CustomSlotsAndComposition: Story = {
   render: () => (
     <Stack spacing={1} sx={{ width: 320, px: 2 }}>
-      <Typography variant="body2" fontWeight={600}>
+      <Typography variant="body2" sx={{ fontWeight: 600 }}>
         Target Temperature (°C)
       </Typography>
       <MagicSlider

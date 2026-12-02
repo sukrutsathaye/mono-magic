@@ -336,7 +336,7 @@ export const CustomSlotsAndComposition: Story = {
         primaryText="Composite List Row"
         secondaryText="Injected custom React nodes in leading and trailing slots"
         leadingSlot={<MagicIcon icon="auto_awesome" color="primary" />}
-        trailingSlot={<Typography variant="caption" fontWeight={700}>v2.4</Typography>}
+        trailingSlot={<Typography variant="caption" sx={{ fontWeight: 700 }}>v2.4</Typography>}
       />
     </List>
   ),

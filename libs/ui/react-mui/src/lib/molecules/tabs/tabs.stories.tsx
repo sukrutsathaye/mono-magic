@@ -231,7 +231,7 @@ export const CustomSlotsAndComposition: Story = {
     items: DEFAULT_TABS.slice(0, 3),
     renderPanel: (tab) => (
       <Box sx={{ p: 2, border: '1px dashed', borderColor: 'divider', borderRadius: 1 }}>
-        <Typography variant="subtitle2" fontWeight={700}>
+        <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
           Custom Panel Slot — {tab.label}
         </Typography>
         <Typography variant="body2" color="text.secondary">
