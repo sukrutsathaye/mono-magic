@@ -4,6 +4,8 @@
 
 - **Nx Project**: `proto-ui-contracts`
 - **Tags**: `scope:ui`, `type:interfaces`, `lang:proto`
+- **Workspace Package**: `@mono-magic/proto-ui-contracts`. Its entry point `ts-index.ts` exposes the generated modules as the `uiTokensPb` and `uiPageGraphPb` namespaces, and its only runtime dependency is `@bufbuild/protobuf`.
+- **Domain Boundary**: Schemas and generated code only, with no hand-written logic. Consumers should import through `@mono-magic/atomic-design-interfaces/proto` instead of depending on this package directly. Backend wire DTOs belong in [`proto-contracts`](../../data-access/proto-contracts/README.md), never here.
 
 ---
 
@@ -14,7 +16,7 @@
 | **Atomic Design** | [Atomic Design by Brad Frost](https://atomicdesign.bradfrost.com/) | Defines the `AtomicTier` (`ATOM`, `MOLECULE`, `ORGANISM`, `TEMPLATE`) hierarchy modeled in `page_graph.proto`. |
 | **Protocol Buffers v3** | [Protobuf v3 Language Guide](https://protobuf.dev/programming-guides/proto3/) | Canonical schema language for language-agnostic enums, tokens, and serializable `PageGraphDocument` ASTs. |
 | **Buf v2 CLI** | [Buf Documentation](https://buf.build/docs/) | Enforces `STANDARD` lint rules (`v1` package versioning via `PACKAGE_VERSION_SUFFIX`), `FILE` breaking checks, and deterministic codegen. |
-| **Protobuf-ES** | [`@bufbuild/protobuf` & `protoc-gen-es`](https://github.com/bufbuild/protobuf-es) | Offline-safe TypeScript code generation wired into `libs/ui/atomic-design-interfaces/src/gen`. |
+| **Protobuf-ES** | [`@bufbuild/protobuf` & `protoc-gen-es`](https://github.com/bufbuild/protobuf-es) | Offline-safe TypeScript code generation into `libs/ui/proto-ui-contracts/generated/ts`, re-exported by `@mono-magic/atomic-design-interfaces/proto`. |
 | **XYFlow** | [XYFlow / React Flow Docs](https://reactflow.dev/) | Visual node-and-edge canvas engine consuming `PageGraphDocument` for the Flow UI Builder. |
 
 ---
@@ -30,7 +32,7 @@ pnpm nx lint proto-ui-contracts
 # Check backward compatibility against main
 pnpm nx breaking proto-ui-contracts
 
-# Generate TypeScript wire types directly into libs/ui/atomic-design-interfaces/src/gen
+# Regenerate TypeScript wire types into libs/ui/proto-ui-contracts/generated/ts
 pnpm nx run proto-ui-contracts:generate
 ```
 
@@ -47,6 +49,27 @@ pnpm nx run proto-ui-contracts:generate
 | :--- | :--- | :--- |
 | `proto/monomagic/ui/v1/tokens.proto` | `monomagic.ui.v1` | `MagicColor`, `MagicSize`, `MagicAppearance`, `UiFramework`, `DesignSystem`, `DesignTokenSet` |
 | `proto/monomagic/ui/v1/page_graph.proto` | `monomagic.ui.v1` | `AtomicTier`, `CanvasPosition`, `SlotBinding`, `ComponentNode`, `PageNode`, `NavigationEdge`, `PageGraphDocument` |
+
+---
+
+## Usage Example
+
+```ts
+import { create, toJsonString } from '@bufbuild/protobuf';
+import { uiPageGraphPb, uiTokensPb } from '@mono-magic/atomic-design-interfaces/proto';
+
+const doc = create(uiPageGraphPb.PageGraphDocumentSchema, {
+  id: 'demo',
+  appName: 'Demo',
+  schemaVersion: '1',
+  targetFramework: uiTokensPb.UiFramework.REACT_MUI,
+  entryPageId: 'home',
+  pages: [{ id: 'home', title: 'Home', routePath: '/' }],
+});
+
+// Canonical proto3 JSON, e.g. for persisting a Flow UI Builder canvas
+toJsonString(uiPageGraphPb.PageGraphDocumentSchema, doc);
+```
 
 ---
 

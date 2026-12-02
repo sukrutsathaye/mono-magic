@@ -106,5 +106,5 @@ Prefer `py_data_access_interfaces.proto` (`data_access_error_to_proto`, `query_s
 
 | Project | Validator / Runner | Schemas | Lint Gate | Breaking-Change Gate | Status |
 | --- | --- | --- | --- | --- | --- |
-| `proto-contracts` | Buf (`buf lint` & `buf breaking`) | 6 `.proto` contracts | `buf lint` (100%) | `buf breaking` | Passing |
+| `proto-contracts` | Buf (`buf lint` & `buf breaking`) | 9 `.proto` contracts | `buf lint` (100%) | `buf breaking` | Passing |
 <!-- COVERAGE_TABLE_END -->

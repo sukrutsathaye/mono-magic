@@ -5,12 +5,15 @@ Framework-agnostic TypeScript Atomic Design component contracts (`Atoms`, `Molec
 ## Architectural Rules
 
 - **Tags**: `scope:ui`, `type:interfaces`, `lang:ts`
+- **Workspace Dependencies**: `@mono-magic/proto-ui-contracts` only (re-exported through the `./proto` entry point).
+- **Domain Boundary**: Contracts only. No runtime logic, styling, or I/O, and no imports from `scope:data-access`, `scope:utils`, or `scope:features`. Every concrete UI library (`react-mui`, `ng-mat`, `rn-paper`, `vue-vuetify`, `svelte-tw`) implements these interfaces, and `fl-mat` mirrors them in Dart.
 - **Zero Framework Dependencies**: Pure TypeScript interfaces and type aliases with zero imports from React, Angular, Vue, Svelte, or vendor UI kits.
 - **Bottom-Up Tier Hierarchy**:
-  - `src/lib/tokens/` — Semantic design tokens (`ColorIntent`, `AtomicSize`, `BaseAtomProps`).
+  - `src/lib/common/` — Shared tier primitives and semantic tokens (`AtomicTier`, `ATOMIC_TIERS`, `ColorIntent`, `AtomicSize`, `BaseAtomicProps`, `BaseAtomProps`).
   - `src/lib/atoms/` — 11 foundational Atom contracts (`*AtomProps`).
   - `src/lib/molecules/` — 17 composite Molecule contracts (`*MoleculeProps`).
-  - `src/lib/organisms/` & `src/lib/templates/` — Higher-order Organism and Page Template contracts.
+  - `src/lib/organisms/` — 3 Core Organism contracts (`DataTableOrganismProps`, `NavbarOrganismProps`, `MagicShowcaseCatalogProps`).
+  - `src/lib/templates/` — Page Template extension point (`PageLayoutTemplateProps`); concrete templates are still on the roadmap.
   - `src/proto.ts` (`./proto`) — Re-exports generated TypeScript enums, tokens, and `PageGraphDocument` AST from workspace package `@mono-magic/proto-ui-contracts` ([`libs/ui/proto-ui-contracts`](../proto-ui-contracts/README.md)).
 
 ---
@@ -66,6 +69,99 @@ Framework-agnostic TypeScript Atomic Design component contracts (`Atoms`, `Molec
 | `StepperMoleculeProps` | `molecules/stepper.interface.ts` | Multi-step workflow wizard (`steps`, `activeStep`, `orientation`: `horizontal`/`vertical`, `linear`, `showControls`). |
 | `TabsMoleculeProps` | `molecules/tabs.interface.ts` | Tabbed navigation & panel switcher (`tabs`, `activeTabId`, `variant`: `primary`/`secondary`/`pills`, `scrollable`, `closable`). |
 | `ToastMoleculeProps` | `molecules/toast.interface.ts` | Transient snackbar notification (`open`, `message`, `title`, `severity`, `position`, `autoHideDuration`, `actionLabel`, `showProgress`). |
+
+### Organisms (3)
+
+| Contract Interface | Module | Description |
+| --- | --- | --- |
+| `DataTableOrganismProps<T>` (`MagicDataTableProps`) | `organisms/data-table.interface.ts` | Generic data grid (`columns: MagicDataTableColumn<T>[]`, `rows`, `rowKey`) with sorting (`sortBy`, `sortDirection`), search, pagination (`page`, `pageSize`, `totalItems`), row selection and expansion (`selectedRowKeys`, `expandedRowKeys`), `loading`, `emptyMessage`, `dense`, and `onRowClick`. |
+| `NavbarOrganismProps` (`MagicNavbarProps`) | `organisms/navbar.interface.ts` | Application top bar (`brandTitle`, `brandLogo`, nested `MagicNavItem` links, search, `themeMode`: `light`/`dark`/`system`, `notificationCount`, user avatar and `userMenuItems` composing the Menu molecule, `sticky`, `elevated`). |
+| `MagicShowcaseCatalogProps` (`ShowcaseCatalogOrganismProps`) | `organisms/showcase-catalog.interface.ts` | Filterable portfolio grid (`items: MagicShowcaseItem[]` with `status` and `metrics`, `categories`, `selectedCategory`, search, `columns`: 1–4, `emptyMessage`, `onSelectItem`). |
+
+`organisms/index.ts` also keeps the minimal `CardOrganismProps` extension point (`title`, `subtitle`, `elevated`).
+
+### Templates
+
+| Contract Interface | Module | Description |
+| --- | --- | --- |
+| `PageLayoutTemplateProps` | `templates/index.ts` | Extension point for page layouts (`title`, `maxWidth`: `sm`/`md`/`lg`/`xl`/`full`). Concrete Dashboard and Auth templates are planned. |
+
+### Shared Primitives (`common/atomic.interface.ts`)
+
+| Export | Kind | Description |
+| --- | --- | --- |
+| `AtomicTier` / `ATOMIC_TIERS` | type / const | `'atom' \| 'molecule' \| 'organism' \| 'template'` and its ordered list. |
+| `AtomicSize` | type | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'` size scale shared by every tier. |
+| `ColorIntent` | type | `primary`, `secondary`, `tertiary`, `success`, `warning`, `error`, `neutral` semantic colors. |
+| `BaseAtomicProps` | interface | `id`, `testId`, `ariaLabel` carried by every contract. |
+| `BaseAtomProps` | interface | `BaseAtomicProps` plus `disabled`. |
+| `BaseMoleculeProps` / `BaseOrganismProps` / `BaseTemplateProps` | type | Tier aliases of `BaseAtomicProps`. |
+
+---
+
+## Usage Examples
+
+### Typing a concrete component against its contract
+
+Concrete libraries extend the contract with framework-specific props, so every implementation keeps the same core API:
+
+```ts
+import type { ButtonAtomProps } from '@mono-magic/atomic-design-interfaces';
+
+// e.g. react-mui adds its own event and ref props on top of the shared contract
+export type MagicButtonProps = ButtonAtomProps & { onClick?: () => void };
+
+const save: ButtonAtomProps = { label: 'Save', variant: 'filled', color: 'primary', size: 'md' };
+```
+
+### Generic organism props
+
+```ts
+import type {
+  DataTableOrganismProps,
+  MagicDataTableColumn,
+} from '@mono-magic/atomic-design-interfaces';
+
+interface Order {
+  id: string;
+  customer: string;
+  total: number;
+}
+
+const columns: MagicDataTableColumn<Order>[] = [
+  { id: 'customer', accessorKey: 'customer', header: 'Customer', sortable: true },
+  { id: 'total', accessorKey: 'total', header: 'Total', align: 'right', sortable: true },
+];
+
+const table: DataTableOrganismProps<Order> = {
+  columns,
+  rows: [{ id: 'o-1', customer: 'Ada', total: 42 }],
+  rowKey: (row) => row.id,
+  paginated: true,
+  pageSize: 10,
+  sortBy: 'total',
+  sortDirection: 'desc',
+};
+```
+
+### Proto entry point (`./proto`)
+
+```ts
+import { create, fromBinary, toBinary } from '@bufbuild/protobuf';
+import { uiPageGraphPb, uiTokensPb } from '@mono-magic/atomic-design-interfaces/proto';
+
+const doc = create(uiPageGraphPb.PageGraphDocumentSchema, {
+  id: 'demo',
+  appName: 'Demo',
+  schemaVersion: '1',
+  targetFramework: uiTokensPb.UiFramework.REACT_MUI,
+  entryPageId: 'home',
+  pages: [{ id: 'home', title: 'Home', routePath: '/' }],
+});
+
+const bytes = toBinary(uiPageGraphPb.PageGraphDocumentSchema, doc);
+fromBinary(uiPageGraphPb.PageGraphDocumentSchema, bytes).pages[0].routePath; // '/'
+```
 
 ---
 

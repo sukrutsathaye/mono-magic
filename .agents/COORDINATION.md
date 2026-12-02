@@ -26,11 +26,11 @@ Issue labels are the source of truth. This table is the human-readable mirror.
 | Issue | Milestone | Agent | Owned Paths | Branch Prefix |
 | :--- | :--- | :--- | :--- | :--- |
 | #103 | M6-M7: 7-category stories, Widgetbook, visual baselines | `agent:gemini` | `**/*.stories.*`, `**/__vis__/**`, `libs/ui/fl-mat/widgetbook/**` | (Gemini-chosen) |
-| #104 Part 2 | M8: top-level TSDoc | `agent:claude` | Non-story `*.ts`/`*.tsx` under `libs/ui/{atomic-design-interfaces,rn-paper,react-mui}/src/**` | `docs/phase-1b-wave4c-*` |
-| #105 Parts 2-4 | M9-M11: package READMEs, repo index, ROADMAP Wave 4 | `agent:claude` | `libs/{utils,data-access,ui}/*/README.md`, `README.md`, `REPO_INDEX.md`, `ROADMAP.md` (Phase 1B Wave 4) | `docs/phase-1b-wave4{b,d,f}-*` |
 
 ## 4. Released Claims
 
 | Issue | Milestone | Agent | Merged PRs |
 | :--- | :--- | :--- | :--- |
+| #104 Part 2 | M8: top-level TSDoc | `agent:claude` | #199 |
+| #105 Parts 2-4 | M9-M11: package READMEs, repo index, ROADMAP Wave 4 | `agent:claude` | #200, #201, #202, #203, #204, #205, #207, #209, #210 |
 | #71 | Phase 3C.2: Caching & Distributed Locks (`ts-redis` & `py-redis`) | `agent:gemini` (Account 2) | #206, #208, #211 |
