@@ -21,7 +21,7 @@ import { REFLECTIVE_SERVICE, stateSignal } from '../core/reflective.providers';
         questions: mcq().questions,
         questionIndex: mcq().questionIndex,
         answers: mcq().answers,
-        feedback: mcq().feedback,
+        feedback: mcq().result ? mcq().feedback : undefined,
         loading: mcq().loading || mcq().submitting,
         errorMessage: mcq().error,
         emptyMessage: 'No questions for this chapter yet.',
