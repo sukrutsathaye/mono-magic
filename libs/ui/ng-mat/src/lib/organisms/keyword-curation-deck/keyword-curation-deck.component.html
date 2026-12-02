@@ -1,1 +1,125 @@
-<span class="magic-keyword-curation-deck">{{ label() }}</span>
+<section
+  class="magic-keyword-curation-deck__shell"
+  [attr.id]="id() || null"
+  [attr.data-testid]="testId() || null"
+  [attr.aria-label]="ariaLabel() || 'Keyword review for ' + topicTitle()"
+  [attr.aria-busy]="loading() || null"
+>
+  <magic-card
+    [appearance]="elevated() ? 'raised' : 'outlined'"
+    [title]="topicTitle()"
+    [subtitle]="
+      resolvedKeywords().length > 0
+        ? 'Keyword ' + (index() + 1) + ' of ' + resolvedKeywords().length
+        : undefined
+    "
+  >
+    <div class="magic-keyword-curation-deck__summary" data-testid="keyword-deck-counts">
+      <magic-chip [label]="'Approved ' + counts().approved" color="success" size="xs" />
+      <magic-chip [label]="'Rejected ' + counts().rejected" color="error" size="xs" />
+      <magic-chip [label]="'Pending ' + counts().pending" size="xs" />
+    </div>
+    <magic-progress-indicator
+      testId="keyword-deck-progress"
+      type="bar"
+      [mode]="loading() ? 'indeterminate' : 'determinate'"
+      size="sm"
+      [value]="progressPercent()"
+      [color]="color()"
+      [ariaLabel]="progressPercent() + '% of keywords reviewed'"
+    />
+
+    @if (current(); as keyword) {
+      <article
+        class="magic-keyword-curation-deck__card"
+        [class.magic-keyword-curation-deck__card--approved]="keyword.decision === 'approved'"
+        [class.magic-keyword-curation-deck__card--rejected]="keyword.decision === 'rejected'"
+        [attr.data-keyword-id]="keyword.id"
+        aria-live="polite"
+      >
+        <p class="magic-keyword-curation-deck__term">{{ keyword.term }}</p>
+        <p class="magic-keyword-curation-deck__meta">
+          @if (keyword.frequency !== undefined) {
+            <span>Appears {{ keyword.frequency }}×</span>
+          }
+          @if (keyword.decision) {
+            <span data-testid="keyword-deck-decision">
+              {{ keyword.decision === 'approved' ? 'Approved' : 'Rejected' }}
+            </span>
+          }
+        </p>
+        @if (tagChips().length > 0) {
+          <magic-chip variant="basic" size="xs" [chips]="tagChips()" />
+        }
+        @if (showContext() && keyword.contextSnippet) {
+          <!-- Kept on one line: whitespace between segments would add stray spaces. -->
+          <blockquote class="magic-keyword-curation-deck__context">@for (segment of snippetSegments(); track $index) {@if (segment.highlighted) {<mark>{{ segment.text }}</mark>} @else {<span>{{ segment.text }}</span>}}</blockquote>
+        }
+      </article>
+    } @else {
+      <p class="magic-keyword-curation-deck__empty" role="status">{{ emptyMessage() }}</p>
+    }
+
+    @if (complete()) {
+      <p class="magic-keyword-curation-deck__complete" role="status">
+        {{ completeMessage() }}
+      </p>
+    }
+
+    <div magicCardActions class="magic-keyword-curation-deck__actions">
+      <magic-button
+        testId="keyword-deck-previous"
+        kind="icon"
+        variant="text"
+        leadingIcon="chevron_left"
+        size="sm"
+        ariaLabel="Previous keyword"
+        [disabled]="disabled() || index() === 0"
+        (clicked)="goTo(index() - 1)"
+      />
+      <div class="magic-keyword-curation-deck__decisions">
+        <magic-button
+          testId="keyword-deck-reject"
+          variant="outlined"
+          color="error"
+          leadingIcon="close"
+          size="sm"
+          [label]="rejectLabel()"
+          [disabled]="locked() || !current()"
+          (clicked)="decide('rejected')"
+        />
+        <magic-button
+          testId="keyword-deck-approve"
+          variant="filled"
+          color="success"
+          leadingIcon="check"
+          size="sm"
+          [label]="approveLabel()"
+          [disabled]="locked() || !current()"
+          (clicked)="decide('approved')"
+        />
+        @if (complete()) {
+          <magic-button
+            testId="keyword-deck-finish"
+            variant="tonal"
+            size="sm"
+            label="Finish"
+            [color]="color()"
+            [disabled]="disabled()"
+            (clicked)="finish()"
+          />
+        }
+      </div>
+      <magic-button
+        testId="keyword-deck-next"
+        kind="icon"
+        variant="text"
+        leadingIcon="chevron_right"
+        size="sm"
+        ariaLabel="Next keyword"
+        [disabled]="disabled() || index() >= resolvedKeywords().length - 1"
+        (clicked)="goTo(index() + 1)"
+      />
+    </div>
+  </magic-card>
+</section>
