@@ -28,10 +28,7 @@ import { MagicIcon } from '../../core/icon';
 import { useControllableState } from '../../core/use-controllable-state';
 import { MagicAccordion } from '../../molecules/accordion/accordion';
 import { MagicListItem } from '../../molecules/list-item/list-item';
-import {
-  resolveMagicPaperIntent,
-  useMagicPaperColors,
-} from '../../theme/paper-theme';
+import { useMagicPaperColors } from '../../theme/paper-theme';
 
 export type {
   MagicSidebarGroup,
@@ -187,7 +184,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
   },
   backdrop: {
-    ...StyleSheet.absoluteFillObject,
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
     backgroundColor: 'rgba(0,0,0,0.38)',
   },
   drawerLayer: {
@@ -234,8 +235,8 @@ export function MagicSidebar({
   style,
   ref,
 }: MagicSidebarProps) {
-  const colors = useMagicPaperColors();
-  const intent = resolveMagicPaperIntent(colors, color);
+  const { colors, resolveIntent } = useMagicPaperColors();
+  const intent = resolveIntent(color);
   const metrics = SIDEBAR_SIZE_METRICS[size];
 
   const [isOpen, setIsOpen] = useControllableState<boolean>({

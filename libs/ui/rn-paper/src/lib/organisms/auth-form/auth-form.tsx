@@ -25,10 +25,7 @@ import { MagicAlert } from '../../molecules/alert/alert';
 import { MagicCard } from '../../molecules/card/card';
 import { MagicFormField } from '../../molecules/form-field/form-field';
 import { MagicTabs } from '../../molecules/tabs/tabs';
-import {
-  resolveMagicPaperIntent,
-  useMagicPaperColors,
-} from '../../theme/paper-theme';
+import { useMagicPaperColors } from '../../theme/paper-theme';
 
 export type {
   MagicAuthFormErrors,
@@ -182,8 +179,8 @@ export function MagicAuthForm({
   style,
   ref,
 }: MagicAuthFormProps) {
-  const colors = useMagicPaperColors();
-  const intent = resolveMagicPaperIntent(colors, color);
+  const { colors, resolveIntent } = useMagicPaperColors();
+  const intent = resolveIntent(color);
 
   const [currentMode, setCurrentMode] = useControllableState<MagicAuthFormMode>(
     {

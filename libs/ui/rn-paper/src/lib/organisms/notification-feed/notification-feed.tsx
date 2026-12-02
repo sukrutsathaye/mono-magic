@@ -28,10 +28,7 @@ import { MagicAvatar } from '../../molecules/avatar/avatar';
 import { MagicCard } from '../../molecules/card/card';
 import { MagicListItem } from '../../molecules/list-item/list-item';
 import { MagicTabs } from '../../molecules/tabs/tabs';
-import {
-  resolveMagicPaperIntent,
-  useMagicPaperColors,
-} from '../../theme/paper-theme';
+import { useMagicPaperColors } from '../../theme/paper-theme';
 
 export type {
   MagicNotificationAction,
@@ -192,8 +189,8 @@ export function MagicNotificationFeed({
   style,
   ref,
 }: MagicNotificationFeedProps) {
-  const colors = useMagicPaperColors();
-  const intent = resolveMagicPaperIntent(colors, color);
+  const { colors, resolveIntent } = useMagicPaperColors();
+  const intent = resolveIntent(color);
 
   const [currentFilter, setCurrentFilter] =
     useControllableState<MagicNotificationFilter>({
