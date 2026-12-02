@@ -78,14 +78,17 @@ Security model:
 
 ## Local Setup
 
+Needs Docker only: the Supabase CLI is a pinned workspace dev dependency (`supabase`),
+so `pnpm install` provides it and no global install is required. From the repo root:
+
 ```bash
-cd apps/api-reflective-learning
-npx supabase@2 start -x studio,imgproxy,mailpit,vector,logflare,supavisor,postgres-meta,storage-api,realtime,edge-runtime
-npx supabase@2 db reset   # re-apply migrations and seed
-npx supabase@2 stop
+pnpm nx run api-reflective-learning:emulator-up       # start the stack, apply migrations + seed.sql
+pnpm nx run api-reflective-learning:emulator-status   # URLs and the CLI's local demo keys
+pnpm nx run api-reflective-learning:emulator-reset    # re-apply migrations and seed.sql
+pnpm nx run api-reflective-learning:emulator-down     # stop (add --no-backup to drop the data)
 ```
 
-Then, from the repo root:
+Then:
 
 ```bash
 pnpm nx run api-reflective-learning:seed     # import the legacy topics into Postgres
