@@ -72,14 +72,20 @@ async def ingest_topic(
 
 
 def _sse(event: IngestionEventOut) -> str:
-    return f"data: {event.model_dump_json(by_alias=True)}\n\n"
+    return f"data: {event.model_dump_json(by_alias=True, exclude_none=True)}\n\n"
 
 
 @router.get(
     "/topics/{topicId}/events",
     summary="Stream ingestion progress",
     response_class=StreamingResponse,
-    responses={200: {"content": {"text/event-stream": {}}, "description": "SSE stream."}},
+    responses={
+        200: {
+            "model": IngestionEventOut,
+            "content": {"text/event-stream": {}},
+            "description": "SSE stream; each `data:` line is one `IngestionEventOut` object.",
+        }
+    },
 )
 async def ingestion_events(
     request: Request, _user: CurrentUser, topic_id: TopicId

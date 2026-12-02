@@ -69,6 +69,7 @@ async def me(user: CurrentUser) -> MeOut:
     "/topics",
     response_model=Page[TopicSummaryOut],
     response_model_by_alias=True,
+    response_model_exclude_none=True,
     tags=["topics"],
     summary="List topics",
 )

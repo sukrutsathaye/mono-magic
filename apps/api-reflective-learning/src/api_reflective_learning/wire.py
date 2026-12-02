@@ -11,6 +11,7 @@ from datetime import datetime
 from py_data_access_interfaces.reflective import GradeBand, IngestionStatus, SourceKind
 from pydantic import BaseModel, ConfigDict, Field
 from pydantic.alias_generators import to_camel
+from pydantic.json_schema import SkipJsonSchema
 
 
 class CamelModel(BaseModel):
@@ -31,8 +32,10 @@ class Page[TItem](CamelModel):
     """Offset-paginated list (`PaginatedResult` in the TS contracts)."""
 
     items: list[TItem]
-    total: int | None = None
-    next_cursor: str | None = None
+    total: int
+    next_cursor: str | SkipJsonSchema[None] = Field(
+        default=None, description="Pass back as `cursor`; omitted on the last page."
+    )
     has_more: bool
 
 
@@ -154,7 +157,7 @@ class McqEvaluationOut(CamelModel):
     selected_answer: str
     correct_answer: str
     is_correct: bool
-    explanation: str | None = None
+    explanation: str | SkipJsonSchema[None] = None
 
 
 class McqQuizResultOut(CamelModel):
@@ -234,4 +237,4 @@ class IngestionEventOut(CamelModel):
     topic_id: str
     status: IngestionStatus
     progress_percent: int = Field(..., ge=0, le=100)
-    message: str | None = None
+    message: str | SkipJsonSchema[None] = None

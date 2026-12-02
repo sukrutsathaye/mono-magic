@@ -110,6 +110,7 @@ async def create_mcq_quiz(
     "/quizzes/mcq/{sessionId}/submit",
     response_model=McqQuizResultOut,
     response_model_by_alias=True,
+    response_model_exclude_none=True,
     tags=["quizzes"],
     summary="Submit MCQ answers",
 )
