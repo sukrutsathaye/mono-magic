@@ -6,7 +6,8 @@
   "tags": [
     "scope:data-access",
     "type:data-access",
-    "lang:py"
+    "lang:py",
+    "provider:supabase"
   ],
   "targets": {
     "lint": {
@@ -20,6 +21,9 @@
     "test": {
       "cache": true,
       "command": "COVERAGE_FILE=libs/data-access/py-supabase/.coverage uv run --package py-data-access-supabase pytest -c libs/data-access/py-supabase/pyproject.toml libs/data-access/py-supabase/tests --cov=libs/data-access/py-supabase/src --cov-report=term-missing --cov-report=json:libs/data-access/py-supabase/coverage.json --cov-fail-under=80"
+    },
+    "test-integration": {
+      "command": "uv run --package py-data-access-supabase pytest -c libs/data-access/py-supabase/pyproject.toml libs/data-access/py-supabase/tests -m integration -rs"
     }
   }
 }
