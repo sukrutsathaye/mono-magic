@@ -197,9 +197,9 @@ flowchart TD
   - `ChapterReader` (`MagicChapterReader`, ng-mat done #114): Paginated chapter reader (10 paragraphs/chapter) with section headings, `ProgressIndicator`, and chapter-progress tracking (`Button`).
   - `McqQuizRunner` (`MagicMcqQuizRunner`, ng-mat done #115): Chapter-scoped multiple-choice assessment composing `Card`, `RadioButton`, `ProgressIndicator`, `Badge`, and misconception feedback.
   - `SubjectiveQuizRunner` (`MagicSubjectiveQuizRunner`, ng-mat done #115): Open-ended definition/concept prompt with `FormField`/`TextInput`, semantic similarity `ProgressIndicator`, and rubric feedback.
-  - `KeywordCurationDeck` (`MagicKeywordCurationDeck`): Teacher review deck (`Card`, `ProgressIndicator`, Approve/Reject `Button`s, `Chip` counters) with resumable queue state.
-  - `QuestionCurationPanel` (`MagicQuestionCurationPanel`): Filterable question list with inline `FormField` editing and approval toggles (`SlideToggle` / `Tabs`).
-  - `TopicIngestionPanel` (`MagicTopicIngestionPanel`): Multi-source ingestion launcher (Wikipedia, Raw Text/Markdown, Books/PDF/EPUB) with LLM mode toggle and SSE `ProgressIndicator`.
+  - `KeywordCurationDeck` (`MagicKeywordCurationDeck`, ng-mat done #116): Teacher review deck (`Card`, `ProgressIndicator`, Approve/Reject `Button`s, `Chip` counters) with resumable queue state.
+  - `QuestionCurationPanel` (`MagicQuestionCurationPanel`, ng-mat done #116): Filterable question list with inline `FormField` editing and approval toggles (`SlideToggle` / `Tabs`).
+  - `TopicIngestionPanel` (`MagicTopicIngestionPanel`, ng-mat done #116): Multi-source ingestion launcher (Wikipedia, Raw Text/Markdown, Books/PDF/EPUB) with LLM mode toggle and SSE `ProgressIndicator`.
 - [ ] **Page Templates (`src/lib/templates/`)**:
   - `AppShellTemplate` (`MagicAppShellTemplate`): Composes `Navbar`, `NavigationDrawer`, main content region, and `Toast` viewport.
   - `StorefrontTemplate` (`MagicStorefrontTemplate`): Composes `Navbar`, facet filter sidebar, `ProductCatalogGrid`, and `CartDrawer`.

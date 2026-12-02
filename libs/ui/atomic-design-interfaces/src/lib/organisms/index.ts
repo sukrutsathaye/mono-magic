@@ -20,3 +20,6 @@ export * from './topic-catalog-grid.interface.js';
 export * from './chapter-reader.interface.js';
 export * from './mcq-quiz-runner.interface.js';
 export * from './subjective-quiz-runner.interface.js';
+export * from './keyword-curation-deck.interface.js';
+export * from './question-curation-panel.interface.js';
+export * from './topic-ingestion-panel.interface.js';
