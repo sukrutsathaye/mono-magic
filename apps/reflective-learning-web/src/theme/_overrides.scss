@@ -76,6 +76,13 @@
     line-height: 1.8;
   }
 
+  // Each routed page fills the viewport, so templates sized with
+  // `min-height: 100%` (the sign-in page) centre in the window.
+  rl-root > :not(router-outlet, rl-theme-toggle) {
+    display: grid;
+    min-height: 100vh;
+  }
+
   :focus-visible {
     outline: 2px solid var(--mat-sys-primary);
     outline-offset: 2px;
