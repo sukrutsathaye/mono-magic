@@ -1,1 +1,125 @@
-<span class="magic-quiz-result-summary">{{ label() }}</span>
+<section
+  class="magic-quiz-result-summary__shell"
+  [attr.id]="id() || null"
+  [attr.data-testid]="testId() || null"
+  [attr.aria-label]="ariaLabel() || title() || 'Quiz results'"
+  [attr.aria-busy]="loading() || null"
+>
+  <magic-card [appearance]="elevated() ? 'raised' : 'outlined'" [title]="title()">
+    <div class="magic-quiz-result-summary__score" role="status">
+      <div class="magic-quiz-result-summary__ring">
+        <magic-progress-indicator
+          testId="quiz-result-score"
+          type="spinner"
+          [mode]="loading() ? 'indeterminate' : 'determinate'"
+          [value]="scorePercent()"
+          [diameter]="96"
+          [color]="passed() ? 'success' : 'warning'"
+          [ariaLabel]="'Score ' + scorePercent() + '%'"
+        />
+        @if (!loading()) {
+          <span class="magic-quiz-result-summary__percent" aria-hidden="true">{{ scorePercent() }}%</span>
+        }
+      </div>
+      <div class="magic-quiz-result-summary__headline">
+        <p class="magic-quiz-result-summary__count">
+          {{ correctCount() }} of {{ totalCount() }} correct
+        </p>
+        <magic-chip
+          testId="quiz-result-verdict"
+          size="sm"
+          [label]="passed() ? 'Passed' : 'Keep practising'"
+          [color]="passed() ? 'success' : 'warning'"
+        />
+        <p class="magic-quiz-result-summary__pass">Pass mark {{ passPercent() }}%</p>
+      </div>
+    </div>
+
+    @if (items().length > 0) {
+      <magic-chip
+        testId="quiz-result-filters"
+        ariaLabel="Filter reviewed questions"
+        variant="selectable"
+        [multiple]="false"
+        size="sm"
+        [color]="color()"
+        [disabled]="disabled()"
+        [chips]="filterChips()"
+        (selectionChanged)="handleFilterChip($event)"
+      />
+      @if (visibleItems().length === 0) {
+        <p class="magic-quiz-result-summary__empty" role="status">
+          {{ currentFilter() === 'missed' ? 'Nothing missed. Well done!' : 'No questions here.' }}
+        </p>
+      } @else {
+        <ol class="magic-quiz-result-summary__list">
+          @for (item of visibleItems(); track item.id) {
+            <li
+              class="magic-quiz-result-summary__item"
+              [class.magic-quiz-result-summary__item--missed]="!item.isCorrect"
+              [attr.data-result-id]="item.id"
+            >
+              <mat-icon class="magic-quiz-result-summary__icon" [attr.aria-label]="item.isCorrect ? 'Correct' : 'Missed'">
+                {{ item.isCorrect ? 'check_circle' : 'cancel' }}
+              </mat-icon>
+              <div class="magic-quiz-result-summary__detail">
+                <p class="magic-quiz-result-summary__prompt">{{ item.prompt }}</p>
+                @if (item.userAnswer) {
+                  <p class="magic-quiz-result-summary__answer"><span>Your answer:</span> {{ item.userAnswer }}</p>
+                }
+                @if (item.expectedAnswer && (!item.isCorrect || kind() === 'subjective')) {
+                  <p class="magic-quiz-result-summary__answer"><span>Expected:</span> {{ item.expectedAnswer }}</p>
+                }
+                @if (kind() === 'subjective' && similarityPercent(item) !== undefined) {
+                  <div class="magic-quiz-result-summary__similarity">
+                    <magic-progress-indicator
+                      type="bar"
+                      mode="determinate"
+                      size="sm"
+                      [value]="similarityPercent(item) ?? 0"
+                      [color]="bandColor(item)"
+                      [ariaLabel]="'Similarity ' + similarityPercent(item) + '%'"
+                    />
+                    <span>{{ similarityPercent(item) }}% similar</span>
+                    @if (item.band) {
+                      <magic-chip size="xs" [label]="bandLabel(item)" [color]="bandColor(item)" />
+                    }
+                  </div>
+                }
+                @if (item.explanation) {
+                  <p class="magic-quiz-result-summary__explanation">{{ item.explanation }}</p>
+                }
+              </div>
+            </li>
+          }
+        </ol>
+      }
+    }
+
+    @if (showRetry() || showContinue()) {
+      <div magicCardActions class="magic-quiz-result-summary__actions">
+        @if (showRetry()) {
+          <magic-button
+            testId="quiz-result-retry"
+            variant="outlined"
+            leadingIcon="replay"
+            [label]="retryLabel()"
+            [color]="color()"
+            [disabled]="disabled() || loading()"
+            (clicked)="handleRetry()"
+          />
+        }
+        @if (showContinue()) {
+          <magic-button
+            testId="quiz-result-continue"
+            variant="filled"
+            [label]="continueLabel()"
+            [color]="color()"
+            [disabled]="disabled() || loading()"
+            (clicked)="handleContinue()"
+          />
+        }
+      </div>
+    }
+  </magic-card>
+</section>
