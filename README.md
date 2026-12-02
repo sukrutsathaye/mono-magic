@@ -34,6 +34,8 @@ mono-magic/
 │   ├── api-gateway/                  # NestJS BFF / API gateway (REST, GraphQL, OpenAPI, WebSocket, RPC)
 │   ├── api-go-realtime-telemetry/    # Go real-time telemetry aggregator & webhook/event router
 │   ├── api-reflective-learning/      # FastAPI service + Supabase migrations for the Reflective Learning app
+│   ├── reflective-learning-web/      # Angular 22 Reflective Learning app (ng-mat templates + features controllers)
+│   ├── reflective-learning-web-e2e/  # Playwright journeys for reflective-learning-web against the local stack
 │   ├── sandbox-expo/                 # Expo SDK 56 (expo-router) kitchen-sink sandbox for @mono-magic/rn-paper
 │   ├── sandbox-ng/                   # Angular 22 standalone kitchen-sink sandbox for @mono-magic/ng-mat
 │   └── showcase-portal/              # React 19 + @mono-magic/react-mui GitHub Pages showcase & coverage portal
@@ -99,6 +101,8 @@ flowchart LR
     api_gateway["api-gateway"]
     api_go_realtime_telemetry["api-go-realtime-telemetry"]
     api_reflective_learning["api-reflective-learning"]
+    reflective_learning_web["reflective-learning-web"]
+    reflective_learning_web_e2e["reflective-learning-web-e2e"]
     sandbox_expo["sandbox-expo"]
     sandbox_ng["sandbox-ng"]
     showcase_portal["showcase-portal"]
@@ -196,6 +200,13 @@ flowchart LR
   py_reflective_nlp --> py_utils_common
   py_reflective_nlp --> py_utils_nlp
   react_mui --> atomic_design_interfaces
+  reflective_learning_web_e2e --> reflective_learning_web
+  reflective_learning_web --> atomic_design_interfaces
+  reflective_learning_web --> data_access_ts_interfaces
+  reflective_learning_web --> data_access_ts_reflective_api
+  reflective_learning_web --> features_ts_reflective_learning
+  reflective_learning_web --> ng_mat
+  reflective_learning_web --> utils_ts_core
   rn_paper --> atomic_design_interfaces
   sandbox_expo --> rn_paper
   sandbox_ng --> atomic_design_interfaces
@@ -216,6 +227,8 @@ Thin deployable apps and `apps/api-*` microservices that compose the libraries b
 | `api-gateway` | `apps/api-gateway` ([README.md](apps/api-gateway/README.md)) | TypeScript (NestJS) | BFF / API gateway unifying REST, GraphQL, OpenAPI / Scalar, WebSocket and microservice RPC |
 | `api-go-realtime-telemetry` | `apps/api-go-realtime-telemetry` ([README.md](apps/api-go-realtime-telemetry/README.md)) | Go (`go.work`) | Low-latency telemetry aggregator and webhook/event router for live conferencing rooms |
 | `api-reflective-learning` | `apps/api-reflective-learning` ([README.md](apps/api-reflective-learning/README.md)) | Python (`uv`, FastAPI) | Reflective Learning API: topics, ingestion, quizzes, curation; Supabase Auth + Postgres |
+| `reflective-learning-web` | `apps/reflective-learning-web` ([README.md](apps/reflective-learning-web/README.md)) | TypeScript (Angular 22, zoneless) | Reflective Learning web app: library, reader, quizzes and curation on ng-mat templates |
+| `reflective-learning-web-e2e` | `apps/reflective-learning-web-e2e` ([README.md](apps/reflective-learning-web-e2e/README.md)) | TypeScript (Playwright) | End-to-end journeys for `reflective-learning-web` against the local Supabase emulator and API |
 | `sandbox-expo` | `apps/sandbox-expo` ([README.md](apps/sandbox-expo/README.md)) | TypeScript (Expo SDK 56, `expo-router`) | Kitchen-sink sandbox for `@mono-magic/rn-paper` on iOS, Android and web |
 | `sandbox-ng` | `apps/sandbox-ng` ([README.md](apps/sandbox-ng/README.md)) | TypeScript (Angular 22) | Kitchen-sink sandbox for `@mono-magic/ng-mat` components and Material 3 themes |
 | `showcase-portal` | `apps/showcase-portal` ([README.md](apps/showcase-portal/README.md)) | TypeScript (React 19, Vite) | GitHub Pages portal for every Storybook, Widgetbook and coverage report |

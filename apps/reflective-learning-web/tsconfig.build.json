@@ -1,0 +1,37 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "../../dist/out-tsc",
+    "composite": false,
+    "declaration": false,
+    "declarationMap": false,
+    "emitDeclarationOnly": false,
+    "types": []
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": [
+    "src/**/*.spec.ts",
+    "src/**/*.test.ts",
+    "src/test-setup.ts"
+  ],
+  "references": [
+    {
+      "path": "../../libs/utils/ts-core/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/ui/ng-mat/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/features/ts-reflective-learning/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/data-access/ts-reflective-api/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/data-access/ts-interfaces/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/ui/atomic-design-interfaces/tsconfig.lib.json"
+    }
+  ]
+}

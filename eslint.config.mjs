@@ -11,7 +11,8 @@ export default [
         "**/vitest.config.*.timestamp*",
         "**/test-output/**",
         "**/coverage/**",
-        "**/generated/**"
+        "**/generated/**",
+        "**/test-output"
       ]
     },
     {

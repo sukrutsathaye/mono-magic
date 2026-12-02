@@ -15,6 +15,11 @@ on:
       - 'libs/data-access/ts-interfaces/**'
       - 'libs/utils/ts-core/**'
       - 'apps/api-reflective-learning/**'
+      - 'apps/reflective-learning-web/**'
+      - 'apps/reflective-learning-web-e2e/**'
+      - 'libs/features/ts-reflective-learning/**'
+      - 'libs/data-access/ts-reflective-api/**'
+      - 'libs/ui/ng-mat/**'
       - 'libs/data-access/py-supabase/**'
       - 'libs/data-access/py-interfaces/**'
       - 'libs/data-access/py-reflective-nlp/**'
@@ -117,6 +122,40 @@ jobs:
 
       - name: Run Supabase stack integration suite
         run: pnpm nx run api-reflective-learning:test-integration
+
+      - name: Stop Supabase
+        if: always()
+        run: pnpm nx run api-reflective-learning:emulator-down --no-backup
+
+  reflective-e2e:
+    name: E2E · reflective-learning-web (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-pnpm
+      - uses: astral-sh/setup-uv@v7
+      - run: uv sync --all-packages
+      - name: Start Supabase (migrations)
+        run: pnpm nx run api-reflective-learning:emulator-up
+
+      - name: Seed demo topics and accounts
+        run: pnpm nx run api-reflective-learning:seed
+
+      - name: Install Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      # Playwright starts the API (offline hash embedder); nx starts the app.
+      - name: Run Playwright journeys
+        run: pnpm nx e2e reflective-learning-web-e2e --skip-nx-cache
+
+      - name: Upload Playwright report on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: reflective-e2e-report
+          path: apps/reflective-learning-web-e2e/test-output/playwright
+          retention-days: 7
 
       - name: Stop Supabase
         if: always()

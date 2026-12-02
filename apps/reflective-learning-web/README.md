@@ -1,0 +1,58 @@
+# `reflective-learning-web` (`apps/reflective-learning-web`)
+
+Angular 22 web app for **Reflective Learning**: students read a topic chapter by chapter and take a quiz after each one; teachers and admins also curate keywords and questions and add new topics. Pages are thin shells over the `@mono-magic/ng-mat` templates, driven by the framework-agnostic controllers in `@mono-magic/features-ts-reflective-learning` and the `@mono-magic/data-access-ts-reflective-api` client.
+
+## Official References
+
+- [Angular Documentation](https://angular.dev/) (standalone components, signals, zoneless change detection)
+- [Angular Material](https://material.angular.dev/)
+- [Supabase Auth (`supabase-js`)](https://supabase.com/docs/reference/javascript/auth-signinwithpassword)
+
+## Architecture
+
+| Layer | Where | What it does |
+| --- | --- | --- |
+| Auth | `src/app/core/auth.service.ts` | Signs in and up with Supabase Auth. The role comes only from `app_metadata.role` (set by a database trigger from the requested role), defaulting to `student`. |
+| API | `src/app/core/reflective.providers.ts` | Provides `ReflectiveLearningApiClient` with the user's access token, and `stateSignal()` to mirror a controller's state into a signal. |
+| Live updates | `src/app/core/fetch-event-source.ts` | A `fetch`-based EventSource, because the ingestion SSE endpoint needs the `Authorization` header that `EventSource` cannot send. |
+| Guards | `src/app/core/guards.ts` | `authGuard`, `curatorGuard` (teacher/admin) and `guestGuard`. |
+| Pages | `src/app/pages/*.page.ts` | One page per template, lazily loaded. |
+
+## Routes
+
+| Route | Who | Template |
+| --- | --- | --- |
+| `/login` | guests | `magic-auth-template` (sign in, or sign up as student or teacher) |
+| `/library` | signed in | `magic-topic-library-template` |
+| `/topics/:id/read` | signed in | `magic-study-reader-template` |
+| `/topics/:id/quiz?kind=mcq\|subjective` | signed in | `magic-assessment-template` |
+| `/topics/:id/curate` | teacher, admin | `magic-curation-workspace-template` (keywords, questions) |
+| `/topics/new` | teacher, admin | `magic-curation-workspace-template` (ingestion) |
+
+## Local Setup
+
+The app talks to the local Supabase emulator and the FastAPI service. `src/environments/environment.ts` points at them and holds only the Supabase CLI's public demo publishable key; real keys are never committed.
+
+```bash
+pnpm nx run api-reflective-learning:emulator-up   # Docker required
+pnpm nx run api-reflective-learning:seed          # demo topics + accounts
+REFLECTIVE_EMBEDDING_BACKEND=hash pnpm nx serve api-reflective-learning
+pnpm nx serve reflective-learning-web             # http://localhost:4200
+```
+
+Seeded accounts: `student@reflective.local`, `teacher@reflective.local` and `admin@reflective.local`, all with password `password123`.
+
+## Commands
+
+```bash
+pnpm nx serve reflective-learning-web
+pnpm nx build reflective-learning-web
+pnpm nx test reflective-learning-web
+pnpm nx lint reflective-learning-web
+pnpm nx typecheck reflective-learning-web
+pnpm nx e2e reflective-learning-web-e2e   # see apps/reflective-learning-web-e2e
+```
+
+## Tests
+
+Unit tests (Vitest via AnalogJS) cover the auth service, role helpers, guards, the SSE parser and the providers, with an 80% threshold on `src/app/core`. The pages are covered end to end by [`reflective-learning-web-e2e`](../reflective-learning-web-e2e/README.md).
