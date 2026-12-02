@@ -1,3 +1,133 @@
 :host {
-  display: inline-flex;
+  display: block;
+  width: 100%;
+}
+
+.magic-question-curation-panel__shell {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.magic-question-curation-panel__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.magic-question-curation-panel__title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--mat-sys-on-surface, #1d1b20);
+}
+
+.magic-question-curation-panel__count {
+  font-size: 0.875rem;
+  color: var(--mat-sys-on-surface-variant, #49454f);
+}
+
+.magic-question-curation-panel__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.magic-question-curation-panel__search {
+  min-width: 240px;
+  flex: 0 1 320px;
+}
+
+.magic-question-curation-panel__empty {
+  margin: 0;
+  padding: 32px;
+  text-align: center;
+  border-radius: 12px;
+  border: 1px dashed var(--mat-sys-outline-variant, #cac4d0);
+  color: var(--mat-sys-on-surface-variant, #49454f);
+}
+
+.magic-question-curation-panel__list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.magic-question-curation-panel__row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.magic-question-curation-panel__content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.magic-question-curation-panel__prompt {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--mat-sys-on-surface, #1d1b20);
+}
+
+.magic-question-curation-panel__reference {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--mat-sys-on-surface-variant, #49454f);
+
+  span {
+    font-weight: 600;
+  }
+}
+
+.magic-question-curation-panel__field {
+  display: block;
+  width: 100%;
+
+  // Projected through <ng-content>, matInput does not pick up mat-form-field's
+  // control styles, so reset the native textarea to blend into the outline.
+  .magic-question-curation-panel__textarea {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0;
+    border: none;
+    outline: none;
+    resize: vertical;
+    background: transparent;
+    font: inherit;
+    line-height: 1.5;
+    color: inherit;
+  }
+}
+
+.magic-question-curation-panel__edit-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.magic-question-curation-panel__controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 600px) {
+  .magic-question-curation-panel__row {
+    flex-direction: column;
+  }
 }

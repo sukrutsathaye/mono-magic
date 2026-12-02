@@ -1,1 +1,154 @@
-<span class="magic-question-curation-panel">{{ label() }}</span>
+<section
+  class="magic-question-curation-panel__shell"
+  [attr.id]="id() || null"
+  [attr.data-testid]="testId() || null"
+  [attr.aria-label]="ariaLabel() || title() || 'Question curation'"
+  [attr.aria-busy]="loading() || null"
+>
+  @if (title()) {
+    <header class="magic-question-curation-panel__header">
+      <h2 class="magic-question-curation-panel__title">{{ title() }}</h2>
+      <span class="magic-question-curation-panel__count">
+        {{ approvedCount() }} of {{ questions().length }} approved
+      </span>
+    </header>
+  }
+
+  <div class="magic-question-curation-panel__toolbar">
+    <magic-chip
+      testId="question-curation-filters"
+      ariaLabel="Filter questions by approval"
+      variant="selectable"
+      [multiple]="false"
+      size="sm"
+      [color]="color()"
+      [disabled]="disabled()"
+      [chips]="filterChips()"
+      (selectionChanged)="handleFilterChip($event)"
+    />
+    @if (searchable()) {
+      <div class="magic-question-curation-panel__search">
+        <magic-search-bar
+          testId="question-curation-search"
+          label=""
+          ariaLabel="Search questions"
+          placeholder="Search keyword or prompt"
+          [query]="searchQuery()"
+          [disabled]="disabled()"
+          [size]="size() === 'xl' ? 'lg' : size()"
+          [buttonColor]="color()"
+          (queryChange)="handleSearch($event)"
+          (searched)="handleSearch($event)"
+        />
+      </div>
+    }
+  </div>
+
+  @if (loading()) {
+    <magic-progress-indicator
+      testId="question-curation-loading"
+      type="bar"
+      mode="indeterminate"
+      size="sm"
+      [color]="color()"
+      ariaLabel="Loading questions"
+    />
+  }
+
+  @if (questions().length === 0) {
+    @if (!loading()) {
+      <p class="magic-question-curation-panel__empty" role="status">{{ emptyMessage() }}</p>
+    }
+  } @else if (visibleQuestions().length === 0) {
+    <p class="magic-question-curation-panel__empty" role="status">{{ emptyFilterMessage() }}</p>
+  } @else {
+    <ul class="magic-question-curation-panel__list" role="list">
+      @for (question of visibleQuestions(); track question.id) {
+        <li [attr.data-question-id]="question.id">
+          <magic-card [appearance]="elevated() ? 'raised' : 'outlined'" [ariaLabel]="question.prompt">
+            <div class="magic-question-curation-panel__row">
+              <div class="magic-question-curation-panel__content">
+                <magic-chip [label]="question.keyword" size="xs" />
+                @if (editingId() === question.id) {
+                  <magic-form-field
+                    class="magic-question-curation-panel__field"
+                    appearance="outlined"
+                    label="Prompt"
+                    [hint]="draft().length + ' / ' + maxPromptLength()"
+                    [size]="size()"
+                  >
+                    <textarea
+                      matInput
+                      class="magic-question-curation-panel__textarea"
+                      data-testid="question-curation-draft"
+                      rows="3"
+                      [value]="draft()"
+                      [attr.maxlength]="maxPromptLength()"
+                      (input)="updateDraft($event)"
+                    ></textarea>
+                  </magic-form-field>
+                  <div class="magic-question-curation-panel__edit-actions">
+                    <magic-button
+                      [testId]="'question-cancel-' + question.id"
+                      variant="text"
+                      size="sm"
+                      label="Cancel"
+                      (clicked)="cancelEdit()"
+                    />
+                    <magic-button
+                      [testId]="'question-save-' + question.id"
+                      variant="filled"
+                      size="sm"
+                      label="Save"
+                      [color]="color()"
+                      [disabled]="!canSave()"
+                      (clicked)="saveEdit()"
+                    />
+                  </div>
+                } @else {
+                  <p class="magic-question-curation-panel__prompt">{{ question.prompt }}</p>
+                  @if (question.referenceAnswer) {
+                    <p class="magic-question-curation-panel__reference">
+                      <span>Reference:</span> {{ question.referenceAnswer }}
+                    </p>
+                  }
+                }
+              </div>
+              <div class="magic-question-curation-panel__controls">
+                <magic-slide-toggle
+                  [testId]="'question-approve-' + question.id"
+                  label="Approved"
+                  [checked]="question.approved"
+                  [color]="color()"
+                  [disabled]="disabled() || isSaving(question.id)"
+                  (changed)="toggleApproval(question, $event)"
+                />
+                @if (editingId() !== question.id) {
+                  <magic-button
+                    [testId]="'question-edit-' + question.id"
+                    kind="icon"
+                    variant="text"
+                    leadingIcon="edit"
+                    size="sm"
+                    [ariaLabel]="'Edit prompt: ' + question.prompt"
+                    [disabled]="disabled() || isSaving(question.id)"
+                    (clicked)="startEdit(question)"
+                  />
+                }
+                @if (isSaving(question.id)) {
+                  <magic-progress-indicator
+                    type="spinner"
+                    mode="indeterminate"
+                    size="xs"
+                    [color]="color()"
+                    ariaLabel="Saving"
+                  />
+                }
+              </div>
+            </div>
+          </magic-card>
+        </li>
+      }
+    </ul>
+  }
+</section>
