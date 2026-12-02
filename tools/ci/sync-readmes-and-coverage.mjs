@@ -4,7 +4,10 @@
  * Summary tables, updates `tools/ci/coverage-metrics.json` from fresh coverage
  * artifacts (`coverage-summary.json`, `lcov.info`, `coverage.json`, `coverage.out`),
  * and verifies that root `README.md` links to every library's `README.md` with
- * up-to-date coverage percentages.
+ * up-to-date coverage percentages. It also verifies that every Nx project under
+ * `apps/` and `libs/` (discovered from the Nx graph, not the hand-kept list
+ * below) has its own `README.md` and a link from the root `README.md`, so a new
+ * app or library cannot be added without documenting it.
  *
  * Usage:
  *   node tools/ci/sync-readmes-and-coverage.mjs          # Collect available coverage & sync all READMEs
@@ -379,6 +382,33 @@ function updateLibraryReadme(readmeText, coverageBlock) {
   return `${trimmed}\n\n---\n\n${coverageBlock}\n`;
 }
 
+/**
+ * Returns the problems that keep every `apps/` and `libs/` Nx project documented:
+ * a missing project `README.md`, or no link to it from the root `README.md`.
+ *
+ * Projects come from the Nx graph, so new apps and libraries are covered
+ * without editing the `LIBRARIES` registry above.
+ *
+ * @param {{ nodes?: Record<string, { name: string, data?: { root?: string } }> }} graph Nx project graph.
+ * @param {string} rootReadme Contents of the root `README.md`.
+ * @returns {string[]} One message per problem; empty when everything is documented.
+ */
+export function findUndocumentedProjects(graph, rootReadme) {
+  const problems = [];
+  const nodes = Object.values(graph.nodes || {}).sort((a, b) => a.name.localeCompare(b.name));
+  for (const node of nodes) {
+    const root = node.data?.root || '';
+    if (!root.startsWith('apps/') && !root.startsWith('libs/')) continue;
+    const relReadme = `${root}/README.md`;
+    if (!existsSync(join(ROOT, relReadme))) {
+      problems.push(`Missing project README: ${relReadme} (${node.name}).`);
+    } else if (!rootReadme.includes(`(${relReadme})`)) {
+      problems.push(`Root README.md is missing a link to ${relReadme} (${node.name}).`);
+    }
+  }
+  return problems;
+}
+
 function main() {
   const storedMetrics = readJsonIfExists(METRICS_PATH) ?? {};
   const nextMetrics = { ...storedMetrics };
@@ -463,11 +493,17 @@ function main() {
       }
     }
 
+    const nxGraph = loadNxGraph();
+    for (const problem of findUndocumentedProjects(nxGraph, updatedRoot)) {
+      console.error(problem);
+      hasDrift = true;
+    }
+
     if (
       updatedRoot.includes(GRAPH_START_MARKER) &&
       updatedRoot.includes(GRAPH_END_MARKER)
     ) {
-      const graphBlock = renderMermaidNxGraph(loadNxGraph());
+      const graphBlock = renderMermaidNxGraph(nxGraph);
       updatedRoot = updateRootReadmeNxGraph(updatedRoot, graphBlock);
     }
 
@@ -493,4 +529,6 @@ function main() {
   }
 }
 
-main();
+if (process.argv[1] && resolve(process.argv[1]) === resolve(import.meta.filename)) {
+  main();
+}

@@ -31,6 +31,8 @@ mono-magic/
 ├── .agents/                          # Workspace agent skills & skill registry (skills.json)
 ├── .gemini/                          # Primary AI orchestrator (skills, slash commands, agent profiles, settings)
 ├── apps/                             # Deployable applications & polyglot microservices
+│   ├── api-gateway/                  # NestJS BFF / API gateway (REST, GraphQL, OpenAPI, WebSocket, RPC)
+│   ├── api-go-realtime-telemetry/    # Go real-time telemetry aggregator & webhook/event router
 │   ├── api-reflective-learning/      # FastAPI service + Supabase migrations for the Reflective Learning app
 │   ├── sandbox-expo/                 # Expo SDK 56 (expo-router) kitchen-sink sandbox for @mono-magic/rn-paper
 │   ├── sandbox-ng/                   # Angular 22 standalone kitchen-sink sandbox for @mono-magic/ng-mat
@@ -43,12 +45,17 @@ mono-magic/
 │   │   ├── ts-firebase/              # Firebase Auth, Firestore, Realtime & Storage providers
 │   │   ├── ts-supabase/              # Supabase Auth, Data, Realtime & Storage providers
 │   │   ├── py-supabase/              # Python Supabase JWT verifier & Postgres JSONB repository
+│   │   ├── ts-nestjs/                # NestJS modular data-access silo (auth, Redis, GraphQL, Swagger, WS, RPC)
+│   │   ├── py-nest/                  # NestJS-inspired FastAPI framework silo for Python services
+│   │   ├── ts-redis/                 # TypeScript Redis/Valkey cache & distributed-lock providers
+│   │   ├── py-redis/                 # Python Redis/Valkey cache & distributed-lock providers
 │   │   ├── ts-reflective-api/        # Reflective Learning TypeScript API client
 │   │   └── py-reflective-nlp/        # Reflective Learning Python NLP & repository providers
 │   ├── features/                     # Domain feature modules composing ui, data-access, and utils
 │   │   └── ts-reflective-learning/   # Reflective Learning framework-agnostic state controllers
 │   ├── ui/
 │   │   ├── atomic-design-interfaces/ # Framework-agnostic Atomic Design TypeScript contracts
+│   │   ├── proto-ui-contracts/       # Protobuf UI contracts (design tokens, enums, PageGraph AST)
 │   │   ├── react-mui/                # React + MUI Material UI library + Storybook
 │   │   ├── ng-mat/                   # Angular + Angular Material UI library + Storybook
 │   │   ├── rn-paper/                 # Expo/React Native + React Native Paper + Storybook (web preview)
@@ -200,6 +207,19 @@ flowchart LR
 ```
 <!-- NX_GRAPH:END -->
 
+## Applications & Services (`apps/`)
+
+Thin deployable apps and `apps/api-*` microservices that compose the libraries below. Every app keeps its own `README.md` with setup and run instructions; `node tools/ci/sync-readmes-and-coverage.mjs --check` fails CI when an app or library is missing from this README.
+
+| Nx Project | Location & Detailed Docs | Language / Stack | Role |
+| --- | --- | --- | --- |
+| `api-gateway` | `apps/api-gateway` ([README.md](apps/api-gateway/README.md)) | TypeScript (NestJS) | BFF / API gateway unifying REST, GraphQL, OpenAPI / Scalar, WebSocket and microservice RPC |
+| `api-go-realtime-telemetry` | `apps/api-go-realtime-telemetry` ([README.md](apps/api-go-realtime-telemetry/README.md)) | Go (`go.work`) | Low-latency telemetry aggregator and webhook/event router for live conferencing rooms |
+| `api-reflective-learning` | `apps/api-reflective-learning` ([README.md](apps/api-reflective-learning/README.md)) | Python (`uv`, FastAPI) | Reflective Learning API: topics, ingestion, quizzes, curation; Supabase Auth + Postgres |
+| `sandbox-expo` | `apps/sandbox-expo` ([README.md](apps/sandbox-expo/README.md)) | TypeScript (Expo SDK 56, `expo-router`) | Kitchen-sink sandbox for `@mono-magic/rn-paper` on iOS, Android and web |
+| `sandbox-ng` | `apps/sandbox-ng` ([README.md](apps/sandbox-ng/README.md)) | TypeScript (Angular 22) | Kitchen-sink sandbox for `@mono-magic/ng-mat` components and Material 3 themes |
+| `showcase-portal` | `apps/showcase-portal` ([README.md](apps/showcase-portal/README.md)) | TypeScript (React 19, Vite) | GitHub Pages portal for every Storybook, Widgetbook and coverage report |
+
 ## Polyglot UI Libraries (`libs/ui/`)
 
 Each UI library follows **Atomic Design** (`atoms/`, `molecules/`, `organisms/`, `templates/`) backed by framework-agnostic contracts in `@mono-magic/atomic-design-interfaces` (and mirrored in Dart models for Flutter):
@@ -213,6 +233,7 @@ Each UI library follows **Atomic Design** (`atoms/`, `molecules/`, `organisms/`,
 | `fl-mat` | `fl_mat` ([README.md](libs/ui/fl-mat/README.md)) | Flutter Material 3 | Widgetbook (`lib/widgetbook.dart`) | <!-- COV:fl-mat -->**92.9%** lines / **92.9%** branches<!-- /COV:fl-mat --> | [fl-mat Widgetbook](https://sukrutsathaye.github.io/mono-magic/fl-mat/) |
 | `vue-vuetify` | `@mono-magic/vue-vuetify` ([README.md](libs/ui/vue-vuetify/README.md)) | Vue 3 + Vuetify | Storybook (`@storybook/vue3-vite`) | <!-- COV:vue-vuetify -->**90.0%** lines / **82.3%** branches<!-- /COV:vue-vuetify --> | [vue-vuetify Storybook](https://sukrutsathaye.github.io/mono-magic/vue-vuetify/) |
 | `svelte-tw` | `@mono-magic/svelte-tw` ([README.md](libs/ui/svelte-tw/README.md)) | Svelte 5 + Tailwind | Storybook (`@storybook/svelte-vite`) | <!-- COV:svelte-tw -->**95.9%** lines / **83.6%** branches<!-- /COV:svelte-tw --> | [svelte-tw Storybook](https://sukrutsathaye.github.io/mono-magic/svelte-tw/) |
+| `proto-ui-contracts` | `libs/ui/proto-ui-contracts` ([README.md](libs/ui/proto-ui-contracts/README.md)) | Protobuf (`buf`) | Design tokens, enums and the XYFlow `PageGraph` AST (`monomagic.ui.v1`) | `buf lint` | — |
 
 > **Unified GitHub Pages Showcase & Coverage Portal**: [https://sukrutsathaye.github.io/mono-magic/](https://sukrutsathaye.github.io/mono-magic/)
 
@@ -242,6 +263,10 @@ Contract-first data-access layer backed by Protobuf (`buf`) wire schemas, idioma
 | `py-data-access-supabase` | `libs/data-access/py-supabase` ([README.md](libs/data-access/py-supabase/README.md)) | Python (`uv`) | Supabase JWT verification + async Postgres JSONB repository | <!-- COV:py-data-access-supabase -->**97.3%** lines / **97.3%** branches<!-- /COV:py-data-access-supabase --> |
 | `data-access-ts-reflective-api` | `libs/data-access/ts-reflective-api` ([README.md](libs/data-access/ts-reflective-api/README.md)) | TypeScript | Reflective Learning API client + in-memory transport | <!-- COV:data-access-ts-reflective-api -->**94.8%** lines / **83.2%** branches<!-- /COV:data-access-ts-reflective-api --> |
 | `py-reflective-nlp` | `libs/data-access/py-reflective-nlp` ([README.md](libs/data-access/py-reflective-nlp/README.md)) | Python (`uv`) | Reflective Learning NLP grading, LLM generator, and repository providers | <!-- COV:py-reflective-nlp -->**89.2%** lines / **89.2%** branches<!-- /COV:py-reflective-nlp --> |
+| `data-access-ts-nestjs` | `libs/data-access/ts-nestjs` ([README.md](libs/data-access/ts-nestjs/README.md)) | TypeScript (NestJS) | Modular NestJS silo: auth guards, repositories, Redis, GraphQL, Swagger/Scalar, queues, WebSocket, microservices | Vitest |
+| `py-data-access-nest` | `libs/data-access/py-nest` ([README.md](libs/data-access/py-nest/README.md)) | Python (`uv`, FastAPI) | NestJS-inspired FastAPI framework silo with `lifespan` DI singletons and optional extras | Pytest |
+| `data-access-ts-redis` | `libs/data-access/ts-redis` ([README.md](libs/data-access/ts-redis/README.md)) | TypeScript | Redis/Valkey `ICacheProvider` and `IDistributedLock` providers | Vitest |
+| `py-data-access-redis` | `libs/data-access/py-redis` ([README.md](libs/data-access/py-redis/README.md)) | Python (`uv`) | Redis/Valkey `CacheProvider` and `DistributedLock` providers | Pytest |
 
 ## Feature Libraries (`libs/features/`)
 
