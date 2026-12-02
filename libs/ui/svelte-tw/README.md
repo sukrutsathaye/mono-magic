@@ -70,13 +70,16 @@ Svelte 5 (`5.x` runes) + Tailwind CSS v4 + Bits UI Material-inspired design-syst
 | `MagicTabs` | `TabsMoleculeProps` | Tabbed navigation bar with icons, badges, lazy panels, and vertical orientation. |
 | `MagicToast` | `ToastMoleculeProps` | Transient notification toast supporting 4 severities, auto-dismiss duration, and action button. |
 
-### Organisms (3)
+### Organisms (6)
 
 | Component | Contract | Description |
 | --- | --- | --- |
 | `MagicNavbar` | `NavbarOrganismProps` | Responsive top navigation bar with brand slot, nav items, search, theme toggle, notifications, and user menu. |
 | `MagicDataTable` | `DataTableOrganismProps` | Sortable, filterable, selectable, expandable, paginated data table with sticky header and striped/dense modes. |
 | `MagicShowcaseCatalog` | `MagicShowcaseCatalogProps` | Filterable multi-column showcase grid with category buttons, search bar, metrics, and status badges. |
+| `MagicSidebar` | `SidebarOrganismProps` | Persistent, collapsible mini-rail, and modal navigation drawer with nested items, cycle/depth guards, and collapsible groups. |
+| `MagicAuthForm` | `AuthFormOrganismProps` | Sign-In, Sign-Up, and Forgot Password authentication organism with OAuth providers, validation alerts, and password visibility toggle. |
+| `MagicNotificationFeed` | `NotificationFeedOrganismProps` | Filterable activity and alert stream (`all`, `unread`, `critical`) with count badges, category chips, inline actions, and read/dismiss controls. |
 
 ## Usage Examples
 
@@ -152,5 +155,5 @@ pnpm nx test-storybook svelte-tw
 
 | Project | Runner | Lines | Statements | Functions | Branches | Threshold | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `svelte-tw` | Vitest V8 + Storybook Vitest | **96.5%** | **94.2%** | **93.1%** | **84.2%** | `>= 80%` | Passing |
+| `svelte-tw` | Vitest V8 + Storybook Vitest | **95.9%** | **94.4%** | **93.2%** | **83.6%** | `>= 80%` | Passing |
 <!-- COVERAGE_TABLE_END -->
