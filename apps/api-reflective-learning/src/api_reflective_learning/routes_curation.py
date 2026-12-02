@@ -35,6 +35,12 @@ EXTRACTOR_TOP_K = 15
 
 
 async def _refresh_approved_count(store: ReflectiveStore, topic_id: str) -> None:
+    """Recount a topic's approved keywords and store the total on the topic.
+
+    Args:
+        store: Repository bundle.
+        topic_id: Topic whose ``approved_keyword_count`` is refreshed.
+    """
     keywords = unwrap(await find_all(store.keywords, [eq("topic_id", topic_id)]))
     unwrap(
         await store.topics.update(
@@ -116,6 +122,7 @@ async def compare_extractors(
     full_text = "\n\n".join(texts)
 
     def run() -> dict[str, list[str]]:
+        """Run the three keyword extractors (CPU-bound, so called in a thread)."""
         return {
             "tfidf": [k.term for k in extract_keywords_tfidf(texts, top_k=EXTRACTOR_TOP_K)],
             "textrank": [
