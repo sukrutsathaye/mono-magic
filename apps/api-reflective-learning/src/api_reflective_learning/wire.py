@@ -201,3 +201,37 @@ class ExtractorComparisonOut(CamelModel):
 
     topic_id: str
     extractors: dict[str, list[str]]
+
+
+class IngestTopicIn(CamelModel):
+    """`IngestTopicInput`: body of `POST /topics/ingest`."""
+
+    title: str = Field(..., min_length=1, max_length=200)
+    source_kind: SourceKind = SourceKind.WIKIPEDIA
+    query_or_uri: str | None = Field(
+        default=None, max_length=500, description="Wikipedia article title; defaults to `title`."
+    )
+    raw_content: str | None = Field(
+        default=None, max_length=500_000, description="Text or Markdown for `raw_text`/`markdown`."
+    )
+    use_llm: bool = Field(
+        default=False, description="Reserved: questions currently come from the offline generator."
+    )
+
+
+class IngestAcceptedOut(CamelModel):
+    """`IngestTopicAcceptedDTO`."""
+
+    topic_id: str
+    title: str
+    source_kind: SourceKind
+    status: IngestionStatus
+
+
+class IngestionEventOut(CamelModel):
+    """`IngestionProgressEvent`, sent as one SSE `data:` line."""
+
+    topic_id: str
+    status: IngestionStatus
+    progress_percent: int = Field(..., ge=0, le=100)
+    message: str | None = None
