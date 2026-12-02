@@ -1,1 +1,138 @@
-<span class="magic-subjective-quiz-runner">{{ label() }}</span>
+<section
+  class="magic-subjective-quiz-runner__shell"
+  [attr.id]="id() || null"
+  [attr.data-testid]="testId() || null"
+  [attr.aria-label]="ariaLabel() || title() || 'Written answer question'"
+  [attr.aria-busy]="loading() || null"
+>
+  <magic-card
+    [appearance]="elevated() ? 'raised' : 'outlined'"
+    [title]="title()"
+    [subtitle]="subtitle()"
+  >
+    <div class="magic-subjective-quiz-runner__question">
+      @if (keyword()) {
+        <magic-chip [label]="keyword() ?? ''" size="xs" />
+      }
+      <p class="magic-subjective-quiz-runner__prompt">{{ prompt() }}</p>
+
+      <magic-form-field
+        class="magic-subjective-quiz-runner__field"
+        testId="subjective-quiz-field"
+        appearance="outlined"
+        [label]="answerLabel()"
+        [hint]="
+          maxAnswerLength()
+            ? currentAnswer().length + ' / ' + maxAnswerLength()
+            : undefined
+        "
+        [size]="size()"
+      >
+        <textarea
+          matInput
+          data-testid="subjective-quiz-answer"
+          rows="4"
+          [placeholder]="answerPlaceholder()"
+          [value]="currentAnswer()"
+          [readonly]="graded()"
+          [disabled]="disabled() || loading()"
+          [attr.maxlength]="maxAnswerLength() ?? null"
+          (input)="handleInput($event)"
+        ></textarea>
+      </magic-form-field>
+    </div>
+
+    @if (errorMessage()) {
+      <magic-alert
+        testId="subjective-quiz-error"
+        severity="error"
+        variant="outlined"
+        [message]="errorMessage() ?? ''"
+      />
+    }
+
+    @if (loading()) {
+      <magic-progress-indicator
+        testId="subjective-quiz-loading"
+        type="bar"
+        mode="indeterminate"
+        size="sm"
+        [color]="color()"
+        ariaLabel="Grading your answer"
+      />
+    }
+
+    @if (grade(); as result) {
+      <div
+        class="magic-subjective-quiz-runner__result"
+        data-testid="subjective-quiz-result"
+        role="status"
+      >
+        <div class="magic-subjective-quiz-runner__score">
+          <magic-chip
+            testId="subjective-quiz-band"
+            [label]="bandLabel()"
+            [color]="bandColor()"
+            size="sm"
+          />
+          <span class="magic-subjective-quiz-runner__score-label">
+            {{ similarityPercent() }}% match with the reference
+          </span>
+        </div>
+        <magic-progress-indicator
+          type="bar"
+          mode="determinate"
+          size="sm"
+          [value]="similarityPercent()"
+          [color]="bandColor()"
+          [ariaLabel]="'Similarity ' + similarityPercent() + '%'"
+        />
+        <div class="magic-subjective-quiz-runner__reference">
+          <span class="magic-subjective-quiz-runner__reference-title">Reference answer</span>
+          <p>{{ result.referenceAnswer }}</p>
+        </div>
+        @if (result.feedback) {
+          <p class="magic-subjective-quiz-runner__feedback">{{ result.feedback }}</p>
+        }
+      </div>
+    }
+
+    <div magicCardActions class="magic-subjective-quiz-runner__actions">
+      @if (graded()) {
+        @if (allowRetry()) {
+          <magic-button
+            testId="subjective-quiz-retry"
+            variant="outlined"
+            leadingIcon="refresh"
+            size="sm"
+            [label]="retryLabel()"
+            [color]="color()"
+            [disabled]="disabled()"
+            (clicked)="tryAgain()"
+          />
+        }
+        <magic-button
+          testId="subjective-quiz-next"
+          variant="filled"
+          trailingIcon="chevron_right"
+          size="sm"
+          [label]="nextLabel()"
+          [color]="color()"
+          [disabled]="disabled()"
+          (clicked)="goNext()"
+        />
+      } @else {
+        <magic-button
+          testId="subjective-quiz-submit"
+          variant="filled"
+          size="sm"
+          [label]="submitLabel()"
+          [color]="color()"
+          [loading]="loading()"
+          [disabled]="!canSubmit()"
+          (clicked)="submit()"
+        />
+      }
+    </div>
+  </magic-card>
+</section>
