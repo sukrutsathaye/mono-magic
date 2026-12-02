@@ -17,6 +17,7 @@ Playwright journeys for [`reflective-learning-web`](../reflective-learning-web/R
 | Student and curation | `/topics/:id/curate` sends a student back to the library |
 | Teacher keyword review | Flips a keyword decision and restores it, so reruns start from the seeded state |
 | Teacher add topic | Opens the ingestion form |
+| Theme switching | Switches to dark, keeps it after a reload, and switches back to light |
 
 ## Running
 
