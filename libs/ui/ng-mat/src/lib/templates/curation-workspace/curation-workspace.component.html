@@ -19,7 +19,6 @@
       ariaLabel="Curation sections"
       [items]="tabItems()"
       [activeTabId]="currentTab()"
-      [lazy]="true"
       (activeTabChange)="handleTabChange($event)"
     >
       <ng-template magicTabPanel="keywords">
