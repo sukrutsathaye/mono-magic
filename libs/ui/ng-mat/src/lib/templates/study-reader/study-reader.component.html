@@ -1,0 +1,121 @@
+<div
+  class="magic-study-reader-template__page"
+  [attr.id]="id() || null"
+  [attr.data-testid]="testId() || null"
+>
+  <div class="magic-study-reader-template__bar">
+    <magic-button
+      testId="study-reader-back"
+      variant="text"
+      leadingIcon="arrow_back"
+      [label]="backLabel()"
+      (clicked)="back.emit()"
+    />
+  </div>
+
+  <div class="magic-study-reader-template__layout">
+    @if (chapters().length > 0) {
+      <nav class="magic-study-reader-template__outline" aria-label="Chapters">
+        <h2 class="magic-study-reader-template__outline-title">Chapters</h2>
+        <ol>
+          @for (chapter of chapters(); track chapter.index) {
+            <li>
+              <button
+                type="button"
+                class="magic-study-reader-template__chapter"
+                [class.magic-study-reader-template__chapter--active]="chapter.index === reader().chapterIndex"
+                [attr.data-chapter-index]="chapter.index"
+                [attr.aria-current]="chapter.index === reader().chapterIndex ? 'page' : null"
+                [disabled]="locked()"
+                (click)="handleChapter(chapter.index)"
+              >
+                <span class="magic-study-reader-template__chapter-number">{{ chapter.index + 1 }}</span>
+                <span class="magic-study-reader-template__chapter-title">{{ chapter.title }}</span>
+                @if (chapter.read) {
+                  <span class="magic-study-reader-template__chapter-read" aria-label="Read">✓</span>
+                }
+              </button>
+            </li>
+          }
+        </ol>
+      </nav>
+    }
+
+    <main class="magic-study-reader-template__reader" [attr.aria-label]="ariaLabel() || reader().topicTitle">
+      <magic-chapter-reader
+        testId="study-reader-reader"
+        [topicTitle]="reader().topicTitle"
+        [chapterTitle]="reader().chapterTitle"
+        [chapterIndex]="reader().chapterIndex"
+        [totalChapters]="reader().totalChapters"
+        [paragraphs]="reader().paragraphs"
+        [chaptersReadCount]="reader().chaptersReadCount"
+        [highlightTerms]="reader().highlightTerms ?? []"
+        [showParagraphNumbers]="reader().showParagraphNumbers ?? false"
+        [showProgress]="reader().showProgress ?? true"
+        [showQuizAction]="reader().showQuizAction ?? false"
+        [quizActionLabel]="reader().quizActionLabel ?? 'Quiz me on this chapter'"
+        [previousLabel]="reader().previousLabel ?? 'Previous'"
+        [nextLabel]="reader().nextLabel ?? 'Next'"
+        [canGoPrevious]="reader().canGoPrevious"
+        [canGoNext]="reader().canGoNext"
+        [errorMessage]="reader().errorMessage"
+        [emptyMessage]="reader().emptyMessage ?? 'This chapter has no text yet.'"
+        [elevated]="reader().elevated ?? true"
+        [color]="reader().color ?? 'primary'"
+        [size]="reader().size ?? 'md'"
+        [disabled]="reader().disabled ?? false"
+        [loading]="reader().loading ?? false"
+        (chapterChange)="chapterChange.emit($event)"
+        (quizClick)="launch('mcq')"
+        (retry)="retry.emit()"
+      />
+    </main>
+
+    <aside class="magic-study-reader-template__launcher" aria-label="Chapter quiz">
+      <magic-card appearance="outlined" title="Practice this chapter" [subtitle]="'Chapter ' + (reader().chapterIndex + 1)">
+        <div class="magic-study-reader-template__launcher-body">
+          @if (availableMcqCount() > 0) {
+            <p class="magic-study-reader-template__count-label">
+              Multiple-choice questions: <strong>{{ currentMcqCount() }}</strong> of {{ availableMcqCount() }}
+            </p>
+            <magic-slider
+              testId="study-reader-mcq-count"
+              ariaLabel="Number of multiple-choice questions"
+              [min]="1"
+              [max]="availableMcqCount()"
+              [step]="1"
+              [discrete]="true"
+              [value]="currentMcqCount()"
+              [disabled]="locked() || availableMcqCount() < 2"
+              [color]="reader().color ?? 'primary'"
+              (changed)="handleMcqCount($event)"
+            />
+          } @else {
+            <p class="magic-study-reader-template__none">No multiple-choice questions for this chapter yet.</p>
+          }
+          <magic-button
+            testId="study-reader-start-mcq"
+            variant="filled"
+            leadingIcon="quiz"
+            label="Start MCQ quiz"
+            [fullWidth]="true"
+            [color]="reader().color ?? 'primary'"
+            [disabled]="locked() || availableMcqCount() <= 0"
+            (clicked)="launch('mcq')"
+          />
+          <magic-button
+            testId="study-reader-start-subjective"
+            variant="outlined"
+            leadingIcon="edit_note"
+            [label]="'Written questions (' + availableSubjectiveCount() + ')'"
+            [fullWidth]="true"
+            [color]="reader().color ?? 'primary'"
+            [disabled]="locked() || availableSubjectiveCount() <= 0"
+            (clicked)="launch('subjective')"
+          />
+        </div>
+      </magic-card>
+    </aside>
+  </div>
+</div>

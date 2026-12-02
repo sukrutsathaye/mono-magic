@@ -1,5 +1,17 @@
 import {
   ACCORDION_APPEARANCES,
+  AUTH_TEMPLATE_ROLES,
+  QUIZ_RESULT_FILTERS,
+  QUIZ_RESULT_KINDS,
+  type AuthTemplateProps,
+  type MagicAuthTemplateProps,
+  type MagicQuizResultItem,
+  type MagicQuizResultSummaryProps,
+  type MagicStudyReaderTemplateProps,
+  type MagicTopicLibraryTemplateProps,
+  type QuizResultSummaryOrganismProps,
+  type StudyReaderTemplateProps,
+  type TopicLibraryTemplateProps,
   ALERT_SEVERITIES,
   ALERT_VARIANTS,
   ATOMIC_TIERS,
@@ -1320,5 +1332,136 @@ describe('atomic-design-interfaces', () => {
     magicPanel.onReset?.();
     expect(magicPanel.progress?.stage).toBe('extracting');
     expect(calls).toEqual(['change:Black Hole', 'submit:wikipedia', 'reset']);
+  });
+
+  it('defines the QuizResultSummary organism contract', () => {
+    expect(QUIZ_RESULT_KINDS).toEqual(['mcq', 'subjective']);
+    expect(QUIZ_RESULT_FILTERS).toEqual(['all', 'missed', 'correct']);
+    const items: MagicQuizResultItem[] = [
+      { id: 'q1', prompt: 'What is an event horizon?', isCorrect: true, userAnswer: 'A boundary', expectedAnswer: 'A boundary' },
+      { id: 'q2', prompt: 'Define accretion.', isCorrect: false, similarity: 0.42, band: 'likely-wrong', explanation: 'Mention infall.' },
+    ];
+    const calls: string[] = [];
+    const summary: QuizResultSummaryOrganismProps = {
+      id: 'result',
+      title: 'Chapter 1 results',
+      kind: 'subjective',
+      correctCount: 1,
+      totalCount: 2,
+      passPercent: 50,
+      items,
+      filter: 'missed',
+      defaultFilter: 'all',
+      showRetry: true,
+      showContinue: true,
+      retryLabel: 'Retry',
+      continueLabel: 'Continue',
+      elevated: true,
+      color: 'primary',
+      size: 'md',
+      disabled: false,
+      loading: false,
+      onFilterChange: (f) => calls.push(`filter:${f}`),
+      onRetry: () => calls.push('retry'),
+      onContinue: () => calls.push('continue'),
+    };
+    const magic: MagicQuizResultSummaryProps = summary;
+    magic.onFilterChange?.('correct');
+    magic.onRetry?.();
+    magic.onContinue?.();
+    expect(magic.items?.[1].band).toBe('likely-wrong');
+    expect(calls).toEqual(['filter:correct', 'retry', 'continue']);
+  });
+
+  it('defines the Auth template contract', () => {
+    expect(AUTH_TEMPLATE_ROLES).toEqual(['student', 'teacher']);
+    const calls: string[] = [];
+    const auth: AuthTemplateProps = {
+      testId: 'auth',
+      brandTitle: 'Reflective Learning',
+      tagline: 'Read, then reflect.',
+      highlights: ['Chapter quizzes'],
+      mode: 'sign-up',
+      defaultMode: 'sign-in',
+      form: { availableModes: ['sign-in', 'sign-up'], showTermsCheckbox: false, loading: false },
+      roles: [{ value: 'teacher', label: 'Teacher', description: 'Curate topics' }],
+      role: 'teacher',
+      defaultRole: 'student',
+      showRolePicker: true,
+      onModeChange: (m) => calls.push(`mode:${m}`),
+      onRoleChange: (r) => calls.push(`role:${r}`),
+      onSubmit: (v, m, r) => calls.push(`submit:${v.email}:${m}:${r}`),
+      onOAuthClick: (p) => calls.push(`oauth:${p.id}`),
+      onForgotPasswordClick: () => calls.push('forgot'),
+    };
+    const magic: MagicAuthTemplateProps = auth;
+    magic.onModeChange?.('sign-in');
+    magic.onRoleChange?.('student');
+    magic.onSubmit?.({ email: 'a@b.c' }, 'sign-up', 'teacher');
+    magic.onOAuthClick?.({ id: 'google', label: 'Google' });
+    magic.onForgotPasswordClick?.();
+    expect(calls).toEqual(['mode:sign-in', 'role:student', 'submit:a@b.c:sign-up:teacher', 'oauth:google', 'forgot']);
+  });
+
+  it('defines the TopicLibrary template contract', () => {
+    const calls: string[] = [];
+    const topic = { id: 't1', title: 'Black Hole', paragraphCount: 40 };
+    const action = { id: 'read', label: 'Read' };
+    const library: TopicLibraryTemplateProps = {
+      brandTitle: 'Reflective Learning',
+      navItems: [{ id: 'library', label: 'Library', active: true }],
+      userName: 'Ada',
+      userMenuItems: [{ id: 'sign-out', label: 'Sign out' }],
+      role: 'teacher',
+      heading: 'Your topics',
+      subheading: 'Pick a topic to study.',
+      stats: [{ id: 'ready', label: 'Ready', value: 3 }],
+      primaryActionLabel: 'Add topic',
+      catalog: { topics: [topic], searchable: true, columns: 3 },
+      onNavigate: (i) => calls.push(`nav:${i.id}`),
+      onUserMenuSelect: (i) => calls.push(`menu:${i.label}`),
+      onPrimaryAction: () => calls.push('primary'),
+      onSearchChange: (q) => calls.push(`search:${q}`),
+      onStatusFilterChange: (f) => calls.push(`filter:${f}`),
+      onActionClick: (t, a) => calls.push(`action:${t.id}:${a.id}`),
+    };
+    const magic: MagicTopicLibraryTemplateProps = library;
+    magic.onNavigate?.({ id: 'library', label: 'Library' });
+    magic.onUserMenuSelect?.({ label: 'Sign out' });
+    magic.onPrimaryAction?.();
+    magic.onSearchChange?.('hole');
+    magic.onStatusFilterChange?.('ready');
+    magic.onActionClick?.(topic, action);
+    expect(calls).toEqual(['nav:library', 'menu:Sign out', 'primary', 'search:hole', 'filter:ready', 'action:t1:read']);
+  });
+
+  it('defines the StudyReader template contract', () => {
+    const calls: string[] = [];
+    const study: StudyReaderTemplateProps = {
+      reader: {
+        topicTitle: 'Black Hole',
+        chapterIndex: 0,
+        totalChapters: 2,
+        paragraphs: [{ index: 0, text: 'A black hole is a region of spacetime.' }],
+      },
+      chapters: [{ index: 0, title: 'Overview', read: true }],
+      backLabel: 'Back',
+      availableMcqCount: 8,
+      availableSubjectiveCount: 3,
+      mcqCount: 5,
+      defaultMcqCount: 4,
+      onBack: () => calls.push('back'),
+      onChapterChange: (i) => calls.push(`chapter:${i}`),
+      onMcqCountChange: (n) => calls.push(`count:${n}`),
+      onStartQuiz: (r) => calls.push(`quiz:${r.kind}:${r.chapterIndex}:${r.questionCount}`),
+      onRetry: () => calls.push('retry'),
+    };
+    const magic: MagicStudyReaderTemplateProps = study;
+    magic.onBack?.();
+    magic.onChapterChange?.(1);
+    magic.onMcqCountChange?.(6);
+    magic.onStartQuiz?.({ kind: 'mcq', chapterIndex: 1, questionCount: 6 });
+    magic.onRetry?.();
+    expect(calls).toEqual(['back', 'chapter:1', 'count:6', 'quiz:mcq:1:6', 'retry']);
   });
 });

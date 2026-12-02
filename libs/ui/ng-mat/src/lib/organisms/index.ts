@@ -12,3 +12,4 @@ export * from './subjective-quiz-runner';
 export * from './keyword-curation-deck';
 export * from './question-curation-panel';
 export * from './topic-ingestion-panel';
+export * from './quiz-result-summary';

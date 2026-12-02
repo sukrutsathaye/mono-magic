@@ -218,8 +218,8 @@ Each UI library follows **Atomic Design** (`atoms/`, `molecules/`, `organisms/`,
 - **Molecules (`17`)**:
   - `Accordion`, `Alert`, `Avatar`, `Breadcrumbs`, `Card`, `DatePicker`, `Dialog`, `FormField`, `ListItem`, `Menu`, `Pagination`, `Rating`, `SearchBar`, `Select`, `Stepper`, `Tabs`, `Toast`
 - **Core Organisms (`6`)**: `AuthForm`, `DataTable`, `Navbar`, `NotificationFeed`, `ShowcaseCatalog`, `Sidebar`.
-- **Reflective Learning Organisms (ng-mat first)**: `TopicCatalogGrid`, `ChapterReader`, `McqQuizRunner`, `SubjectiveQuizRunner`, `KeywordCurationDeck`, `QuestionCurationPanel`, `TopicIngestionPanel`; other libraries follow in parity issues.
-- **Templates**: Tier entrypoints ready for page layouts (see [ROADMAP.md](ROADMAP.md)).
+- **Reflective Learning Organisms (ng-mat first)**: `TopicCatalogGrid`, `ChapterReader`, `McqQuizRunner`, `SubjectiveQuizRunner`, `KeywordCurationDeck`, `QuestionCurationPanel`, `TopicIngestionPanel`, `QuizResultSummary`; other libraries follow in parity issues.
+- **Templates (ng-mat first)**: Reflective Learning `AuthTemplate`, `TopicLibraryTemplate`, `StudyReaderTemplate`; the rest follow on the [ROADMAP.md](ROADMAP.md).
 
 ## Data-Access Libraries (`libs/data-access/`)
 

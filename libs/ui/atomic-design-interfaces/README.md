@@ -12,8 +12,8 @@ Framework-agnostic TypeScript Atomic Design component contracts (`Atoms`, `Molec
   - `src/lib/common/` — Shared tier primitives and semantic tokens (`AtomicTier`, `ATOMIC_TIERS`, `ColorIntent`, `AtomicSize`, `BaseAtomicProps`, `BaseAtomProps`).
   - `src/lib/atoms/` — 11 foundational Atom contracts (`*AtomProps`).
   - `src/lib/molecules/` — 17 composite Molecule contracts (`*MoleculeProps`).
-  - `src/lib/organisms/` — 6 Core Organism contracts (`AuthFormOrganismProps`, `DataTableOrganismProps`, `NavbarOrganismProps`, `NotificationFeedOrganismProps`, `MagicShowcaseCatalogProps`, `SidebarOrganismProps`) and Reflective Learning domain organisms (`TopicCatalogGridOrganismProps`, `ChapterReaderOrganismProps`, `McqQuizRunnerOrganismProps`, `SubjectiveQuizRunnerOrganismProps`, `KeywordCurationDeckOrganismProps`, `QuestionCurationPanelOrganismProps`, `TopicIngestionPanelOrganismProps`).
-  - `src/lib/templates/` — Page Template extension point (`PageLayoutTemplateProps`); concrete templates are still on the roadmap.
+  - `src/lib/organisms/` — 6 Core Organism contracts (`AuthFormOrganismProps`, `DataTableOrganismProps`, `NavbarOrganismProps`, `NotificationFeedOrganismProps`, `MagicShowcaseCatalogProps`, `SidebarOrganismProps`) and Reflective Learning domain organisms (`TopicCatalogGridOrganismProps`, `ChapterReaderOrganismProps`, `McqQuizRunnerOrganismProps`, `SubjectiveQuizRunnerOrganismProps`, `KeywordCurationDeckOrganismProps`, `QuestionCurationPanelOrganismProps`, `TopicIngestionPanelOrganismProps`, `QuizResultSummaryOrganismProps`).
+  - `src/lib/templates/` — Page Template contracts: `PageLayoutTemplateProps` extension point plus Reflective Learning `AuthTemplateProps`, `TopicLibraryTemplateProps` and `StudyReaderTemplateProps`.
   - `src/proto.ts` (`./proto`) — Re-exports generated TypeScript enums, tokens, and `PageGraphDocument` AST from workspace package `@mono-magic/proto-ui-contracts` ([`libs/ui/proto-ui-contracts`](../proto-ui-contracts/README.md)).
 
 ---
@@ -70,7 +70,7 @@ Framework-agnostic TypeScript Atomic Design component contracts (`Atoms`, `Molec
 | `TabsMoleculeProps` | `molecules/tabs.interface.ts` | Tabbed navigation & panel switcher (`tabs`, `activeTabId`, `variant`: `primary`/`secondary`/`pills`, `scrollable`, `closable`). |
 | `ToastMoleculeProps` | `molecules/toast.interface.ts` | Transient snackbar notification (`open`, `message`, `title`, `severity`, `position`, `autoHideDuration`, `actionLabel`, `showProgress`). |
 
-### Organisms (13)
+### Organisms (14)
 
 | Contract Interface | Module | Description |
 | --- | --- | --- |
@@ -85,6 +85,7 @@ Framework-agnostic TypeScript Atomic Design component contracts (`Atoms`, `Molec
 | `KeywordCurationDeckOrganismProps` (`MagicKeywordCurationDeckProps`) | `organisms/keyword-curation-deck.interface.ts` | Teacher keyword review deck (`keywords: MagicCurationKeyword[]` with `contextSnippet`, `frequency`, `tags`, `decision`; `KEYWORD_DECISIONS`: `approved`/`rejected`), controlled/uncontrolled `currentIndex`, `autoAdvance`, `showContext`, `highlightInContext`, callbacks `onDecision`, `onIndexChange`, `onFinish` |
 | `QuestionCurationPanelOrganismProps` (`MagicQuestionCurationPanelProps`) | `organisms/question-curation-panel.interface.ts` | Generated-question review list (`questions: MagicCurationQuestion[]`, `QUESTION_CURATION_FILTERS`: `all`/`pending`/`approved`, controlled/uncontrolled `filter`, `searchQuery`, `savingIds`, `maxPromptLength`), callbacks `onApprovalChange`, `onPromptSave`, `onFilterChange`, `onSearchChange` |
 | `TopicIngestionPanelOrganismProps` (`MagicTopicIngestionPanelProps`) | `organisms/topic-ingestion-panel.interface.ts` | Topic ingestion form (`MagicIngestionValues`, `INGESTION_SOURCES`: `wikipedia`/`raw-text`/`markdown`/`pdf`/`epub`, `availableSources`, `showLlmToggle`, `llmAvailable`, `progress: MagicIngestionProgress` over `INGESTION_STAGES`, `errors`), callbacks `onValuesChange`, `onSubmit`, `onReset` |
+| `QuizResultSummaryOrganismProps` (`MagicQuizResultSummaryProps`) | `organisms/quiz-result-summary.interface.ts` | End-of-quiz analysis (`kind`: `mcq`/`subjective` from `QUIZ_RESULT_KINDS`, `correctCount`, `totalCount`, `passPercent`, `items: MagicQuizResultItem[]` with answers, `similarity` and grade `band`, `QUIZ_RESULT_FILTERS`: `all`/`missed`/`correct`), callbacks `onFilterChange`, `onRetry`, `onContinue` |
 | `MagicShowcaseCatalogProps` (`ShowcaseCatalogOrganismProps`) | `organisms/showcase-catalog.interface.ts` | Filterable portfolio grid (`items: MagicShowcaseItem[]` with `status` and `metrics`, `categories`, `selectedCategory`, search, `columns`: 1–4, `emptyMessage`, `onSelectItem`). |
 | `SidebarOrganismProps` (`MagicSidebarProps`) | `organisms/sidebar.interface.ts` | Navigation drawer (`variant`: `persistent`/`mini`/`modal`, `position`: `left`/`right`, `open`, `collapsed`, `width`/`collapsedWidth`, flat/nested `items`, collapsible `groups`, `activeItemId`, `disablePortal`, and `onSelect`/`onCollapsedChange`). |
 
@@ -94,7 +95,10 @@ Framework-agnostic TypeScript Atomic Design component contracts (`Atoms`, `Molec
 
 | Contract Interface | Module | Description |
 | --- | --- | --- |
-| `PageLayoutTemplateProps` | `templates/index.ts` | Extension point for page layouts (`title`, `maxWidth`: `sm`/`md`/`lg`/`xl`/`full`). Concrete Dashboard and Auth templates are planned. |
+| `PageLayoutTemplateProps` | `templates/index.ts` | Extension point for page layouts (`title`, `maxWidth`: `sm`/`md`/`lg`/`xl`/`full`). |
+| `AuthTemplateProps` (`MagicAuthTemplateProps`) | `templates/auth.interface.ts` | Sign-in/sign-up page: brand panel (`brandTitle`, `tagline`, `highlights`), forwarded `form: MagicAuthTemplateFormProps`, controlled/uncontrolled `mode`, sign-up `roles` (`AUTH_TEMPLATE_ROLES`: `student`/`teacher`) and `role`; `onSubmit(values, mode, role?)` |
+| `TopicLibraryTemplateProps` (`MagicTopicLibraryTemplateProps`) | `templates/topic-library.interface.ts` | Home page: navbar (`brandTitle`, `navItems`, `userName`, `userMenuItems`), `heading`, headline `stats`, role-gated `primaryActionLabel`, forwarded `catalog: MagicTopicLibraryCatalogProps`; navigation, search, filter and card action callbacks |
+| `StudyReaderTemplateProps` (`MagicStudyReaderTemplateProps`) | `templates/study-reader.interface.ts` | Study page: forwarded `reader: MagicStudyReaderReaderProps`, chapter outline (`MagicStudyChapter[]`), quiz launcher (`availableMcqCount`, `availableSubjectiveCount`, controlled/uncontrolled `mcqCount`); `onStartQuiz(MagicQuizLaunchRequest)` |
 
 ### Shared Primitives (`common/atomic.interface.ts`)
 

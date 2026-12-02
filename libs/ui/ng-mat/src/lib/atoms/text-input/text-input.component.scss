@@ -41,3 +41,10 @@
     outline: none;
   }
 }
+
+// Material hides a MatInput placeholder while the floating label rests inside
+// the field. This native input is not a MatInput, so mirror that rule to keep
+// the label and placeholder from overlapping on empty, unfocused fields.
+:host-context(.mat-form-field-hide-placeholder) .magic-text-input__native::placeholder {
+  color: transparent;
+}
