@@ -83,6 +83,13 @@
     min-height: 100vh;
   }
 
+  // A bright primary bar glares in dark mode, so it settles onto a surface tone.
+  // The doubled class outranks the navbar's own encapsulated rule.
+  :root .magic-navbar-toolbar.magic-navbar-toolbar {
+    --magic-navbar-fg: light-dark(var(--mat-sys-on-primary), var(--mat-sys-on-surface));
+    background: light-dark(var(--mat-sys-primary), var(--mat-sys-surface-container));
+  }
+
   :focus-visible {
     outline: 2px solid var(--mat-sys-primary);
     outline-offset: 2px;
