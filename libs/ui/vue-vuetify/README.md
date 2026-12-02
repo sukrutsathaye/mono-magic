@@ -77,6 +77,9 @@ Vue 3 (`3.5.x`) + Vuetify 3 (`3.12.x`) Material 3 design-system component librar
 | `MagicNavbar` | `NavbarOrganismProps` | Responsive top navigation bar with brand slot, nav items, search, theme toggle, and user menu. |
 | `MagicDataTable` | `DataTableOrganismProps` | Sortable, selectable data table with sticky header, striped/dense modes, and custom cell slots. |
 | `MagicShowcaseCatalog` | `MagicShowcaseCatalogProps` | Filterable multi-column showcase grid with category chips, search bar, metrics, and status badges. |
+| `MagicSidebar` | `SidebarOrganismProps` | Persistent, collapsible mini-rail, and modal navigation drawer with nested items, cycle/depth guards, and collapsible groups. |
+| `MagicAuthForm` | `AuthFormOrganismProps` | Sign-In, Sign-Up, and Forgot Password authentication organism with OAuth providers, validation alerts, and password visibility toggle. |
+| `MagicNotificationFeed` | `NotificationFeedOrganismProps` | Filterable activity and alert stream (`all`, `unread`, `critical`) with count badges, category chips, inline actions, and read/dismiss controls. |
 
 ## Usage Examples
 
@@ -148,5 +151,5 @@ pnpm nx test-storybook vue-vuetify
 
 | Project | Runner | Lines | Statements | Functions | Branches | Threshold | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `vue-vuetify` | Vitest V8 + Storybook Vitest | **93.3%** | **93.7%** | **94.4%** | **86.5%** | `>= 80%` | Passing |
+| `vue-vuetify` | Vitest V8 + Storybook Vitest | **90.0%** | **89.5%** | **89.5%** | **82.3%** | `>= 80%` | Passing |
 <!-- COVERAGE_TABLE_END -->
