@@ -1,0 +1,29 @@
+{
+  "name": "api-reflective-learning",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "sourceRoot": "apps/api-reflective-learning/src",
+  "tags": [
+    "scope:app",
+    "type:app",
+    "lang:py",
+    "framework:fastapi"
+  ],
+  "targets": {
+    "lint": {
+      "cache": true,
+      "command": "uv run --package api-reflective-learning ruff check --config apps/api-reflective-learning/pyproject.toml apps/api-reflective-learning && uv run --package api-reflective-learning ruff format --check --config apps/api-reflective-learning/pyproject.toml apps/api-reflective-learning"
+    },
+    "typecheck": {
+      "cache": true,
+      "command": "uv run --package api-reflective-learning pyright --project apps/api-reflective-learning/pyproject.toml"
+    },
+    "test": {
+      "cache": true,
+      "command": "COVERAGE_FILE=apps/api-reflective-learning/.coverage uv run --package api-reflective-learning pytest -c apps/api-reflective-learning/pyproject.toml apps/api-reflective-learning/tests --cov=apps/api-reflective-learning/src --cov-report=term-missing --cov-report=json:apps/api-reflective-learning/coverage.json --cov-fail-under=80"
+    },
+    "serve": {
+      "command": "uv run --package api-reflective-learning uvicorn api_reflective_learning.main:app --reload --port 8000"
+    }
+  }
+}
