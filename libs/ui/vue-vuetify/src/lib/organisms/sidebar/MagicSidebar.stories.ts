@@ -102,16 +102,17 @@ export const Default: Story = {
     setup() {
       const activeItemId = ref(args.activeItemId ?? 'overview');
       const collapsed = ref(args.defaultCollapsed ?? false);
+      const { onSelect, ...restArgs } = args;
       const handleSelect = (item: MagicSidebarItem) => {
         activeItemId.value = item.id;
-        args.onSelect?.(item);
+        onSelect?.(item);
       };
-      return { args, activeItemId, collapsed, handleSelect };
+      return { restArgs, activeItemId, collapsed, handleSelect };
     },
     template: `
       <div style="min-height: 420px; display: flex;">
         <MagicSidebar
-          v-bind="args"
+          v-bind="restArgs"
           :active-item-id="activeItemId"
           v-model:collapsed="collapsed"
           @select="handleSelect"
@@ -125,6 +126,8 @@ export const Default: Story = {
     await expect(args.onSelect).toHaveBeenCalledWith(
       expect.objectContaining({ id: 'inbox' }),
     );
+    (document.activeElement as HTMLElement | null)?.blur?.();
+    await new Promise((r) => setTimeout(r, 350));
   },
 };
 
