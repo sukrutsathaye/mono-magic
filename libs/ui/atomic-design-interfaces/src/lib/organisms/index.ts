@@ -16,3 +16,5 @@ export * from './showcase-catalog.interface.js';
 export * from './sidebar.interface.js';
 export * from './auth-form.interface.js';
 export * from './notification-feed.interface.js';
+export * from './topic-catalog-grid.interface';
+export * from './chapter-reader.interface';
