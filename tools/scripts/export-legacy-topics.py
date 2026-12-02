@@ -42,7 +42,7 @@ def _load_plain_pickle(path: Path) -> Any:
     for opcode, _arg, _pos in pickletools.genops(data):
         if opcode.name in _UNSAFE_OPCODES:
             raise ValueError(f"{path}: refusing pickle with opcode {opcode.name}")
-    return pickle.loads(data)  # noqa: S301 - scanned above: plain data only
+    return pickle.loads(data)  # scanned above: plain data only
 
 
 def _slug(title: str) -> str:
