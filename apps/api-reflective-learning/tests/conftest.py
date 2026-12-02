@@ -10,7 +10,7 @@ from typing import Any
 import httpx
 import jwt
 import pytest
-from api_reflective_learning.main import AppState, create_app
+from api_reflective_learning.main import AppState, build_grader, create_app
 from api_reflective_learning.seed import seed_legacy_topic
 from api_reflective_learning.settings import Settings
 from api_reflective_learning.store import sqlite_store
@@ -51,6 +51,7 @@ async def _services(settings: Settings, stack: AsyncExitStack) -> AppState:
     return AppState(
         store=store,
         verifier=SupabaseJwtVerifier(jwt_secret=SECRET, issuer=settings.auth_issuer),
+        grader=build_grader(settings),
     )
 
 

@@ -11,10 +11,13 @@ import asyncpg  # pyright: ignore[reportMissingTypeStubs]
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from py_data_access_interfaces import Err
+from py_data_access_interfaces.reflective import SemanticGrader
 from py_data_access_supabase import SupabaseJwtVerifier
+from py_reflective_nlp import FastEmbedBackend, FastEmbedSemanticGrader
 
 from .auth import TokenVerifier
 from .errors import install_error_handlers
+from .routes_quiz import router as quiz_router
 from .routes_topics import router as topics_router
 from .seed import seed_legacy_topics
 from .settings import Settings, get_settings
@@ -29,6 +32,14 @@ class AppState:
 
     store: ReflectiveStore
     verifier: TokenVerifier
+    grader: SemanticGrader
+
+
+def build_grader(settings: Settings) -> SemanticGrader:
+    """Semantic grader using the configured embedding backend."""
+    if settings.embedding_backend == "fastembed":
+        return FastEmbedSemanticGrader(FastEmbedBackend())
+    return FastEmbedSemanticGrader()
 
 
 ServicesFactory = Callable[[Settings, AsyncExitStack], Awaitable[AppState]]
@@ -43,7 +54,11 @@ async def default_services(settings: Settings, stack: AsyncExitStack) -> AppStat
         if settings.jwt_secret
         else SupabaseJwtVerifier(jwks_url=settings.jwks_url, issuer=settings.auth_issuer)
     )
-    return AppState(store=postgres_store(pool, schema=settings.database_schema), verifier=verifier)
+    return AppState(
+        store=postgres_store(pool, schema=settings.database_schema),
+        verifier=verifier,
+        grader=build_grader(settings),
+    )
 
 
 def create_app(
@@ -79,6 +94,7 @@ def create_app(
     )
     install_error_handlers(app)
     app.include_router(topics_router)
+    app.include_router(quiz_router)
 
     @app.get("/healthz", tags=["health"], summary="Liveness probe")
     async def healthz() -> dict[str, str]:
