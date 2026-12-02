@@ -244,7 +244,7 @@
             [leadingIcon]="provider.icon"
             color="neutral"
             [size]="size()"
-            [disabled]="isInteractiveDisabled() || !!provider.disabled"
+            [disabled]="isInteractiveDisabled() || readOnly() || !!provider.disabled"
             [fullWidth]="true"
             (clicked)="handleOAuthClick(provider)"
           />

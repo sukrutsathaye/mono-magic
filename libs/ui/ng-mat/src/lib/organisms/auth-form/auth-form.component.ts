@@ -298,7 +298,7 @@ export class MagicAuthFormComponent
   }
 
   protected handleOAuthClick(provider: MagicAuthOAuthProvider): void {
-    if (this.isInteractiveDisabled() || provider.disabled) {
+    if (this.isInteractiveDisabled() || this.readOnly() || provider.disabled) {
       return;
     }
     this.oauthClick.emit(provider);
