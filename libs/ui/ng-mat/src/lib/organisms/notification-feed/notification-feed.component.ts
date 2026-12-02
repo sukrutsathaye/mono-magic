@@ -188,19 +188,19 @@ export class MagicNotificationFeedComponent
     {
       id: 'all',
       label: 'All',
-      badge: this.items().length > 0 ? this.items().length : undefined,
+      badgeContent: this.items().length > 0 ? this.items().length : undefined,
       disabled: this.disabled(),
     },
     {
       id: 'unread',
       label: 'Unread',
-      badge: this.unreadCount() > 0 ? this.unreadCount() : undefined,
+      badgeContent: this.unreadCount() > 0 ? this.unreadCount() : undefined,
       disabled: this.disabled(),
     },
     {
       id: 'critical',
       label: 'Critical',
-      badge: this.criticalCount() > 0 ? this.criticalCount() : undefined,
+      badgeContent: this.criticalCount() > 0 ? this.criticalCount() : undefined,
       disabled: this.disabled(),
     },
   ]);
