@@ -7,3 +7,5 @@ export * from './auth-form';
 export * from './notification-feed';
 export * from './topic-catalog-grid';
 export * from './chapter-reader';
+export * from './mcq-quiz-runner';
+export * from './subjective-quiz-runner';
