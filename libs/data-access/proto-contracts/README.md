@@ -1,9 +1,11 @@
 # `proto-contracts` (`libs/data-access/proto-contracts`)
 
-> Canonical **Protocol Buffers v3** wire contracts for `mono-magic`'s polyglot data-access layer, validated with [`@bufbuild/buf`](https://buf.build/) (`v2`) and compiled **offline-safe** directly into language interface libraries.
+> Canonical **Protocol Buffers v3** wire contracts for `mono-magic`'s polyglot data-access layer, validated with [`@bufbuild/buf`](https://buf.build/) (`v2`) and compiled **offline-safe** into per-language packages that the interface libraries re-export.
 
 - **Nx Project**: `proto-contracts`
 - **Tags**: `scope:data-access`, `type:interfaces`, `lang:proto`
+- **Published Workspace Packages**: `@mono-magic/proto-contracts` (TypeScript, Protobuf-ES namespaces from `ts-index.ts`) and `py-proto-contracts` (Python, `monomagic.*.v1` `*_pb2` modules, `protobuf >= 5.29`)
+- **Domain Boundary**: Schemas and generated code only. Contains no hand-written logic and depends on nothing in the workspace. Application code should import DTOs and codecs from `ts-interfaces` / `py-interfaces` (`./proto`, `.proto`) rather than raw generated messages.
 
 ---
 
@@ -13,8 +15,9 @@
 | :--- | :--- | :--- |
 | **Protocol Buffers v3** | [Protobuf v3 Language Guide](https://protobuf.dev/programming-guides/proto3/) | Canonical schema definition language for vendor-agnostic wire DTOs, enums, and RPC envelopes. |
 | **Buf v2 CLI** | [Buf Documentation](https://buf.build/docs/) | Enforces `STANDARD` lint rules (including `v1` major-version package suffixes via `PACKAGE_VERSION_SUFFIX`) and `FILE` backward-compatibility checks. |
-| **Protobuf-ES** | [`@bufbuild/protobuf` & `protoc-gen-es`](https://github.com/bufbuild/protobuf-es) | Local, offline-safe TypeScript ES + `.d.ts` generator wired directly into `libs/data-access/ts-interfaces/src/gen`. |
-| **Python Protobuf (`grpcio-tools`)** | [Protocol Buffers Python Reference](https://protobuf.dev/reference/python/) | Local, offline-safe Python `*_pb2.py` + `*_pb2.pyi` stub generator wired directly into `libs/data-access/py-interfaces/src/py_data_access_interfaces/gen`. |
+| **Protobuf-ES** | [`@bufbuild/protobuf` & `protoc-gen-es`](https://github.com/bufbuild/protobuf-es) | Local, offline-safe TypeScript ES + `.d.ts` generator writing to `generated/ts/`, re-exported by `@mono-magic/data-access-ts-interfaces/proto`. |
+| **Well-Known Types** | [Protobuf Well-Known Types](https://protobuf.dev/reference/protobuf/google.protobuf/) | `google.protobuf.Timestamp` and `Struct` for timestamps and free-form `details` payloads. |
+| **Python Protobuf (`grpcio-tools`)** | [Protocol Buffers Python Reference](https://protobuf.dev/reference/python/) | Local, offline-safe Python `*_pb2.py` + `*_pb2.pyi` stub generator writing to `generated/py/`, packaged as `py-proto-contracts` and consumed by `py_data_access_interfaces.proto`. |
 
 ---
 
@@ -44,6 +47,42 @@ pnpm nx run proto-contracts:generate
 
 ---
 
+## Usage Examples
+
+### 1. TypeScript (Protobuf-ES v2)
+
+```ts
+import { create, fromBinary, toBinary } from '@bufbuild/protobuf';
+import { errorsPb } from '@mono-magic/proto-contracts';
+
+const error = create(errorsPb.DataAccessErrorSchema, {
+  code: errorsPb.ErrorCode.NOT_FOUND,
+  message: 'Topic not found',
+  retryable: false,
+});
+const bytes = toBinary(errorsPb.DataAccessErrorSchema, error);
+const decoded = fromBinary(errorsPb.DataAccessErrorSchema, bytes);
+```
+
+Prefer the DTO codecs in `@mono-magic/data-access-ts-interfaces/proto` (`toProtoDataAccessError`, `fromProtoQuerySpec`, …) when converting application objects.
+
+### 2. Python (`*_pb2`)
+
+```python
+from monomagic.common.v1 import errors_pb2
+
+error = errors_pb2.DataAccessError(code=errors_pb2.ERROR_CODE_NOT_FOUND, message="Topic not found")
+decoded = errors_pb2.DataAccessError.FromString(error.SerializeToString())
+```
+
+Prefer `py_data_access_interfaces.proto` (`data_access_error_to_proto`, `query_spec_from_proto`, …) when converting Pydantic DTOs.
+
+### 3. Evolving a Schema
+
+1. Edit or add a `.proto` file under `proto/monomagic/<domain>/v1/`, with a leading `//` comment on every message, field, enum and value.
+2. `pnpm nx lint proto-contracts` and `pnpm nx breaking proto-contracts` (breaking changes need a new `v2` package).
+3. `pnpm nx run proto-contracts:generate`, then update the matching codecs in `ts-interfaces` and `py-interfaces` and commit the regenerated `generated/` output in its own `chore(proto-contracts): regenerate wire types` commit.
+
 ## Schema Catalog
 
 | Proto File | Package | Key Symbols |
@@ -67,5 +106,5 @@ pnpm nx run proto-contracts:generate
 
 | Project | Validator / Runner | Schemas | Lint Gate | Breaking-Change Gate | Status |
 | --- | --- | --- | --- | --- | --- |
-| `proto-contracts` | Buf (`buf lint` & `buf breaking`) | 6 `.proto` contracts | `buf lint` (100%) | `buf breaking` | Passing |
+| `proto-contracts` | Buf (`buf lint` & `buf breaking`) | 9 `.proto` contracts | `buf lint` (100%) | `buf breaking` | Passing |
 <!-- COVERAGE_TABLE_END -->

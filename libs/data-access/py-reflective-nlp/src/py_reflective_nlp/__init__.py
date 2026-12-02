@@ -2,39 +2,38 @@
 
 from __future__ import annotations
 
+from py_data_access_interfaces.reflective import (
+    BloomLevel,
+    ChapterQuestionBundle,
+    ContentSourceProvider,
+    ContentSourceRequest,
+    DistractorChoice,
+    DocumentParserAdapter,
+    EmbeddingBackend,
+    GradeBand,
+    IngestionStatus,
+    KeywordDTO,
+    KeywordExtractor,
+    LLMQuestionGenerator,
+    MCQQuestionDTO,
+    ParagraphDTO,
+    SemanticGrader,
+    SmartMCQItem,
+    SmartSubjectiveItem,
+    SourceKind,
+    StructuredLLMClient,
+    SubjectiveGradeResult,
+    SubjectiveQuestionDTO,
+    TopicSummaryDTO,
+)
+
 from .grading import DeterministicHashEmbeddingBackend, FastEmbedSemanticGrader
 from .llm_generator import (
     CHAPTER_PROMPT_TEMPLATE,
     HybridKeywordExtractor,
     TemplateLLMQuestionGenerator,
 )
-from .protocols import (
-    ContentSourceProvider,
-    DocumentParserAdapter,
-    EmbeddingBackend,
-    KeywordExtractor,
-    LLMQuestionGenerator,
-    SemanticGrader,
-    StructuredLLMClient,
-)
 from .repository import SqliteReflectiveRepository
-from .schemas import (
-    BloomLevel,
-    ChapterQuestionBundle,
-    ContentSourceRequest,
-    DistractorChoice,
-    GradeBand,
-    IngestionStatus,
-    KeywordDTO,
-    MCQQuestionDTO,
-    ParagraphDTO,
-    SmartMCQItem,
-    SmartSubjectiveItem,
-    SourceKind,
-    SubjectiveGradeResult,
-    SubjectiveQuestionDTO,
-    TopicSummaryDTO,
-)
 from .sources import (
     ContentSourceRegistry,
     DefaultDocumentParserAdapter,

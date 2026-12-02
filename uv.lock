@@ -6,6 +6,7 @@ requires-python = ">=3.12"
 members = [
     "mono-repo-magic-python",
     "py-data-access-interfaces",
+    "py-data-access-redis",
     "py-proto-contracts",
     "py-reflective-nlp",
     "py-utils-common",
@@ -397,6 +398,39 @@ requires-dist = [
 [package.metadata.requires-dev]
 dev = [
     { name = "grpcio-tools", specifier = ">=1.68.0" },
+    { name = "pyright", specifier = ">=1.1.380" },
+    { name = "pytest", specifier = ">=8.0.0" },
+    { name = "pytest-asyncio", specifier = ">=0.24.0" },
+    { name = "pytest-cov", specifier = ">=5.0.0" },
+    { name = "ruff", specifier = ">=0.7.0" },
+]
+
+[[package]]
+name = "py-data-access-redis"
+version = "0.1.0"
+source = { editable = "libs/data-access/py-redis" }
+dependencies = [
+    { name = "py-data-access-interfaces" },
+    { name = "pydantic" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "pyright" },
+    { name = "pytest" },
+    { name = "pytest-asyncio" },
+    { name = "pytest-cov" },
+    { name = "ruff" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "py-data-access-interfaces", editable = "libs/data-access/py-interfaces" },
+    { name = "pydantic", specifier = ">=2.10.0" },
+]
+
+[package.metadata.requires-dev]
+dev = [
     { name = "pyright", specifier = ">=1.1.380" },
     { name = "pytest", specifier = ">=8.0.0" },
     { name = "pytest-asyncio", specifier = ">=0.24.0" },

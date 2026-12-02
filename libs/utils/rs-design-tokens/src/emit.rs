@@ -78,6 +78,14 @@ fn split_identifier_words(input: &str) -> Vec<String> {
 }
 
 /// Converts a token key or theme name to `kebab-case`.
+///
+/// # Examples
+///
+/// ```
+/// use rs_design_tokens::to_kebab_case;
+///
+/// assert_eq!(to_kebab_case("primaryMain"), "primary-main");
+/// ```
 pub fn to_kebab_case(input: &str) -> String {
     let words = split_identifier_words(input);
     if words.is_empty() {
@@ -119,6 +127,15 @@ fn format_ts_property_key(input: &str) -> String {
 /// Converts a token key or theme name to `camelCase` safe for JS/TS/Dart identifiers.
 ///
 /// Identifiers whose sanitized form begins with an ASCII digit are prefixed with `token`.
+///
+/// # Examples
+///
+/// ```
+/// use rs_design_tokens::to_camel_case;
+///
+/// assert_eq!(to_camel_case("mono-magic"), "monoMagic");
+/// assert_eq!(to_camel_case("123-brand"), "token123Brand");
+/// ```
 pub fn to_camel_case(input: &str) -> String {
     let out = to_raw_camel_case(input);
     if out.starts_with(|c: char| c.is_ascii_digit()) {
@@ -131,6 +148,15 @@ pub fn to_camel_case(input: &str) -> String {
 /// Converts a token key or theme name to `PascalCase` safe for TS/Dart type identifiers.
 ///
 /// Identifiers whose sanitized form begins with an ASCII digit are prefixed with `Token`.
+///
+/// # Examples
+///
+/// ```
+/// use rs_design_tokens::to_pascal_case;
+///
+/// assert_eq!(to_pascal_case("mono-magic"), "MonoMagic");
+/// assert_eq!(to_pascal_case("2xl"), "Token2xl");
+/// ```
 pub fn to_pascal_case(input: &str) -> String {
     let words = split_identifier_words(input);
     if words.is_empty() {
@@ -171,6 +197,19 @@ fn format_dart_double(value: f64) -> String {
 
 /// Emits a deterministic CSS `:root` block containing `--color-*`, `--spacing-*`,
 /// and `--radius-*` custom properties.
+///
+/// # Examples
+///
+/// ```
+/// use rs_design_tokens::{emit_css, Srgb, TokenSet};
+///
+/// let tokens = TokenSet::new("brand")
+///     .with_color("primary", Srgb::rgb(25, 118, 210))
+///     .with_spacing("md", 16.0);
+/// let css = emit_css(&tokens);
+/// assert!(css.contains("--color-primary: #1976d2;"));
+/// assert!(css.contains("--spacing-md: 16px;"));
+/// ```
 pub fn emit_css(tokens: &TokenSet) -> String {
     let mut out = String::from(":root {\n");
     for (key, color) in &tokens.colors {
@@ -202,6 +241,17 @@ pub fn emit_css(tokens: &TokenSet) -> String {
 }
 
 /// Emits a deterministic TypeScript `as const` theme token object and inferred type.
+///
+/// # Examples
+///
+/// ```
+/// use rs_design_tokens::{emit_ts, Srgb, TokenSet};
+///
+/// let tokens = TokenSet::new("brand").with_color("primary", Srgb::rgb(25, 118, 210));
+/// let ts = emit_ts(&tokens);
+/// assert!(ts.contains("export const brandTokens = {"));
+/// assert!(ts.contains("export type BrandTokens = typeof brandTokens;"));
+/// ```
 pub fn emit_ts(tokens: &TokenSet) -> String {
     let camel_name = to_camel_case(&tokens.name);
     let pascal_name = to_pascal_case(&tokens.name);
@@ -252,6 +302,17 @@ pub fn emit_ts(tokens: &TokenSet) -> String {
 
 /// Emits a deterministic Flutter/Dart `ThemeExtension` class with `Color(0xAARRGGBB)`
 /// values, `double` spacing/radii fields, `copyWith`, and `lerp`.
+///
+/// # Examples
+///
+/// ```
+/// use rs_design_tokens::{emit_dart, Srgb, TokenSet};
+///
+/// let tokens = TokenSet::new("brand").with_color("primary", Srgb::rgb(25, 118, 210));
+/// let dart = emit_dart(&tokens);
+/// assert!(dart.contains("class BrandTokens extends ThemeExtension<BrandTokens>"));
+/// assert!(dart.contains("Color(0xFF1976D2)"));
+/// ```
 pub fn emit_dart(tokens: &TokenSet) -> String {
     let class_name = format!("{}Tokens", to_pascal_case(&tokens.name));
     let mut out = String::new();

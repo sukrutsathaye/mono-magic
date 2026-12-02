@@ -3,11 +3,15 @@ import {
   Component,
   computed,
   effect,
+  inject,
   input,
+  model,
   output,
   signal,
   viewChild,
 } from '@angular/core';
+import { NgControl } from '@angular/forms';
+import type { FormValueControl } from '@angular/forms/signals';
 import {
   ErrorStateMatcher,
   provideNativeDateAdapter,
@@ -44,6 +48,10 @@ import type {
   FormFieldSubscriptSizing,
 } from '@mono-magic/atomic-design-interfaces';
 import type { SignalProps } from '../../core/signal-props';
+import {
+  bindMagicValueAccessor,
+  type MagicCvaTarget,
+} from '../../forms/magic-cva';
 
 export type { DatePickerMode, DateRangeValue };
 
@@ -138,8 +146,16 @@ function extractTimePart(iso: string | null | undefined): string {
   },
 })
 export class MagicDatePickerComponent
-  implements SignalProps<DatePickerMoleculeProps>
+  implements
+    SignalProps<DatePickerMoleculeProps>,
+    FormValueControl<string | null | undefined>,
+    MagicCvaTarget<string | null | undefined>
 {
+  private readonly ngControl = inject(NgControl, {
+    self: true,
+    optional: true,
+  });
+
   /** Id applied to the inner `<mat-form-field>` (removed from host). */
   readonly id = input<string>();
   /** Rendered as `data-testid` on the inner `<mat-form-field>` (`-input`, `-start`, `-end`, `-clear`, `-time` on children). */
@@ -164,8 +180,8 @@ export class MagicDatePickerComponent
   readonly hideRequiredMarker = input<boolean>(false);
   /** Selection mode (`'single'` or `'range'`, defaults to `'single'`). */
   readonly mode = input<DatePickerMode>('single');
-  /** Controlled single date/datetime ISO string (`YYYY-MM-DD` or `YYYY-MM-DDTHH:mm`). */
-  readonly value = input<string | null>();
+  /** Single date/datetime ISO string (`YYYY-MM-DD` or `YYYY-MM-DDTHH:mm`). Two-way bindable (`FormValueControl` / CVA). */
+  readonly value = model<string | null | undefined>(undefined);
   /** Initial uncontrolled single date/datetime ISO string. */
   readonly defaultValue = input<string | null>(null);
   /** Controlled date range value when `mode` is `'range'`. */
@@ -196,15 +212,31 @@ export class MagicDatePickerComponent
   readonly clearable = input<boolean>(true);
   /** Semantic accent color intent for selected dates and focus indicators. */
   readonly color = input<ColorIntent>('primary');
+  /** Native form field name (`FormValueControl`). */
+  readonly name = input<string>('');
+  /** Signal Forms invalid state. */
+  readonly invalid = input(false);
+  /** Signal Forms touched state. */
+  readonly touched = input(false);
+  /** Signal Forms dirty state. */
+  readonly dirty = input(false);
 
-  /** Emits the updated ISO date/datetime string (or `null`) in `'single'` mode. */
-  readonly valueChange = output<string | null>();
   /** Emits the updated `DateRangeValue` (or `null`) in `'range'` mode. */
   readonly rangeValueChange = output<DateRangeValue | null>();
+  /** Emits when the date input loses focus (`FormValueControl.touch`). */
+  readonly touch = output<void>();
 
-  private readonly uncontrolledValue = signal<string | null | undefined>(
-    undefined,
+  /** @internal */
+  readonly formDisabled = signal(false);
+
+  /** Effective disabled state combining `disabled` input and form disabled state. */
+  readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
+
+  /** Effective error state across Signal Forms and `errorText`. */
+  readonly isErrorState = computed(
+    () => this.invalid() || Boolean(this.errorText()),
   );
+
   private readonly uncontrolledRange = signal<
     DateRangeValue | null | undefined
   >(undefined);
@@ -213,15 +245,11 @@ export class MagicDatePickerComponent
     undefined,
   );
 
-  /** Effective single ISO value (`value` input takes precedence over local state). */
+  /** Effective single ISO value (`value` model takes precedence over `defaultValue`). */
   readonly currentValue = computed<string | null>(() => {
-    const controlled = this.value();
-    if (controlled !== undefined) {
-      return controlled;
-    }
-    const local = this.uncontrolledValue();
-    if (local !== undefined) {
-      return local;
+    const val = this.value();
+    if (val !== undefined) {
+      return val;
     }
     return this.defaultValue() ?? null;
   });
@@ -286,7 +314,7 @@ export class MagicDatePickerComponent
   protected readonly showClearButton = computed(
     () =>
       this.clearable() &&
-      !this.disabled() &&
+      !this.isDisabled() &&
       !this.readOnly() &&
       this.hasValue(),
   );
@@ -296,12 +324,13 @@ export class MagicDatePickerComponent
   private readonly endInput = viewChild(MatEndDate);
 
   protected readonly errorStateMatcher: ErrorStateMatcher = {
-    isErrorState: () => Boolean(this.errorText()),
+    isErrorState: () => this.isErrorState(),
   };
 
   constructor() {
+    bindMagicValueAccessor(this, this.ngControl);
     effect(() => {
-      this.errorText();
+      this.isErrorState();
       this.matInput()?.updateErrorState();
       this.startInput()?.updateErrorState();
       this.endInput()?.updateErrorState();
@@ -314,14 +343,18 @@ export class MagicDatePickerComponent
       `magic-size-${this.size()}`,
       `magic-color-${this.color()}`,
       `magic-date-picker--${this.mode()}`,
-      this.disabled() ? 'magic-date-picker--disabled' : '',
+      this.isDisabled() ? 'magic-date-picker--disabled' : '',
     ]
       .filter(Boolean)
       .join(' '),
   );
 
+  protected onInputBlur(): void {
+    this.touch.emit();
+  }
+
   protected onSingleDateChange(event: MatDatepickerInputEvent<Date>): void {
-    if (this.disabled() || this.readOnly()) {
+    if (this.isDisabled() || this.readOnly()) {
       return;
     }
     const iso = formatDateToIso(
@@ -333,7 +366,7 @@ export class MagicDatePickerComponent
   }
 
   protected onTimeChange(event: Event): void {
-    if (this.disabled() || this.readOnly()) {
+    if (this.isDisabled() || this.readOnly()) {
       return;
     }
     const target = event.target as HTMLInputElement;
@@ -349,7 +382,7 @@ export class MagicDatePickerComponent
   protected onRangeStartChange(
     event: MatDatepickerInputEvent<Date, unknown>,
   ): void {
-    if (this.disabled() || this.readOnly()) {
+    if (this.isDisabled() || this.readOnly()) {
       return;
     }
     this.pendingRangeStart.set(event.value ?? null);
@@ -361,7 +394,7 @@ export class MagicDatePickerComponent
   protected onRangeEndChange(
     event: MatDatepickerInputEvent<Date, unknown>,
   ): void {
-    if (this.disabled() || this.readOnly()) {
+    if (this.isDisabled() || this.readOnly()) {
       return;
     }
     const startDate = this.rangeStartObj();
@@ -376,7 +409,7 @@ export class MagicDatePickerComponent
   /** Clears the active date or date range value. */
   clearValue(event?: Event): void {
     event?.stopPropagation();
-    if (this.disabled() || this.readOnly()) {
+    if (this.isDisabled() || this.readOnly()) {
       return;
     }
     if (this.mode() === 'range') {
@@ -391,10 +424,7 @@ export class MagicDatePickerComponent
   }
 
   private commitSingleValue(next: string | null): void {
-    if (this.value() === undefined) {
-      this.uncontrolledValue.set(next);
-    }
-    this.valueChange.emit(next);
+    this.value.set(next);
   }
 
   private commitRangeValue(next: DateRangeValue): void {

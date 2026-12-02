@@ -177,6 +177,48 @@ export const SizesAndColors: Story = {
 };
 
 /**
+ * Error intent, required unchecked toggle, and long label wrapping edge cases.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => (
+    <View style={{ gap: 12, maxWidth: 320 }}>
+      <MagicSlideToggle
+        color="error"
+        required
+        label="Override safety lock and allow force push to protected branches"
+      />
+      <MagicSlideToggle
+        color="warning"
+        defaultChecked
+        label="Enable experimental beta telemetry"
+      />
+    </View>
+  ),
+};
+
+/**
+ * Custom composition pairing icon-less and label-before switches in a settings stack.
+ */
+export const CustomSlotsAndComposition: Story = {
+  render: () => (
+    <View style={{ gap: 12 }}>
+      <MagicSlideToggle
+        label="Compact notifications"
+        labelPosition="before"
+        color="tertiary"
+        defaultChecked
+      />
+      <MagicSlideToggle
+        label="Hide status icon"
+        hideIcon
+        color="success"
+        defaultChecked
+      />
+    </View>
+  ),
+};
+
+/**
  * Dynamic Material 3 dark palette verification for `MagicSlideToggle`.
  */
 export const DarkTheme: Story = {

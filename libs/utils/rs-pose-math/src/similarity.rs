@@ -52,6 +52,24 @@ fn normalize_landmarks(landmarks: &[Landmark]) -> Vec<f64> {
 /// in ascending order by [`Landmark::id`] (keeping the last entry if duplicate IDs
 /// exist). Returns an empty `Vec` if fewer than 2 valid landmarks remain or if the
 /// centered pose has zero spatial spread.
+///
+/// # Examples
+///
+/// ```
+/// use rs_pose_math::{normalize_pose_frame, Landmark, PoseFrame, Vec3};
+///
+/// let frame = PoseFrame::new(
+///     0.0,
+///     vec![
+///         Landmark::new(0, Vec3::new(-1.0, 0.0, 0.0), 0.9),
+///         Landmark::new(1, Vec3::new(1.0, 0.0, 0.0), 0.9),
+///     ],
+/// );
+/// let features = normalize_pose_frame(&frame, 0.5);
+/// assert_eq!(features.len(), 6);
+/// let norm: f64 = features.iter().map(|v| v * v).sum::<f64>().sqrt();
+/// assert!((norm - 1.0).abs() < 1e-12);
+/// ```
 pub fn normalize_pose_frame(frame: &PoseFrame, min_confidence: f64) -> Vec<f64> {
     let filtered = filter_by_confidence(frame, min_confidence);
     let mut ordered = BTreeMap::new();
@@ -66,6 +84,16 @@ pub fn normalize_pose_frame(frame: &PoseFrame, min_confidence: f64) -> Vec<f64> 
 ///
 /// Returns `Some(similarity)` clamped to `[-1.0, 1.0]`, or `None` if the slices are
 /// empty, differ in length, contain non-finite values, or either has near-zero norm.
+///
+/// # Examples
+///
+/// ```
+/// use rs_pose_math::cosine_similarity;
+///
+/// let sim = cosine_similarity(&[1.0, 0.0], &[1.0, 0.0]).unwrap();
+/// assert!((sim - 1.0).abs() < 1e-12);
+/// assert_eq!(cosine_similarity(&[1.0, 0.0], &[0.0, 1.0]), Some(0.0));
+/// ```
 pub fn cosine_similarity(a: &[f64], b: &[f64]) -> Option<f64> {
     if a.is_empty() || a.len() != b.len() {
         return None;
@@ -98,6 +126,29 @@ pub fn cosine_similarity(a: &[f64], b: &[f64]) -> Option<f64> {
 /// Landmarks are matched by [`Landmark::id`] in deterministic ascending order.
 /// Returns `Some(similarity)` in `[-1.0, 1.0]`, or `None` if fewer than 2 shared
 /// valid landmarks exist or either aligned pose is spatially degenerate.
+///
+/// # Examples
+///
+/// ```
+/// use rs_pose_math::{pose_cosine_similarity, Landmark, PoseFrame, Vec3};
+///
+/// let a = PoseFrame::new(
+///     0.0,
+///     vec![
+///         Landmark::new(0, Vec3::new(0.0, 0.0, 0.0), 0.9),
+///         Landmark::new(1, Vec3::new(1.0, 0.0, 0.0), 0.9),
+///     ],
+/// );
+/// let b = PoseFrame::new(
+///     0.1,
+///     vec![
+///         Landmark::new(0, Vec3::new(10.0, 5.0, 0.0), 0.9),
+///         Landmark::new(1, Vec3::new(12.0, 5.0, 0.0), 0.9),
+///     ],
+/// );
+/// let sim = pose_cosine_similarity(&a, &b, 0.5).unwrap();
+/// assert!((sim - 1.0).abs() < 1e-12);
+/// ```
 pub fn pose_cosine_similarity(a: &PoseFrame, b: &PoseFrame, min_confidence: f64) -> Option<f64> {
     let filtered_a = filter_by_confidence(a, min_confidence);
     let filtered_b = filter_by_confidence(b, min_confidence);

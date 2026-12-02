@@ -284,6 +284,55 @@ export const Disabled: Story = {
 };
 
 /**
+ * Boundary values (min=0, max=100) and error-threshold slider states.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => (
+    <View style={{ gap: 16 }}>
+      <MagicSlider
+        color="error"
+        min={0}
+        max={100}
+        defaultValue={100}
+        discrete
+        ariaLabel="Critical threshold maxed"
+      />
+      <MagicSlider
+        color="warning"
+        min={0}
+        max={100}
+        defaultValue={0}
+        discrete
+        ariaLabel="Minimum zero value"
+      />
+    </View>
+  ),
+};
+
+/**
+ * Custom value formatter (`displayWith`) and multi-range composition.
+ */
+export const CustomSlotsAndComposition: Story = {
+  render: () => (
+    <View style={{ gap: 16 }}>
+      <MagicSlider
+        range
+        color="tertiary"
+        min={0}
+        max={500}
+        step={50}
+        defaultStartValue={100}
+        defaultEndValue={350}
+        discrete
+        showTickMarks
+        displayWith={(v: number) => `$${v}`}
+        ariaLabel="Budget range"
+      />
+    </View>
+  ),
+};
+
+/**
  * Dark palette preview verifying runtime theme token adaptation.
  */
 export const DarkTheme: Story = {

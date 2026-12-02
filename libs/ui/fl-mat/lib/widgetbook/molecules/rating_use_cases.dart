@@ -11,6 +11,7 @@ import '../widgetbook_helpers.dart';
 WidgetbookComponent buildMagicRatingComponent() {
   return WidgetbookComponent(
     name: 'MagicRating',
+    isInitiallyExpanded: false,
     useCases: <WidgetbookUseCase>[
       WidgetbookUseCase(
         name: 'Interactive Star Rating Playground',
@@ -84,6 +85,65 @@ WidgetbookComponent buildMagicRatingComponent() {
                   showValue: true,
                 ),
               ],
+            ),
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Sizes & Color Intents',
+        builder: (_) => const Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              MagicRating(label: 'SM Primary', size: AtomicSize.sm, color: ColorIntent.primary, defaultValue: 5),
+              SizedBox(height: 8),
+              MagicRating(label: 'MD Tertiary', size: AtomicSize.md, color: ColorIntent.tertiary, defaultValue: 4),
+              SizedBox(height: 8),
+              MagicRating(label: 'LG Warning', size: AtomicSize.lg, color: ColorIntent.warning, defaultValue: 4.5, precision: MagicRatingPrecision.half),
+            ],
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Disabled & Loading States',
+        builder: (_) => const Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              MagicRating(label: 'Disabled Rating', value: 2, disabled: true, showValue: true),
+              SizedBox(height: 12),
+              MagicRating(label: 'Read-Only Rating', value: 4.5, precision: MagicRatingPrecision.half, readOnly: true, showValue: true),
+            ],
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Error & Edge Cases',
+        builder: (_) => const Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              MagicRating(label: 'Unrated Item', value: 0, showValue: true, reviewCount: 0, color: ColorIntent.neutral),
+              SizedBox(height: 12),
+              MagicRating(label: 'Low Score Alert', value: 1, showValue: true, reviewCount: 14, color: ColorIntent.error, readOnly: true),
+            ],
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Dark Theme Preview',
+        builder: (_) => Center(
+          child: darkThemePreview(
+            const MagicRating(
+              label: 'Dark Mode Rating',
+              defaultValue: 4.5,
+              precision: MagicRatingPrecision.half,
+              showValue: true,
+              reviewCount: 89,
+              color: ColorIntent.warning,
             ),
           ),
         ),

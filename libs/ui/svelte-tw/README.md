@@ -1,6 +1,34 @@
-# `@mono-magic/svelte-tw` (`svelte-tw`)
+# `@mono-magic/svelte-tw` (`libs/ui/svelte-tw`)
 
 Svelte 5 (`5.x` runes) + Tailwind CSS v4 + Bits UI Material-inspired design-system component library adhering to **Atomic Design**, **contract-first interfaces** from `@mono-magic/atomic-design-interfaces`, and interactive Storybook visual regression testing (`storybook-addon-vis`).
+
+- **npm Package**: `@mono-magic/svelte-tw` (private workspace package, ESM)
+- **Nx Project**: `svelte-tw`
+- **Tags**: `scope:ui`, `type:ui`, `framework:svelte`, `ds:tailwind`, `lang:ts`
+- **Dependencies**: `svelte ^5.59`, `tailwindcss ^4.3`, `bits-ui ^2.22`, `@mono-magic/atomic-design-interfaces`
+- **Domain Boundary**: Presentational components only. Depends on `atomic-design-interfaces` for contracts and must never import `libs/data-access/*`, `libs/features/*` or another UI implementation library.
+
+## Architecture
+
+- **Contract-first runes components**: each `Magic*.svelte` exports a `Magic*Props` interface extending the matching `@mono-magic/atomic-design-interfaces` contract (Root Framework Superset + Smart Polymorphic Props) and reads it with `$props()`. Derived state uses `$derived` / `$state`; organisms expose two-way state with `$bindable` (e.g. `MagicDataTable` `sortBy`, `page`, `selectedRowKeys`).
+- **Headless primitives + Tailwind**: interactive atoms (button, checkbox, radio, switch, toggle group, progress, tooltip) wrap [Bits UI](https://bits-ui.com/) primitives for keyboard and ARIA behavior, and are styled only with Tailwind utility classes.
+- **Callbacks and snippets**: events are plain callback props (`onclick`, `oninput(value)`, `onchange(value)`), and composition uses Svelte 5 `Snippet` props (`children`, `prefixSlot`, `suffixSlot`, …) instead of legacy slots.
+- **Design tokens** (`src/lib/styles/tailwind.css`): a Tailwind v4 `@theme` block defines `--color-magic-<intent>` / `-hover` / `-soft` tokens for every `ColorIntent`. `[data-palette="…"]` selectors swap in the 7 shared Material 3 palettes, and a `dark` custom variant applies under `.dark` or `[data-theme="dark"]`.
+- **Theme helpers** (`src/lib/theme.ts`): `COLOR_INTENT_CLASSES` / `getColorIntentClasses`, `ATOMIC_SIZE_CLASSES` / `getAtomicSizeClasses`, and the `cn(...)` class joiner map contract tokens to utility classes.
+- **Bottom-up tiers**: atoms → molecules → organisms, each re-exported from `src/index.ts`.
+
+## Official Documentation & References
+
+| Topic / Technology | Reference | Why It Is Used Here |
+| :--- | :--- | :--- |
+| **Svelte 5** | [Svelte Docs](https://svelte.dev/docs/svelte/overview) | Runes (`$props`, `$state`, `$derived`, `$bindable`) and `Snippet` composition |
+| **Tailwind CSS v4** | [Tailwind CSS Docs](https://tailwindcss.com/docs) | Utility styling and the CSS-first `@theme` / `@custom-variant` configuration |
+| **Bits UI** | [Bits UI](https://bits-ui.com/docs/introduction) | Headless, accessible Svelte primitives behind interactive atoms |
+| **Material Design 3** | [m3.material.io](https://m3.material.io/) | Shared color roles, variants and the 7 named palettes |
+| **Atomic Design** | [Atomic Design (Brad Frost)](https://atomicdesign.bradfrost.com/) | Atom → molecule → organism tiers |
+| **WCAG 2.1 AA / WAI-ARIA APG** | [WCAG 2.1](https://www.w3.org/TR/WCAG21/), [ARIA APG](https://www.w3.org/WAI/ARIA/apg/) | Accessible names, roles and keyboard patterns |
+| **Svelte Testing Library** | [@testing-library/svelte](https://testing-library.com/docs/svelte-testing-library/intro/) | Component unit tests with Vitest |
+| **Storybook (Svelte + Vite)** | [Storybook for Svelte](https://storybook.js.org/docs/get-started/frameworks/svelte-vite) | Interactive stories and visual regression (`storybook-addon-vis`) |
 
 ## Implemented Component Catalog
 
@@ -49,6 +77,56 @@ Svelte 5 (`5.x` runes) + Tailwind CSS v4 + Bits UI Material-inspired design-syst
 | `MagicNavbar` | `NavbarOrganismProps` | Responsive top navigation bar with brand slot, nav items, search, theme toggle, notifications, and user menu. |
 | `MagicDataTable` | `DataTableOrganismProps` | Sortable, filterable, selectable, expandable, paginated data table with sticky header and striped/dense modes. |
 | `MagicShowcaseCatalog` | `MagicShowcaseCatalogProps` | Filterable multi-column showcase grid with category buttons, search bar, metrics, and status badges. |
+
+## Usage Examples
+
+### 1. Load the Tokens and Pick a Palette
+
+The package does not export its stylesheet yet, so import `src/lib/styles/tailwind.css` by path from your app's CSS entry (this is what `.storybook/preview.ts` does):
+
+```css
+/* apps/<app>/src/app.css */
+@import '../../../libs/ui/svelte-tw/src/lib/styles/tailwind.css';
+```
+
+```svelte
+<script lang="ts">
+  let { children } = $props();
+</script>
+
+<div data-palette="rose-red" data-theme="light">
+  {@render children()}
+</div>
+```
+
+### 2. Form Field + Text Input
+
+```svelte
+<script lang="ts">
+  import { MagicButton, MagicFormField, MagicTextInput } from '@mono-magic/svelte-tw';
+
+  let email = $state('');
+  const invalid = $derived(email.length > 0 && !email.includes('@'));
+</script>
+
+<MagicFormField label="Email" hint="We never share it" errorText={invalid ? 'Enter a valid email' : undefined}>
+  <MagicTextInput type="email" value={email} oninput={(value) => (email = value)} required />
+</MagicFormField>
+<MagicButton label="Subscribe" variant="filled" disabled={invalid} onclick={() => console.log(email)} />
+```
+
+### 3. Data Table with Bindable State
+
+```svelte
+<script lang="ts">
+  import { MagicDataTable } from '@mono-magic/svelte-tw';
+
+  let page = $state(1);
+  let selected = $state<readonly string[]>([]);
+</script>
+
+<MagicDataTable {columns} {rows} selectable bind:page bind:selectedRowKeys={selected} />
+```
 
 ---
 

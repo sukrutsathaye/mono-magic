@@ -1,4 +1,4 @@
-import { useId, type ChangeEvent, type Ref } from 'react';
+import { useId, type ChangeEvent, type HTMLAttributes, type Ref } from 'react';
 import MenuItem from '@mui/material/MenuItem';
 import MuiPagination from '@mui/material/Pagination';
 import PaginationItem from '@mui/material/PaginationItem';
@@ -14,6 +14,14 @@ import { useControllableState } from '../../core/use-controllable-state';
 import { resolveMagicIntentColors } from '../../theme/mui-theme';
 
 /**
+ * Slot-level HTML prop overrides for {@link MagicPagination}.
+ */
+export interface MagicPaginationSlotProps {
+  /** Additional native attributes applied to the root wrapper `Stack` `<div>` element. */
+  root?: Omit<HTMLAttributes<HTMLDivElement>, 'color'>;
+}
+
+/**
  * Props for {@link MagicPagination}, extending {@link PaginationMoleculeProps}
  * with React 19 / MUI v9 page and page-size change callbacks and styling props.
  */
@@ -24,6 +32,8 @@ export interface MagicPaginationProps extends PaginationMoleculeProps {
   onPageSizeChange?: (pageSize: number) => void;
   /** Optional MUI `sx` overrides applied to the outer wrapper `Stack`. */
   sx?: SxProps<Theme>;
+  /** Optional slot-level attribute overrides forwarded to the root wrapper `Stack` element. */
+  slotProps?: MagicPaginationSlotProps;
   /** Optional CSS class name applied to the outer wrapper `Stack`. */
   className?: string;
   /** React 19 ref forwarded directly to the outer wrapper `<div>` element. */
@@ -82,6 +92,7 @@ export function MagicPagination({
   onPageChange,
   onPageSizeChange,
   sx,
+  slotProps,
   className,
   ref,
 }: MagicPaginationProps) {
@@ -149,6 +160,7 @@ export function MagicPagination({
 
   return (
     <Stack
+      {...slotProps?.root}
       ref={ref}
       id={id}
       direction={{ xs: 'column', sm: 'row' }}

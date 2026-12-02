@@ -30,10 +30,12 @@ py-proto-contracts = { workspace = true }
 packages = [
     "py_data_access_interfaces",
     "py_data_access_interfaces.auth",
+    "py_data_access_interfaces.caching",
     "py_data_access_interfaces.common",
     "py_data_access_interfaces.payments",
     "py_data_access_interfaces.proto",
     "py_data_access_interfaces.realtime",
+    "py_data_access_interfaces.reflective",
     "py_data_access_interfaces.repository",
     "py_data_access_interfaces.storage",
     "py_data_access_interfaces.testing",

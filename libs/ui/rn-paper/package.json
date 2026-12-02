@@ -13,7 +13,7 @@
   },
   "nx": {
     "name": "rn-paper",
-    "tags": ["scope:ui", "framework:expo", "ds:paper"]
+    "tags": ["scope:ui", "type:ui", "framework:expo", "ds:paper", "lang:ts"]
   },
   "peerDependencies": {
     "react": "^19.2.0",

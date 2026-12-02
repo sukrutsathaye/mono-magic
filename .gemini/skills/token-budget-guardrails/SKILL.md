@@ -58,6 +58,8 @@ Use this skill as a **mandatory operating framework** for `/teamwork` coordinato
 | **Tier 4: Fast Mechanical Tasks, Docs & Repo Sync** | Low-latency, deterministic edits, inline documentation, index/coverage sync, targeted verification | **`Gemini 3.8 Flash (Medium)`** | `flash` / `flash_lite` | Generating inline docstrings & package `README.md` catalogs (`code-doc-generator`), running `generate-repo-index.mjs` & `sync-readmes-and-coverage.mjs` (`repo-updater`), mechanical lint/typecheck fixes, and single-project verification runs. |
 
 #### Multi-Provider Quota Balancing Rule
+**Claude Code mapping**: Claude Code subagents (Agent tool / `.claude/agents`) take a `model` alias, not a marketing name. Use `opus` for Tier 1, `sonnet` for Tier 2, and `haiku` for Tier 3–4 mechanical, docs and repo-sync work (`sonnet` when a Tier 3 shard needs multi-file reasoning). Omitting `model` inherits the orchestrator's model, which silently runs every worker at Tier 1. Pass the alias per invocation; the shared `.gemini/agents/*.md` profiles carry no `model` field because Gemini CLI reads the same frontmatter.
+
 - Never funnel all 6 concurrent workers through a single Tier 1 frontier model.
 - Mix providers and tiers across parallel workers (e.g., `Gemini 4 Argon` or `Claude Opus 5.5` for the orchestrator, `Claude Sonnet 5.5` + `Gemini 4 Neon` for complex tracks, `Gemini 4 Hydrogen` + `GPT-OSS 120B` for parallel UI/utils/testing shards, and `Gemini 3.8 Flash` for docs and repo sync) so no single model family's token bucket is exhausted prematurely.
 
@@ -107,13 +109,15 @@ Use this skill as a **mandatory operating framework** for `/teamwork` coordinato
      2. **Interactive Stories** ([`interactive-stories`](../interactive-stories/SKILL.md) / `interactive-story-specialist`, for UI tasks): Canonical 7-Category Component State Matrix + `play` tests + visual baselines (`-- -u`).
      3. **Code & Package Documentation** ([`code-doc-generator`](../code-doc-generator/SKILL.md) / `code-doc-generator`): Inline docstrings on every symbol + updated `libs/<domain>/<project>/README.md`.
      4. **Post-Task Repository Sync** ([`repo-updater`](../repo-updater/SKILL.md) / `repo-updater`): Run `node tools/ci/generate-repo-index.mjs` and `node tools/ci/sync-readmes-and-coverage.mjs`, and update root `README.md` and `ROADMAP.md`.
-3. **Continuous Commits, PRs Against `dev` & Agent Merge Authority**:
-   - Commit and push incrementally using **Conventional Commits** (`<type>(<scope>): <imperative summary>`).
+3. **Continuous Push-Per-Commit, `<=12`-Tool-Call Checkpoint Cadence & PR Size Cap**:
+   - **Push Immediately After Every Atomic Commit**: Never hold local-only commits across turns or waves. Activate workspace hooks once per clone (`git config core.hooksPath .githooks`) so `.githooks/post-commit` auto-pushes every feature-branch commit immediately.
+   - **Hard `<=12`-Tool-Call / Subtask Checkpoint**: Never exceed **12 tool calls or 1 completed subtask** without verifying `git status -sb` and pushing (or running `node tools/ci/checkpoint-wip.mjs --mode=stop`).
+   - **PR Size Cap**: Keep every PR to **`<=25` atomic commits and `<=3` libraries** (split larger waves into sequential PRs like Wave 3A / Wave 3B so no PR balloons into a mega-PR).
    - **All PRs MUST be opened against `dev`**:
      ```bash
      gh pr create --base dev --head <branch> --title "<type>(<scope>): <summary>" --body "..."
      ```
-   - **AI agents may freely merge their verified, passing PRs into `dev`** (`gh pr merge --squash --delete-branch`).
+   - **AI agents may freely merge their verified, passing PRs into `dev`** (prefer `gh pr merge --rebase` or `--merge` to preserve clean micro-atomic commits; use `--squash` only for single-concern PRs).
    - **Final `dev -> main` Merge**: Reserved **strictly for the human repository owner** after review. Agents must never merge into `main`.
 4. **Periodic Token-Consumption Checks & Priority-Ordered Track Gating (1–2 Tracks When Tight)**:
    - **Pre-Wave & Inter-Wave Token Audit**: Before launching any wave—and at the end of every sub-wave or track—the `/teamwork` orchestrator MUST check token consumption, cumulative tool-call volume, and quota headroom across active providers.
@@ -126,18 +130,19 @@ Use this skill as a **mandatory operating framework** for `/teamwork` coordinato
      - Bring the prioritized 1–2 tracks to 100% completion (tests, stories, docs, `repo-updater`), open their PR(s) against `dev`, and **merge them into `dev`** before launching the next track slice.
    - **Dynamic Down-Tiering & Sequential Fallback**:
      - When token consumption crosses ~60% of session budget or upon any `429` / quota warning / latency spike: shift remaining workers to Tier 3 / Tier 4 models (`Gemini 4 Hydrogen`, `GPT-OSS 120B (Medium)`, `Gemini 3.8 Flash`), reduce active concurrency from 6 down to 1–2 sequential workers, and complete the active track cleanly.
-5. **Near-Limit Handover & WIP Push**:
-   - If usage or token limits are almost reached before all wave tracks finish:
-     1. Ensure any finished track is merged into `dev` and stabilize any in-flight branch.
-     2. Write a concise handover doc at `.gemini/handovers/<branch-slug>.md` covering: completed tracks (already merged to `dev`), deferred/remaining tracks in priority order, exact modified files, last verification command + outcome, and the exact next command to resume.
-     3. Commit remaining WIP + the handover doc (`wip(<scope>): checkpoint <short-desc> and add handover`) and `git push -u origin <branch>` before stopping.
+5. **Zero-Pollution Shadow `wip/<branch>` Rescue & Resume Protocol**:
+   - **Never pollute `<branch>` with messy `wip(...)` commits.** Instead, run `node tools/ci/checkpoint-wip.mjs --mode=precompact` (wired automatically into Claude Code `PreCompact` & `Stop` hooks in `.claude/settings.json`).
+   - It pushes all clean commits on `<branch>` and snapshots any uncommitted in-flight edits via a temporary `GIT_INDEX_FILE` onto **`origin/wip/<branch>`**, leaving `HEAD` and `<branch>` spotless.
+   - **Startup Resume Check**: When resuming an existing feature branch in a fresh VM/session, check for `origin/wip/<branch>` and restore via `node tools/ci/checkpoint-wip.mjs --mode=restore`, finish the atomic commit cleanly on `<branch>`, and clean up via `--mode=cleanup`.
+   - When stopping before all wave tracks finish, also commit a concise handover doc at `.gemini/handovers/<branch-slug>.md` (completed tracks merged to `dev`, deferred tracks in priority order, last verification outcome, exact resume command) and push.
 
 ---
 
 ## 5. Hard Stop Checklist (Forbidden Actions)
 
-- [ ] Starting a task without first merging `origin/main` into `dev` and branching from `dev`
-- [ ] Opening a PR against `main` instead of `dev`, or merging `dev` into `main` without the repository owner
+- [ ] Starting a task without first merging `origin/main` into `dev`, branching from `dev`, and ensuring `.githooks` are active
+- [ ] Holding unpushed local commits across turns/waves or exceeding 12 tool calls without a Git/token checkpoint
+- [ ] Opening a PR against `main` instead of `dev`, exceeding 25 atomic commits per PR, or merging `dev` into `main` without the repository owner
 - [ ] Running `find .`, `ls -R`, or `rg` at repo root when `REPO_INDEX.md` answers the question
 - [ ] Reading full files >200 lines when only one function/class is needed
 - [ ] Spawning >6 concurrent agents, or spawning survey explorer / 5-agent verification swarms
@@ -145,4 +150,5 @@ Use this skill as a **mandatory operating framework** for `/teamwork` coordinato
 - [ ] Funneling all parallel workers through a single Tier 1 frontier model instead of balancing across the 4-Tier Capability Matrix (`Gemini 4 Argon/Neon/Hydrogen`, `Gemini 3.8 Flash`, `Claude Opus/Sonnet 5.5`, `GPT-OSS 120B`)
 - [ ] Running `pnpm nx run-many` across unaffected projects during feature iteration
 - [ ] Skipping `polyglot-unit-testing`, `interactive-stories`, `code-doc-generator`, or `repo-updater` before finishing a task
-- [ ] Continuing wide parallel fan-out during token/rate-limit pressure instead of prioritizing 1–2 tracks, down-tiering models, or writing a handover + WIP push
+- [ ] Continuing wide parallel fan-out during token/rate-limit pressure instead of prioritizing 1–2 tracks, down-tiering models, or running `node tools/ci/checkpoint-wip.mjs --mode=precompact`
+

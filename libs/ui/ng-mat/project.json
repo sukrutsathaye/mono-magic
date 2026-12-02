@@ -4,7 +4,7 @@
   "sourceRoot": "libs/ui/ng-mat/src",
   "prefix": "magic",
   "projectType": "library",
-  "tags": ["scope:ui", "framework:angular", "ds:material"],
+  "tags": ["scope:ui", "type:ui", "framework:angular", "ds:material", "lang:ts"],
   "targets": {
     "storybook": {
       "executor": "@storybook/angular-vite:start-storybook",

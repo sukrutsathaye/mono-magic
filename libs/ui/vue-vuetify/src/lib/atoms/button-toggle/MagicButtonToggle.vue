@@ -17,6 +17,8 @@ export interface MagicButtonToggleProps extends ButtonToggleAtomProps<string> {
   modelValue?: string | readonly string[];
 }
 
+defineOptions({ inheritAttrs: false });
+
 const props = withDefaults(defineProps<MagicButtonToggleProps>(), {
   value: undefined,
   modelValue: undefined,
@@ -130,6 +132,7 @@ function isOptionSelected(optionValue: string): boolean {
         'opacity-60': disabled && disabledInteractive,
       },
     ]"
+    v-bind="$attrs"
   >
     <v-btn
       v-for="option in options"

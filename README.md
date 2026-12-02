@@ -67,7 +67,7 @@ mono-magic/
 │   ├── ci/storybook-pages.mjs        # Showcase & coverage discovery, build, and GitHub Pages portal assembler
 │   └── ci/sync-readmes-and-coverage.mjs # Automated per-library & root README coverage table synchronizer
 ├── AGENTS.md                         # Nx & workspace agent rules
-├── GEMINI.md                         # Primary Gemini / Antigravity architectural & workflow instructions
+├── GEMINI.md                         # Gemini CLI / Antigravity specifics (shared rules live in AGENTS.md)
 ├── REPO_INDEX.md                     # Auto-generated workspace project & module index
 ├── ROADMAP.md                        # Chronological phase roadmap & domain deliverable checklists
 ├── Cargo.toml                        # Rust workspace configuration
@@ -103,10 +103,13 @@ flowchart LR
   subgraph data_access["Data Access (libs/data-access/)"]
     data_access_ts_firebase["data-access-ts-firebase"]
     data_access_ts_interfaces["data-access-ts-interfaces"]
+    data_access_ts_nestjs["data-access-ts-nestjs"]
+    data_access_ts_redis["data-access-ts-redis"]
     data_access_ts_reflective_api["data-access-ts-reflective-api"]
     data_access_ts_supabase["data-access-ts-supabase"]
     proto_contracts["proto-contracts"]
     py_data_access_interfaces["py-data-access-interfaces"]
+    py_data_access_redis["py-data-access-redis"]
     py_reflective_nlp["py-reflective-nlp"]
   end
   subgraph utils["Utilities (libs/utils/)"]
@@ -135,6 +138,11 @@ flowchart LR
   data_access_ts_firebase --> utils_ts_core
   data_access_ts_interfaces --> proto_contracts
   data_access_ts_interfaces --> utils_ts_core
+  data_access_ts_nestjs --> data_access_ts_interfaces
+  data_access_ts_nestjs --> data_access_ts_redis
+  data_access_ts_nestjs --> utils_ts_core
+  data_access_ts_redis --> data_access_ts_interfaces
+  data_access_ts_redis --> utils_ts_core
   data_access_ts_reflective_api --> data_access_ts_interfaces
   data_access_ts_reflective_api --> utils_ts_core
   data_access_ts_supabase --> data_access_ts_interfaces
@@ -151,6 +159,7 @@ flowchart LR
   mm_ui --> mm_svelte
   ng_mat --> atomic_design_interfaces
   py_data_access_interfaces --> proto_contracts
+  py_data_access_redis --> py_data_access_interfaces
   py_reflective_nlp --> py_data_access_interfaces
   py_reflective_nlp --> py_utils_common
   py_reflective_nlp --> py_utils_nlp
@@ -199,7 +208,7 @@ Contract-first data-access layer backed by Protobuf (`buf`) wire schemas, idioma
 | Nx Project | Location & Detailed Docs | Language / Stack | Role | Unit Coverage |
 | --- | --- | --- | --- | --- |
 | `proto-contracts` | `libs/data-access/proto-contracts` ([README.md](libs/data-access/proto-contracts/README.md)) | Protobuf (`buf`) | Canonical wire DTOs, errors, pagination, auth, storage, realtime, payments | <!-- COV:proto-contracts -->`buf lint` (100%)<!-- /COV:proto-contracts --> |
-| `data-access-ts-interfaces` | `libs/data-access/ts-interfaces` ([README.md](libs/data-access/ts-interfaces/README.md)) | TypeScript | Provider interfaces + shared contract compliance test suites | <!-- COV:data-access-ts-interfaces -->**100.0%** lines / **83.3%** branches<!-- /COV:data-access-ts-interfaces --> |
+| `data-access-ts-interfaces` | `libs/data-access/ts-interfaces` ([README.md](libs/data-access/ts-interfaces/README.md)) | TypeScript | Provider interfaces + shared contract compliance test suites | <!-- COV:data-access-ts-interfaces -->**100.0%** lines / **97.0%** branches<!-- /COV:data-access-ts-interfaces --> |
 | `py-data-access-interfaces` | `libs/data-access/py-interfaces` ([README.md](libs/data-access/py-interfaces/README.md)) | Python (`uv`) | Async `Protocol` interfaces + shared pytest contract suites | <!-- COV:py-data-access-interfaces -->**99.7%** lines / **99.7%** branches<!-- /COV:py-data-access-interfaces --> |
 | `data-access-ts-firebase` | `libs/data-access/ts-firebase` ([README.md](libs/data-access/ts-firebase/README.md)) | TypeScript | Firebase Auth, Firestore, Realtime, Storage providers + Docker emulator suite | <!-- COV:data-access-ts-firebase -->**91.9%** lines / **81.9%** branches<!-- /COV:data-access-ts-firebase --> |
 | `data-access-ts-supabase` | `libs/data-access/ts-supabase` ([README.md](libs/data-access/ts-supabase/README.md)) | TypeScript | Supabase Auth, Data, Realtime, Storage providers + Docker emulator suite | <!-- COV:data-access-ts-supabase -->**95.1%** lines / **81.5%** branches<!-- /COV:data-access-ts-supabase --> |
@@ -218,7 +227,7 @@ Pure, stateless, framework- and vendor-agnostic utilities (`>= 90%` unit coverag
 | `py-utils-nlp` | `libs/utils/py-nlp` ([README.md](libs/utils/py-nlp/README.md)) | Python (`uv`) | Text cleaning, keyword extraction, masking, segmentation, similarity | <!-- COV:py-utils-nlp -->**98.9%** lines / **98.9%** branches<!-- /COV:py-utils-nlp --> |
 | `rs-utils-pose-math` | `libs/utils/rs-pose-math` ([README.md](libs/utils/rs-pose-math/README.md)) | Rust (`cargo`) | Pose & geometry math primitives | <!-- COV:rs-utils-pose-math -->**90.0%** lines / **90.0%** branches<!-- /COV:rs-utils-pose-math --> |
 | `rs-utils-design-tokens` | `libs/utils/rs-design-tokens` ([README.md](libs/utils/rs-design-tokens/README.md)) | Rust (`cargo`) | Design-token helpers | <!-- COV:rs-utils-design-tokens -->**90.0%** lines / **90.0%** branches<!-- /COV:rs-utils-design-tokens --> |
-| `go-utils-core` | `libs/utils/go-core` ([README.md](libs/utils/go-core/README.md)) | Go (`go.work`) | Core Go utility helpers | <!-- COV:go-utils-core -->**97.4%** lines / **97.4%** branches<!-- /COV:go-utils-core --> |
+| `go-utils-core` | `libs/utils/go-core` ([README.md](libs/utils/go-core/README.md)) | Go (`go.work`) | Core Go utility helpers | <!-- COV:go-utils-core -->**97.8%** lines / **97.8%** branches<!-- /COV:go-utils-core --> |
 
 ## Getting Started
 

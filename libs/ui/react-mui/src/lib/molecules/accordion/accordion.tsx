@@ -1,4 +1,4 @@
-import { useId, type ReactNode, type Ref } from 'react';
+import { useId, type HTMLAttributes, type ReactNode, type Ref } from 'react';
 import MuiAccordion from '@mui/material/Accordion';
 import AccordionDetails from '@mui/material/AccordionDetails';
 import AccordionSummary from '@mui/material/AccordionSummary';
@@ -15,6 +15,14 @@ import { MagicIcon } from '../../core/icon';
 import { useControllableState } from '../../core/use-controllable-state';
 
 /**
+ * Slot-level HTML prop overrides for {@link MagicAccordion}.
+ */
+export interface MagicAccordionSlotProps {
+  /** Additional native attributes applied to the root `Stack` `<div>` element. */
+  root?: Omit<HTMLAttributes<HTMLDivElement>, 'color'>;
+}
+
+/**
  * Props for {@link MagicAccordion}, extending {@link AccordionMoleculeProps}
  * with controlled/uncontrolled expansion callbacks, custom item rendering,
  * and MUI styling props.
@@ -26,6 +34,8 @@ export interface MagicAccordionProps extends AccordionMoleculeProps {
   renderItemContent?: (item: AccordionItem, isExpanded: boolean) => ReactNode;
   /** Optional MUI `sx` overrides applied to the outer `Stack` wrapper. */
   sx?: SxProps<Theme>;
+  /** Optional slot-level attribute overrides forwarded to the root `Stack` element. */
+  slotProps?: MagicAccordionSlotProps;
   /** Optional CSS class name applied to the outer `Stack` wrapper. */
   className?: string;
   /** React 19 ref forwarded directly to the outer `Stack` `<div>` element. */
@@ -76,6 +86,7 @@ export function MagicAccordion({
   onExpandedChange,
   renderItemContent,
   sx,
+  slotProps,
   className,
   ref,
 }: MagicAccordionProps) {
@@ -119,6 +130,7 @@ export function MagicAccordion({
 
   return (
     <Stack
+      {...slotProps?.root}
       ref={ref}
       id={id}
       spacing={1}

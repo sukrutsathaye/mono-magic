@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { View } from 'react-native';
 import { expect, fn, userEvent, within } from 'storybook/test';
+import { MagicPaperProvider } from '../../theme/paper-theme';
 import { MagicSearchBar } from './search-bar';
 
 /**
@@ -13,6 +14,7 @@ import { MagicSearchBar } from './search-bar';
 const meta: Meta<typeof MagicSearchBar> = {
   title: 'Molecules/SearchBar',
   component: MagicSearchBar,
+  tags: ['autodocs', 'snapshot'],
   args: {
     label: 'Search',
     placeholder: 'Search...',
@@ -149,5 +151,65 @@ export const Sizes: Story = {
       <MagicSearchBar size="lg" label="LG Search" />
       <MagicSearchBar size="xl" label="XL Search" />
     </View>
+  ),
+};
+
+/**
+ * Error intent submit button and long query overflow edge cases.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => (
+    <View style={{ gap: 12, maxWidth: 420, width: '100%' }}>
+      <MagicSearchBar
+        label="Incident Search"
+        buttonColor="error"
+        defaultQuery="critical-outage-filter-with-very-long-query-string-for-overflow-check"
+        submitLabel="Filter"
+      />
+    </View>
+  ),
+};
+
+/**
+ * Custom button variant and color intent combinations.
+ */
+export const CustomSlotsAndComposition: Story = {
+  render: () => (
+    <View style={{ gap: 12, maxWidth: 520, width: '100%' }}>
+      <MagicSearchBar
+        label="Catalog Filter"
+        placeholder="Filter polyglot components..."
+        submitLabel="Apply"
+        buttonVariant="outlined"
+        buttonColor="tertiary"
+      />
+    </View>
+  ),
+};
+
+/**
+ * Dynamic Material 3 dark palette verification for `MagicSearchBar`.
+ */
+export const DarkTheme: Story = {
+  render: () => (
+    <MagicPaperProvider palette="dark-theme">
+      <View
+        style={{
+          backgroundColor: '#121410',
+          padding: 16,
+          borderRadius: 12,
+          maxWidth: 520,
+          width: '100%',
+        }}
+      >
+        <MagicSearchBar
+          label="Dark Search"
+          placeholder="Search dark palette..."
+          defaultQuery="Material 3"
+          buttonVariant="filled"
+          buttonColor="primary"
+        />
+      </View>
+    </MagicPaperProvider>
   ),
 };

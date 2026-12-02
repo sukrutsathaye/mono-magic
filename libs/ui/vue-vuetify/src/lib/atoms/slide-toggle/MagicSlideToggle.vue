@@ -15,6 +15,8 @@ export interface MagicSlideToggleProps extends SlideToggleAtomProps {
   modelValue?: boolean;
 }
 
+defineOptions({ inheritAttrs: false });
+
 const props = withDefaults(defineProps<MagicSlideToggleProps>(), {
   label: undefined,
   checked: undefined,
@@ -105,6 +107,7 @@ const ariaDisabled = computed(() =>
       'magic-switch--label-before': labelPosition === 'before',
       'opacity-60': disabled && disabledInteractive,
     }"
+    v-bind="$attrs"
   />
 </template>
 

@@ -180,3 +180,95 @@ export const CompactNoIcon: Story = {
     message: 'Filters applied to current view.',
   },
 };
+
+/**
+ * Standard, filled, and outlined alert emphasis variants.
+ */
+export const Variants: Story = {
+  render: () => ({
+    template: `
+      <div style="display: grid; gap: 12px; max-width: 600px;">
+        <magic-alert severity="success" variant="standard" title="Standard" message="Soft container surface." />
+        <magic-alert severity="success" variant="filled" title="Filled" message="High-emphasis solid surface." />
+        <magic-alert severity="success" variant="outlined" title="Outlined" message="Low-emphasis bordered container." />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Combined atomic sizes (`xs`..`xl`) across all four semantic severities.
+ */
+export const SizesAndColors: Story = {
+  render: () => ({
+    template: `
+      <div style="display: grid; gap: 12px; max-width: 600px;">
+        <magic-alert size="xs" severity="info" message="XS Info alert" />
+        <magic-alert size="sm" severity="success" message="SM Success alert" />
+        <magic-alert size="md" severity="warning" message="MD Warning alert" />
+        <magic-alert size="lg" severity="error" message="LG Error alert" />
+        <magic-alert size="xl" severity="info" variant="filled" message="XL Filled Info alert" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Persistent non-dismissible and iconless compact banner states.
+ */
+export const DisabledAndLoading: Story = {
+  render: () => ({
+    template: `
+      <div style="display: grid; gap: 12px; max-width: 600px;">
+        <magic-alert severity="info" title="Syncing workspace..." message="Banner persists until background indexing finishes." [dismissible]="false" />
+        <magic-alert severity="warning" [hideIcon]="true" message="Compact iconless read-only notice." [dismissible]="false" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Critical error alert with long multi-line diagnostic text and retry action.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => ({
+    template: `
+      <div style="max-width: 420px;">
+        <magic-alert severity="error" variant="filled" title="Critical Synchronization Failure" message="Unable to persist workspace state after 3 retries. Inspect network connectivity before closing this tab." actionLabel="Retry" [dismissible]="true" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Alert composed with custom icon, action CTA, and dismiss control.
+ */
+export const CustomSlotsAndComposition: Story = {
+  args: {
+    severity: 'success',
+    variant: 'outlined',
+    icon: 'rocket_launch',
+    title: 'Release Ready',
+    message: 'All 31 components passed visual snapshot verification.',
+    actionLabel: 'Deploy',
+    dismissible: true,
+  },
+};
+
+/**
+ * Dark theme contrast verification using `dark-theme` palette.
+ */
+export const DarkTheme: Story = {
+  globals: { theme: 'dark-theme' },
+  parameters: { backgrounds: { default: 'dark' } },
+  render: () => ({
+    template: `
+      <div style="display: grid; gap: 12px; max-width: 600px;">
+        <magic-alert severity="info" title="Dark Info" message="Standard alert on dark surface." />
+        <magic-alert severity="error" variant="filled" title="Dark Error" message="High-emphasis filled alert." />
+        <magic-alert severity="success" variant="outlined" title="Dark Success" message="Outlined alert on dark surface." />
+      </div>
+    `,
+  }),
+};
+

@@ -1,4 +1,8 @@
-import { type FocusEventHandler, type Ref } from 'react';
+import {
+  type FocusEventHandler,
+  type HTMLAttributes,
+  type Ref,
+} from 'react';
 import MuiSlider from '@mui/material/Slider';
 import { useTheme, type SxProps, type Theme } from '@mui/material/styles';
 import type {
@@ -28,15 +32,27 @@ export function defaultSliderDisplayWith(value: number): string {
   return `${value}`;
 }
 
+/** Start and end thumb values emitted by `MagicSlider` in range mode. */
 export interface MagicSliderRangeValue {
   start: number;
   end: number;
 }
 
 /**
+ * Slot-level HTML prop overrides for {@link MagicSlider}.
+ */
+export interface MagicSliderSlotProps {
+  /** Additional native attributes applied to the root slider `<span>` element. */
+  root?: Omit<
+    HTMLAttributes<HTMLSpanElement>,
+    'color' | 'onChange' | 'onBlur' | 'defaultValue'
+  >;
+}
+
+/**
  * Props for {@link MagicSlider}, extending {@link SliderAtomProps} with React 19 / MUI v9
  * ergonomics (`defaultValue`, `defaultStartValue`, `defaultEndValue`, `onChange`,
- * `onRangeChange`, `onBlur`, `sx`, `className`, and direct `ref` prop).
+ * `onRangeChange`, `onBlur`, `sx`, `slotProps`, `className`, and direct `ref` prop).
  */
 export interface MagicSliderProps extends SliderAtomProps {
   /** Initial value in uncontrolled single-thumb mode. Defaults to `0`. */
@@ -53,6 +69,8 @@ export interface MagicSliderProps extends SliderAtomProps {
   onBlur?: FocusEventHandler<HTMLSpanElement>;
   /** Optional MUI `sx` overrides. */
   sx?: SxProps<Theme>;
+  /** Optional slot-level attribute overrides forwarded to the root slider element. */
+  slotProps?: MagicSliderSlotProps;
   /** Optional CSS class name. */
   className?: string;
   /** React 19 ref forwarded to the underlying `<span class="MuiSlider-root">` element. */
@@ -108,6 +126,7 @@ export function MagicSlider({
   onRangeChange,
   onBlur,
   sx,
+  slotProps,
   className,
   ref,
 }: MagicSliderProps) {
@@ -154,6 +173,7 @@ export function MagicSlider({
 
   return (
     <MuiSlider
+      {...slotProps?.root}
       ref={ref}
       id={id}
       data-testid={testId}

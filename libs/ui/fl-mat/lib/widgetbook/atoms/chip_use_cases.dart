@@ -11,6 +11,7 @@ import '../widgetbook_helpers.dart';
 WidgetbookComponent buildChipComponent() {
   return WidgetbookComponent(
     name: 'MagicChip',
+    isInitiallyExpanded: false,
     useCases: <WidgetbookUseCase>[
       WidgetbookUseCase(
         name: 'Interactive Playground',
@@ -264,6 +265,87 @@ WidgetbookComponent buildChipComponent() {
             ),
           );
         },
+      ),
+      WidgetbookUseCase(
+        name: 'Sizes & Color Intents',
+        builder: (_) => const Center(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.all(16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: <Widget>[
+                    MagicChip(size: AtomicSize.sm, label: 'SM'),
+                    MagicChip(size: AtomicSize.md, label: 'MD'),
+                    MagicChip(size: AtomicSize.lg, label: 'LG'),
+                  ],
+                ),
+                SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: <Widget>[
+                    MagicChip(color: ColorIntent.primary, label: 'Primary'),
+                    MagicChip(color: ColorIntent.tertiary, label: 'Tertiary'),
+                    MagicChip(color: ColorIntent.success, label: 'Success'),
+                    MagicChip(color: ColorIntent.error, label: 'Error'),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Disabled & Loading States',
+        builder: (_) => const Center(
+          child: MagicChip(
+            variant: ChipVariant.selectable,
+            disabled: true,
+            chips: <ChipItem>[
+              ChipItem(id: 'd1', label: 'Disabled Selected', selected: true),
+              ChipItem(id: 'd2', label: 'Disabled Default'),
+            ],
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Error & Edge Cases',
+        builder: (_) => const Center(
+          child: MagicChip(
+            variant: ChipVariant.basic,
+            color: ColorIntent.error,
+            chips: <ChipItem>[
+              ChipItem(
+                id: 'err1',
+                label: 'Validation failed: invalid tag identifier',
+              ),
+              ChipItem(id: 'err2', label: 'Locked', disabled: true),
+            ],
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Dark Theme Preview',
+        builder: (_) => Center(
+          child: darkThemePreview(
+            const MagicChip(
+              variant: ChipVariant.selectable,
+              chips: <ChipItem>[
+                ChipItem(
+                  id: 'dk1',
+                  label: 'Flutter',
+                  leadingIconName: 'code',
+                  selected: true,
+                ),
+                ChipItem(id: 'dk2', label: 'Material 3'),
+              ],
+            ),
+          ),
+        ),
       ),
     ],
   );

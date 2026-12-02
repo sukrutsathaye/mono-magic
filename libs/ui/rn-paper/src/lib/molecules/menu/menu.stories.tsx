@@ -255,6 +255,43 @@ export const Disabled: Story = {
 };
 
 /**
+ * Edge cases: empty menu items array and destructive error action menu.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: (args) => (
+    <View style={{ flexDirection: 'row', gap: 16, minHeight: 160, alignItems: 'flex-start' }}>
+      <MagicMenu {...args} triggerLabel="Empty Menu" items={[]} />
+      <MagicMenu
+        {...args}
+        color="error"
+        triggerLabel="Danger Actions"
+        items={[
+          { id: 'reset', label: 'Reset Workspace', icon: 'restart_alt' },
+          { id: 'delete', label: 'Delete Permanently', icon: 'delete', disabled: true },
+        ]}
+      />
+    </View>
+  ),
+};
+
+/**
+ * Custom icon-led menu composition opened inline without backdrop for deterministic inspection.
+ */
+export const CustomSlotsAndComposition: Story = {
+  render: (args) => (
+    <View style={{ minHeight: 260, alignItems: 'flex-start' }}>
+      <MagicMenu
+        {...args}
+        defaultOpen
+        hasBackdrop={false}
+        color="tertiary"
+        triggerLabel="Workspace Options"
+      />
+    </View>
+  ),
+};
+
+/**
  * Menu rendered in an open state inside a dark Material 3 palette.
  */
 export const DarkTheme: Story = {

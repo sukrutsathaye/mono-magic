@@ -234,6 +234,74 @@ export const Severities: Story = {
 };
 
 /**
+ * Position and severity variants rendered inline for quick comparison.
+ */
+export const SizesAndColors: Story = {
+  render: () => (
+    <View style={{ gap: 10, alignItems: 'flex-start' }}>
+      <MagicToast open inline duration={null} severity="info" message="Info notification" />
+      <MagicToast open inline duration={null} severity="success" message="Success notification" />
+      <MagicToast open inline duration={null} severity="warning" message="Warning notification" />
+      <MagicToast open inline duration={null} severity="error" message="Error notification" />
+    </View>
+  ),
+};
+
+/**
+ * Non-dismissible persistent progress toast without close button.
+ */
+export const DisabledAndLoading: Story = {
+  render: () => (
+    <MagicToast
+      open
+      inline
+      duration={null}
+      dismissible={false}
+      severity="info"
+      title="Uploading Release..."
+      message="Dismissal is locked until upload completes."
+    />
+  ),
+};
+
+/**
+ * Error severity toast with long multi-line message and recovery action.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => (
+    <View style={{ maxWidth: 360 }}>
+      <MagicToast
+        open
+        inline
+        duration={null}
+        severity="error"
+        title="Network Connection Interrupted"
+        message="Unable to synchronize visual baselines with remote artifact store after 3 automatic retry attempts."
+        actionLabel="Retry Now"
+      />
+    </View>
+  ),
+};
+
+/**
+ * Rich toast composition with title, message, action button, and dismiss control.
+ */
+export const CustomSlotsAndComposition: Story = {
+  render: () => (
+    <MagicToast
+      open
+      inline
+      duration={null}
+      severity="success"
+      title="Snapshot Suite Green"
+      message="All 31 component baselines matched with 0 pixel drift."
+      actionLabel="View Report"
+      dismissible
+    />
+  ),
+};
+
+/**
  * Toast rendered inside a dark Material 3 palette.
  */
 export const DarkTheme: Story = {

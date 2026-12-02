@@ -14,6 +14,7 @@ import type {
 } from '@mono-magic/atomic-design-interfaces';
 import { ensureWebMaterialIconsFont, MagicIcon } from '../core/icon';
 
+/** Named Material 3 palettes shared with the other UI libraries (`ng-mat`, `react-mui`, `fl-mat`). */
 export type MagicPaperPaletteName =
   | 'azure-blue'
   | 'light-theme'
@@ -23,6 +24,7 @@ export type MagicPaperPaletteName =
   | 'orange-red'
   | 'magenta-violet';
 
+/** Picker entry describing a palette: display `title`, an emoji `right` adornment, and whether it is a `dark` scheme. */
 export interface MagicPaperPaletteOption {
   value: MagicPaperPaletteName;
   title: string;
@@ -30,6 +32,7 @@ export interface MagicPaperPaletteOption {
   dark: boolean;
 }
 
+/** All selectable palettes, in display order, for theme pickers in Storybook and showcase apps. */
 export const MAGIC_PAPER_PALETTE_OPTIONS: readonly MagicPaperPaletteOption[] = [
   {
     value: 'azure-blue',
@@ -75,6 +78,7 @@ export const MAGIC_PAPER_PALETTE_OPTIONS: readonly MagicPaperPaletteOption[] = [
   },
 ] as const;
 
+/** Material 3 color role quartet (`main` / `onMain` / `container` / `onContainer`) resolved for one {@link ColorIntent}. */
 export interface MagicPaperIntentColors {
   main: string;
   onMain: string;
@@ -82,11 +86,13 @@ export interface MagicPaperIntentColors {
   onContainer: string;
 }
 
+/** Extra `success` and `warning` roles that React Native Paper does not ship, keyed for light or dark schemes. */
 export interface MagicPaperSemanticColors {
   success: MagicPaperIntentColors;
   warning: MagicPaperIntentColors;
 }
 
+/** Pixel metrics (height, font, icon, horizontal padding) that one {@link AtomicSize} maps to. */
 export interface MagicPaperSizeMetrics {
   height: number;
   fontSize: number;
@@ -94,6 +100,7 @@ export interface MagicPaperSizeMetrics {
   paddingHorizontal: number;
 }
 
+/** Shared {@link AtomicSize} → pixel metric scale used by every rn-paper atom for consistent density. */
 export const MAGIC_PAPER_SIZE_METRICS: Record<
   AtomicSize,
   MagicPaperSizeMetrics
@@ -105,6 +112,7 @@ export const MAGIC_PAPER_SIZE_METRICS: Record<
   xl: { height: 56, fontSize: 18, iconSize: 24, paddingHorizontal: 32 },
 };
 
+/** Corner radius in pixels for each `ButtonShape` from the atomic contracts. */
 export const MAGIC_PAPER_SHAPE_RADIUS: Record<ButtonShape, number> = {
   default: 12,
   square: 0,
@@ -142,6 +150,12 @@ const DARK_SEMANTIC_COLORS: MagicPaperSemanticColors = {
   },
 };
 
+/**
+ * Returns the `success` / `warning` semantic roles for a light or dark scheme.
+ *
+ * @param dark - `true` for the dark scheme.
+ * @returns Semantic color roles matching the scheme.
+ */
 export function getMagicPaperSemanticColors(
   dark: boolean
 ): MagicPaperSemanticColors {
@@ -167,6 +181,7 @@ function buildTheme({ dark, colors }: PaletteSeed): MD3Theme {
   };
 }
 
+/** Pre-built React Native Paper `MD3Theme` for every {@link MagicPaperPaletteName}. */
 export const MAGIC_PAPER_THEMES: Record<MagicPaperPaletteName, MD3Theme> = {
   'azure-blue': buildTheme({
     dark: false,
@@ -359,17 +374,38 @@ export const MAGIC_PAPER_THEMES: Record<MagicPaperPaletteName, MD3Theme> = {
   }),
 };
 
+/**
+ * Looks up the Material 3 theme for a named palette.
+ *
+ * @param palette - Palette name. Defaults to `azure-blue`.
+ * @returns The matching `MD3Theme`.
+ *
+ * @example
+ * ```tsx
+ * <PaperProvider theme={createMagicPaperTheme('rose-red')}>{children}</PaperProvider>
+ * ```
+ */
 export function createMagicPaperTheme(
   palette: MagicPaperPaletteName = 'azure-blue'
 ): MD3Theme {
   return MAGIC_PAPER_THEMES[palette];
 }
 
+/** Default (`azure-blue`) Material 3 theme. */
 export const magicPaperTheme: MD3Theme = MAGIC_PAPER_THEMES['azure-blue'];
 
+/** React context carrying the active semantic colors. `null` outside {@link MagicPaperProvider}, in which case consumers derive them from the theme. */
 export const MagicPaperSemanticContext =
   createContext<MagicPaperSemanticColors | null>(null);
 
+/**
+ * Maps a contract {@link ColorIntent} onto the theme's Material 3 color roles.
+ *
+ * @param intent - Semantic color intent from the atomic contract.
+ * @param theme - Active React Native Paper theme.
+ * @param semantic - Optional semantic overrides. Defaults to {@link getMagicPaperSemanticColors} for the theme.
+ * @returns The four color roles for `intent`.
+ */
 export function resolveMagicPaperIntent(
   intent: ColorIntent,
   theme: MD3Theme,
@@ -419,6 +455,7 @@ export function resolveMagicPaperIntent(
   }
 }
 
+/** Everything a component needs to color itself: theme, raw colors, semantic roles, dark flag and an intent resolver. */
 export interface MagicPaperColorTokens {
   theme: MD3Theme;
   colors: MD3Theme['colors'];
@@ -427,6 +464,17 @@ export interface MagicPaperColorTokens {
   resolveIntent: (intent: ColorIntent) => MagicPaperIntentColors;
 }
 
+/**
+ * Hook returning memoized {@link MagicPaperColorTokens} for the nearest Paper theme.
+ *
+ * @returns Color tokens plus a `resolveIntent` helper.
+ *
+ * @example
+ * ```tsx
+ * const { resolveIntent } = useMagicPaperColors();
+ * const { main, onMain } = resolveIntent('success');
+ * ```
+ */
 export function useMagicPaperColors(): MagicPaperColorTokens {
   const theme = useTheme<MD3Theme>();
   const contextSemantic = useContext(MagicPaperSemanticContext);
@@ -460,6 +508,7 @@ function createDefaultPaperSettings(
   };
 }
 
+/** Props for {@link MagicPaperProvider}. */
 export interface MagicPaperProviderProps {
   children: ReactNode;
   /** Named Material 3 palette. Ignored when `theme` is explicitly supplied. */
@@ -470,6 +519,17 @@ export interface MagicPaperProviderProps {
   settings?: ProviderProps['settings'];
 }
 
+/**
+ * Root provider for every rn-paper component: wires the Material 3 theme, semantic colors and
+ * the Material Icons renderer into React Native Paper.
+ *
+ * @example
+ * ```tsx
+ * <MagicPaperProvider palette="dark-theme">
+ *   <App />
+ * </MagicPaperProvider>
+ * ```
+ */
 export function MagicPaperProvider({
   children,
   palette = 'azure-blue',

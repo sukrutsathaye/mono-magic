@@ -11,6 +11,7 @@ import '../widgetbook_helpers.dart';
 WidgetbookComponent buildSliderComponent() {
   return WidgetbookComponent(
     name: 'MagicSlider',
+    isInitiallyExpanded: false,
     useCases: <WidgetbookUseCase>[
       WidgetbookUseCase(
         name: 'Interactive Playground',
@@ -151,6 +152,99 @@ WidgetbookComponent buildSliderComponent() {
             ),
           );
         },
+      ),
+      WidgetbookUseCase(
+        name: 'Sizes & Color Intents',
+        builder: (_) => const Center(
+          child: SizedBox(
+            width: 360,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                MagicSlider(size: AtomicSize.sm, color: ColorIntent.primary, value: 30),
+                MagicSlider(size: AtomicSize.md, color: ColorIntent.tertiary, value: 55),
+                MagicSlider(size: AtomicSize.lg, color: ColorIntent.success, value: 80),
+              ],
+            ),
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Disabled & Loading States',
+        builder: (_) => const Center(
+          child: SizedBox(
+            width: 360,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                MagicSlider(disabled: true, value: 45, discrete: true),
+                SizedBox(height: 12),
+                MagicSlider(
+                  disabled: true,
+                  range: true,
+                  startValue: 20,
+                  endValue: 80,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Error & Edge Cases',
+        builder: (_) => const Center(
+          child: SizedBox(
+            width: 360,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                MagicSlider(color: ColorIntent.error, value: 100, discrete: true),
+                MagicSlider(color: ColorIntent.warning, value: 0, discrete: true),
+              ],
+            ),
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Custom Slots & Icons',
+        builder: (_) => const Center(
+          child: SizedBox(
+            width: 360,
+            child: MagicSlider(
+              range: true,
+              min: 0,
+              max: 500,
+              step: 50,
+              startValue: 100,
+              endValue: 350,
+              discrete: true,
+              showTickMarks: true,
+              color: ColorIntent.tertiary,
+            ),
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Dark Theme Preview',
+        builder: (_) => Center(
+          child: darkThemePreview(
+            const SizedBox(
+              width: 360,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  MagicSlider(value: 60, color: ColorIntent.primary),
+                  MagicSlider(
+                    range: true,
+                    startValue: 25,
+                    endValue: 75,
+                    color: ColorIntent.tertiary,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     ],
   );

@@ -15,14 +15,18 @@ Every human contributor and AI agent in `mono-magic` **MUST** follow this workfl
 
 ## 1. Branching Model & Pre-Task `main -> dev` Sync
 
-1. **Always Sync `dev` with `origin/main` Before Starting**:
+1. **Always Sync `dev` with `origin/main` & Activate `.githooks` Before Starting**:
    ```bash
+   git config core.hooksPath .githooks
    git config remote.origin.fetch "+refs/heads/*:refs/remotes/origin/*"
    git fetch origin
    git checkout -B dev origin/dev
    git merge --no-edit origin/main
    git push -u origin dev
    ```
+   - `.githooks/pre-commit` blocks accidental direct commits to `main`/`dev`.
+   - `.githooks/commit-msg` enforces Conventional Commits with explicit `<scope>`.
+   - `.githooks/post-commit` automatically pushes every new feature-branch commit to `origin` so completed work is never trapped in an ephemeral VM.
 2. **Branch Off `dev` Using Conventional Branch Naming**:
    - Pattern: `<type>/<scope>-<slug>`
    - Allowed `<type>` prefixes: `feat`, `fix`, `refactor`, `test`, `docs`, `perf`, `build`, `ci`, `chore`.
@@ -32,8 +36,10 @@ Every human contributor and AI agent in `mono-magic` **MUST** follow this workfl
      - `test/ts-interfaces-realtime-contract`
      - `chore/skills-git-workflow`
    - **Never** commit directly to `main` or `dev`.
+   - **Shadow Rescue Ref (`origin/wip/<branch>`)**: When protecting uncommitted edits before context compaction or stopping mid-task, run `node tools/ci/checkpoint-wip.mjs --mode=precompact` (never pollute `<branch>` with messy `wip(...)` commits). Restore on resume via `--mode=restore` and clean up via `--mode=cleanup`.
 3. **Pull Request & Merge Rules**:
-   - **All PRs MUST target `--base dev`**: `gh pr create --base dev ...`
+   - **All PRs MUST target `--base dev`**: `gh pr create --base dev ...` (enforced in CI; only `dev -> main` may target `main`).
+   - **PR Title & Size Cap**: PR title MUST follow Conventional Commits (`<type>(<scope>): <summary>`, enforced in CI). Keep PRs to **`<=25` atomic commits / `<=3` libraries**; split larger waves into sequential PRs.
    - AI agents may merge green, verified PRs into `dev`.
    - **Final `dev -> main` merge** is strictly reserved for the human repository owner after review.
    - Prefer `gh pr merge --rebase` or `--merge` when preserving a clean sequence of micro-atomic commits into `dev`; use `--squash` only for single-concern, single-task PRs.

@@ -4,6 +4,7 @@ import type {
   ColorIntent,
 } from '../common/atomic.interface.js';
 
+/** Material 3 button emphasis level, from highest (`filled`) to lowest (`text`). */
 export type ButtonVariant =
   | 'filled'
   | 'tonal'
@@ -27,8 +28,20 @@ export type ButtonKind =
 /** Corner shape of a button. `default` keeps the design-system shape. */
 export type ButtonShape = 'default' | 'square' | 'rounded' | 'pill';
 
+/** Native HTML `type` attribute for buttons rendered inside forms. */
 export type ButtonType = 'button' | 'submit' | 'reset';
 
+/**
+ * Contract for the **Button** atom: a Material 3 action trigger covering label, icon and FAB kinds.
+ *
+ * Implementations must render a native button (or `accessibilityRole="button"`), keep a visible
+ * or `ariaLabel` accessible name, and announce `loading` as busy.
+ *
+ * @example
+ * ```ts
+ * const props: ButtonAtomProps = { label: 'Save', variant: 'filled', color: 'primary', leadingIcon: 'save' };
+ * ```
+ */
 export interface ButtonAtomProps extends BaseAtomProps {
   label: string;
   variant?: ButtonVariant;

@@ -23,6 +23,12 @@ import {
 
 export type { RadioOption };
 
+/**
+ * Props for the React Native Paper `MagicRadioButton` atom.
+ *
+ * Extends the `RadioButtonAtomProps` contract from `@mono-magic/atomic-design-interfaces` with
+ * React Native callbacks and uncontrolled-mode defaults.
+ */
 export interface MagicRadioButtonProps<T = string>
   extends RadioButtonAtomProps<T> {
   /** Initial selected value used in uncontrolled mode (`value` omitted). */

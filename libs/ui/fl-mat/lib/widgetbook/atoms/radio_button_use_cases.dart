@@ -21,6 +21,7 @@ const List<RadioOption<String>> _deliveryOptions = <RadioOption<String>>[
 WidgetbookComponent buildRadioButtonComponent() {
   return WidgetbookComponent(
     name: 'MagicRadioButton',
+    isInitiallyExpanded: false,
     useCases: <WidgetbookUseCase>[
       WidgetbookUseCase(
         name: 'Interactive Playground',
@@ -131,6 +132,99 @@ WidgetbookComponent buildRadioButtonComponent() {
             ),
           );
         },
+      ),
+      WidgetbookUseCase(
+        name: 'Sizes & Color Intents',
+        builder: (_) => Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                for (final intent in <ColorIntent>[
+                  ColorIntent.primary,
+                  ColorIntent.secondary,
+                  ColorIntent.tertiary,
+                  ColorIntent.success,
+                  ColorIntent.error,
+                ]) ...<Widget>[
+                  MagicRadioButton<String>(
+                    color: intent,
+                    value: 'a',
+                    options: <RadioOption<String>>[
+                      RadioOption<String>(value: 'a', label: intent.name),
+                    ],
+                    onChanged: (_) {},
+                  ),
+                  const SizedBox(height: 8),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Disabled & Loading States',
+        builder: (_) => Center(
+          child: MagicRadioButton<String>(
+            disabled: true,
+            value: 'a',
+            options: const <RadioOption<String>>[
+              RadioOption<String>(value: 'a', label: 'Locked Selected'),
+              RadioOption<String>(value: 'b', label: 'Locked Unselected'),
+            ],
+            onChanged: (_) {},
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Error & Edge Cases',
+        builder: (_) => Center(
+          child: MagicRadioButton<String>(
+            vertical: true,
+            color: ColorIntent.error,
+            value: null,
+            options: const <RadioOption<String>>[
+              RadioOption<String>(
+                value: 'accept',
+                label: 'Acknowledge mandatory compliance policy',
+              ),
+              RadioOption<String>(value: 'decline', label: 'Decline'),
+            ],
+            onChanged: (_) {},
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Custom Slots & Icons',
+        builder: (_) => Center(
+          child: MagicRadioButton<String>(
+            labelPosition: RadioLabelPosition.before,
+            color: ColorIntent.tertiary,
+            value: 'pro',
+            options: const <RadioOption<String>>[
+              RadioOption<String>(value: 'starter', label: 'Starter (\$0)'),
+              RadioOption<String>(value: 'pro', label: 'Pro (\$29)'),
+            ],
+            onChanged: (_) {},
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Dark Theme Preview',
+        builder: (_) => Center(
+          child: darkThemePreview(
+            MagicRadioButton<String>(
+              value: 'monthly',
+              options: const <RadioOption<String>>[
+                RadioOption<String>(value: 'monthly', label: 'Monthly'),
+                RadioOption<String>(value: 'annual', label: 'Annual'),
+              ],
+              onChanged: (_) {},
+            ),
+          ),
+        ),
       ),
     ],
   );

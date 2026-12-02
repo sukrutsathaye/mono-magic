@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/angular';
 import { moduleMetadata } from '@storybook/angular';
+import { expect, fireEvent, within } from 'storybook/test';
 import {
   MagicAvatarComponent,
   MagicAvatarGroupComponent,
@@ -78,6 +79,14 @@ export const Default: Story = {
     alt: 'Ada Lovelace',
     status: 'online',
     statusLabel: 'Online',
+    testId: 'default-avatar',
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const portrait = canvas.getByRole('img', { name: 'Ada Lovelace' });
+    await expect(portrait).toBeInTheDocument();
+    const statusDot = canvas.getByRole('status', { name: 'Online' });
+    await expect(statusDot).toBeInTheDocument();
   },
 };
 
@@ -130,4 +139,121 @@ export const GroupOverflow: Story = {
       </div>
     `,
   }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText('+2')).toBeInTheDocument();
+    await expect(canvas.getByText('+1')).toBeInTheDocument();
+  },
 };
+
+/**
+ * Geometric shape variants (`circle`, `rounded`, `square`) with image, initials, and icon modes.
+ */
+export const Variants: Story = {
+  render: () => ({
+    props: { sampleImg: AVATAR_IMAGE },
+    template: `
+      <div style="display: flex; gap: 16px; align-items: center;">
+        <magic-avatar shape="circle" [src]="sampleImg" name="Ada Lovelace" status="online" />
+        <magic-avatar shape="rounded" name="Grace Hopper" color="secondary" status="busy" />
+        <magic-avatar shape="square" icon="engineering" color="tertiary" status="offline" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Combined atomic sizes (`xs`..`xl`) across semantic palette color intents.
+ */
+export const SizesAndColors: Story = {
+  render: () => ({
+    template: `
+      <div style="display: flex; gap: 16px; flex-wrap: wrap; align-items: center;">
+        <magic-avatar size="xs" color="primary" name="Primary User" />
+        <magic-avatar size="sm" color="secondary" name="Secondary User" />
+        <magic-avatar size="md" color="tertiary" name="Tertiary User" />
+        <magic-avatar size="lg" color="success" name="Success User" />
+        <magic-avatar size="xl" color="warning" name="Warning User" />
+        <magic-avatar size="md" color="error" name="Error User" />
+        <magic-avatar size="md" color="neutral" name="Neutral User" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Offline and neutral inactive presence states.
+ */
+export const DisabledAndLoading: Story = {
+  render: () => ({
+    template: `
+      <div style="display: flex; gap: 16px; align-items: center;">
+        <magic-avatar name="Offline Member" color="neutral" status="offline" statusLabel="Offline" />
+        <magic-avatar icon="hourglass_empty" color="neutral" ariaLabel="Loading profile" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Edge cases: broken image falling back to derived initials, default person icon, and single-letter name.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => ({
+    props: { sampleImg: AVATAR_IMAGE },
+    template: `
+      <div style="display: flex; gap: 16px; align-items: center;">
+        <magic-avatar [src]="sampleImg" alt="Fallback test" name="Ada Lovelace" color="error" testId="fallback-avatar" />
+        <magic-avatar color="error" ariaLabel="Unassigned user" />
+        <magic-avatar name="Z" color="warning" />
+      </div>
+    `,
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const img = canvas.getByRole('img', { name: 'Fallback test' });
+    fireEvent.error(img);
+    await expect(await canvas.findByText('AL')).toBeInTheDocument();
+  },
+};
+
+/**
+ * Composed `<magic-avatar-group>` mixing portrait images, initials, icons, and presence dots.
+ */
+export const CustomSlotsAndComposition: Story = {
+  decorators: [
+    moduleMetadata({
+      imports: [MagicAvatarGroupComponent],
+    }),
+  ],
+  render: () => ({
+    props: {
+      groupItems: [
+        { id: '1', src: AVATAR_IMAGE, name: 'Ada Lovelace', status: 'online' },
+        { id: '2', name: 'Grace Hopper', color: 'secondary', status: 'busy' },
+        { id: '3', icon: 'smart_toy', color: 'tertiary' },
+        { id: '4', name: 'Alan Turing', color: 'success' },
+      ],
+    },
+    template: `<magic-avatar-group [items]="groupItems" [max]="3" size="lg" spacing="tight" ariaLabel="Composite team" />`,
+  }),
+};
+
+/**
+ * Dark theme contrast verification using `dark-theme` palette.
+ */
+export const DarkTheme: Story = {
+  globals: { theme: 'dark-theme' },
+  parameters: { backgrounds: { default: 'dark' } },
+  render: () => ({
+    props: { sampleImg: AVATAR_IMAGE },
+    template: `
+      <div style="display: flex; gap: 16px; align-items: center;">
+        <magic-avatar [src]="sampleImg" name="Ada Lovelace" status="online" />
+        <magic-avatar name="Grace Hopper" color="secondary" shape="rounded" status="busy" />
+        <magic-avatar icon="person" color="tertiary" shape="square" status="offline" />
+      </div>
+    `,
+  }),
+};
+

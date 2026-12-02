@@ -11,6 +11,7 @@ import '../widgetbook_helpers.dart';
 WidgetbookComponent buildProgressIndicatorComponent() {
   return WidgetbookComponent(
     name: 'MagicProgressIndicator',
+    isInitiallyExpanded: false,
     useCases: <WidgetbookUseCase>[
       WidgetbookUseCase(
         name: 'Interactive Playground',
@@ -162,6 +163,129 @@ WidgetbookComponent buildProgressIndicatorComponent() {
             ),
           );
         },
+      ),
+      WidgetbookUseCase(
+        name: 'Sizes & Color Intents',
+        builder: (_) => const Center(
+          child: SizedBox(
+            width: 360,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                MagicProgressIndicator(color: ColorIntent.primary, value: 80),
+                SizedBox(height: 10),
+                MagicProgressIndicator(color: ColorIntent.secondary, value: 65),
+                SizedBox(height: 10),
+                MagicProgressIndicator(color: ColorIntent.tertiary, value: 50),
+                SizedBox(height: 10),
+                MagicProgressIndicator(color: ColorIntent.success, value: 95),
+                SizedBox(height: 10),
+                MagicProgressIndicator(color: ColorIntent.warning, value: 40),
+                SizedBox(height: 10),
+                MagicProgressIndicator(color: ColorIntent.error, value: 25),
+              ],
+            ),
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Disabled & Loading States',
+        builder: (_) => const Center(
+          child: SizedBox(
+            width: 360,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                MagicProgressIndicator(
+                  color: ColorIntent.neutral,
+                  value: 40,
+                ),
+                SizedBox(height: 16),
+                MagicProgressIndicator(
+                  type: ProgressIndicatorType.spinner,
+                  mode: ProgressIndicatorMode.indeterminate,
+                  color: ColorIntent.neutral,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Error & Edge Cases',
+        builder: (_) => const Center(
+          child: SizedBox(
+            width: 360,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                MagicProgressIndicator(value: 0),
+                SizedBox(height: 12),
+                MagicProgressIndicator(value: 100, color: ColorIntent.success),
+                SizedBox(height: 12),
+                MagicProgressIndicator(value: 28, color: ColorIntent.error),
+              ],
+            ),
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Custom Slots & Icons',
+        builder: (_) => const Center(
+          child: SizedBox(
+            width: 360,
+            child: Row(
+              children: <Widget>[
+                MagicProgressIndicator(
+                  type: ProgressIndicatorType.spinner,
+                  mode: ProgressIndicatorMode.determinate,
+                  value: 68,
+                  color: ColorIntent.tertiary,
+                  size: AtomicSize.lg,
+                ),
+                SizedBox(width: 16),
+                Expanded(
+                  child: MagicProgressIndicator(
+                    mode: ProgressIndicatorMode.buffer,
+                    value: 68,
+                    bufferValue: 90,
+                    color: ColorIntent.tertiary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Dark Theme Preview',
+        builder: (_) => Center(
+          child: darkThemePreview(
+            const SizedBox(
+              width: 360,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  MagicProgressIndicator(value: 70, color: ColorIntent.primary),
+                  SizedBox(height: 12),
+                  MagicProgressIndicator(
+                    mode: ProgressIndicatorMode.buffer,
+                    value: 45,
+                    bufferValue: 80,
+                    color: ColorIntent.tertiary,
+                  ),
+                  SizedBox(height: 12),
+                  MagicProgressIndicator(
+                    type: ProgressIndicatorType.spinner,
+                    mode: ProgressIndicatorMode.determinate,
+                    value: 65,
+                    color: ColorIntent.success,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     ],
   );

@@ -1,4 +1,4 @@
-import type { MouseEvent, Ref } from 'react';
+import type { HTMLAttributes, MouseEvent, Ref } from 'react';
 import MuiToggleButton from '@mui/material/ToggleButton';
 import MuiToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import {
@@ -22,9 +22,17 @@ import {
 export type { ButtonToggleOption };
 
 /**
+ * Slot-level HTML prop overrides for {@link MagicButtonToggle}.
+ */
+export interface MagicButtonToggleSlotProps {
+  /** Additional native attributes applied to the root toggle button group element. */
+  root?: Omit<HTMLAttributes<HTMLDivElement>, 'color' | 'onChange'>;
+}
+
+/**
  * Props for {@link MagicButtonToggle}, extending {@link ButtonToggleAtomProps}
  * with React 19 / MUI v9 ergonomics (`defaultValue`, `onChange`, `sx`,
- * `className`, and direct `ref` prop).
+ * `slotProps`, `className`, and direct `ref` prop).
  */
 export interface MagicButtonToggleProps<T = string>
   extends ButtonToggleAtomProps<T> {
@@ -34,6 +42,8 @@ export interface MagicButtonToggleProps<T = string>
   onChange?: (value: T | T[]) => void;
   /** Optional MUI `sx` overrides. */
   sx?: SxProps<Theme>;
+  /** Optional slot-level attribute overrides forwarded to the root toggle group element. */
+  slotProps?: MagicButtonToggleSlotProps;
   /** Optional CSS class name. */
   className?: string;
   /** React 19 ref forwarded directly to the underlying `ToggleButtonGroup` element. */
@@ -76,6 +86,7 @@ export function MagicButtonToggle<T = string>({
   required = false,
   onChange,
   sx,
+  slotProps,
   className,
   ref,
 }: MagicButtonToggleProps<T>) {
@@ -159,6 +170,7 @@ export function MagicButtonToggle<T = string>({
 
   return (
     <MuiToggleButtonGroup
+      {...slotProps?.root}
       ref={ref}
       id={id}
       data-testid={testId}

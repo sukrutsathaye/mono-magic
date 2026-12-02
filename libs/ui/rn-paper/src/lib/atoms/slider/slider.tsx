@@ -20,6 +20,12 @@ import {
   useMagicPaperColors,
 } from '../../theme/paper-theme';
 
+/**
+ * Props for the React Native Paper `MagicSlider` atom.
+ *
+ * Extends the `SliderAtomProps` contract from `@mono-magic/atomic-design-interfaces` with
+ * React Native callbacks and uncontrolled-mode defaults.
+ */
 export interface MagicSliderProps extends SliderAtomProps {
   /** Initial slider value when rendered in uncontrolled single-thumb mode. */
   defaultValue?: number;

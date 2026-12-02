@@ -69,6 +69,7 @@ Widget _frame(Widget child) {
 WidgetbookComponent buildMagicDataTableComponent() {
   return WidgetbookComponent(
     name: 'MagicDataTable',
+    isInitiallyExpanded: false,
     useCases: <WidgetbookUseCase>[
       WidgetbookUseCase(
         name: 'Default (Interactive)',

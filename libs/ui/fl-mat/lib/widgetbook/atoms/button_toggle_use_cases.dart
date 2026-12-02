@@ -30,6 +30,7 @@ const List<ButtonToggleOption<String>> _alignmentOptions =
 WidgetbookComponent buildButtonToggleComponent() {
   return WidgetbookComponent(
     name: 'MagicButtonToggle',
+    isInitiallyExpanded: false,
     useCases: <WidgetbookUseCase>[
       WidgetbookUseCase(
         name: 'Interactive Playground',
@@ -87,6 +88,92 @@ WidgetbookComponent buildButtonToggleComponent() {
             ),
           );
         },
+      ),
+      WidgetbookUseCase(
+        name: 'Sizes & Color Intents',
+        builder: (_) => Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                for (final sz in <AtomicSize>[
+                  AtomicSize.sm,
+                  AtomicSize.md,
+                  AtomicSize.lg,
+                ]) ...<Widget>[
+                  MagicButtonToggle<String>(
+                    options: _alignmentOptions,
+                    value: 'left',
+                    size: sz,
+                    color: ColorIntent.primary,
+                    onChanged: (_) {},
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                MagicButtonToggle<String>(
+                  options: _alignmentOptions,
+                  value: 'center',
+                  color: ColorIntent.tertiary,
+                  onChanged: (_) {},
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Disabled & Loading States',
+        builder: (_) => Center(
+          child: MagicButtonToggle<String>(
+            options: _alignmentOptions,
+            value: 'left',
+            disabled: true,
+            onChanged: (_) {},
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Error & Edge Cases',
+        builder: (_) => Center(
+          child: MagicButtonToggle<String>(
+            options: const <ButtonToggleOption<String>>[
+              ButtonToggleOption<String>(value: 'low', label: 'Low Priority'),
+              ButtonToggleOption<String>(
+                value: 'critical',
+                label: 'Critical Outage Escalation',
+              ),
+            ],
+            value: 'critical',
+            color: ColorIntent.error,
+            onChanged: (_) {},
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Custom Slots & Icons',
+        builder: (_) => Center(
+          child: MagicButtonToggle<String>(
+            options: _alignmentOptions,
+            value: 'right',
+            appearance: ButtonToggleAppearance.legacy,
+            color: ColorIntent.secondary,
+            onChanged: (_) {},
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Dark Theme Preview',
+        builder: (_) => Center(
+          child: darkThemePreview(
+            MagicButtonToggle<String>(
+              options: _alignmentOptions,
+              value: 'center',
+              color: ColorIntent.primary,
+              onChanged: (_) {},
+            ),
+          ),
+        ),
       ),
       WidgetbookUseCase(
         name: 'Single vs Multiple & Vertical Gallery',

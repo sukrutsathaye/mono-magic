@@ -11,6 +11,7 @@ import '../widgetbook_helpers.dart';
 WidgetbookComponent buildMagicAccordionComponent() {
   return WidgetbookComponent(
     name: 'MagicAccordion',
+    isInitiallyExpanded: false,
     useCases: <WidgetbookUseCase>[
       WidgetbookUseCase(
         name: 'Interactive Playground',
@@ -97,6 +98,115 @@ WidgetbookComponent buildMagicAccordionComponent() {
                     id: 'two',
                     title: 'Second Raised Panel',
                     content: 'Simultaneous expansion enabled via multiple: true.',
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Sizes & Color Intents',
+        builder: (_) => const Center(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.all(16),
+            child: SizedBox(
+              width: 520,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  MagicAccordion(
+                    size: AtomicSize.sm,
+                    items: <AccordionItem>[
+                      AccordionItem(id: 'sm', title: 'Small Outlined', content: 'Compact panel.'),
+                    ],
+                  ),
+                  SizedBox(height: 12),
+                  MagicAccordion(
+                    size: AtomicSize.lg,
+                    appearance: AccordionAppearance.raised,
+                    items: <AccordionItem>[
+                      AccordionItem(id: 'lg', title: 'Large Raised', content: 'Spacious panel.'),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Disabled & Loading States',
+        builder: (_) => const Center(
+          child: SizedBox(
+            width: 520,
+            child: MagicAccordion(
+              disabled: true,
+              items: <AccordionItem>[
+                AccordionItem(id: 'd1', title: 'Disabled Panel 1', content: 'Locked.'),
+                AccordionItem(id: 'd2', title: 'Disabled Panel 2', content: 'Locked.'),
+              ],
+            ),
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Error & Edge Cases',
+        builder: (_) => const Center(
+          child: SizedBox(
+            width: 360,
+            child: MagicAccordion(
+              defaultExpandedIds: <String>['err'],
+              items: <AccordionItem>[
+                AccordionItem(
+                  id: 'err',
+                  title: 'Very Long Accordion Section Header Describing Failover Policies',
+                  summary: 'Overflow verification summary',
+                  iconName: 'error',
+                  content: 'Detailed diagnostic output explaining validation failure.',
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Custom Slots & Icons',
+        builder: (_) => const Center(
+          child: SizedBox(
+            width: 520,
+            child: MagicAccordion(
+              appearance: AccordionAppearance.raised,
+              defaultExpandedIds: <String>['build'],
+              items: <AccordionItem>[
+                AccordionItem(
+                  id: 'build',
+                  title: 'Build Pipeline',
+                  summary: '3 stages configured',
+                  iconName: 'build',
+                  content: 'Lint, test, and Widgetbook build pass.',
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Dark Theme Preview',
+        builder: (_) => Center(
+          child: darkThemePreview(
+            const SizedBox(
+              width: 520,
+              child: MagicAccordion(
+                appearance: AccordionAppearance.raised,
+                defaultExpandedIds: <String>['dk'],
+                items: <AccordionItem>[
+                  AccordionItem(
+                    id: 'dk',
+                    title: 'Dark Material 3 Panel',
+                    summary: 'Adaptive dark surface',
+                    iconName: 'palette',
+                    content: 'Renders with high-contrast dark mode tokens.',
                   ),
                 ],
               ),

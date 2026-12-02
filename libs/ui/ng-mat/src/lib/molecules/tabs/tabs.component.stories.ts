@@ -143,3 +143,83 @@ export const ScrollableSecondary: Story = {
     })),
   },
 };
+
+/**
+ * Primary, secondary, and vertical tab orientation variants.
+ */
+export const Variants: Story = {
+  render: (args) => ({
+    props: args,
+    template: `
+      <div style="display: grid; gap: 24px;">
+        <magic-tabs variant="primary" [items]="items.slice(0, 3)" />
+        <magic-tabs variant="secondary" color="secondary" [items]="items.slice(0, 3)" />
+        <magic-tabs orientation="vertical" variant="secondary" color="tertiary" [items]="items.slice(0, 3)" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Combined atomic sizes (`xs`..`xl`) across semantic palette color intents.
+ */
+export const SizesAndColors: Story = {
+  render: (args) => ({
+    props: args,
+    template: `
+      <div style="display: grid; gap: 16px;">
+        <magic-tabs size="xs" color="primary" [items]="items.slice(0, 2)" />
+        <magic-tabs size="md" color="secondary" [items]="items.slice(0, 2)" />
+        <magic-tabs size="xl" color="tertiary" [items]="items.slice(0, 2)" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Disabled tab destinations preventing activation.
+ */
+export const DisabledAndLoading: Story = {
+  args: {
+    defaultActiveTabId: 'active',
+    items: [
+      { id: 'active', label: 'Available', icon: 'check_circle', content: 'Interactive tab panel.' },
+      { id: 'locked', label: 'Locked Tab', icon: 'lock', disabled: true, content: 'Unavailable.' },
+      { id: 'pending', label: 'Syncing...', icon: 'sync', disabled: true, content: 'Loading.' },
+    ],
+  },
+};
+
+/**
+ * Edge cases: empty tab list, error-colored alert tab, and scrollable overflow strip.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => ({
+    template: `
+      <div style="display: grid; gap: 16px; max-width: 420px;">
+        <magic-tabs [items]="[]" />
+        <magic-tabs color="error" [scrollable]="true" [items]="[{ id: 'e', label: 'Errors', icon: 'error', badgeContent: 9, content: '9 validation errors found.' }, { id: 'w', label: 'Warnings', icon: 'warning', badgeContent: 14, content: '14 warnings.' }, { id: 'l', label: 'Very Long Tab Label Verifying Overflow', content: 'Scrollable overflow.' }]" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Tabs composed with icons, numeric badges, and lazy panel rendering.
+ */
+export const CustomSlotsAndComposition: Story = {
+  args: {
+    lazy: true,
+    color: 'tertiary',
+    defaultActiveTabId: 'notifications',
+  },
+};
+
+/**
+ * Dark theme contrast verification using `dark-theme` palette.
+ */
+export const DarkTheme: Story = {
+  globals: { theme: 'dark-theme' },
+  parameters: { backgrounds: { default: 'dark' } },
+};
+

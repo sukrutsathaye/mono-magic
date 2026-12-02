@@ -74,6 +74,12 @@
     },
     {
       "path": "./apps/showcase-portal"
+    },
+    {
+      "path": "./libs/data-access/ts-redis"
+    },
+    {
+      "path": "./libs/data-access/ts-nestjs"
     }
   ]
 }

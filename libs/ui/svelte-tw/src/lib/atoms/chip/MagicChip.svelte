@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import type {
     AtomicSize,
     ChipAtomProps,
@@ -9,9 +10,15 @@
 
   /**
    * Svelte 5 + Tailwind CSS v4 props for `MagicChip`, extending {@link ChipAtomProps}
-   * with callbacks for chip removal, entry creation, selection, inline editing, and drag reordering.
+   * with native `HTMLDivElement` attributes and callbacks for chip removal, entry
+   * creation, selection, inline editing, and drag reordering.
    */
-  export interface MagicChipProps extends ChipAtomProps {
+  export interface MagicChipProps
+    extends ChipAtomProps,
+      Omit<
+        HTMLAttributes<HTMLDivElement>,
+        'id' | 'color' | 'onchange' | 'onselect'
+      > {
     /** Invoked when a removable chip's dismiss button is activated. */
     onremove?: (chip: ChipItem, index: number) => void;
     /** Invoked when a new chip is committed in `input` variant mode (`Enter` or `,`). */
@@ -30,6 +37,7 @@
     id,
     testId = 'magic-chip',
     ariaLabel,
+    class: classProp,
     disabled = false,
     chips,
     label,
@@ -50,6 +58,7 @@
     onedit,
     onreorder,
     onchange,
+    ...restProps
   }: MagicChipProps = $props();
 
   const CHIP_SIZE_CLASSES: Readonly<Record<AtomicSize, string>> = {
@@ -188,7 +197,9 @@
     'flex flex-wrap gap-2',
     orientation === 'vertical' ? 'flex-col items-start' : 'flex-row items-center',
     disabled && 'opacity-50 pointer-events-none',
+    classProp as string | undefined,
   )}
+  {...restProps}
 >
   {#each internalChips as chip, index (chip.id ?? `${chip.label}-${index}`)}
     {@const chipDisabled = Boolean(disabled || chip.disabled)}

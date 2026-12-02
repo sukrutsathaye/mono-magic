@@ -51,7 +51,7 @@
     "lines": 100,
     "statements": 100,
     "functions": 100,
-    "branches": 83.3
+    "branches": 97
   },
   "py-data-access-interfaces": {
     "lines": 99.7,
@@ -120,9 +120,9 @@
     "branches": 90
   },
   "go-utils-core": {
-    "lines": 97.4,
-    "statements": 97.4,
-    "functions": 97.4,
-    "branches": 97.4
+    "lines": 97.8,
+    "statements": 97.8,
+    "functions": 97.8,
+    "branches": 97.8
   }
 }

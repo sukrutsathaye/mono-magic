@@ -2,6 +2,11 @@
 
 `fl_mat` is Mono-Magic's Flutter 3.50 Material 3 UI library implementing strict interface parity with `@mono-magic/atomic-design-interfaces` and Angular Material (`libs/ui/ng-mat`).
 
+- **Dart Package**: `fl_mat` (`libs/ui/fl-mat`, Dart SDK `^3.14`, depends only on `flutter` and `widgetbook ^3.25`)
+- **Nx Project**: `fl-mat`
+- **Tags**: `scope:ui`, `type:ui`, `framework:flutter`, `ds:material`, `lang:dart`
+- **Domain Boundary**: Presentational widgets only. Dart mirrors of the TypeScript contracts live in `lib/src/interfaces/atomic_interfaces.dart`; the package must never depend on data-access or feature code.
+
 ---
 
 ## Architecture & Design Principles
@@ -10,6 +15,22 @@
 - **Material 3 Theme & Semantic Tokens**: Dynamic `ColorScheme` resolution plus `MagicSemanticColors` (`ThemeExtension`) for `success`, `warning`, and `neutral` roles alongside `primary`, `secondary`, `tertiary`, and `error`.
 - **Strict Form Field Composition**: `MagicTextInput` is a bare input control (`TextInputControlProps`). Labels, hints, validation errors, container appearance (`outlined` / `filled`), floating labels, and affixes belong on `MagicFormField`, propagated via `MagicFormFieldScope` without double borders.
 - **Tree-Shake-Safe Icons**: `MagicIcon` and `resolveMagicIconData` map string icon names (`snake_case` / `kebab-case`) to compile-time `Icons.*` constants so `flutter build web --release --tree-shake-icons` succeeds without `--no-tree-shake-icons`.
+
+---
+
+## Official Documentation & References
+
+| Topic / Technology | Reference | Why It Is Used Here |
+| :--- | :--- | :--- |
+| **Flutter** | [Flutter Documentation](https://docs.flutter.dev/) | Widget framework, `StatelessWidget` / `StatefulWidget` composition |
+| **Material 3 in Flutter** | [Material 3 for Flutter](https://docs.flutter.dev/ui/design/material) | `ColorScheme`, `ThemeData(useMaterial3: true)` and M3 widgets |
+| **Material Design 3** | [m3.material.io](https://m3.material.io/) | Color roles, variants, shapes and the 7 shared palettes |
+| **`ThemeExtension`** | [ThemeExtension API](https://api.flutter.dev/flutter/material/ThemeExtension-class.html) | `MagicSemanticColors` (`success`, `warning`, `neutral`) |
+| **Semantics & Accessibility** | [Flutter Accessibility](https://docs.flutter.dev/ui/accessibility-and-internationalization/accessibility) | `Semantics` labels and roles on every interactive widget |
+| **Icon Tree Shaking** | [`flutter build web`](https://docs.flutter.dev/deployment/web) | Constant `Icons.*` lookups keep `--tree-shake-icons` working |
+| **Widgetbook 3** | [Widgetbook Docs](https://docs.widgetbook.io/) | Interactive use-case catalog with theme, viewport and text-scale addons |
+| **flutter_test** | [Testing Flutter apps](https://docs.flutter.dev/testing/overview) | Widget tests and `flutter test --coverage` |
+| **Atomic Design** | [Atomic Design (Brad Frost)](https://atomicdesign.bradfrost.com/) | Atom → molecule → organism → template tiers |
 
 ---
 
@@ -91,6 +112,15 @@ Use `MagicTheme.resolveIntent(context, ColorIntent.success)` to resolve `(main, 
 | `MagicTabs` | Material 3 tabbed navigation & panel switcher (`primary`, `secondary`, `pills` variants, icons, badges, scrollable tabs, closable tabs) |
 | `MagicToast` | Transient notification banner supporting 6 screen positions, severity palettes, auto-hide progress indicator, and action button |
 
+
+### Organisms (3)
+
+| Component | Key Features |
+| --- | --- |
+| `MagicNavbar` | Material 3 top app bar (`PreferredSizeWidget`) composing brand identity, primary navigation, search and action slots (`MagicNavbarProps`) |
+| `MagicDataTable<T>` | Responsive data table with sorting, search, row selection, expandable drill-down rows and pagination (`MagicDataTableProps<T>`) |
+| `MagicShowcaseCatalog` | Filterable showcase grid composing `MagicCard`, `MagicChip`, `MagicBadge`, `MagicProgressIndicator` and `MagicSearchBar` (`MagicShowcaseCatalogProps`) |
+
 ---
 
 ## Usage Examples
@@ -165,7 +195,8 @@ MagicSelect<String>(
 - **Addons**: `MaterialThemeAddon` (all 7 `MagicPaletteName` palettes), `ViewportAddon` (none, iPhone 13, Galaxy S20, MacBook Pro), `TextScaleAddon` (`0.75`–`2.0`), `AlignmentAddon`, and `InspectorAddon`.
 - **Categories**:
   - **Atoms** (`lib/widgetbook/atoms/*_use_cases.dart`): Interactive Playground knobs and visual galleries for all 11 atoms.
-  - **Molecules** (`lib/widgetbook/molecules/*_use_cases.dart`): Interactive Playgrounds and variant galleries for all 5 molecules.
+  - **Molecules** (`lib/widgetbook/molecules/*_use_cases.dart`): Interactive Playgrounds and variant galleries for all 17 molecules.
+  - **Organisms** (`lib/widgetbook/organisms/*_use_cases.dart`): Use cases for `MagicNavbar`, `MagicDataTable` and `MagicShowcaseCatalog`.
 
 ---
 

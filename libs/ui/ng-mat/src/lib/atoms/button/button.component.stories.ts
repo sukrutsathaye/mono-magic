@@ -442,3 +442,104 @@ export const AllStatesGallery: Story = {
     `,
   }),
 };
+
+/**
+ * All five Material 3 button emphasis variants (`filled`, `tonal`, `outlined`, `elevated`, `text`).
+ */
+export const Variants: Story = {
+  render: () => ({
+    template: `
+      <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+        <magic-button variant="filled" label="Filled" />
+        <magic-button variant="tonal" label="Tonal" />
+        <magic-button variant="outlined" label="Outlined" />
+        <magic-button variant="elevated" label="Elevated" />
+        <magic-button variant="text" label="Text" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Combined atomic sizes (`xs`..`xl`) across semantic palette color intents.
+ */
+export const SizesAndColors: Story = {
+  render: () => ({
+    template: `
+      <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
+        <magic-button size="xs" color="primary" label="XS Primary" />
+        <magic-button size="sm" color="secondary" label="SM Secondary" />
+        <magic-button size="md" color="tertiary" label="MD Tertiary" />
+        <magic-button size="lg" color="success" label="LG Success" />
+        <magic-button size="xl" color="warning" label="XL Warning" />
+        <magic-button size="md" color="error" label="MD Error" />
+        <magic-button size="md" color="neutral" label="MD Neutral" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Disabled, `disabledInteractive`, and async loading button states.
+ */
+export const DisabledAndLoading: Story = {
+  render: () => ({
+    template: `
+      <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
+        <magic-button [disabled]="true" label="Disabled" />
+        <magic-button [disabled]="true" [disabledInteractive]="true" label="Disabled Interactive" />
+        <magic-button [loading]="true" loadingLabel="Submitting..." label="Submit" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Error intent destructive action and long wrapping label edge cases.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => ({
+    template: `
+      <div style="display: flex; flex-direction: column; gap: 12px; max-width: 320px;">
+        <magic-button variant="filled" color="error" leadingIcon="delete" label="Delete Permanently" />
+        <magic-button variant="outlined" color="error" [fullWidth]="true" label="Action with an exceptionally long button label verifying layout stability" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Leading/trailing icons and projected custom HTML content inside `<magic-button>`.
+ */
+export const CustomSlotsAndComposition: Story = {
+  render: () => ({
+    template: `
+      <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
+        <magic-button variant="filled" leadingIcon="send" trailingIcon="arrow_forward" label="Send Now" />
+        <magic-button variant="tonal" color="tertiary">
+          <strong>AI</strong>&nbsp;Generate
+        </magic-button>
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Dark theme contrast verification using `dark-theme` palette.
+ */
+export const DarkTheme: Story = {
+  globals: { theme: 'dark-theme' },
+  parameters: { backgrounds: { default: 'dark' } },
+  render: () => ({
+    template: `
+      <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+        <magic-button variant="filled" color="primary" label="Filled" />
+        <magic-button variant="tonal" color="secondary" label="Tonal" />
+        <magic-button variant="outlined" color="tertiary" label="Outlined" />
+        <magic-button variant="elevated" color="success" label="Elevated" />
+        <magic-button variant="text" color="error" label="Text" />
+      </div>
+    `,
+  }),
+};
+

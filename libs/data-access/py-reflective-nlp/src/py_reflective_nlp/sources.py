@@ -9,10 +9,14 @@ from typing import Any
 
 import httpx
 from py_data_access_interfaces import DataAccessError, Err, ErrorCode, Result, err, ok
+from py_data_access_interfaces.reflective import (
+    ContentSourceProvider,
+    ContentSourceRequest,
+    DocumentParserAdapter,
+    ParagraphDTO,
+    SourceKind,
+)
 from py_utils_nlp import clean_text, split_paragraphs
-
-from .protocols import ContentSourceProvider, DocumentParserAdapter
-from .schemas import ContentSourceRequest, ParagraphDTO, SourceKind
 
 _WIKI_HEADING_RE = re.compile(r"^(={2,6})\s*(.+?)\s*\1$")
 _MD_HEADING_RE = re.compile(r"^(#{1,6})\s+(.+?)\s*$")
