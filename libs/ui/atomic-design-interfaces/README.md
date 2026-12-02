@@ -12,7 +12,7 @@ Framework-agnostic TypeScript Atomic Design component contracts (`Atoms`, `Molec
   - `src/lib/common/` — Shared tier primitives and semantic tokens (`AtomicTier`, `ATOMIC_TIERS`, `ColorIntent`, `AtomicSize`, `BaseAtomicProps`, `BaseAtomProps`).
   - `src/lib/atoms/` — 11 foundational Atom contracts (`*AtomProps`).
   - `src/lib/molecules/` — 17 composite Molecule contracts (`*MoleculeProps`).
-  - `src/lib/organisms/` — 3 Core Organism contracts (`DataTableOrganismProps`, `NavbarOrganismProps`, `MagicShowcaseCatalogProps`).
+  - `src/lib/organisms/` — 6 Core Organism contracts (`AuthFormOrganismProps`, `DataTableOrganismProps`, `NavbarOrganismProps`, `NotificationFeedOrganismProps`, `MagicShowcaseCatalogProps`, `SidebarOrganismProps`).
   - `src/lib/templates/` — Page Template extension point (`PageLayoutTemplateProps`); concrete templates are still on the roadmap.
   - `src/proto.ts` (`./proto`) — Re-exports generated TypeScript enums, tokens, and `PageGraphDocument` AST from workspace package `@mono-magic/proto-ui-contracts` ([`libs/ui/proto-ui-contracts`](../proto-ui-contracts/README.md)).
 
@@ -70,13 +70,16 @@ Framework-agnostic TypeScript Atomic Design component contracts (`Atoms`, `Molec
 | `TabsMoleculeProps` | `molecules/tabs.interface.ts` | Tabbed navigation & panel switcher (`tabs`, `activeTabId`, `variant`: `primary`/`secondary`/`pills`, `scrollable`, `closable`). |
 | `ToastMoleculeProps` | `molecules/toast.interface.ts` | Transient snackbar notification (`open`, `message`, `title`, `severity`, `position`, `autoHideDuration`, `actionLabel`, `showProgress`). |
 
-### Organisms (3)
+### Organisms (6)
 
 | Contract Interface | Module | Description |
 | --- | --- | --- |
+| `AuthFormOrganismProps` (`MagicAuthFormProps`) | `organisms/auth-form.interface.ts` | Authentication workflow organism (`mode`: `sign-in`/`sign-up`/`forgot-password`, `availableModes`, `values`, field/form `errors`, `statusMessage`/`statusSeverity`, `oauthProviders`, `showRememberMe`, `showTermsCheckbox`, `showPasswordToggle`, `loading`, and `onSubmit`/`onOAuthClick`). |
 | `DataTableOrganismProps<T>` (`MagicDataTableProps`) | `organisms/data-table.interface.ts` | Generic data grid (`columns: MagicDataTableColumn<T>[]`, `rows`, `rowKey`) with sorting (`sortBy`, `sortDirection`), search, pagination (`page`, `pageSize`, `totalItems`), row selection and expansion (`selectedRowKeys`, `expandedRowKeys`), `loading`, `emptyMessage`, `dense`, and `onRowClick`. |
 | `NavbarOrganismProps` (`MagicNavbarProps`) | `organisms/navbar.interface.ts` | Application top bar (`brandTitle`, `brandLogo`, nested `MagicNavItem` links, search, `themeMode`: `light`/`dark`/`system`, `notificationCount`, user avatar and `userMenuItems` composing the Menu molecule, `sticky`, `elevated`). |
+| `NotificationFeedOrganismProps` (`MagicNotificationFeedProps`) | `organisms/notification-feed.interface.ts` | Filterable alert/activity stream (`items: MagicNotificationItem[]`, `activeFilter`: `all`/`unread`/`critical`, `showFilters`, `showMarkAllRead`, `showClearAll`, `showCategoryChips`, `maxHeight`, inline item actions, and `onActionClick`/`onMarkRead`/`onDismiss`). |
 | `MagicShowcaseCatalogProps` (`ShowcaseCatalogOrganismProps`) | `organisms/showcase-catalog.interface.ts` | Filterable portfolio grid (`items: MagicShowcaseItem[]` with `status` and `metrics`, `categories`, `selectedCategory`, search, `columns`: 1–4, `emptyMessage`, `onSelectItem`). |
+| `SidebarOrganismProps` (`MagicSidebarProps`) | `organisms/sidebar.interface.ts` | Navigation drawer (`variant`: `persistent`/`mini`/`modal`, `position`: `left`/`right`, `open`, `collapsed`, `width`/`collapsedWidth`, flat/nested `items`, collapsible `groups`, `activeItemId`, `disablePortal`, and `onSelect`/`onCollapsedChange`). |
 
 `organisms/index.ts` also keeps the minimal `CardOrganismProps` extension point (`title`, `subtitle`, `elevated`).
 
