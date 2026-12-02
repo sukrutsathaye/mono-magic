@@ -63,7 +63,7 @@
 - **`fl-mat`** (`libs/ui/fl-mat`): **atoms**: badge, button, button_toggle, check_box, chip, progress_indicator, radio_button, slide_toggle, slider, text_input, tool_tip | **molecules**: accordion, alert, avatar, breadcrumbs, card, date_picker, dialog, form_field, list_item, menu, pagination, rating, search_bar, select, stepper, tabs, toast | **organisms**: data_table, navbar, organisms, showcase_catalog | **templates**: templates
 - **`data-access-ts-firebase`** (`libs/data-access/ts-firebase`): modules: firebase-auth.provider, firebase-error, firebase-firestore.repository, firebase-memory-client, firebase-query-mapper, firebase-realtime.provider, firebase-storage.provider, firebase-types
 - **`data-access-ts-interfaces`** (`libs/data-access/ts-interfaces`): modules: auth, caching, common, payments, proto, realtime, reflective, repository, storage, testing
-- **`data-access-ts-nestjs`** (`libs/data-access/ts-nestjs`): modules: auth, core, prisma, redis
+- **`data-access-ts-nestjs`** (`libs/data-access/ts-nestjs`): modules: auth, core, graphql, microservices, prisma, queues, redis, swagger, ws
 - **`data-access-ts-redis`** (`libs/data-access/ts-redis`): modules: redis-cache.provider, redis-error, redis-lock.provider, redis-memory-client, redis-types
 - **`data-access-ts-reflective-api`** (`libs/data-access/ts-reflective-api`): modules: reflective-api-error, reflective-api-memory-transport, reflective-api-types, reflective-api.client
 - **`data-access-ts-supabase`** (`libs/data-access/ts-supabase`): modules: supabase-auth.provider, supabase-data.repository, supabase-error, supabase-memory-client, supabase-query-mapper, supabase-realtime.provider, supabase-storage.provider, supabase-types
