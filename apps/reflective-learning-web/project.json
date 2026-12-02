@@ -1,0 +1,95 @@
+{
+  "name": "reflective-learning-web",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "prefix": "rl",
+  "sourceRoot": "apps/reflective-learning-web/src",
+  "tags": [
+    "scope:app",
+    "type:app",
+    "lang:ts",
+    "framework:angular",
+    "ds:material"
+  ],
+  "targets": {
+    "build": {
+      "executor": "@angular/build:application",
+      "outputs": [
+        "{options.outputPath}"
+      ],
+      "defaultConfiguration": "production",
+      "options": {
+        "outputPath": "dist/apps/reflective-learning-web",
+        "browser": "apps/reflective-learning-web/src/main.ts",
+        "tsConfig": "apps/reflective-learning-web/tsconfig.app.json",
+        "inlineStyleLanguage": "scss",
+        "assets": [
+          {
+            "glob": "**/*",
+            "input": "apps/reflective-learning-web/public"
+          }
+        ],
+        "styles": [
+          "apps/reflective-learning-web/src/styles.scss"
+        ]
+      },
+      "configurations": {
+        "production": {
+          "budgets": [
+            {
+              "type": "initial",
+              "maximumWarning": "500kb",
+              "maximumError": "1mb"
+            },
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "4kb",
+              "maximumError": "8kb"
+            }
+          ],
+          "outputHashing": "all"
+        },
+        "development": {
+          "optimization": false,
+          "extractLicenses": false,
+          "sourceMap": true
+        }
+      }
+    },
+    "serve": {
+      "continuous": true,
+      "readyWhen": {
+        "signal": true
+      },
+      "executor": "@angular/build:dev-server",
+      "defaultConfiguration": "development",
+      "options": {
+        "port": 4200
+      },
+      "configurations": {
+        "production": {
+          "buildTarget": "reflective-learning-web:build:production"
+        },
+        "development": {
+          "buildTarget": "reflective-learning-web:build:development"
+        }
+      }
+    },
+    "serve-static": {
+      "continuous": true,
+      "readyWhen": {
+        "signal": true
+      },
+      "dependsOn": [
+        "build"
+      ],
+      "executor": "@nx/web:file-server",
+      "options": {
+        "buildTarget": "reflective-learning-web:build",
+        "port": 4200,
+        "staticFilePath": "dist/apps/reflective-learning-web/browser",
+        "spa": true
+      }
+    }
+  }
+}
