@@ -218,6 +218,15 @@ const LIBRARIES = [
     threshold: 90,
     kind: 'go',
   },
+  // Feature Libraries
+  {
+    name: 'features-ts-reflective-learning',
+    domain: 'features',
+    root: 'libs/features/ts-reflective-learning',
+    runner: 'Vitest V8 (`@vitest/coverage-v8`)',
+    threshold: 80,
+    kind: 'vitest',
+  },
 ];
 
 function readJsonIfExists(filePath) {
