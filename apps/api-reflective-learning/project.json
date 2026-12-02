@@ -27,6 +27,9 @@
     },
     "test-integration": {
       "command": "uv run --package api-reflective-learning pytest -c apps/api-reflective-learning/pyproject.toml apps/api-reflective-learning/tests -m integration -rs"
+    },
+    "seed": {
+      "command": "uv run --package api-reflective-learning python -m api_reflective_learning.seed"
     }
   }
 }
