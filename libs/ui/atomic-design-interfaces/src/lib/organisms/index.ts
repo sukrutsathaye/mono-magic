@@ -13,6 +13,6 @@ export interface CardOrganismProps extends BaseOrganismProps {
 export * from './navbar.interface.js';
 export * from './data-table.interface.js';
 export * from './showcase-catalog.interface.js';
-export * from './sidebar.interface';
-export * from './auth-form.interface';
-export * from './notification-feed.interface';
+export * from './sidebar.interface.js';
+export * from './auth-form.interface.js';
+export * from './notification-feed.interface.js';
