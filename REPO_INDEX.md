@@ -53,7 +53,7 @@
 | `rs-utils-pose-math` | utils | `libs/utils/rs-pose-math` | `scope:utils` `type:util` `lang:rust` | `libs/utils/rs-pose-math/src/lib.rs` | build, lint, test |
 | `utils-ts-core` | utils | `libs/utils/ts-core` | `scope:utils` `type:util` `lang:ts` | `libs/utils/ts-core/src/index.ts` | lint, test, test-ci, typecheck |
 | `utils-ts-formatters` | utils | `libs/utils/ts-formatters` | `scope:utils` `type:util` `lang:ts` | `libs/utils/ts-formatters/src/index.ts` | lint, test, test-ci, typecheck |
-| `api-reflective-learning` | app | `apps/api-reflective-learning` | `scope:app` `type:app` `lang:py` `framework:fastapi` | `apps/api-reflective-learning/pyproject.toml` | lint, serve, test, test-integration, typecheck |
+| `api-reflective-learning` | app | `apps/api-reflective-learning` | `scope:app` `type:app` `lang:py` `framework:fastapi` | `apps/api-reflective-learning/pyproject.toml` | lint, seed, serve, test, test-integration, typecheck |
 | `sandbox-expo` | app | `apps/sandbox-expo` | `scope:app` `type:app` `lang:ts` `framework:expo` `ds:paper` | `apps/sandbox-expo/package.json` | build, eas-build, eas-build-post-install, eas-build-pre-install, export, install, lint, prebuild, run-android, run-ios, serve, start, submit, test, test-ci, typecheck |
 | `sandbox-ng` | app | `apps/sandbox-ng` | `scope:app` `type:app` `lang:ts` `framework:angular` `ds:material` | `apps/sandbox-ng/package.json` | build, lint, serve, serve-static, test, test-ci, typecheck |
 | `showcase-portal` | app | `apps/showcase-portal` | `scope:app` `type:app` `lang:ts` `framework:react` `ds:material` | `apps/showcase-portal/package.json` | assemble-pages, build, discover-pages, lint, preview-pages, serve, test, test-ci, typecheck |
@@ -95,7 +95,7 @@
 - **`rs-utils-pose-math`** (`libs/utils/rs-pose-math`): modules: angle, filter, pose, similarity, vector
 - **`utils-ts-core`** (`libs/utils/ts-core`): modules: error, event-bus, result, retry
 - **`utils-ts-formatters`** (`libs/utils/ts-formatters`): modules: crafting, currency, datetime
-- **`api-reflective-learning`** (`apps/api-reflective-learning`): modules: api_reflective_learning/main
+- **`api-reflective-learning`** (`apps/api-reflective-learning`): modules: api_reflective_learning/auth, api_reflective_learning/content, api_reflective_learning/errors, api_reflective_learning/main, api_reflective_learning/records, api_reflective_learning/routes_topics, api_reflective_learning/seed, api_reflective_learning/settings, api_reflective_learning/store, api_reflective_learning/wire
 - **`sandbox-expo`** (`apps/sandbox-expo`): modules: app/(tabs), app/+not-found, app/_layout, components/atoms-playground, components/molecules-playground, components/sandbox-playgrounds.spec, components/theme-context, components/theme-settings, components/welcome, components/welcome.spec
 - **`sandbox-ng`** (`apps/sandbox-ng`): modules: app/app, app/app.config, app/app.html, app/app.routes, app/app.scss, app/pages
 - **`showcase-portal`** (`apps/showcase-portal`): modules: app/app, app/app.spec, app/coverage-explorer, app/portal-types
