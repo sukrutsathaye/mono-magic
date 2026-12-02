@@ -25,7 +25,7 @@ Issue labels are the source of truth. This table is the human-readable mirror.
 
 | Issue | Milestone | Agent | Owned Paths | Branch Prefix |
 | :--- | :--- | :--- | :--- | :--- |
-| _none_ | Phase 1B complete; no active claims | — | — | — |
+| #50, #51, #53 | Track 2 Phase 2B Core Organisms (`MagicSidebar`, `MagicAuthForm`, `MagicNotificationFeed`) | `agent:gemini` | `libs/ui/*` | `feat/ui-phase2b-*`, `feat/*-phase2b-organisms` |
 
 ## 4. Released Claims
 
