@@ -31,6 +31,7 @@ mono-magic/
 ├── .agents/                          # Workspace agent skills & skill registry (skills.json)
 ├── .gemini/                          # Primary AI orchestrator (skills, slash commands, agent profiles, settings)
 ├── apps/                             # Deployable applications & polyglot microservices
+│   ├── api-reflective-learning/      # FastAPI service + Supabase migrations for the Reflective Learning app
 │   ├── sandbox-expo/                 # Expo SDK 56 (expo-router) kitchen-sink sandbox for @mono-magic/rn-paper
 │   ├── sandbox-ng/                   # Angular 22 standalone kitchen-sink sandbox for @mono-magic/ng-mat
 │   └── showcase-portal/              # React 19 + @mono-magic/react-mui GitHub Pages showcase & coverage portal
@@ -41,6 +42,7 @@ mono-magic/
 │   │   ├── py-interfaces/            # Python async Protocol interfaces & pytest contract suites
 │   │   ├── ts-firebase/              # Firebase Auth, Firestore, Realtime & Storage providers
 │   │   ├── ts-supabase/              # Supabase Auth, Data, Realtime & Storage providers
+│   │   ├── py-supabase/              # Python Supabase JWT verifier & Postgres JSONB repository
 │   │   ├── ts-reflective-api/        # Reflective Learning TypeScript API client
 │   │   └── py-reflective-nlp/        # Reflective Learning Python NLP & repository providers
 │   ├── features/                     # Domain feature modules composing ui, data-access, and utils
@@ -86,6 +88,7 @@ mono-magic/
 ```mermaid
 flowchart LR
   subgraph apps["Apps (apps/)"]
+    api_reflective_learning["api-reflective-learning"]
     sandbox_expo["sandbox-expo"]
     sandbox_ng["sandbox-ng"]
     showcase_portal["showcase-portal"]
@@ -110,6 +113,7 @@ flowchart LR
     proto_contracts["proto-contracts"]
     py_data_access_interfaces["py-data-access-interfaces"]
     py_data_access_redis["py-data-access-redis"]
+    py_data_access_supabase["py-data-access-supabase"]
     py_reflective_nlp["py-reflective-nlp"]
   end
   subgraph utils["Utilities (libs/utils/)"]
@@ -133,6 +137,8 @@ flowchart LR
     mm_ui["mm-ui"]
   end
 
+  api_reflective_learning --> py_data_access_interfaces
+  api_reflective_learning --> py_data_access_supabase
   atomic_design_interfaces --> proto_ui_contracts
   data_access_ts_firebase --> data_access_ts_interfaces
   data_access_ts_firebase --> utils_ts_core
@@ -160,6 +166,7 @@ flowchart LR
   ng_mat --> atomic_design_interfaces
   py_data_access_interfaces --> proto_contracts
   py_data_access_redis --> py_data_access_interfaces
+  py_data_access_supabase --> py_data_access_interfaces
   py_reflective_nlp --> py_data_access_interfaces
   py_reflective_nlp --> py_utils_common
   py_reflective_nlp --> py_utils_nlp
@@ -212,8 +219,9 @@ Contract-first data-access layer backed by Protobuf (`buf`) wire schemas, idioma
 | `py-data-access-interfaces` | `libs/data-access/py-interfaces` ([README.md](libs/data-access/py-interfaces/README.md)) | Python (`uv`) | Async `Protocol` interfaces + shared pytest contract suites | <!-- COV:py-data-access-interfaces -->**99.7%** lines / **99.7%** branches<!-- /COV:py-data-access-interfaces --> |
 | `data-access-ts-firebase` | `libs/data-access/ts-firebase` ([README.md](libs/data-access/ts-firebase/README.md)) | TypeScript | Firebase Auth, Firestore, Realtime, Storage providers + Docker emulator suite | <!-- COV:data-access-ts-firebase -->**91.9%** lines / **81.9%** branches<!-- /COV:data-access-ts-firebase --> |
 | `data-access-ts-supabase` | `libs/data-access/ts-supabase` ([README.md](libs/data-access/ts-supabase/README.md)) | TypeScript | Supabase Auth, Data, Realtime, Storage providers + Docker emulator suite | <!-- COV:data-access-ts-supabase -->**95.1%** lines / **81.5%** branches<!-- /COV:data-access-ts-supabase --> |
+| `py-data-access-supabase` | `libs/data-access/py-supabase` ([README.md](libs/data-access/py-supabase/README.md)) | Python (`uv`) | Supabase JWT verification + async Postgres JSONB repository | <!-- COV:py-data-access-supabase -->**97.3%** lines / **97.3%** branches<!-- /COV:py-data-access-supabase --> |
 | `data-access-ts-reflective-api` | `libs/data-access/ts-reflective-api` ([README.md](libs/data-access/ts-reflective-api/README.md)) | TypeScript | Reflective Learning API client + in-memory transport | <!-- COV:data-access-ts-reflective-api -->**94.8%** lines / **83.2%** branches<!-- /COV:data-access-ts-reflective-api --> |
-| `py-reflective-nlp` | `libs/data-access/py-reflective-nlp` ([README.md](libs/data-access/py-reflective-nlp/README.md)) | Python (`uv`) | Reflective Learning NLP grading, LLM generator, and repository providers | <!-- COV:py-reflective-nlp -->**90.1%** lines / **90.1%** branches<!-- /COV:py-reflective-nlp --> |
+| `py-reflective-nlp` | `libs/data-access/py-reflective-nlp` ([README.md](libs/data-access/py-reflective-nlp/README.md)) | Python (`uv`) | Reflective Learning NLP grading, LLM generator, and repository providers | <!-- COV:py-reflective-nlp -->**88.6%** lines / **88.6%** branches<!-- /COV:py-reflective-nlp --> |
 
 ## Polyglot Utility Libraries (`libs/utils/`)
 

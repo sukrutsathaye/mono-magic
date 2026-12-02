@@ -146,6 +146,14 @@ const LIBRARIES = [
     kind: 'vitest',
   },
   {
+    name: 'py-data-access-supabase',
+    domain: 'data-access',
+    root: 'libs/data-access/py-supabase',
+    runner: 'Pytest (`pytest --cov`)',
+    threshold: 80,
+    kind: 'pytest',
+  },
+  {
     name: 'py-reflective-nlp',
     domain: 'data-access',
     root: 'libs/data-access/py-reflective-nlp',

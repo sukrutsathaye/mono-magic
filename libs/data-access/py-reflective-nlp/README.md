@@ -16,7 +16,9 @@
   - `DocumentBookSource`: Async PDF and EPUB chapter extractor accepting a pluggable `DocumentParserAdapter` offloaded via `asyncio.to_thread`.
 - **`SemanticGrader` Protocol & `FastEmbedSemanticGrader`**:
   - Two-tier semantic similarity grading with canonical bands (`correct` ≥ 0.75, `likely_ok` ≥ 0.40, `likely_wrong` ≥ 0.20, otherwise `wrong`).
-  - Accepts an injectable `EmbeddingBackend` (defaulting to a deterministic lexical/n-gram embedding backend for offline unit testing, or `fastembed.TextEmbedding` in production).
+  - Accepts an injectable `EmbeddingBackend`: the deterministic n-gram hashing backend by default (offline, used in unit tests), or `FastEmbedBackend` for real ONNX sentence embeddings.
+- **`FastEmbedBackend`** (optional `embeddings` extra): wraps `fastembed.TextEmbedding`, loads the model lazily on first use and runs on CPU, so grading needs no API key and costs nothing. Install with `uv sync --package py-reflective-nlp --extra embeddings`.
+- **Legacy topic fixtures** (`py_reflective_nlp.fixtures`): ten topics exported from the 2020-21 Kivy app by `tools/scripts/export-legacy-topics.py`, keeping source paragraphs and the teacher's approved keywords and curated subjective questions. Text is from Wikipedia under CC BY-SA 4.0; see `fixtures/legacy/ATTRIBUTION.md`.
 - **`LLMQuestionGenerator` Protocol & `TemplateLLMQuestionGenerator`**:
   - Generates structured `ChapterQuestionBundle` payloads (`SmartMCQItem` with `DistractorChoice` misconception notes, `SmartSubjectiveItem` with `BloomLevel` and rubric key points) via an injectable `StructuredLLMClient` with a deterministic NLP fallback powered by `py_utils_nlp`.
 - **`HybridKeywordExtractor`**: `KeywordExtractor` combining the `py_utils_nlp` TF-IDF, TextRank and YAKE extractors per paragraph.
@@ -30,7 +32,7 @@
 | :--- | :--- | :--- |
 | **MediaWiki Action API** | [API:Main page](https://www.mediawiki.org/wiki/API:Main_page) | `WikipediaApiSource` fetches article extracts from `https://en.wikipedia.org/w/api.php` |
 | **HTTPX** | [HTTPX Async Client](https://www.python-httpx.org/async/) | Injectable `httpx.AsyncClient` for Wikipedia requests |
-| **FastEmbed / BGE** | [FastEmbed](https://qdrant.github.io/fastembed/), [BAAI/bge-small-en-v1.5](https://huggingface.co/BAAI/bge-small-en-v1.5) | Production `EmbeddingBackend` for `FastEmbedSemanticGrader` (default model name) |
+| **FastEmbed / BGE** | [FastEmbed](https://qdrant.github.io/fastembed/), [BAAI/bge-small-en-v1.5](https://huggingface.co/BAAI/bge-small-en-v1.5) | `FastEmbedBackend`, the production `EmbeddingBackend` for `FastEmbedSemanticGrader` (default model) |
 | **Cosine Similarity** | [Cosine similarity](https://en.wikipedia.org/wiki/Cosine_similarity) | Answer vs. reference similarity behind the grading bands |
 | **Feature Hashing** | [Feature hashing](https://en.wikipedia.org/wiki/Feature_hashing) | `DeterministicHashEmbeddingBackend`, the offline default embedding |
 | **TF-IDF / TextRank / YAKE** | [TF-IDF](https://en.wikipedia.org/wiki/Tf%E2%80%93idf), [TextRank (EMNLP 2004)](https://aclanthology.org/W04-3252/), [YAKE](https://github.com/LIAAD/yake) | `HybridKeywordExtractor`, via `py-utils-nlp` |
@@ -50,6 +52,8 @@
 | `llm_generator` | `CHAPTER_PROMPT_TEMPLATE` | `str` | Prompt template sent to the `StructuredLLMClient` |
 | `grading` | `FastEmbedSemanticGrader(embedding_backend=None, model_name="BAAI/bge-small-en-v1.5")` | `SemanticGrader` | `grade(question, answer)` → `SubjectiveGradeResult`; `classify_band(score)` |
 | `grading` | `DeterministicHashEmbeddingBackend(dimensions=128)` | `EmbeddingBackend` | Offline, deterministic n-gram hashing embeddings |
+| `embeddings` | `FastEmbedBackend(model_name=DEFAULT_EMBEDDING_MODEL, model_factory=None)` | `EmbeddingBackend` | Lazy `fastembed` ONNX embeddings (needs the `embeddings` extra) |
+| `fixtures` | `load_legacy_topic(slug)`, `load_legacy_topics()`, `list_legacy_topic_slugs()`, `LegacyTopicFixture`, `CuratedSubjectiveQuestion` | functions / models | Typed access to the bundled legacy topic JSON; `LegacyTopicFixture.to_paragraphs()` → `ParagraphDTO`s |
 | `repository` | `SqliteReflectiveRepository[TEntity, TId](model_cls, database=":memory:", table_name=..., id_field="id")` | `BaseDataRepository` | Async CRUD, `find_many(QuerySpec)`, `transaction` and `close` for any Pydantic model |
 | (re-export) | `SourceKind`, `IngestionStatus`, `GradeBand`, `BloomLevel`, `ContentSourceRequest`, `ParagraphDTO`, `KeywordDTO`, `MCQQuestionDTO`, `SubjectiveQuestionDTO`, `SubjectiveGradeResult`, `DistractorChoice`, `SmartMCQItem`, `SmartSubjectiveItem`, `ChapterQuestionBundle`, `TopicSummaryDTO` and the reflective Protocols | — | Re-exported from `py_data_access_interfaces.reflective` for convenience |
 
@@ -126,5 +130,5 @@ pnpm nx test py-reflective-nlp
 
 | Project | Runner | Lines | Statements | Functions | Branches | Threshold | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `py-reflective-nlp` | Pytest (`pytest --cov`) | **90.1%** | **90.1%** | **90.1%** | **90.1%** | `>= 80%` | Passing |
+| `py-reflective-nlp` | Pytest (`pytest --cov`) | **88.6%** | **88.6%** | **88.6%** | **88.6%** | `>= 80%` | Passing |
 <!-- COVERAGE_TABLE_END -->
