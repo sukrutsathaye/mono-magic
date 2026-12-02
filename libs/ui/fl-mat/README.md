@@ -113,13 +113,16 @@ Use `MagicTheme.resolveIntent(context, ColorIntent.success)` to resolve `(main, 
 | `MagicToast` | Transient notification banner supporting 6 screen positions, severity palettes, auto-hide progress indicator, and action button |
 
 
-### Organisms (3)
+### Organisms (6)
 
 | Component | Key Features |
 | --- | --- |
 | `MagicNavbar` | Material 3 top app bar (`PreferredSizeWidget`) composing brand identity, primary navigation, search and action slots (`MagicNavbarProps`) |
 | `MagicDataTable<T>` | Responsive data table with sorting, search, row selection, expandable drill-down rows and pagination (`MagicDataTableProps<T>`) |
 | `MagicShowcaseCatalog` | Filterable showcase grid composing `MagicCard`, `MagicChip`, `MagicBadge`, `MagicProgressIndicator` and `MagicSearchBar` (`MagicShowcaseCatalogProps`) |
+| `MagicSidebar` | Responsive Material 3 navigation drawer supporting `persistent`, `mini`, and `modal` variants, nested items with cycle/depth guards, collapsible groups, and active highlighting |
+| `MagicAuthForm` | Unified Sign-In, Sign-Up, and Forgot Password card composing `MagicTabs`, `MagicFormField`, `MagicTextInput`, `MagicCheckBox`, `MagicAlert`, and OAuth provider actions |
+| `MagicNotificationFeed` | Filterable notification & activity stream with `all`/`unread`/`critical` tabs, unread count badges, category chips, inline actions, and read/dismiss controls |
 
 ---
 
