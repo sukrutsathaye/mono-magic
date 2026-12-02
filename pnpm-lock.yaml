@@ -621,6 +621,18 @@ importers:
         specifier: workspace:*
         version: link:../../utils/ts-core
 
+  libs/data-access/ts-nestjs:
+    dependencies:
+      '@mono-magic/data-access-ts-interfaces':
+        specifier: workspace:*
+        version: link:../ts-interfaces
+      '@mono-magic/data-access-ts-redis':
+        specifier: workspace:*
+        version: link:../ts-redis
+      '@mono-magic/utils-ts-core':
+        specifier: workspace:*
+        version: link:../../utils/ts-core
+
   libs/data-access/ts-redis:
     dependencies:
       '@mono-magic/data-access-ts-interfaces':

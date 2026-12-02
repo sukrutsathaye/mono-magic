@@ -11,6 +11,26 @@
       "import": "./src/index.ts",
       "default": "./src/index.ts"
     },
+    "./core": {
+      "types": "./src/core.ts",
+      "import": "./src/core.ts",
+      "default": "./src/core.ts"
+    },
+    "./auth": {
+      "types": "./src/auth.ts",
+      "import": "./src/auth.ts",
+      "default": "./src/auth.ts"
+    },
+    "./prisma": {
+      "types": "./src/prisma.ts",
+      "import": "./src/prisma.ts",
+      "default": "./src/prisma.ts"
+    },
+    "./redis": {
+      "types": "./src/redis.ts",
+      "import": "./src/redis.ts",
+      "default": "./src/redis.ts"
+    },
     "./package.json": "./package.json"
   },
   "nx": {
@@ -22,5 +42,9 @@
       "provider:nestjs"
     ]
   },
-  "dependencies": {}
+  "dependencies": {
+    "@mono-magic/data-access-ts-interfaces": "workspace:*",
+    "@mono-magic/data-access-ts-redis": "workspace:*",
+    "@mono-magic/utils-ts-core": "workspace:*"
+  }
 }
