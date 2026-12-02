@@ -1,8 +1,65 @@
-@use '../../../libs/ui/ng-mat/src/theme' as magic;
+// Reflective Learning global theme.
+//
+// One Material 3 theme built with `theme-type: color-scheme`, so every system
+// token is a `light-dark()` pair and switching themes only flips `color-scheme`
+// on <html>: `.rl-theme-light`, `.rl-theme-dark`, or neither (follow the OS).
+@use '@angular/material' as mat;
+@use './theme/palette';
+@use './theme/overrides';
+@use '../../../libs/ui/ng-mat/src/theme/tokens' as magic-tokens;
 
-@include magic.styles();
+html {
+  color-scheme: light dark;
+
+  @include mat.theme(
+    (
+      color: (
+        theme-type: color-scheme,
+        primary: palette.$primary-palette,
+        tertiary: palette.$tertiary-palette,
+      ),
+      typography: (
+        plain-family: ('Figtree', system-ui, sans-serif),
+        brand-family: ('Literata', Georgia, serif),
+        bold-weight: 700,
+        medium-weight: 600,
+        regular-weight: 400,
+      ),
+      density: 0,
+    )
+  );
+  @include magic-tokens.semantic-tokens;
+  @include overrides.app-tokens;
+  @include overrides.component-overrides;
+
+  &.rl-theme-light {
+    color-scheme: light;
+  }
+
+  &.rl-theme-dark {
+    color-scheme: dark;
+  }
+}
+
+@include magic-tokens.intent-classes;
+@include magic-tokens.size-classes;
+@include magic-tokens.shape-classes;
+@include overrides.global-polish;
 
 body {
   margin: 0;
-  font: var(--mat-sys-body-medium);
+  min-height: 100vh;
+  font: var(--mat-sys-body-large);
+  background: var(--rl-canvas);
+  color: var(--mat-sys-on-surface);
+  -webkit-font-smoothing: antialiased;
+  transition:
+    background-color 200ms ease,
+    color 200ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body {
+    transition: none;
+  }
 }
