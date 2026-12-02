@@ -1,3 +1,95 @@
 :host {
-  display: inline-flex;
+  display: block;
+  width: 100%;
+}
+
+.magic-topic-ingestion-panel__form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.magic-topic-ingestion-panel__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.magic-topic-ingestion-panel__grow {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.magic-topic-ingestion-panel__source {
+  flex: 0 1 220px;
+  min-width: 180px;
+}
+
+.magic-topic-ingestion-panel__field {
+  display: block;
+  width: 100%;
+
+  // Projected through <ng-content>, matInput does not pick up mat-form-field's
+  // control styles, so reset the native textarea to blend into the outline.
+  .magic-topic-ingestion-panel__textarea {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0;
+    border: none;
+    outline: none;
+    resize: vertical;
+    background: transparent;
+    font: inherit;
+    line-height: 1.5;
+    color: inherit;
+  }
+}
+
+.magic-topic-ingestion-panel__llm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.magic-topic-ingestion-panel__hint {
+  font-size: 0.8125rem;
+  color: var(--mat-sys-on-surface-variant, #49454f);
+}
+
+.magic-topic-ingestion-panel__job {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.magic-topic-ingestion-panel__stages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.magic-topic-ingestion-panel__stage--upcoming {
+  opacity: 0.55;
+}
+
+.magic-topic-ingestion-panel__stage--current {
+  font-weight: 600;
+}
+
+.magic-topic-ingestion-panel__status {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--mat-sys-on-surface-variant, #49454f);
+}
+
+.magic-topic-ingestion-panel__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
 }
