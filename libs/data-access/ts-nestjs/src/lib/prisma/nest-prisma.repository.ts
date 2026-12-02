@@ -201,7 +201,7 @@ export class NestPrismaRepository<
   ): Promise<Result<PaginatedResult<TEntity>, DataAccessError>> {
     try {
       const where = query?.filters;
-      const orderBy = query?.sorts;
+      const orderBy = query?.sort;
       const skip = query?.offset ?? 0;
       const take = query?.limit;
       const [items, total] = await Promise.all([

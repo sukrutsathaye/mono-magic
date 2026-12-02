@@ -136,7 +136,7 @@ export class NestAuthProvider extends BaseSocialAuthProvider {
     const expiresAtEpochMs = (nowSec + this.accessTokenTtlSeconds) * 1000;
     const accessToken = signHs256Jwt(
       {
-        sub: user.uid,
+        sub: user.userId,
         email: user.email,
         displayName: user.displayName,
         roles: user.roles,
@@ -176,7 +176,7 @@ export class NestAuthProvider extends BaseSocialAuthProvider {
     }
 
     const user: UserClaims = {
-      uid: `usr_${randomUUID()}`,
+      userId: `usr_${randomUUID()}`,
       email,
       displayName: input.displayName,
       roles: ['user'],
@@ -213,7 +213,7 @@ export class NestAuthProvider extends BaseSocialAuthProvider {
         ? options['loginHint']
         : `${provider}-user@mono-magic.dev`;
     const user: UserClaims = {
-      uid: `${provider}_${randomUUID()}`,
+      userId: `${provider}_${randomUUID()}`,
       email: emailHint,
       displayName: `${provider.toUpperCase()} User`,
       roles: ['user'],
@@ -264,7 +264,7 @@ export class NestAuthProvider extends BaseSocialAuthProvider {
       return verified;
     }
     const payload = verified.value;
-    const uid = typeof payload['sub'] === 'string' ? payload['sub'] : '';
+    const userId = typeof payload['sub'] === 'string' ? payload['sub'] : '';
     const email = typeof payload['email'] === 'string' ? payload['email'] : undefined;
     const displayName =
       typeof payload['displayName'] === 'string' ? payload['displayName'] : undefined;
@@ -272,7 +272,7 @@ export class NestAuthProvider extends BaseSocialAuthProvider {
       ? payload['roles'].filter((r): r is string => typeof r === 'string')
       : [];
 
-    if (!uid) {
+    if (!userId) {
       return err({
         code: 'UNAUTHORIZED',
         message: 'JWT token is missing subject (sub) claim',
@@ -280,7 +280,7 @@ export class NestAuthProvider extends BaseSocialAuthProvider {
       });
     }
 
-    return ok({ uid, email, displayName, roles });
+    return ok({ userId, email, displayName, roles });
   }
 
   public onAuthStateChanged(listener: (session: AuthSession | null) => void): () => void {
