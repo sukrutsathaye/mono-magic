@@ -93,7 +93,7 @@ export type MagicIngestionStageState = 'done' | 'current' | 'upcoming';
  *   [progress]="job()"
  *   [llmAvailable]="llmConfigured"
  *   (submitted)="ingest($event)"
- *   (reset)="job.set(undefined)"
+ *   (resetRequested)="job.set(undefined)"
  * />
  * ```
  */
@@ -165,7 +165,7 @@ export class MagicTopicIngestionPanelComponent
   /** Emits the submitted values, keeping only the fields the source uses. */
   readonly submitted = output<MagicIngestionValues>();
   /** Emits when the reset button is activated after a job ends. */
-  readonly reset = output<void>();
+  readonly resetRequested = output<void>();
 
   private readonly internalValues = signal<Partial<MagicIngestionValues>>({});
 
@@ -295,6 +295,6 @@ export class MagicTopicIngestionPanelComponent
       return;
     }
     this.internalValues.set({});
-    this.reset.emit();
+    this.resetRequested.emit();
   }
 }

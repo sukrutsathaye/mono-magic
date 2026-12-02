@@ -27,7 +27,7 @@ function setup(inputs: Record<string, unknown> = {}) {
   const reset = vi.fn();
   component.submitted.subscribe(submitted);
   component.valuesChange.subscribe(changed);
-  component.reset.subscribe(reset);
+  component.resetRequested.subscribe(reset);
   return {
     fixture,
     component,

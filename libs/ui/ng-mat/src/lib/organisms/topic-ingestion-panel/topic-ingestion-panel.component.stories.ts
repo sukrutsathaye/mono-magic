@@ -24,7 +24,7 @@ const meta: Meta<MagicTopicIngestionPanelComponent> = {
     loading: false,
     valuesChange: fn(),
     submitted: fn(),
-    reset: fn(),
+    resetRequested: fn(),
   },
   argTypes: {
     title: { control: 'text', table: { category: 'Content' } },
@@ -52,7 +52,7 @@ const meta: Meta<MagicTopicIngestionPanelComponent> = {
     loading: { control: 'boolean', table: { category: 'State' } },
     valuesChange: { action: 'valuesChange', table: { category: 'Events' } },
     submitted: { action: 'submitted', table: { category: 'Events' } },
-    reset: { action: 'reset', table: { category: 'Events' } },
+    resetRequested: { action: 'resetRequested', table: { category: 'Events' } },
   },
 };
 
@@ -121,7 +121,7 @@ export const ErrorAndEdgeCases: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole('button', { name: 'Ingest another topic' }));
-    await expect(args.reset).toHaveBeenCalled();
+    await expect(args.resetRequested).toHaveBeenCalled();
   },
 };
 
