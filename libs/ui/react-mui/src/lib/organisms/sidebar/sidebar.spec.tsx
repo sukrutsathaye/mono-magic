@@ -103,7 +103,7 @@ describe('MagicSidebar', () => {
       label: 'Node B',
       children: [cyclicA],
     };
-    (cyclicA as { children: MagicSidebarItem[] }).children = [cyclicB];
+    (cyclicA as unknown as { children: MagicSidebarItem[] }).children = [cyclicB];
 
     const deepItem: MagicSidebarItem = {
       id: 'd0',

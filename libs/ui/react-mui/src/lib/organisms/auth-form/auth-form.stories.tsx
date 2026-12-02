@@ -128,7 +128,11 @@ export const Default: Story = {
 
 export const Variants: Story = {
   render: (args) => (
-    <Stack direction="row" spacing={3} flexWrap="wrap" alignItems="flex-start">
+    <Stack
+      direction="row"
+      spacing={3}
+      sx={{ flexWrap: 'wrap', alignItems: 'flex-start' }}
+    >
       <MagicAuthForm
         {...args}
         mode="sign-in"
@@ -156,7 +160,11 @@ export const Variants: Story = {
 
 export const SizesAndColors: Story = {
   render: (args) => (
-    <Stack direction="row" spacing={3} flexWrap="wrap" alignItems="flex-start">
+    <Stack
+      direction="row"
+      spacing={3}
+      sx={{ flexWrap: 'wrap', alignItems: 'flex-start' }}
+    >
       <MagicAuthForm
         {...args}
         size="sm"
@@ -179,7 +187,11 @@ export const SizesAndColors: Story = {
 
 export const DisabledAndLoading: Story = {
   render: (args) => (
-    <Stack direction="row" spacing={3} flexWrap="wrap" alignItems="flex-start">
+    <Stack
+      direction="row"
+      spacing={3}
+      sx={{ flexWrap: 'wrap', alignItems: 'flex-start' }}
+    >
       <MagicAuthForm
         {...args}
         disabled
@@ -208,7 +220,11 @@ export const DisabledAndLoading: Story = {
 
 export const ErrorAndEdgeCases: Story = {
   render: (args) => (
-    <Stack direction="row" spacing={3} flexWrap="wrap" alignItems="flex-start">
+    <Stack
+      direction="row"
+      spacing={3}
+      sx={{ flexWrap: 'wrap', alignItems: 'flex-start' }}
+    >
       <MagicAuthForm
         {...args}
         mode="sign-up"
@@ -242,7 +258,11 @@ export const CustomSlotsAndComposition: Story = {
       elevated={false}
       logo={<MagicChip chips={[{ id: 'sso', label: 'ENTERPRISE SSO' }]} color="primary" size="xs" />}
       footerSlot={
-        <Typography variant="caption" color="text.secondary" display="block" textAlign="center">
+        <Typography
+          variant="caption"
+          color="text.secondary"
+          sx={{ display: 'block', textAlign: 'center' }}
+        >
           Protected by hardware-backed WebAuthn & OIDC.
         </Typography>
       }

@@ -246,7 +246,8 @@ export function MagicSidebar({
           variant={active ? 'tonal' : 'text'}
           color={active ? color : 'neutral'}
           size={metrics.itemSize}
-          icon={item.icon ?? 'circle'}
+          label={item.label}
+          leadingIcon={item.icon ?? 'circle'}
           ariaLabel={item.label}
           disabled={itemDisabled}
           onClick={() => handleSelectItem(item)}
@@ -293,13 +294,15 @@ export function MagicSidebar({
         color={item.badgeColor ?? color}
         size="sm"
         overlap={false}
-      />
+      >
+        <span />
+      </MagicBadge>
     ) : undefined;
 
     return (
       <MagicListItem
         key={key}
-        primary={item.label}
+        primaryText={item.label}
         leadingIcon={item.icon}
         selected={active}
         selectable
@@ -351,10 +354,8 @@ export function MagicSidebar({
           <MagicAccordion
             items={accordionItems}
             multiple
-            appearance="flush"
+            appearance="outlined"
             size={metrics.itemSize}
-            color={color}
-            disabled={disabled}
             expandedIds={isGroupExpanded ? [group.id] : []}
             onExpandedChange={(next) => {
               const expandedNow = next.includes(group.id);
@@ -376,11 +377,10 @@ export function MagicSidebar({
         {group.title && (
           <Stack
             direction="row"
-            alignItems="center"
             spacing={1}
-            sx={{ px: 2, pb: 0.5 }}
+            sx={{ alignItems: 'center', px: 2, pb: 0.5 }}
           >
-            {group.icon && <MagicIcon name={group.icon} size="xs" />}
+            {group.icon && <MagicIcon icon={group.icon} size="xs" />}
             <Typography
               variant="overline"
               color="text.secondary"
@@ -464,9 +464,8 @@ export function MagicSidebar({
         >
           <Stack
             direction="row"
-            alignItems="center"
             spacing={1.25}
-            sx={{ minWidth: 0 }}
+            sx={{ alignItems: 'center', minWidth: 0 }}
           >
             {headerLogo !== undefined && (
               <Box
@@ -478,7 +477,7 @@ export function MagicSidebar({
                 }}
               >
                 {typeof headerLogo === 'string' ? (
-                  <MagicIcon name={headerLogo} size={metrics.itemSize} />
+                  <MagicIcon icon={headerLogo} size={metrics.itemSize} />
                 ) : (
                   headerLogo
                 )}
@@ -500,8 +499,7 @@ export function MagicSidebar({
                     variant="caption"
                     color="text.secondary"
                     noWrap
-                    display="block"
-                    sx={{ fontSize: metrics.subtitleSize }}
+                    sx={{ display: 'block', fontSize: metrics.subtitleSize }}
                   >
                     {headerSubtitle}
                   </Typography>
@@ -516,7 +514,8 @@ export function MagicSidebar({
               variant="text"
               color="neutral"
               size="sm"
-              icon={
+              label={effectiveCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              leadingIcon={
                 effectiveCollapsed
                   ? position === 'left'
                     ? 'chevron_right'
@@ -540,7 +539,8 @@ export function MagicSidebar({
               variant="text"
               color="neutral"
               size="sm"
-              icon="close"
+              label="Close sidebar"
+              leadingIcon="close"
               ariaLabel="Close sidebar"
               disabled={disabled}
               onClick={handleCloseModal}

@@ -170,7 +170,11 @@ export const Default: Story = {
 
 export const Variants: Story = {
   render: (args) => (
-    <Stack direction="row" spacing={3} flexWrap="wrap" alignItems="flex-start">
+    <Stack
+      direction="row"
+      spacing={3}
+      sx={{ flexWrap: 'wrap', alignItems: 'flex-start' }}
+    >
       <MagicNotificationFeed {...args} title="Elevated Feed" elevated />
       <MagicNotificationFeed
         {...args}
@@ -185,7 +189,11 @@ export const Variants: Story = {
 
 export const SizesAndColors: Story = {
   render: (args) => (
-    <Stack direction="row" spacing={3} flexWrap="wrap" alignItems="flex-start">
+    <Stack
+      direction="row"
+      spacing={3}
+      sx={{ flexWrap: 'wrap', alignItems: 'flex-start' }}
+    >
       <MagicNotificationFeed
         {...args}
         size="sm"
@@ -206,7 +214,11 @@ export const SizesAndColors: Story = {
 
 export const DisabledAndLoading: Story = {
   render: (args) => (
-    <Stack direction="row" spacing={3} flexWrap="wrap" alignItems="flex-start">
+    <Stack
+      direction="row"
+      spacing={3}
+      sx={{ flexWrap: 'wrap', alignItems: 'flex-start' }}
+    >
       <MagicNotificationFeed
         {...args}
         disabled
@@ -225,7 +237,11 @@ export const DisabledAndLoading: Story = {
 
 export const ErrorAndEdgeCases: Story = {
   render: (args) => (
-    <Stack direction="row" spacing={3} flexWrap="wrap" alignItems="flex-start">
+    <Stack
+      direction="row"
+      spacing={3}
+      sx={{ flexWrap: 'wrap', alignItems: 'flex-start' }}
+    >
       <MagicNotificationFeed
         {...args}
         items={[]}
@@ -254,12 +270,17 @@ export const CustomSlotsAndComposition: Story = {
           variant="text"
           color="neutral"
           size="xs"
-          icon="tune"
+          label="Notification preferences"
+          leadingIcon="tune"
           ariaLabel="Notification preferences"
         />
       }
       emptySlot={
-        <Typography variant="body2" color="text.secondary" textAlign="center">
+        <Typography
+          variant="body2"
+          color="text.secondary"
+          sx={{ textAlign: 'center' }}
+        >
           Custom empty state
         </Typography>
       }

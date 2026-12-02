@@ -230,11 +230,11 @@ export function MagicAuthForm({
       )}
 
       <Stack spacing={2.5} aria-busy={loading || undefined}>
-        <Stack spacing={0.75} alignItems="center" textAlign="center">
+        <Stack spacing={0.75} sx={{ alignItems: 'center', textAlign: 'center' }}>
           {logo !== undefined && (
             <Box sx={{ display: 'inline-flex', color: `${color}.main` }}>
               {typeof logo === 'string' ? (
-                <MagicIcon name={logo} size="lg" />
+                <MagicIcon icon={logo} size="lg" />
               ) : (
                 logo
               )}
@@ -256,7 +256,7 @@ export function MagicAuthForm({
             activeTabId={currentMode}
             color={color}
             size={size}
-            variant="pills"
+            variant="primary"
             onTabChange={(tabId) => {
               if (!isFormDisabled) {
                 setCurrentMode(tabId as MagicAuthFormMode);
@@ -294,7 +294,7 @@ export function MagicAuthForm({
                 required
                 disabled={isFormDisabled}
                 errorText={errors?.fullName}
-                prefix={<MagicIcon name="person" size="sm" />}
+                prefix={<MagicIcon icon="person" size="sm" />}
               >
                 <MagicTextInput
                   type="text"
@@ -315,7 +315,7 @@ export function MagicAuthForm({
               required
               disabled={isFormDisabled}
               errorText={errors?.email}
-              prefix={<MagicIcon name="mail" size="sm" />}
+              prefix={<MagicIcon icon="mail" size="sm" />}
             >
               <MagicTextInput
                 type="email"
@@ -336,7 +336,7 @@ export function MagicAuthForm({
                 required
                 disabled={isFormDisabled}
                 errorText={errors?.password}
-                prefix={<MagicIcon name="lock" size="sm" />}
+                prefix={<MagicIcon icon="lock" size="sm" />}
                 suffix={
                   showPasswordToggle ? (
                     <MagicButton
@@ -344,7 +344,10 @@ export function MagicAuthForm({
                       variant="text"
                       color="neutral"
                       size="xs"
-                      icon={showPassword ? 'visibility_off' : 'visibility'}
+                      label={showPassword ? 'Hide password' : 'Show password'}
+                      leadingIcon={
+                        showPassword ? 'visibility_off' : 'visibility'
+                      }
                       ariaLabel={
                         showPassword ? 'Hide password' : 'Show password'
                       }
@@ -375,7 +378,7 @@ export function MagicAuthForm({
                 required
                 disabled={isFormDisabled}
                 errorText={errors?.confirmPassword}
-                prefix={<MagicIcon name="lock_reset" size="sm" />}
+                prefix={<MagicIcon icon="lock_reset" size="sm" />}
                 suffix={
                   showPasswordToggle ? (
                     <MagicButton
@@ -383,7 +386,12 @@ export function MagicAuthForm({
                       variant="text"
                       color="neutral"
                       size="xs"
-                      icon={
+                      label={
+                        showConfirmPassword
+                          ? 'Hide confirm password'
+                          : 'Show confirm password'
+                      }
+                      leadingIcon={
                         showConfirmPassword ? 'visibility_off' : 'visibility'
                       }
                       ariaLabel={
@@ -414,10 +422,12 @@ export function MagicAuthForm({
             {currentMode === 'sign-in' && (
               <Stack
                 direction="row"
-                alignItems="center"
-                justifyContent="space-between"
-                flexWrap="wrap"
-                gap={1}
+                sx={{
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  flexWrap: 'wrap',
+                  gap: 1,
+                }}
               >
                 {showRememberMe && (
                   <MagicCheckBox
@@ -456,8 +466,7 @@ export function MagicAuthForm({
                     variant="caption"
                     color="error"
                     role="alert"
-                    display="block"
-                    sx={{ mt: 0.5 }}
+                    sx={{ display: 'block', mt: 0.5 }}
                   >
                     {errors.acceptTerms}
                   </Typography>
@@ -467,7 +476,7 @@ export function MagicAuthForm({
 
             <MagicButton
               type="submit"
-              variant="contained"
+              variant="filled"
               color={color}
               size={size}
               fullWidth
@@ -495,7 +504,7 @@ export function MagicAuthForm({
                   size={size}
                   fullWidth
                   label={provider.label}
-                  icon={
+                  leadingIcon={
                     provider.icon ?? OAUTH_DEFAULT_ICONS[provider.id] ?? 'login'
                   }
                   disabled={isFormDisabled || Boolean(provider.disabled)}

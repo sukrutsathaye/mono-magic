@@ -223,26 +223,32 @@ export function MagicNotificationFeed({
       <Stack spacing={dense ? 1 : 1.5} aria-busy={loading || undefined}>
         <Stack
           direction="row"
-          alignItems="center"
-          justifyContent="space-between"
           spacing={1}
-          flexWrap="wrap"
+          sx={{
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+          }}
         >
-          <Stack direction="row" alignItems="center" spacing={1}>
-            <Typography variant="h6" component="h2" sx={{ fontWeight: 700 }}>
-              {title}
-            </Typography>
-            {unreadCount > 0 && (
-              <MagicBadge
-                content={unreadCount}
-                color={color}
-                size="sm"
-                overlap={false}
-              />
-            )}
+          <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+            <MagicBadge
+              content={unreadCount}
+              hidden={unreadCount === 0}
+              color={color}
+              size="sm"
+              overlap={false}
+            >
+              <Typography
+                variant="h6"
+                component="h2"
+                sx={{ fontWeight: 700, pr: unreadCount > 0 ? 1.5 : 0 }}
+              >
+                {title}
+              </Typography>
+            </MagicBadge>
           </Stack>
 
-          <Stack direction="row" alignItems="center" spacing={0.5}>
+          <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center' }}>
             {showMarkAllRead && unreadCount > 0 && (
               <MagicButton
                 variant="text"
@@ -283,7 +289,7 @@ export function MagicNotificationFeed({
             activeTabId={currentFilter}
             color={color}
             size={dense ? 'sm' : size}
-            variant="pills"
+            variant="secondary"
             onTabChange={(tabId) => {
               if (!disabled) {
                 setCurrentFilter(tabId as MagicNotificationFilter);
@@ -297,14 +303,17 @@ export function MagicNotificationFeed({
         {filteredItems.length === 0 ? (
           emptySlot ?? (
             <Stack
-              alignItems="center"
-              justifyContent="center"
               spacing={1}
-              sx={{ py: dense ? 3 : 4, textAlign: 'center' }}
+              sx={{
+                alignItems: 'center',
+                justifyContent: 'center',
+                py: dense ? 3 : 4,
+                textAlign: 'center',
+              }}
               data-testid={testId ? `${testId}-empty` : undefined}
             >
               <MagicIcon
-                name="notifications_none"
+                icon="notifications_none"
                 size="lg"
                 color="neutral"
               />
@@ -329,7 +338,7 @@ export function MagicNotificationFeed({
 
               const leadingNode = (
                 <MagicBadge
-                  dot={isUnread}
+                  content=""
                   hidden={!isUnread}
                   color={item.critical ? 'error' : severityColor}
                   size="xs"
@@ -354,7 +363,7 @@ export function MagicNotificationFeed({
               );
 
               const trailingNode = (
-                <Stack direction="row" alignItems="center" spacing={0.25}>
+                <Stack direction="row" spacing={0.25} sx={{ alignItems: 'center' }}>
                   <Typography
                     variant="caption"
                     color="text.secondary"
@@ -369,7 +378,10 @@ export function MagicNotificationFeed({
                       variant="text"
                       color="neutral"
                       size="xs"
-                      icon={isUnread ? 'mark_email_read' : 'mark_email_unread'}
+                      label={isUnread ? 'Mark as read' : 'Mark as unread'}
+                      leadingIcon={
+                        isUnread ? 'mark_email_read' : 'mark_email_unread'
+                      }
                       ariaLabel={
                         isUnread ? 'Mark as read' : 'Mark as unread'
                       }
@@ -391,7 +403,8 @@ export function MagicNotificationFeed({
                       variant="text"
                       color="neutral"
                       size="xs"
-                      icon="close"
+                      label="Dismiss notification"
+                      leadingIcon="close"
                       ariaLabel="Dismiss notification"
                       disabled={itemDisabled}
                       testId={
@@ -425,8 +438,8 @@ export function MagicNotificationFeed({
                   }}
                 >
                   <MagicListItem
-                    primary={item.title}
-                    secondary={item.message}
+                    primaryText={item.title}
+                    secondaryText={item.message}
                     leadingSlot={leadingNode}
                     trailingSlot={trailingNode}
                     interactive={!itemDisabled && Boolean(onItemClick)}
@@ -447,13 +460,20 @@ export function MagicNotificationFeed({
                     (item.actions && item.actions.length > 0)) && (
                     <Stack
                       direction="row"
-                      alignItems="center"
-                      justifyContent="space-between"
-                      flexWrap="wrap"
-                      gap={1}
-                      sx={{ pl: dense ? 7 : 8.5, pr: 2 }}
+                      sx={{
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        flexWrap: 'wrap',
+                        gap: 1,
+                        pl: dense ? 7 : 8.5,
+                        pr: 2,
+                      }}
                     >
-                      <Stack direction="row" spacing={0.75} alignItems="center">
+                      <Stack
+                        direction="row"
+                        spacing={0.75}
+                        sx={{ alignItems: 'center' }}
+                      >
                         {showCategoryChips && item.category && (
                           <MagicChip
                             chips={[
@@ -480,11 +500,7 @@ export function MagicNotificationFeed({
                             <MagicButton
                               key={action.id}
                               label={action.label}
-                              variant={
-                                action.variant === 'filled'
-                                  ? 'contained'
-                                  : action.variant ?? 'outlined'
-                              }
+                              variant={action.variant ?? 'outlined'}
                               color={action.color ?? color}
                               size="xs"
                               disabled={itemDisabled}

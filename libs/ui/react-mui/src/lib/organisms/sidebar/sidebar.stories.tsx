@@ -155,7 +155,11 @@ export const Default: Story = {
 
 export const Variants: Story = {
   render: (args) => (
-    <Stack direction="row" spacing={3} flexWrap="wrap" alignItems="flex-start">
+    <Stack
+      direction="row"
+      spacing={3}
+      sx={{ flexWrap: 'wrap', alignItems: 'flex-start' }}
+    >
       <MagicSidebar {...args} variant="persistent" headerTitle="Persistent" />
       <MagicSidebar
         {...args}
@@ -178,7 +182,11 @@ export const Variants: Story = {
 
 export const SizesAndColors: Story = {
   render: (args) => (
-    <Stack direction="row" spacing={2} flexWrap="wrap" alignItems="flex-start">
+    <Stack
+      direction="row"
+      spacing={2}
+      sx={{ flexWrap: 'wrap', alignItems: 'flex-start' }}
+    >
       <MagicSidebar
         {...args}
         size="sm"
@@ -209,7 +217,7 @@ export const SizesAndColors: Story = {
 
 export const DisabledAndLoading: Story = {
   render: (args) => (
-    <Stack direction="row" spacing={3} flexWrap="wrap">
+    <Stack direction="row" spacing={3} sx={{ flexWrap: 'wrap' }}>
       <MagicSidebar {...args} groups={[]} disabled headerTitle="Disabled" />
       <MagicSidebar {...args} groups={[]} loading headerTitle="Loading" />
     </Stack>
@@ -218,7 +226,7 @@ export const DisabledAndLoading: Story = {
 
 export const ErrorAndEdgeCases: Story = {
   render: (args) => (
-    <Stack direction="row" spacing={3} flexWrap="wrap">
+    <Stack direction="row" spacing={3} sx={{ flexWrap: 'wrap' }}>
       <MagicSidebar
         {...args}
         items={[
@@ -253,7 +261,10 @@ export const CustomSlotsAndComposition: Story = {
       position="right"
       headerLogo={<MagicChip chips={[{ id: 'pro', label: 'PRO' }]} color="tertiary" size="xs" />}
       footerContent={
-        <Stack direction="row" justifyContent="space-between" alignItems="center">
+        <Stack
+          direction="row"
+          sx={{ justifyContent: 'space-between', alignItems: 'center' }}
+        >
           <Typography variant="caption" color="text.secondary">
             Workspace v2.4
           </Typography>
