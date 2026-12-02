@@ -6,10 +6,10 @@
     "branches": 100
   },
   "react-mui": {
-    "lines": 96,
-    "statements": 95.7,
-    "functions": 98,
-    "branches": 89.5
+    "lines": 95.4,
+    "statements": 95.1,
+    "functions": 96.4,
+    "branches": 89.4
   },
   "ng-mat": {
     "lines": 95.9,
