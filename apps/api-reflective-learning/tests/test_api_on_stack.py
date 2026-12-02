@@ -111,11 +111,13 @@ async def test_quiz_and_ingestion_round_trip_on_postgres() -> None:
         )
         assert accepted.status_code == 202, accepted.text
         topic_id = accepted.json()["topicId"]
+        status = "pending"
         for _ in range(100):
             page = await client.get(f"/api/v1/topics?search={title}", headers=student)
-            if page.json()["items"][0]["status"] in ("ready", "failed"):
+            status = page.json()["items"][0]["status"]
+            if status in ("ready", "failed"):
                 break
             await asyncio.sleep(0.1)
-        assert page.json()["items"][0]["status"] == "ready"
+        assert status == "ready"
         chapter = await client.get(f"/api/v1/topics/{topic_id}/chapters", headers=student)
         assert chapter.json()["totalParagraphs"] == 2
