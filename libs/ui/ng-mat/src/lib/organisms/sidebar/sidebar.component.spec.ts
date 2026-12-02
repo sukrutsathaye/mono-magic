@@ -88,10 +88,11 @@ describe('MagicSidebarComponent (ng-mat)', () => {
     TestBed.configureTestingModule({ imports: [MagicSidebarComponent] });
     const fixture = TestBed.createComponent(MagicSidebarComponent);
 
+    const cyclicChildren: MagicSidebarItem[] = [];
     const cyclic: MagicSidebarItem = {
       id: 'root',
       label: 'Root',
-      children: [],
+      children: cyclicChildren,
     };
     const deepChild: MagicSidebarItem = {
       id: 'd1',
@@ -119,7 +120,7 @@ describe('MagicSidebarComponent (ng-mat)', () => {
         cyclic,
       ],
     };
-    (cyclic as { children: MagicSidebarItem[] }).children = [deepChild];
+    cyclicChildren.push(deepChild);
 
     fixture.componentRef.setInput('items', [cyclic]);
     fixture.detectChanges();
@@ -235,7 +236,8 @@ describe('MagicSidebarComponent (ng-mat)', () => {
       fixture.nativeElement.querySelector('magic-progress-indicator'),
     ).toBeTruthy();
 
-    const toggleBtn = fixture.nativeElement.querySelector<HTMLButtonElement>(
+    const el: HTMLElement = fixture.nativeElement;
+    const toggleBtn = el.querySelector<HTMLButtonElement>(
       'button[aria-label="Collapse sidebar"]',
     );
     expect(toggleBtn?.disabled).toBe(true);
