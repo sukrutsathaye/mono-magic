@@ -236,5 +236,5 @@ To verify test line coverage locally:
 
 | Project | Runner | Lines | Statements | Functions | Branches | Threshold | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `fl-mat` | Flutter Test (`flutter test --coverage`) | **94.5%** | **94.5%** | **94.5%** | **94.5%** | `>= 80%` | Passing |
+| `fl-mat` | Flutter Test (`flutter test --coverage`) | **92.9%** | **92.9%** | **92.9%** | **92.9%** | `>= 80%` | Passing |
 <!-- COVERAGE_TABLE_END -->
