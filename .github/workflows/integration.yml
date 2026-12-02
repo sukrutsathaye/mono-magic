@@ -109,15 +109,8 @@ jobs:
           path: ${{ env.FASTEMBED_CACHE_PATH }}
           key: fastembed-${{ hashFiles('libs/data-access/py-reflective-nlp/src/py_reflective_nlp/embeddings.py') }}
           restore-keys: fastembed-
-      - uses: supabase/setup-cli@v3
-        with:
-          version: 2.122.1
-
       - name: Start Supabase (migrations + seed)
-        working-directory: apps/api-reflective-learning
-        run: >-
-          supabase start
-          -x studio,imgproxy,mailpit,vector,logflare,supavisor,postgres-meta,storage-api,realtime,edge-runtime
+        run: pnpm nx run api-reflective-learning:emulator-up
 
       - name: Run Postgres repository integration suite
         run: pnpm nx run py-data-access-supabase:test-integration
@@ -127,5 +120,4 @@ jobs:
 
       - name: Stop Supabase
         if: always()
-        working-directory: apps/api-reflective-learning
-        run: supabase stop --no-backup
+        run: pnpm nx run api-reflective-learning:emulator-down --no-backup
