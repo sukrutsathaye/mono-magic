@@ -8,8 +8,36 @@ token; the API verifies the token and reads and writes Postgres directly.
 - **Root**: `apps/api-reflective-learning`
 - **Tags**: `scope:app`, `type:app`, `lang:py`, `framework:fastapi`
 
-> Status: data foundation only. The endpoints, committed OpenAPI 3.1 spec and settings
-> arrive in the next PR; today the service exposes `GET /healthz`.
+> Status: core and read endpoints. Quizzes, grading, curation writes, ingestion and the
+> committed OpenAPI spec arrive in the next PR.
+
+## Endpoints
+
+Every `/api/v1` route needs `Authorization: Bearer <Supabase access token>`. Errors share
+one body: `{"code": "NOT_FOUND", "message": "...", "retryable": false}`.
+
+| Method & path | Who | Returns |
+| --- | --- | --- |
+| `GET /healthz` | anyone | liveness |
+| `GET /api/v1/me` | signed in | user id, email, display name, roles |
+| `GET /api/v1/topics?limit&offset&cursor&search&status&sortBy&sortDir` | signed in | `Page<TopicSummary>` |
+| `GET /api/v1/topics/{topicId}/chapters?page&pageSize` | signed in | one chapter of paragraphs |
+| `GET /api/v1/topics/{topicId}/subjective-questions` | signed in | students: approved questions (or generated ones until a teacher approves any); teachers: all |
+| `GET /api/v1/topics/{topicId}/curation/keywords` | teacher, admin | keywords, most frequent first |
+
+JSON is camelCase to match `ts-reflective-api`. FastAPI serves the live schema at
+`/openapi.json` and docs at `/docs`.
+
+## Architecture
+
+| Module | Role |
+| --- | --- |
+| `settings.py` | `REFLECTIVE_*` environment settings (`.env.example`); JWKS URL and issuer derive from `REFLECTIVE_SUPABASE_URL`. |
+| `auth.py` | `CurrentUser` / `TeacherUser` dependencies over `SupabaseJwtVerifier`. |
+| `store.py` | One `DataRepository` per table: `PostgresJsonRepository` in production, in-memory SQLite in unit tests. |
+| `content.py` | Paragraphs → keywords (`HybridKeywordExtractor`) → MCQ and subjective questions (deterministic `TemplateLLMQuestionGenerator`; no LLM or API key). |
+| `seed.py` | Imports the 10 bundled legacy topics with the teacher's original curation; idempotent. |
+| `errors.py` | Maps `DataAccessError` codes to HTTP statuses. |
 
 ## Database & Auth (`supabase/`)
 
@@ -36,6 +64,14 @@ npx supabase@2 db reset   # re-apply migrations and seed
 npx supabase@2 stop
 ```
 
+Then, from the repo root:
+
+```bash
+pnpm nx run api-reflective-learning:seed     # import the legacy topics into Postgres
+pnpm nx serve api-reflective-learning        # http://127.0.0.1:8000/docs
+```
+
+Sign in as `student@reflective.local` / `password123` through Supabase Auth to get a token.
 Run `npx` outside the repo root (or install the CLI) if pnpm's `devEngines` check blocks it.
 The keys `supabase start` prints are the CLI's fixed demo keys and only work locally. Real
 keys never go in git: CI uses GitHub repository secrets, and local overrides go in a
@@ -45,6 +81,7 @@ gitignored `.env`.
 
 ```bash
 pnpm nx serve api-reflective-learning
+pnpm nx run api-reflective-learning:seed
 pnpm nx lint api-reflective-learning
 pnpm nx typecheck api-reflective-learning
 pnpm nx test api-reflective-learning
@@ -52,7 +89,8 @@ MM_SUPABASE_URL=http://127.0.0.1:54321 pnpm nx run api-reflective-learning:test-
 ```
 
 `test-integration` checks sign-up roles, seeded logins (tokens verified through the local
-JWKS) and that the Data API refuses the `reflective` schema.
+JWKS), that the Data API refuses the `reflective` schema, and the API end to end on
+Postgres with real Supabase tokens.
 
 ## Official Documentation
 
