@@ -23,6 +23,7 @@
         <magic-form-field
           class="magic-topic-ingestion-panel__grow"
           label="Topic title"
+          floatLabel="always"
           [errorText]="errors()?.title"
           [size]="size()"
         >
@@ -52,6 +53,7 @@
       @if (usesQuery()) {
         <magic-form-field
           [label]="queryLabel()"
+          floatLabel="always"
           [errorText]="errors()?.query"
           [size]="size()"
         >

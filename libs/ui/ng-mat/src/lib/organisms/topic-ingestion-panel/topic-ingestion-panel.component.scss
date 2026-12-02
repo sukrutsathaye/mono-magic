@@ -7,6 +7,8 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+  // Keeps floating outline labels clear of the card title.
+  padding-top: 12px;
 }
 
 .magic-topic-ingestion-panel__row {
