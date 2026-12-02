@@ -72,5 +72,5 @@ pnpm nx run-many -t lint typecheck test -p py-data-access-nest
 
 | Project | Runner | Lines | Statements | Functions | Branches | Threshold | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `py-data-access-nest` | Pytest (`pytest --cov`) | **pending** | **pending** | **pending** | **pending** | `>= 80%` | Pending |
+| `py-data-access-nest` | Pytest (`pytest --cov`) | **94.1%** | **94.1%** | **94.1%** | **94.1%** | `>= 80%` | Passing |
 <!-- COVERAGE_TABLE_END -->
