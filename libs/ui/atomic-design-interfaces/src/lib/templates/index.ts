@@ -12,3 +12,5 @@ export interface PageLayoutTemplateProps extends BaseTemplateProps {
 export * from './auth.interface.js';
 export * from './topic-library.interface.js';
 export * from './study-reader.interface.js';
+export * from './assessment.interface';
+export * from './curation-workspace.interface';
