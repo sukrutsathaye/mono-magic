@@ -18,3 +18,5 @@ export * from './auth-form.interface.js';
 export * from './notification-feed.interface.js';
 export * from './topic-catalog-grid.interface.js';
 export * from './chapter-reader.interface.js';
+export * from './mcq-quiz-runner.interface.js';
+export * from './subjective-quiz-runner.interface.js';
