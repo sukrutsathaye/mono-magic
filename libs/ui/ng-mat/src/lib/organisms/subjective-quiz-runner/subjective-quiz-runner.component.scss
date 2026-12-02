@@ -32,9 +32,21 @@
   display: block;
   width: 100%;
 
-  textarea {
-    resize: vertical;
+  // Projected through <ng-content>, matInput does not pick up mat-form-field's
+  // control styles, so reset the native textarea to blend into the outline.
+  .magic-subjective-quiz-runner__textarea {
+    display: block;
+    width: 100%;
     min-height: 96px;
+    box-sizing: border-box;
+    padding: 0;
+    border: none;
+    outline: none;
+    resize: vertical;
+    background: transparent;
+    font: inherit;
+    line-height: 1.5;
+    color: inherit;
   }
 }
 
