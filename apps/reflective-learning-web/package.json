@@ -1,0 +1,14 @@
+{
+  "name": "@mono-magic/reflective-learning-web",
+  "version": "0.0.1",
+  "private": true,
+  "dependencies": {
+    "@mono-magic/atomic-design-interfaces": "workspace:*",
+    "@mono-magic/data-access-ts-interfaces": "workspace:*",
+    "@mono-magic/data-access-ts-reflective-api": "workspace:*",
+    "@mono-magic/features-ts-reflective-learning": "workspace:*",
+    "@mono-magic/ng-mat": "workspace:*",
+    "@mono-magic/utils-ts-core": "workspace:*",
+    "@supabase/supabase-js": "2.119.0"
+  }
+}

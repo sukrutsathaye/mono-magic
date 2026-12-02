@@ -21,5 +21,25 @@
     "src/**/*.test.jsx",
     "src/**/*.spec.jsx",
     "src/test-setup.ts"
+  ],
+  "references": [
+    {
+      "path": "../../libs/utils/ts-core/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/ui/ng-mat/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/features/ts-reflective-learning/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/data-access/ts-reflective-api/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/data-access/ts-interfaces/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/ui/atomic-design-interfaces/tsconfig.lib.json"
+    }
   ]
 }

@@ -89,6 +89,9 @@
     },
     {
       "path": "./apps/reflective-learning-web-e2e"
+    },
+    {
+      "path": "./apps/reflective-learning-web"
     }
   ]
 }

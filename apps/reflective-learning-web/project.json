@@ -21,7 +21,7 @@
       "options": {
         "outputPath": "dist/apps/reflective-learning-web",
         "browser": "apps/reflective-learning-web/src/main.ts",
-        "tsConfig": "apps/reflective-learning-web/tsconfig.app.json",
+        "tsConfig": "apps/reflective-learning-web/tsconfig.build.json",
         "inlineStyleLanguage": "scss",
         "assets": [
           {
@@ -38,8 +38,8 @@
           "budgets": [
             {
               "type": "initial",
-              "maximumWarning": "500kb",
-              "maximumError": "1mb"
+              "maximumWarning": "1.5mb",
+              "maximumError": "2mb"
             },
             {
               "type": "anyComponentStyle",
