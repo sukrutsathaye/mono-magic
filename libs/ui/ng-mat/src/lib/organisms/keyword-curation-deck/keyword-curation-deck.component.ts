@@ -211,10 +211,16 @@ export class MagicKeywordCurationDeckComponent
     if (!keyword || this.locked()) {
       return;
     }
+    const at = this.index();
+    if (this.currentIndex() === undefined) {
+      // Pin the card: the default index follows the first pending keyword,
+      // which moves as soon as this decision is recorded.
+      this.internalIndex.set(at);
+    }
     this.localDecisions.update((all) => ({ ...all, [keyword.id]: choice }));
     this.decision.emit({ keywordId: keyword.id, decision: choice });
     if (this.autoAdvance()) {
-      const next = this.nextPendingAfter(this.index());
+      const next = this.nextPendingAfter(at);
       if (next !== undefined) {
         this.goTo(next);
       }
