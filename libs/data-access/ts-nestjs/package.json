@@ -31,6 +31,31 @@
       "import": "./src/redis.ts",
       "default": "./src/redis.ts"
     },
+    "./graphql": {
+      "types": "./src/graphql.ts",
+      "import": "./src/graphql.ts",
+      "default": "./src/graphql.ts"
+    },
+    "./swagger": {
+      "types": "./src/swagger.ts",
+      "import": "./src/swagger.ts",
+      "default": "./src/swagger.ts"
+    },
+    "./queues": {
+      "types": "./src/queues.ts",
+      "import": "./src/queues.ts",
+      "default": "./src/queues.ts"
+    },
+    "./ws": {
+      "types": "./src/ws.ts",
+      "import": "./src/ws.ts",
+      "default": "./src/ws.ts"
+    },
+    "./microservices": {
+      "types": "./src/microservices.ts",
+      "import": "./src/microservices.ts",
+      "default": "./src/microservices.ts"
+    },
     "./package.json": "./package.json"
   },
   "nx": {
