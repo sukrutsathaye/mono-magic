@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from collections.abc import AsyncGenerator, Awaitable, Callable
 from contextlib import AsyncExitStack, asynccontextmanager
@@ -12,10 +13,11 @@ import httpx
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from py_data_access_interfaces import Err
-from py_data_access_interfaces.reflective import SemanticGrader
+from py_data_access_interfaces.reflective import EmbeddingBackend, SemanticGrader
 from py_data_access_supabase import SupabaseJwtVerifier
 from py_reflective_nlp import (
     ContentSourceRegistry,
+    DeterministicHashEmbeddingBackend,
     FastEmbedBackend,
     FastEmbedSemanticGrader,
     MarkdownTextSource,
@@ -46,11 +48,26 @@ class AppState:
     ingestion: IngestionService
 
 
-def build_grader(settings: Settings) -> SemanticGrader:
-    """Semantic grader using the configured embedding backend."""
+def build_embedding_backend(settings: Settings) -> EmbeddingBackend:
+    """Embedding backend for the configured ``embedding_backend`` setting."""
     if settings.embedding_backend == "fastembed":
-        return FastEmbedSemanticGrader(FastEmbedBackend())
-    return FastEmbedSemanticGrader()
+        return FastEmbedBackend(settings.embedding_model)
+    return DeterministicHashEmbeddingBackend()
+
+
+def build_grader(settings: Settings, backend: EmbeddingBackend | None = None) -> SemanticGrader:
+    """Semantic grader over ``backend``, or the configured backend when omitted."""
+    return FastEmbedSemanticGrader(backend or build_embedding_backend(settings))
+
+
+async def warm_up_embeddings(backend: EmbeddingBackend) -> None:
+    """Download and load a real model at startup, off the event loop.
+
+    A missing or unreachable model then fails the deploy instead of the first answer.
+    """
+    if isinstance(backend, FastEmbedBackend):
+        logger.info("Loading embedding model %s", backend.model_name)
+        await asyncio.to_thread(backend.warm_up)
 
 
 def build_registry(http_client: httpx.AsyncClient) -> ContentSourceRegistry:
@@ -75,8 +92,10 @@ async def default_services(settings: Settings, stack: AsyncExitStack) -> AppStat
     store = postgres_store(pool, schema=settings.database_schema)
     ingestion = IngestionService(store, build_registry(http_client), ProgressBroker())
     stack.push_async_callback(ingestion.aclose)
+    backend = build_embedding_backend(settings)
+    await warm_up_embeddings(backend)
     return AppState(
-        store=store, verifier=verifier, grader=build_grader(settings), ingestion=ingestion
+        store=store, verifier=verifier, grader=build_grader(settings, backend), ingestion=ingestion
     )
 
 

@@ -53,6 +53,7 @@ from the offline generator.
 | `settings.py` | `REFLECTIVE_*` environment settings (`.env.example`); JWKS URL and issuer derive from `REFLECTIVE_SUPABASE_URL`. |
 | `auth.py` | `CurrentUser` / `TeacherUser` dependencies over `SupabaseJwtVerifier`. |
 | `store.py` | One `DataRepository` per table: `PostgresJsonRepository` in production, in-memory SQLite in unit tests. |
+| `main.py` | Lifespan singletons. `build_grader` grades subjective answers with a real Hugging Face sentence model (`REFLECTIVE_EMBEDDING_MODEL`, default `sentence-transformers/all-MiniLM-L6-v2`) through `fastembed`; the model downloads once and loads at startup, so a missing model fails the deploy, not the first answer. `REFLECTIVE_EMBEDDING_BACKEND=hash` swaps in the offline word-overlap stand-in the unit tests use. |
 | `content.py` | Paragraphs → keywords (`HybridKeywordExtractor`) → MCQ and subjective questions (deterministic `TemplateLLMQuestionGenerator`; no LLM or API key). |
 | `seed.py` | Imports the 10 bundled legacy topics with the teacher's original curation; idempotent. |
 | `ingestion.py` | Background ingestion jobs and the `ProgressBroker` behind the SSE stream. |
@@ -96,6 +97,10 @@ The stack uses ports 55320-55329 so it can run next to the `ts-supabase` Docker 
 which owns 54321-54323 with a different Postgres password. If `seed` reports a password
 or connection error, check `docker ps` for another stack on 55322 and that
 `REFLECTIVE_DATABASE_URL` (or `.env`) points at `127.0.0.1:55322`.
+
+The first `serve` downloads the ~90 MB grading model from the Hugging Face Hub into
+`FASTEMBED_CACHE_PATH` (a temp folder by default; set it to keep the model between
+reboots). Set `REFLECTIVE_EMBEDDING_BACKEND=hash` to work fully offline.
 
 Run `npx` outside the repo root (or install the CLI) if pnpm's `devEngines` check blocks it.
 The keys `supabase start` prints are the CLI's fixed demo keys and only work locally. Real

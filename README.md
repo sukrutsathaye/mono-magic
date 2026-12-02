@@ -234,7 +234,7 @@ Contract-first data-access layer backed by Protobuf (`buf`) wire schemas, idioma
 | `data-access-ts-supabase` | `libs/data-access/ts-supabase` ([README.md](libs/data-access/ts-supabase/README.md)) | TypeScript | Supabase Auth, Data, Realtime, Storage providers + Docker emulator suite | <!-- COV:data-access-ts-supabase -->**95.1%** lines / **81.5%** branches<!-- /COV:data-access-ts-supabase --> |
 | `py-data-access-supabase` | `libs/data-access/py-supabase` ([README.md](libs/data-access/py-supabase/README.md)) | Python (`uv`) | Supabase JWT verification + async Postgres JSONB repository | <!-- COV:py-data-access-supabase -->**97.3%** lines / **97.3%** branches<!-- /COV:py-data-access-supabase --> |
 | `data-access-ts-reflective-api` | `libs/data-access/ts-reflective-api` ([README.md](libs/data-access/ts-reflective-api/README.md)) | TypeScript | Reflective Learning API client + in-memory transport | <!-- COV:data-access-ts-reflective-api -->**94.8%** lines / **83.2%** branches<!-- /COV:data-access-ts-reflective-api --> |
-| `py-reflective-nlp` | `libs/data-access/py-reflective-nlp` ([README.md](libs/data-access/py-reflective-nlp/README.md)) | Python (`uv`) | Reflective Learning NLP grading, LLM generator, and repository providers | <!-- COV:py-reflective-nlp -->**88.6%** lines / **88.6%** branches<!-- /COV:py-reflective-nlp --> |
+| `py-reflective-nlp` | `libs/data-access/py-reflective-nlp` ([README.md](libs/data-access/py-reflective-nlp/README.md)) | Python (`uv`) | Reflective Learning NLP grading, LLM generator, and repository providers | <!-- COV:py-reflective-nlp -->**89.2%** lines / **89.2%** branches<!-- /COV:py-reflective-nlp --> |
 
 ## Polyglot Utility Libraries (`libs/utils/`)
 

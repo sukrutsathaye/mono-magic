@@ -10,6 +10,7 @@ from __future__ import annotations
 from functools import lru_cache
 from typing import Literal
 
+from py_reflective_nlp import DEFAULT_EMBEDDING_MODEL
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -39,8 +40,16 @@ class Settings(BaseSettings):
         description="Browser origins allowed to call the API.",
     )
     embedding_backend: Literal["hash", "fastembed"] = Field(
-        default="hash",
-        description="`fastembed` needs the py-reflective-nlp `embeddings` extra.",
+        default="fastembed",
+        description=(
+            "`fastembed` grades with a real Hugging Face sentence model, downloaded once "
+            "on startup and cached under FASTEMBED_CACHE_PATH. `hash` only measures word "
+            "overlap and is meant for offline tests."
+        ),
+    )
+    embedding_model: str = Field(
+        default=DEFAULT_EMBEDDING_MODEL,
+        description="Hugging Face model id for the `fastembed` backend.",
     )
     seed_legacy_topics: bool = Field(
         default=False, description="Import the bundled legacy topics on startup when missing."

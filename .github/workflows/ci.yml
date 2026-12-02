@@ -92,11 +92,20 @@ jobs:
     needs: plan
     if: needs.plan.outputs.python != ''
     runs-on: ubuntu-latest
+    env:
+      # Real Hugging Face model used by py-reflective-nlp's grading tests.
+      FASTEMBED_CACHE_PATH: /home/runner/.cache/fastembed
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-pnpm
       - uses: astral-sh/setup-uv@v5
       - run: uv sync --all-packages
+      - name: Cache Hugging Face embedding models
+        uses: actions/cache@v5
+        with:
+          path: ${{ env.FASTEMBED_CACHE_PATH }}
+          key: fastembed-${{ hashFiles('libs/data-access/py-reflective-nlp/src/py_reflective_nlp/embeddings.py') }}
+          restore-keys: fastembed-
       - name: Run affected Python targets
         run: pnpm nx run-many -t lint typecheck test -p "${{ needs.plan.outputs.python }}"
 

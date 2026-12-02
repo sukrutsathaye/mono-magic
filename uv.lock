@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = ">=3.12"
 resolution-markers = [
     "python_full_version >= '3.15' and platform_python_implementation != 'PyPy'",
@@ -66,7 +66,7 @@ dependencies = [
     { name = "httpx" },
     { name = "py-data-access-interfaces" },
     { name = "py-data-access-supabase" },
-    { name = "py-reflective-nlp" },
+    { name = "py-reflective-nlp", extra = ["embeddings"] },
     { name = "py-utils-nlp" },
     { name = "pydantic" },
     { name = "pydantic-settings" },
@@ -89,7 +89,7 @@ requires-dist = [
     { name = "httpx", specifier = ">=0.28.0" },
     { name = "py-data-access-interfaces", editable = "libs/data-access/py-interfaces" },
     { name = "py-data-access-supabase", editable = "libs/data-access/py-supabase" },
-    { name = "py-reflective-nlp", editable = "libs/data-access/py-reflective-nlp" },
+    { name = "py-reflective-nlp", extras = ["embeddings"], editable = "libs/data-access/py-reflective-nlp" },
     { name = "py-utils-nlp", editable = "libs/utils/py-nlp" },
     { name = "pydantic", specifier = ">=2.10.0" },
     { name = "pydantic-settings", specifier = ">=2.6.0" },
