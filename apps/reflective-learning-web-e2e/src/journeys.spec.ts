@@ -101,21 +101,24 @@ test('a teacher opens the add-topic form', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Add a topic' })).toBeVisible();
 });
 
+/** The light canvas colour (`--rl-canvas`, #f5f6fa) as the browser reports it. */
+const LIGHT_CANVAS = 'rgb(245, 246, 250)';
+
 test('the theme toggle switches to dark and remembers it after a reload', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/login');
   const root = page.locator('html');
-  const canvas = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  const lightCanvas = await canvas();
+  const body = page.locator('body');
+  await expect(body).toHaveCSS('background-color', LIGHT_CANVAS);
 
   await page.getByRole('button', { name: 'Switch to dark theme' }).click();
   await expect(root).toHaveClass(/rl-theme-dark/);
-  // The body fades between themes, so poll until the transition settles.
-  await expect.poll(canvas).not.toBe(lightCanvas);
+  // toHaveCSS retries, so the body's fade between themes can settle.
+  await expect(body).not.toHaveCSS('background-color', LIGHT_CANVAS);
 
   await page.reload();
   await expect(root).toHaveClass(/rl-theme-dark/);
   await page.getByRole('button', { name: 'Switch to light theme' }).click();
   await expect(root).toHaveClass(/rl-theme-light/);
-  await expect.poll(canvas).toBe(lightCanvas);
+  await expect(body).toHaveCSS('background-color', LIGHT_CANVAS);
 });
