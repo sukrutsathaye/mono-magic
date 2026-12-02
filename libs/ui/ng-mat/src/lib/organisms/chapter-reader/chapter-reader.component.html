@@ -69,13 +69,8 @@
                 paragraph.index + 1
               }}</span>
             }
-            @for (segment of paragraph.segments; track $index) {
-              @if (segment.highlighted) {
-                <mark class="magic-chapter-reader__highlight">{{ segment.text }}</mark>
-              } @else {
-                {{ segment.text }}
-              }
-            }
+            <!-- Kept on one line: whitespace between segments would add stray spaces. -->
+            @for (segment of paragraph.segments; track $index) {@if (segment.highlighted) {<mark class="magic-chapter-reader__highlight">{{ segment.text }}</mark>} @else {<span>{{ segment.text }}</span>}}
           </p>
         }
       </article>
