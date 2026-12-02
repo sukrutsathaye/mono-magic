@@ -35,7 +35,9 @@ import asyncpg
 from py_data_access_supabase import PostgresJsonRepository, SupabaseJwtVerifier
 
 pool = await asyncpg.create_pool(database_url)
-topics = PostgresJsonRepository[Topic, str](Topic, table_name="topics", schema="reflective", pool=pool)
+topics = PostgresJsonRepository[Topic, str](
+    Topic, table_name="topics", schema="reflective", pool=pool
+)
 created = await topics.create(Topic(id="t1", title="Photosynthesis"))
 
 verifier = SupabaseJwtVerifier(
