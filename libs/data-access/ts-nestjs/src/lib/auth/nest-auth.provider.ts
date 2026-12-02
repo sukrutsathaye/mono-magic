@@ -1,4 +1,4 @@
-import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
+import { createHmac, randomBytes, randomUUID, scryptSync, timingSafeEqual } from 'node:crypto';
 import {
   BaseSocialAuthProvider,
   type AuthSession,
@@ -24,7 +24,8 @@ export interface NestAuthOptions {
 
 interface StoredAccount {
   readonly user: UserClaims;
-  readonly passwordHash: string;
+  readonly passwordSalt: string;
+  readonly passwordHash: Buffer;
 }
 
 function base64UrlEncode(input: string): string {
@@ -120,8 +121,16 @@ export class NestAuthProvider extends BaseSocialAuthProvider {
     this.accessTokenTtlSeconds = options.accessTokenTtlSeconds ?? 3600;
   }
 
-  private hashPassword(password: string): string {
-    return createHmac('sha256', this.jwtSecret).update(password).digest('hex');
+  private derivePasswordHash(password: string, salt: string): Buffer {
+    return scryptSync(password, salt, 64);
+  }
+
+  private verifyPassword(password: string, account: StoredAccount): boolean {
+    const candidate = this.derivePasswordHash(password, account.passwordSalt);
+    return (
+      candidate.length === account.passwordHash.length &&
+      timingSafeEqual(candidate, account.passwordHash)
+    );
   }
 
   private emitSession(session: AuthSession | null): void {
@@ -181,7 +190,12 @@ export class NestAuthProvider extends BaseSocialAuthProvider {
       displayName: input.displayName,
       roles: ['user'],
     };
-    this.accounts.set(email, { user, passwordHash: this.hashPassword(input.password) });
+    const passwordSalt = randomBytes(16).toString('hex');
+    this.accounts.set(email, {
+      user,
+      passwordSalt,
+      passwordHash: this.derivePasswordHash(input.password, passwordSalt),
+    });
     const session = this.issueSession(user);
     this.emitSession(session);
     return ok(session);
@@ -192,7 +206,7 @@ export class NestAuthProvider extends BaseSocialAuthProvider {
   ): Promise<Result<AuthSession, DataAccessError>> {
     const email = input.email.trim().toLowerCase();
     const account = this.accounts.get(email);
-    if (!account || account.passwordHash !== this.hashPassword(input.password)) {
+    if (!account || !this.verifyPassword(input.password, account)) {
       return err({
         code: 'UNAUTHORIZED',
         message: 'Invalid email or password',
