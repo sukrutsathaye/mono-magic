@@ -107,6 +107,10 @@ def create_app(
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
+        """Build the app's services on startup and close them on shutdown.
+
+        Also seeds the legacy topics when ``seed_legacy_topics`` is enabled.
+        """
         async with AsyncExitStack() as stack:
             state = await services(config, stack)
             app.state.services = state
