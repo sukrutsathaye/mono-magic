@@ -16,6 +16,13 @@
       href="https://fonts.googleapis.com/icon?family=Material+Icons"
       rel="stylesheet"
     />
+    <script>
+      // Apply the saved theme before first paint so dark mode never flashes light.
+      try {
+        var t = localStorage.getItem('rl-theme');
+        if (t === 'light' || t === 'dark') document.documentElement.classList.add('rl-theme-' + t);
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <rl-root></rl-root>
