@@ -6,7 +6,8 @@
 /// Brand tokens the app's own CSS reads. `light-dark()` resolves against the
 /// `color-scheme` set on <html>.
 @mixin app-tokens {
-  --rl-canvas: light-dark(#f5f6fa, #101218);
+  --rl-canvas: light-dark(#f5f6fa, var(--mat-sys-surface));
+  --rl-card: light-dark(var(--mat-sys-surface-container-lowest), var(--mat-sys-surface-container));
   --rl-highlight: light-dark(#ffe08a, #5c4600);
   --rl-on-highlight: light-dark(#3d2e00, #ffe08a);
   --rl-radius-card: 20px;
