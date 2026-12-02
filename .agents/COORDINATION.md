@@ -26,6 +26,7 @@ Issue labels are the source of truth. This table is the human-readable mirror.
 | Issue | Milestone | Agent | Owned Paths | Branch Prefix |
 | :--- | :--- | :--- | :--- | :--- |
 | #50, #51, #53 | Track 2 Phase 2B Core Organisms (`MagicSidebar`, `MagicAuthForm`, `MagicNotificationFeed`) | `agent:gemini` | `libs/ui/*` | `feat/ui-phase2b-*`, `feat/*-phase2b-organisms` |
+| #87 | Reflective Learning slice: data foundation + `api-reflective-learning` | `agent:claude` | `apps/api-reflective-learning`, `libs/data-access/py-supabase`, `libs/data-access/py-reflective-nlp`, `tools/scripts/export-legacy-topics.py` | `claude/*` |
 
 ## 4. Released Claims
 
