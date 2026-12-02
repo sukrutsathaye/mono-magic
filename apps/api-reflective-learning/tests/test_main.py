@@ -5,11 +5,13 @@ from __future__ import annotations
 from contextlib import AsyncExitStack
 
 import httpx
+from api_reflective_learning.ingestion import IngestionService, ProgressBroker
 from api_reflective_learning.main import AppState, build_grader, create_app
 from api_reflective_learning.settings import Settings
 from api_reflective_learning.store import sqlite_store
 from py_data_access_interfaces import is_ok
 from py_data_access_supabase import SupabaseJwtVerifier
+from py_reflective_nlp import ContentSourceRegistry
 
 
 async def test_healthz_endpoint(client: httpx.AsyncClient) -> None:
@@ -42,6 +44,7 @@ async def test_startup_seeds_legacy_topics_once() -> None:
                 jwt_secret="unused-secret-unused-secret-unused-1", issuer=settings.auth_issuer
             ),
             grader=build_grader(settings),
+            ingestion=IngestionService(store, ContentSourceRegistry(), ProgressBroker()),
         )
 
     settings = Settings(seed_legacy_topics=True)

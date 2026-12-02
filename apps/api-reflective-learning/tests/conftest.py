@@ -10,7 +10,8 @@ from typing import Any
 import httpx
 import jwt
 import pytest
-from api_reflective_learning.main import AppState, build_grader, create_app
+from api_reflective_learning.ingestion import IngestionService, ProgressBroker
+from api_reflective_learning.main import AppState, build_grader, build_registry, create_app
 from api_reflective_learning.seed import seed_legacy_topic
 from api_reflective_learning.settings import Settings
 from api_reflective_learning.store import sqlite_store
@@ -22,6 +23,22 @@ from py_reflective_nlp.fixtures import load_legacy_topic
 SECRET = "test-secret-test-secret-test-secret-123"
 SUPABASE_URL = "http://supabase.test"
 SEEDED = ("black-hole", "proton")
+
+WIKI_TEXT = (
+    "Photosynthesis is the process plants use to turn light into chemical energy.\n"
+    "Chlorophyll in the chloroplast absorbs light, mostly blue and red wavelengths.\n"
+    "The Calvin cycle then fixes carbon dioxide into sugars inside the chloroplast stroma."
+)
+
+
+def _wikipedia(request: httpx.Request) -> httpx.Response:
+    title = request.url.params.get("titles", "")
+    if title.lower() == "photosynthesis":
+        page: dict[str, object] = {"title": title, "extract": WIKI_TEXT}
+    else:
+        page = {"title": title, "missing": True}
+    return httpx.Response(200, json={"query": {"pages": [page]}})
+
 
 TokenFactory = Callable[..., str]
 
@@ -46,12 +63,17 @@ def make_token(role: str | None = "student", *, sub: str = "user-1", **overrides
 async def _services(settings: Settings, stack: AsyncExitStack) -> AppState:
     store = sqlite_store()
     stack.push_async_callback(store.aclose)
+    http = httpx.AsyncClient(transport=httpx.MockTransport(_wikipedia))
+    stack.push_async_callback(http.aclose)
+    ingestion = IngestionService(store, build_registry(http), ProgressBroker())
+    stack.push_async_callback(ingestion.aclose)
     for slug in SEEDED:
         assert is_ok(await seed_legacy_topic(store, load_legacy_topic(slug)))
     return AppState(
         store=store,
         verifier=SupabaseJwtVerifier(jwt_secret=SECRET, issuer=settings.auth_issuer),
         grader=build_grader(settings),
+        ingestion=ingestion,
     )
 
 
