@@ -2,6 +2,9 @@ name: CI
 
 on:
   pull_request:
+    # `edited` re-runs governance checks when a PR title or base changes;
+    # re-running an old run replays its original payload (stale title).
+    types: [opened, synchronize, reopened, edited]
     branches:
       - main
       - dev
