@@ -217,6 +217,9 @@ importers:
       '@nx/devkit':
         specifier: 24.0.6
         version: 24.0.6(nx@24.1.0(@swc-node/register@1.11.1(@swc/core@1.15.47(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@7.2.0)(typescript@6.0.3))(@swc/core@1.15.47(@swc/helpers@0.5.24))(typescript@6.0.3))
+      '@supabase/supabase-js':
+        specifier: 2.119.0
+        version: 2.119.0
       expo:
         specifier: ~56.0.0
         version: 56.0.24(5131880bb90e82bd261267a9193799ad)
@@ -557,9 +560,6 @@ importers:
       '@mono-magic/utils-ts-core':
         specifier: workspace:*
         version: link:../../libs/utils/ts-core
-      '@supabase/supabase-js':
-        specifier: 2.119.0
-        version: 2.119.0
 
   apps/reflective-learning-web-e2e: {}
 
