@@ -3,10 +3,8 @@
   import type { HTMLAttributes } from 'svelte/elements';
   import type {
     AuthFormOrganismProps,
-    MagicAuthFormErrors,
     MagicAuthFormMode,
     MagicAuthFormValues,
-    MagicAuthOAuthProvider,
     TabItem,
   } from '@mono-magic/atomic-design-interfaces';
   import {
@@ -20,13 +18,6 @@
   import MagicFormField from '../../molecules/form-field/MagicFormField.svelte';
   import MagicTabs from '../../molecules/tabs/MagicTabs.svelte';
   import { cn } from '../../theme';
-
-  export type {
-    MagicAuthFormErrors,
-    MagicAuthFormMode,
-    MagicAuthFormValues,
-    MagicAuthOAuthProvider,
-  };
 
   /**
    * Props for the `MagicAuthForm` Svelte 5 organism component, extending
@@ -178,7 +169,7 @@
   {testId}
   {ariaLabel}
   appearance={elevated ? 'raised' : 'outlined'}
-  class={cn('magic-auth-form w-full max-w-md', classProp)}
+  class={cn('magic-auth-form w-full max-w-md', typeof classProp === 'string' ? classProp : undefined)}
   {...restProps}
 >
   <div class="flex flex-col gap-4" aria-busy={loading || undefined}>

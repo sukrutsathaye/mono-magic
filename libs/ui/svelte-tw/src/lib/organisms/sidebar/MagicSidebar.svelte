@@ -6,8 +6,6 @@
     ColorIntent,
     MagicSidebarGroup,
     MagicSidebarItem,
-    MagicSidebarPosition,
-    MagicSidebarVariant,
     SidebarOrganismProps,
   } from '@mono-magic/atomic-design-interfaces';
   import {
@@ -19,13 +17,6 @@
   import MagicAccordion from '../../molecules/accordion/MagicAccordion.svelte';
   import MagicListItem from '../../molecules/list-item/MagicListItem.svelte';
   import { cn, getColorIntentClasses } from '../../theme';
-
-  export type {
-    MagicSidebarGroup,
-    MagicSidebarItem,
-    MagicSidebarPosition,
-    MagicSidebarVariant,
-  };
 
   /**
    * Props for the `MagicSidebar` Svelte 5 organism component, extending
@@ -56,7 +47,7 @@
   function flattenSidebarItems(
     list: readonly MagicSidebarItem[],
     depth = 0,
-    visited = new Set<string>(),
+    visited: readonly string[] = [],
     pathPrefix = '',
   ): readonly FlattenedSidebarEntry[] {
     if (depth > MAX_NESTING_DEPTH) {
@@ -64,11 +55,10 @@
     }
     const result: FlattenedSidebarEntry[] = [];
     for (const item of list) {
-      if (visited.has(item.id)) {
+      if (visited.includes(item.id)) {
         continue;
       }
-      const nextVisited = new Set(visited);
-      nextVisited.add(item.id);
+      const nextVisited = [...visited, item.id];
       const key = pathPrefix ? `${pathPrefix}/${item.id}` : item.id;
       result.push({ item, depth, key });
       if (item.children && item.children.length > 0 && depth < MAX_NESTING_DEPTH) {
@@ -252,7 +242,7 @@
           ? 'border-r border-slate-200 dark:border-slate-800'
           : 'border-l border-slate-200 dark:border-slate-800',
         disabled && 'opacity-65',
-        classProp,
+        typeof classProp === 'string' ? classProp : undefined,
       )}
       {...restProps}
     >

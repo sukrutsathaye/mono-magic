@@ -4,7 +4,6 @@
   import type {
     AlertSeverity,
     ColorIntent,
-    MagicNotificationAction,
     MagicNotificationFilter,
     MagicNotificationItem,
     NotificationFeedOrganismProps,
@@ -21,12 +20,6 @@
   import MagicListItem from '../../molecules/list-item/MagicListItem.svelte';
   import MagicTabs from '../../molecules/tabs/MagicTabs.svelte';
   import { cn } from '../../theme';
-
-  export type {
-    MagicNotificationAction,
-    MagicNotificationFilter,
-    MagicNotificationItem,
-  };
 
   /**
    * Props for the `MagicNotificationFeed` Svelte 5 organism component, extending
@@ -114,9 +107,9 @@
   );
 
   const filterTabs = $derived<TabItem[]>([
-    { id: 'all', label: 'All', badgeCount: items.length, disabled },
-    { id: 'unread', label: 'Unread', badgeCount: unreadCount, disabled },
-    { id: 'critical', label: 'Critical', badgeCount: criticalCount, disabled },
+    { id: 'all', label: 'All', badgeContent: items.length, disabled },
+    { id: 'unread', label: 'Unread', badgeContent: unreadCount, disabled },
+    { id: 'critical', label: 'Critical', badgeContent: criticalCount, disabled },
   ]);
 
   const listMaxHeight = $derived(toCssLength(maxHeight));
@@ -148,7 +141,7 @@
   class={cn(
     'magic-notification-feed w-full max-w-xl',
     disabled && 'opacity-65',
-    classProp,
+    typeof classProp === 'string' ? classProp : undefined,
   )}
   {...restProps}
 >
