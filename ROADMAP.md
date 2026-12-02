@@ -199,13 +199,15 @@ flowchart TD
   - `SubjectiveQuizRunner` (`MagicSubjectiveQuizRunner`, ng-mat done #115): Open-ended definition/concept prompt with `FormField`/`TextInput`, semantic similarity `ProgressIndicator`, and rubric feedback.
   - `KeywordCurationDeck` (`MagicKeywordCurationDeck`, ng-mat done #116): Teacher review deck (`Card`, `ProgressIndicator`, Approve/Reject `Button`s, `Chip` counters) with resumable queue state.
   - `QuestionCurationPanel` (`MagicQuestionCurationPanel`, ng-mat done #116): Filterable question list with inline `FormField` editing and approval toggles (`SlideToggle` / `Tabs`).
+  - `QuizResultSummary` (`MagicQuizResultSummary`, ng-mat done #119): End-of-quiz score ring, pass/fail verdict, and filterable per-question review with similarity and grade bands.
   - `TopicIngestionPanel` (`MagicTopicIngestionPanel`, ng-mat done #116): Multi-source ingestion launcher (Wikipedia, Raw Text/Markdown, Books/PDF/EPUB) with LLM mode toggle and SSE `ProgressIndicator`.
 - [ ] **Page Templates (`src/lib/templates/`)**:
   - `AppShellTemplate` (`MagicAppShellTemplate`): Composes `Navbar`, `NavigationDrawer`, main content region, and `Toast` viewport.
   - `StorefrontTemplate` (`MagicStorefrontTemplate`): Composes `Navbar`, facet filter sidebar, `ProductCatalogGrid`, and `CartDrawer`.
   - `LiveSessionTemplate` (`MagicLiveSessionTemplate`): Composes session header, `VideoParticipantGrid` stage, collapsible `PoseTelemetrySidePanel` + `NotificationFeed`, and bottom media control bar.
-  - `TopicLibraryTemplate` (`MagicTopicLibraryTemplate`): Composes `Navbar`, `SearchBar`, and `TopicCatalogGrid`.
-  - `StudyReaderTemplate` (`MagicStudyReaderTemplate`): Composes `ChapterReader` and chapter-scoped quiz launcher (`Select`/`Slider`).
+  - `AuthTemplate` (`MagicAuthTemplate`, ng-mat done #119): Brand panel beside `AuthForm` with a Student/Teacher role picker while signing up.
+  - `TopicLibraryTemplate` (`MagicTopicLibraryTemplate`, ng-mat done #119): Composes `Navbar`, `SearchBar`, and `TopicCatalogGrid`.
+  - `StudyReaderTemplate` (`MagicStudyReaderTemplate`, ng-mat done #119): Composes `ChapterReader` and chapter-scoped quiz launcher (`Select`/`Slider`).
   - `AssessmentTemplate` (`MagicAssessmentTemplate`): Composes `McqQuizRunner`, `SubjectiveQuizRunner`, and score/rubric analysis summary.
   - `CurationWorkspaceTemplate` (`MagicCurationWorkspaceTemplate`): Composes `Tabs`, `KeywordCurationDeck`, `QuestionCurationPanel`, and `TopicIngestionPanel`.
 
