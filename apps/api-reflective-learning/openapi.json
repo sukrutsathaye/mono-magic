@@ -1,0 +1,2202 @@
+{
+  "components": {
+    "schemas": {
+      "ChapterPageOut": {
+        "description": "`TopicChapterPageDTO`: one page of paragraphs (a \"chapter\").",
+        "properties": {
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "pageSize": {
+            "title": "Pagesize",
+            "type": "integer"
+          },
+          "paragraphs": {
+            "items": {
+              "$ref": "#/components/schemas/ParagraphOut"
+            },
+            "title": "Paragraphs",
+            "type": "array"
+          },
+          "topicId": {
+            "title": "Topicid",
+            "type": "string"
+          },
+          "totalChapters": {
+            "title": "Totalchapters",
+            "type": "integer"
+          },
+          "totalParagraphs": {
+            "title": "Totalparagraphs",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "topicId",
+          "page",
+          "pageSize",
+          "totalParagraphs",
+          "totalChapters",
+          "paragraphs"
+        ],
+        "title": "ChapterPageOut",
+        "type": "object"
+      },
+      "ErrorOut": {
+        "description": "Error body for every non-2xx response.",
+        "properties": {
+          "code": {
+            "description": "Canonical `ErrorCode`, e.g. `NOT_FOUND`.",
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "retryable": {
+            "default": false,
+            "title": "Retryable",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ErrorOut",
+        "type": "object"
+      },
+      "ExtractorComparisonOut": {
+        "description": "`ExtractorComparisonDTO`: top terms per keyword extractor.",
+        "properties": {
+          "extractors": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "title": "Extractors",
+            "type": "object"
+          },
+          "topicId": {
+            "title": "Topicid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "topicId",
+          "extractors"
+        ],
+        "title": "ExtractorComparisonOut",
+        "type": "object"
+      },
+      "GradeBand": {
+        "description": "Semantic similarity grading band for open-ended subjective answers.",
+        "enum": [
+          "correct",
+          "likely_ok",
+          "likely_wrong",
+          "wrong"
+        ],
+        "title": "GradeBand",
+        "type": "string"
+      },
+      "GradeIn": {
+        "description": "Body of `POST /subjective-questions/{questionId}/grade`.",
+        "properties": {
+          "userAnswer": {
+            "maxLength": 5000,
+            "minLength": 1,
+            "title": "Useranswer",
+            "type": "string"
+          }
+        },
+        "required": [
+          "userAnswer"
+        ],
+        "title": "GradeIn",
+        "type": "object"
+      },
+      "GradeOut": {
+        "description": "`ReflectiveSubjectiveGradeResultDTO`.",
+        "properties": {
+          "band": {
+            "$ref": "#/components/schemas/GradeBand"
+          },
+          "feedback": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Feedback"
+          },
+          "questionId": {
+            "title": "Questionid",
+            "type": "string"
+          },
+          "referenceAnswer": {
+            "title": "Referenceanswer",
+            "type": "string"
+          },
+          "similarityScore": {
+            "title": "Similarityscore",
+            "type": "number"
+          }
+        },
+        "required": [
+          "questionId",
+          "similarityScore",
+          "band",
+          "referenceAnswer"
+        ],
+        "title": "GradeOut",
+        "type": "object"
+      },
+      "IngestAcceptedOut": {
+        "description": "`IngestTopicAcceptedDTO`.",
+        "properties": {
+          "sourceKind": {
+            "$ref": "#/components/schemas/SourceKind"
+          },
+          "status": {
+            "$ref": "#/components/schemas/IngestionStatus"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "topicId": {
+            "title": "Topicid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "topicId",
+          "title",
+          "sourceKind",
+          "status"
+        ],
+        "title": "IngestAcceptedOut",
+        "type": "object"
+      },
+      "IngestTopicIn": {
+        "description": "`IngestTopicInput`: body of `POST /topics/ingest`.",
+        "properties": {
+          "queryOrUri": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Wikipedia article title; defaults to `title`.",
+            "title": "Queryoruri"
+          },
+          "rawContent": {
+            "anyOf": [
+              {
+                "maxLength": 500000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Text or Markdown for `raw_text`/`markdown`.",
+            "title": "Rawcontent"
+          },
+          "sourceKind": {
+            "$ref": "#/components/schemas/SourceKind",
+            "default": "wikipedia"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "useLlm": {
+            "default": false,
+            "description": "Reserved: questions currently come from the offline generator.",
+            "title": "Usellm",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "title": "IngestTopicIn",
+        "type": "object"
+      },
+      "IngestionEventOut": {
+        "description": "`IngestionProgressEvent`, sent as one SSE `data:` line.",
+        "properties": {
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "progressPercent": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Progresspercent",
+            "type": "integer"
+          },
+          "status": {
+            "$ref": "#/components/schemas/IngestionStatus"
+          },
+          "topicId": {
+            "title": "Topicid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "topicId",
+          "status",
+          "progressPercent"
+        ],
+        "title": "IngestionEventOut",
+        "type": "object"
+      },
+      "IngestionStatus": {
+        "description": "Topic ingestion lifecycle status.",
+        "enum": [
+          "pending",
+          "scraping",
+          "extracting",
+          "generating",
+          "ready",
+          "failed"
+        ],
+        "title": "IngestionStatus",
+        "type": "string"
+      },
+      "KeywordCurateIn": {
+        "description": "Body of `PATCH /topics/{topicId}/curation/keywords/{keywordId}`.",
+        "properties": {
+          "approved": {
+            "title": "Approved",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "approved"
+        ],
+        "title": "KeywordCurateIn",
+        "type": "object"
+      },
+      "KeywordOut": {
+        "description": "`ReflectiveKeywordDTO`.",
+        "properties": {
+          "approved": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved"
+          },
+          "frequency": {
+            "title": "Frequency",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "isPerson": {
+            "title": "Isperson",
+            "type": "boolean"
+          },
+          "paragraphIndices": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Paragraphindices",
+            "type": "array"
+          },
+          "posPattern": {
+            "title": "Pospattern",
+            "type": "string"
+          },
+          "term": {
+            "title": "Term",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "term",
+          "paragraphIndices",
+          "isPerson",
+          "posPattern",
+          "frequency"
+        ],
+        "title": "KeywordOut",
+        "type": "object"
+      },
+      "McqAnswerIn": {
+        "description": "`McqAnswerSubmissionItem`: the chosen option text for one question.",
+        "properties": {
+          "questionId": {
+            "minLength": 1,
+            "title": "Questionid",
+            "type": "string"
+          },
+          "selectedAnswer": {
+            "maxLength": 500,
+            "title": "Selectedanswer",
+            "type": "string"
+          }
+        },
+        "required": [
+          "questionId",
+          "selectedAnswer"
+        ],
+        "title": "McqAnswerIn",
+        "type": "object"
+      },
+      "McqEvaluationOut": {
+        "description": "`McqQuestionEvaluationDTO`.",
+        "properties": {
+          "correctAnswer": {
+            "title": "Correctanswer",
+            "type": "string"
+          },
+          "explanation": {
+            "title": "Explanation",
+            "type": "string"
+          },
+          "isCorrect": {
+            "title": "Iscorrect",
+            "type": "boolean"
+          },
+          "prompt": {
+            "title": "Prompt",
+            "type": "string"
+          },
+          "questionId": {
+            "title": "Questionid",
+            "type": "string"
+          },
+          "selectedAnswer": {
+            "title": "Selectedanswer",
+            "type": "string"
+          }
+        },
+        "required": [
+          "questionId",
+          "prompt",
+          "selectedAnswer",
+          "correctAnswer",
+          "isCorrect"
+        ],
+        "title": "McqEvaluationOut",
+        "type": "object"
+      },
+      "McqOptionOut": {
+        "description": "`ReflectiveMcqOptionDTO`.",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "text"
+        ],
+        "title": "McqOptionOut",
+        "type": "object"
+      },
+      "McqQuestionOut": {
+        "description": "`ReflectiveMcqQuestionDTO`: a question without its answer key.",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "keyword": {
+            "title": "Keyword",
+            "type": "string"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/McqOptionOut"
+            },
+            "title": "Options",
+            "type": "array"
+          },
+          "paragraphIndex": {
+            "title": "Paragraphindex",
+            "type": "integer"
+          },
+          "prompt": {
+            "title": "Prompt",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "paragraphIndex",
+          "keyword",
+          "prompt",
+          "options"
+        ],
+        "title": "McqQuestionOut",
+        "type": "object"
+      },
+      "McqQuizCreateIn": {
+        "description": "Body of `POST /topics/{topicId}/quizzes/mcq`.",
+        "properties": {
+          "count": {
+            "default": 5,
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Count",
+            "type": "integer"
+          },
+          "maxParagraphIndex": {
+            "description": "Last paragraph the student read.",
+            "minimum": 0.0,
+            "title": "Maxparagraphindex",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "maxParagraphIndex"
+        ],
+        "title": "McqQuizCreateIn",
+        "type": "object"
+      },
+      "McqQuizResultOut": {
+        "description": "`McqQuizSubmissionResultDTO`.",
+        "properties": {
+          "correctCount": {
+            "title": "Correctcount",
+            "type": "integer"
+          },
+          "evaluations": {
+            "items": {
+              "$ref": "#/components/schemas/McqEvaluationOut"
+            },
+            "title": "Evaluations",
+            "type": "array"
+          },
+          "scorePercent": {
+            "title": "Scorepercent",
+            "type": "number"
+          },
+          "sessionId": {
+            "title": "Sessionid",
+            "type": "string"
+          },
+          "totalCount": {
+            "title": "Totalcount",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "sessionId",
+          "correctCount",
+          "totalCount",
+          "scorePercent",
+          "evaluations"
+        ],
+        "title": "McqQuizResultOut",
+        "type": "object"
+      },
+      "McqQuizSessionOut": {
+        "description": "`ReflectiveMcqQuizSessionDTO`.",
+        "properties": {
+          "maxParagraphIndex": {
+            "title": "Maxparagraphindex",
+            "type": "integer"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/McqQuestionOut"
+            },
+            "title": "Questions",
+            "type": "array"
+          },
+          "sessionId": {
+            "title": "Sessionid",
+            "type": "string"
+          },
+          "topicId": {
+            "title": "Topicid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sessionId",
+          "topicId",
+          "maxParagraphIndex",
+          "questions"
+        ],
+        "title": "McqQuizSessionOut",
+        "type": "object"
+      },
+      "McqQuizSubmitIn": {
+        "description": "Body of `POST /quizzes/mcq/{sessionId}/submit`.",
+        "properties": {
+          "answers": {
+            "items": {
+              "$ref": "#/components/schemas/McqAnswerIn"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Answers",
+            "type": "array"
+          }
+        },
+        "required": [
+          "answers"
+        ],
+        "title": "McqQuizSubmitIn",
+        "type": "object"
+      },
+      "MeOut": {
+        "description": "The signed-in user as the API sees them.",
+        "properties": {
+          "displayName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Displayname"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "roles": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Roles",
+            "type": "array"
+          },
+          "userId": {
+            "title": "Userid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "userId",
+          "roles"
+        ],
+        "title": "MeOut",
+        "type": "object"
+      },
+      "Page_TopicSummaryOut_": {
+        "properties": {
+          "hasMore": {
+            "title": "Hasmore",
+            "type": "boolean"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TopicSummaryOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "nextCursor": {
+            "description": "Pass back as `cursor`; omitted on the last page.",
+            "title": "Nextcursor",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "hasMore"
+        ],
+        "title": "Page[TopicSummaryOut]",
+        "type": "object"
+      },
+      "ParagraphOut": {
+        "description": "`ReflectiveParagraphDTO`.",
+        "properties": {
+          "heading": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Heading"
+          },
+          "index": {
+            "title": "Index",
+            "type": "integer"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "index",
+          "text"
+        ],
+        "title": "ParagraphOut",
+        "type": "object"
+      },
+      "QuestionCurateIn": {
+        "description": "Body of `PATCH /topics/{topicId}/curation/questions/{questionId}`.",
+        "properties": {
+          "approved": {
+            "title": "Approved",
+            "type": "boolean"
+          },
+          "prompt": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prompt"
+          }
+        },
+        "required": [
+          "approved"
+        ],
+        "title": "QuestionCurateIn",
+        "type": "object"
+      },
+      "SourceKind": {
+        "description": "Supported content ingestion source types.",
+        "enum": [
+          "wikipedia",
+          "raw_text",
+          "markdown",
+          "pdf",
+          "epub"
+        ],
+        "title": "SourceKind",
+        "type": "string"
+      },
+      "SubjectiveQuestionOut": {
+        "description": "`ReflectiveSubjectiveQuestionDTO`.",
+        "properties": {
+          "approved": {
+            "title": "Approved",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "keyword": {
+            "title": "Keyword",
+            "type": "string"
+          },
+          "prompt": {
+            "title": "Prompt",
+            "type": "string"
+          },
+          "referenceSentences": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Referencesentences",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "keyword",
+          "prompt",
+          "referenceSentences",
+          "approved"
+        ],
+        "title": "SubjectiveQuestionOut",
+        "type": "object"
+      },
+      "TopicSummaryOut": {
+        "description": "`ReflectiveTopicSummaryDTO`.",
+        "properties": {
+          "approvedKeywordCount": {
+            "title": "Approvedkeywordcount",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "keywordCount": {
+            "title": "Keywordcount",
+            "type": "integer"
+          },
+          "paragraphCount": {
+            "title": "Paragraphcount",
+            "type": "integer"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "sourceKind": {
+            "$ref": "#/components/schemas/SourceKind"
+          },
+          "status": {
+            "$ref": "#/components/schemas/IngestionStatus"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "title": "Updatedat",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "slug",
+          "sourceKind",
+          "paragraphCount",
+          "keywordCount",
+          "approvedKeywordCount",
+          "status",
+          "updatedAt"
+        ],
+        "title": "TopicSummaryOut",
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "description": "Supabase Auth access token.",
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "summary": "Topics, reading, quizzes and teacher curation for Reflective Learning.",
+    "title": "Reflective Learning API",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/v1/me": {
+      "get": {
+        "description": "Return the verified identity and roles from the access token.",
+        "operationId": "me_api_v1_me_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Current user",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/quizzes/mcq/{sessionId}/submit": {
+      "post": {
+        "description": "Grade a quiz once. Unanswered questions count as wrong.",
+        "operationId": "submit_mcq_quiz_api_v1_quizzes_mcq__sessionId__submit_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sessionId",
+            "required": true,
+            "schema": {
+              "maxLength": 100,
+              "minLength": 1,
+              "title": "Sessionid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/McqQuizSubmitIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McqQuizResultOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Submit MCQ answers",
+        "tags": [
+          "quizzes"
+        ]
+      }
+    },
+    "/api/v1/subjective-questions/{questionId}/grade": {
+      "post": {
+        "description": "Score the answer's semantic similarity to the reference sentences.",
+        "operationId": "grade_subjective_answer_api_v1_subjective_questions__questionId__grade_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "questionId",
+            "required": true,
+            "schema": {
+              "maxLength": 100,
+              "minLength": 1,
+              "title": "Questionid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GradeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GradeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Grade an open-ended answer",
+        "tags": [
+          "questions"
+        ]
+      }
+    },
+    "/api/v1/topics": {
+      "get": {
+        "description": "Page through topics, optionally filtered by title text and status.\n\n``cursor`` is the ``nextCursor`` of a previous page and overrides ``offset``.",
+        "operationId": "list_topics_api_v1_topics_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^\\d+$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Search"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/IngestionStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sortBy",
+            "required": false,
+            "schema": {
+              "default": "title",
+              "enum": [
+                "title",
+                "updatedAt",
+                "paragraphCount"
+              ],
+              "title": "Sortby",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sortDir",
+            "required": false,
+            "schema": {
+              "default": "asc",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "title": "Sortdir",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_TopicSummaryOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List topics",
+        "tags": [
+          "topics"
+        ]
+      }
+    },
+    "/api/v1/topics/ingest": {
+      "post": {
+        "description": "Create a topic and build it in the background; follow `/topics/{id}/events`.",
+        "operationId": "ingest_topic_api_v1_topics_ingest_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IngestTopicIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngestAcceptedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ingest a new topic",
+        "tags": [
+          "ingestion"
+        ]
+      }
+    },
+    "/api/v1/topics/{topicId}/chapters": {
+      "get": {
+        "description": "Return one page (\"chapter\") of a topic's paragraphs in reading order.",
+        "operationId": "get_chapters_api_v1_topics__topicId__chapters_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "topicId",
+            "required": true,
+            "schema": {
+              "maxLength": 200,
+              "minLength": 1,
+              "title": "Topicid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "default": 10,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Pagesize",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChapterPageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read a chapter",
+        "tags": [
+          "topics"
+        ]
+      }
+    },
+    "/api/v1/topics/{topicId}/curation/keywords": {
+      "get": {
+        "description": "List a topic's candidate keywords, most frequent first (teachers and admins).",
+        "operationId": "list_keywords_for_curation_api_v1_topics__topicId__curation_keywords_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "topicId",
+            "required": true,
+            "schema": {
+              "maxLength": 200,
+              "minLength": 1,
+              "title": "Topicid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/KeywordOut"
+                  },
+                  "title": "Response List Keywords For Curation Api V1 Topics  Topicid  Curation Keywords Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List keywords for curation",
+        "tags": [
+          "curation"
+        ]
+      }
+    },
+    "/api/v1/topics/{topicId}/curation/keywords/{keywordId}": {
+      "patch": {
+        "description": "Record a teacher's decision on one keyword and refresh the topic's count.",
+        "operationId": "curate_keyword_api_v1_topics__topicId__curation_keywords__keywordId__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "topicId",
+            "required": true,
+            "schema": {
+              "maxLength": 200,
+              "minLength": 1,
+              "title": "Topicid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "keywordId",
+            "required": true,
+            "schema": {
+              "maxLength": 100,
+              "minLength": 1,
+              "title": "Keywordid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KeywordCurateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KeywordOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Approve or reject a keyword",
+        "tags": [
+          "curation"
+        ]
+      }
+    },
+    "/api/v1/topics/{topicId}/curation/questions/{questionId}": {
+      "patch": {
+        "description": "Approve or reject a question, optionally rewording its prompt.",
+        "operationId": "curate_subjective_question_api_v1_topics__topicId__curation_questions__questionId__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "topicId",
+            "required": true,
+            "schema": {
+              "maxLength": 200,
+              "minLength": 1,
+              "title": "Topicid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "questionId",
+            "required": true,
+            "schema": {
+              "maxLength": 100,
+              "minLength": 1,
+              "title": "Questionid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuestionCurateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubjectiveQuestionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Edit or approve a subjective question",
+        "tags": [
+          "curation"
+        ]
+      }
+    },
+    "/api/v1/topics/{topicId}/debug/extractors": {
+      "get": {
+        "description": "Top terms from TF-IDF, TextRank and YAKE side by side, plus the stored keywords.",
+        "operationId": "compare_extractors_api_v1_topics__topicId__debug_extractors_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "topicId",
+            "required": true,
+            "schema": {
+              "maxLength": 200,
+              "minLength": 1,
+              "title": "Topicid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExtractorComparisonOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Compare keyword extractors",
+        "tags": [
+          "curation"
+        ]
+      }
+    },
+    "/api/v1/topics/{topicId}/events": {
+      "get": {
+        "description": "Send the current status, then each change until the topic is ready or failed.",
+        "operationId": "ingestion_events_api_v1_topics__topicId__events_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "topicId",
+            "required": true,
+            "schema": {
+              "maxLength": 200,
+              "minLength": 1,
+              "title": "Topicid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngestionEventOut"
+                }
+              },
+              "text/event-stream": {}
+            },
+            "description": "SSE stream; each `data:` line is one `IngestionEventOut` object."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Stream ingestion progress",
+        "tags": [
+          "ingestion"
+        ]
+      }
+    },
+    "/api/v1/topics/{topicId}/quizzes/mcq": {
+      "post": {
+        "description": "Draw up to ``count`` questions from paragraphs the student has read so far.",
+        "operationId": "create_mcq_quiz_api_v1_topics__topicId__quizzes_mcq_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "topicId",
+            "required": true,
+            "schema": {
+              "maxLength": 200,
+              "minLength": 1,
+              "title": "Topicid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/McqQuizCreateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McqQuizSessionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Start an MCQ quiz",
+        "tags": [
+          "quizzes"
+        ]
+      }
+    },
+    "/api/v1/topics/{topicId}/subjective-questions": {
+      "get": {
+        "description": "List a topic's open-ended questions.\n\nTeachers and admins see every question. Students see the approved ones, or the\ngenerated ones while a teacher has approved none yet.",
+        "operationId": "list_subjective_questions_api_v1_topics__topicId__subjective_questions_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "topicId",
+            "required": true,
+            "schema": {
+              "maxLength": 200,
+              "minLength": 1,
+              "title": "Topicid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SubjectiveQuestionOut"
+                  },
+                  "title": "Response List Subjective Questions Api V1 Topics  Topicid  Subjective Questions Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List subjective questions",
+        "tags": [
+          "questions"
+        ]
+      }
+    },
+    "/healthz": {
+      "get": {
+        "description": "Returns liveness probe status.",
+        "operationId": "healthz_healthz_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Healthz Healthz Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Liveness probe",
+        "tags": [
+          "health"
+        ]
+      }
+    }
+  }
+}

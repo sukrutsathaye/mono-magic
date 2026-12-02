@@ -8,25 +8,43 @@ token; the API verifies the token and reads and writes Postgres directly.
 - **Root**: `apps/api-reflective-learning`
 - **Tags**: `scope:app`, `type:app`, `lang:py`, `framework:fastapi`
 
-> Status: core and read endpoints. Quizzes, grading, curation writes, ingestion and the
-> committed OpenAPI spec arrive in the next PR.
-
 ## Endpoints
 
 Every `/api/v1` route needs `Authorization: Bearer <Supabase access token>`. Errors share
-one body: `{"code": "NOT_FOUND", "message": "...", "retryable": false}`.
+one body: `{"code": "NOT_FOUND", "message": "...", "retryable": false}`. JSON is camelCase
+to match `ts-reflective-api`.
 
-| Method & path | Who | Returns |
+| Method & path | Who | Does |
 | --- | --- | --- |
 | `GET /healthz` | anyone | liveness |
 | `GET /api/v1/me` | signed in | user id, email, display name, roles |
 | `GET /api/v1/topics?limit&offset&cursor&search&status&sortBy&sortDir` | signed in | `Page<TopicSummary>` |
 | `GET /api/v1/topics/{topicId}/chapters?page&pageSize` | signed in | one chapter of paragraphs |
+| `POST /api/v1/topics/{topicId}/quizzes/mcq` | signed in | quiz from paragraphs up to `maxParagraphIndex`, answers hidden |
+| `POST /api/v1/quizzes/mcq/{sessionId}/submit` | quiz owner | grades once; unanswered counts as wrong |
 | `GET /api/v1/topics/{topicId}/subjective-questions` | signed in | students: approved questions (or generated ones until a teacher approves any); teachers: all |
+| `POST /api/v1/subjective-questions/{questionId}/grade` | signed in | semantic similarity band and feedback |
 | `GET /api/v1/topics/{topicId}/curation/keywords` | teacher, admin | keywords, most frequent first |
+| `PATCH /api/v1/topics/{topicId}/curation/keywords/{keywordId}` | teacher, admin | approve or reject |
+| `PATCH /api/v1/topics/{topicId}/curation/questions/{questionId}` | teacher, admin | reword, approve or reject |
+| `GET /api/v1/topics/{topicId}/debug/extractors` | teacher, admin | TF-IDF vs TextRank vs YAKE vs stored terms |
+| `POST /api/v1/topics/ingest` | teacher, admin | 202; builds the topic in the background (Wikipedia, raw text, Markdown) |
+| `GET /api/v1/topics/{topicId}/events` | signed in | SSE progress: `pending → scraping → extracting → generating → ready/failed` |
 
-JSON is camelCase to match `ts-reflective-api`. FastAPI serves the live schema at
-`/openapi.json` and docs at `/docs`.
+## OpenAPI contract
+
+The spec is code-first and committed as [`openapi.json`](openapi.json) (OpenAPI 3.1).
+
+- `pnpm nx run api-reflective-learning:openapi` rewrites it after an API change; the unit
+  tests fail while it is stale.
+- `pnpm nx run data-access-ts-reflective-api:openapi-types` regenerates the TypeScript
+  types from it. `ts-reflective-api`'s typecheck then proves every response fits the
+  client's DTOs and every request the client sends fits the server.
+- Live docs: `/docs` (Swagger UI) and `/redoc` while the API runs.
+
+The SSE progress broker is in-process, so run one API replica (or move it to Postgres
+`LISTEN/NOTIFY` before scaling out). `useLlm` is accepted but questions currently come
+from the offline generator.
 
 ## Architecture
 
@@ -37,6 +55,8 @@ JSON is camelCase to match `ts-reflective-api`. FastAPI serves the live schema a
 | `store.py` | One `DataRepository` per table: `PostgresJsonRepository` in production, in-memory SQLite in unit tests. |
 | `content.py` | Paragraphs → keywords (`HybridKeywordExtractor`) → MCQ and subjective questions (deterministic `TemplateLLMQuestionGenerator`; no LLM or API key). |
 | `seed.py` | Imports the 10 bundled legacy topics with the teacher's original curation; idempotent. |
+| `ingestion.py` | Background ingestion jobs and the `ProgressBroker` behind the SSE stream. |
+| `openapi.py` | Writes or checks the committed `openapi.json`. |
 | `errors.py` | Maps `DataAccessError` codes to HTTP statuses. |
 
 ## Database & Auth (`supabase/`)
@@ -82,6 +102,7 @@ gitignored `.env`.
 ```bash
 pnpm nx serve api-reflective-learning
 pnpm nx run api-reflective-learning:seed
+pnpm nx run api-reflective-learning:openapi
 pnpm nx lint api-reflective-learning
 pnpm nx typecheck api-reflective-learning
 pnpm nx test api-reflective-learning
@@ -90,7 +111,7 @@ MM_SUPABASE_URL=http://127.0.0.1:54321 pnpm nx run api-reflective-learning:test-
 
 `test-integration` checks sign-up roles, seeded logins (tokens verified through the local
 JWKS), that the Data API refuses the `reflective` schema, and the API end to end on
-Postgres with real Supabase tokens.
+Postgres with real Supabase tokens: reading, a quiz round trip and an ingestion job.
 
 ## Official Documentation
 

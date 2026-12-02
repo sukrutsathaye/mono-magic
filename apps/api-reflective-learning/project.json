@@ -30,6 +30,9 @@
     },
     "seed": {
       "command": "uv run --package api-reflective-learning python -m api_reflective_learning.seed"
+    },
+    "openapi": {
+      "command": "uv run --package api-reflective-learning python -m api_reflective_learning.openapi"
     }
   }
 }

@@ -26,7 +26,7 @@
 | `data-access-ts-interfaces` | data-access | `libs/data-access/ts-interfaces` | `scope:data-access` `type:interfaces` `lang:ts` | `libs/data-access/ts-interfaces/src/index.ts` | lint, test, test-ci, typecheck |
 | `data-access-ts-nestjs` | data-access | `libs/data-access/ts-nestjs` | `scope:data-access` `type:data-access` `lang:ts` `provider:nestjs` | `libs/data-access/ts-nestjs/src/index.ts` | lint, test, test-ci, typecheck |
 | `data-access-ts-redis` | data-access | `libs/data-access/ts-redis` | `scope:data-access` `type:data-access` `lang:ts` `provider:redis` | `libs/data-access/ts-redis/src/index.ts` | emulator-down, emulator-up, lint, test, test-ci, typecheck |
-| `data-access-ts-reflective-api` | data-access | `libs/data-access/ts-reflective-api` | `scope:data-access` `type:data-access` `lang:ts` `provider:reflective-api` | `libs/data-access/ts-reflective-api/src/index.ts` | lint, test, test-ci, typecheck |
+| `data-access-ts-reflective-api` | data-access | `libs/data-access/ts-reflective-api` | `scope:data-access` `type:data-access` `lang:ts` `provider:reflective-api` | `libs/data-access/ts-reflective-api/src/index.ts` | lint, openapi-types, test, test-ci, typecheck |
 | `data-access-ts-supabase` | data-access | `libs/data-access/ts-supabase` | `scope:data-access` `type:data-access` `lang:ts` `provider:supabase` | `libs/data-access/ts-supabase/src/index.ts` | emulator-down, emulator-up, lint, test, test-ci, test-integration, typecheck |
 | `go-utils-core` | utils | `libs/utils/go-core` | `scope:utils` `type:util` `lang:go` | `libs/utils/go-core/go.mod` | build, lint, test |
 | `mm-devkit` | tools | `tools/plugins/devkit` | `scope:utils` `type:util` `lang:ts` | `tools/plugins/devkit/src/index.ts` | build, lint, test, test-ci, typecheck |
@@ -53,7 +53,7 @@
 | `rs-utils-pose-math` | utils | `libs/utils/rs-pose-math` | `scope:utils` `type:util` `lang:rust` | `libs/utils/rs-pose-math/src/lib.rs` | build, lint, test |
 | `utils-ts-core` | utils | `libs/utils/ts-core` | `scope:utils` `type:util` `lang:ts` | `libs/utils/ts-core/src/index.ts` | lint, test, test-ci, typecheck |
 | `utils-ts-formatters` | utils | `libs/utils/ts-formatters` | `scope:utils` `type:util` `lang:ts` | `libs/utils/ts-formatters/src/index.ts` | lint, test, test-ci, typecheck |
-| `api-reflective-learning` | app | `apps/api-reflective-learning` | `scope:app` `type:app` `lang:py` `framework:fastapi` | `apps/api-reflective-learning/pyproject.toml` | lint, seed, serve, test, test-integration, typecheck |
+| `api-reflective-learning` | app | `apps/api-reflective-learning` | `scope:app` `type:app` `lang:py` `framework:fastapi` | `apps/api-reflective-learning/pyproject.toml` | lint, openapi, seed, serve, test, test-integration, typecheck |
 | `sandbox-expo` | app | `apps/sandbox-expo` | `scope:app` `type:app` `lang:ts` `framework:expo` `ds:paper` | `apps/sandbox-expo/package.json` | build, eas-build, eas-build-post-install, eas-build-pre-install, export, install, lint, prebuild, run-android, run-ios, serve, start, submit, test, test-ci, typecheck |
 | `sandbox-ng` | app | `apps/sandbox-ng` | `scope:app` `type:app` `lang:ts` `framework:angular` `ds:material` | `apps/sandbox-ng/package.json` | build, lint, serve, serve-static, test, test-ci, typecheck |
 | `showcase-portal` | app | `apps/showcase-portal` | `scope:app` `type:app` `lang:ts` `framework:react` `ds:material` | `apps/showcase-portal/package.json` | assemble-pages, build, discover-pages, lint, preview-pages, serve, test, test-ci, typecheck |
@@ -68,7 +68,7 @@
 - **`data-access-ts-interfaces`** (`libs/data-access/ts-interfaces`): modules: auth, caching, common, payments, proto, realtime, reflective, repository, storage, testing
 - **`data-access-ts-nestjs`** (`libs/data-access/ts-nestjs`): modules: auth, core, graphql, microservices, prisma, queues, redis, swagger, ws
 - **`data-access-ts-redis`** (`libs/data-access/ts-redis`): modules: redis-cache.provider, redis-error, redis-lock.provider, redis-memory-client, redis-types
-- **`data-access-ts-reflective-api`** (`libs/data-access/ts-reflective-api`): modules: reflective-api-error, reflective-api-memory-transport, reflective-api-types, reflective-api.client
+- **`data-access-ts-reflective-api`** (`libs/data-access/ts-reflective-api`): modules: generated, reflective-api-error, reflective-api-memory-transport, reflective-api-types, reflective-api.client, reflective-api.contract
 - **`data-access-ts-supabase`** (`libs/data-access/ts-supabase`): modules: supabase-auth.provider, supabase-data.repository, supabase-error, supabase-memory-client, supabase-query-mapper, supabase-realtime.provider, supabase-storage.provider, supabase-types
 - **`go-utils-core`** (`libs/utils/go-core`): modules: apperror, logging, retry, telemetry
 - **`mm-devkit`** (`tools/plugins/devkit`): modules: polyglot-dependencies, tags, workspace-manifests
@@ -95,7 +95,7 @@
 - **`rs-utils-pose-math`** (`libs/utils/rs-pose-math`): modules: angle, filter, pose, similarity, vector
 - **`utils-ts-core`** (`libs/utils/ts-core`): modules: error, event-bus, result, retry
 - **`utils-ts-formatters`** (`libs/utils/ts-formatters`): modules: crafting, currency, datetime
-- **`api-reflective-learning`** (`apps/api-reflective-learning`): modules: api_reflective_learning/auth, api_reflective_learning/content, api_reflective_learning/errors, api_reflective_learning/main, api_reflective_learning/records, api_reflective_learning/routes_topics, api_reflective_learning/seed, api_reflective_learning/settings, api_reflective_learning/store, api_reflective_learning/wire
+- **`api-reflective-learning`** (`apps/api-reflective-learning`): modules: api_reflective_learning/auth, api_reflective_learning/content, api_reflective_learning/errors, api_reflective_learning/ingestion, api_reflective_learning/main, api_reflective_learning/openapi, api_reflective_learning/records, api_reflective_learning/routes_curation, api_reflective_learning/routes_ingest, api_reflective_learning/routes_quiz, api_reflective_learning/routes_topics, api_reflective_learning/seed, api_reflective_learning/settings, api_reflective_learning/store, api_reflective_learning/wire
 - **`sandbox-expo`** (`apps/sandbox-expo`): modules: app/(tabs), app/+not-found, app/_layout, components/atoms-playground, components/molecules-playground, components/sandbox-playgrounds.spec, components/theme-context, components/theme-settings, components/welcome, components/welcome.spec
 - **`sandbox-ng`** (`apps/sandbox-ng`): modules: app/app, app/app.config, app/app.html, app/app.routes, app/app.scss, app/pages
 - **`showcase-portal`** (`apps/showcase-portal`): modules: app/app, app/app.spec, app/coverage-explorer, app/portal-types

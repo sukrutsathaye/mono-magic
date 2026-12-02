@@ -5,11 +5,13 @@ from __future__ import annotations
 from contextlib import AsyncExitStack
 
 import httpx
-from api_reflective_learning.main import AppState, create_app
+from api_reflective_learning.ingestion import IngestionService, ProgressBroker
+from api_reflective_learning.main import AppState, build_grader, create_app
 from api_reflective_learning.settings import Settings
 from api_reflective_learning.store import sqlite_store
 from py_data_access_interfaces import is_ok
 from py_data_access_supabase import SupabaseJwtVerifier
+from py_reflective_nlp import ContentSourceRegistry
 
 
 async def test_healthz_endpoint(client: httpx.AsyncClient) -> None:
@@ -41,6 +43,8 @@ async def test_startup_seeds_legacy_topics_once() -> None:
             verifier=SupabaseJwtVerifier(
                 jwt_secret="unused-secret-unused-secret-unused-1", issuer=settings.auth_issuer
             ),
+            grader=build_grader(settings),
+            ingestion=IngestionService(store, ContentSourceRegistry(), ProgressBroker()),
         )
 
     settings = Settings(seed_legacy_topics=True)
@@ -58,3 +62,12 @@ def test_settings_derive_supabase_auth_urls() -> None:
     settings = Settings(supabase_url="https://abc.supabase.co/")
     assert settings.auth_issuer == "https://abc.supabase.co/auth/v1"
     assert settings.jwks_url == "https://abc.supabase.co/auth/v1/.well-known/jwks.json"
+
+
+def test_grader_follows_the_embedding_setting() -> None:
+    from py_reflective_nlp import FastEmbedSemanticGrader
+
+    assert isinstance(build_grader(Settings(embedding_backend="hash")), FastEmbedSemanticGrader)
+    assert isinstance(
+        build_grader(Settings(embedding_backend="fastembed")), FastEmbedSemanticGrader
+    )

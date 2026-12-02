@@ -41,12 +41,12 @@ _SORT_FIELDS: dict[str, str] = {
 }
 
 
-def _store(request: Request) -> ReflectiveStore:
+def store_of(request: Request) -> ReflectiveStore:
     store: ReflectiveStore = request.app.state.services.store
     return store
 
 
-async def _topic(store: ReflectiveStore, topic_id: str) -> TopicRecord:
+async def load_topic(store: ReflectiveStore, topic_id: str) -> TopicRecord:
     found = unwrap(await store.topics.find_by_id(topic_id))
     if found is None:
         raise ApiError.of(ErrorCode.NOT_FOUND, f"Topic {topic_id!r} was not found.")
@@ -69,6 +69,7 @@ async def me(user: CurrentUser) -> MeOut:
     "/topics",
     response_model=Page[TopicSummaryOut],
     response_model_by_alias=True,
+    response_model_exclude_none=True,
     tags=["topics"],
     summary="List topics",
 )
@@ -97,7 +98,7 @@ async def list_topics(
     if status is not None:
         filters.append(eq("status", status.value))
     page = unwrap(
-        await _store(request).topics.find_many(
+        await store_of(request).topics.find_many(
             QuerySpec(
                 filters=filters,
                 sorts=[SortSpec(field=_SORT_FIELDS[sort_by], direction=SortDirection(sort_dir))],
@@ -129,8 +130,8 @@ async def get_chapters(
     page_size: Annotated[int, Query(ge=1, le=50, alias="pageSize")] = 10,
 ) -> ChapterPageOut:
     """Return one page ("chapter") of a topic's paragraphs in reading order."""
-    store = _store(request)
-    await _topic(store, topic_id)
+    store = store_of(request)
+    await load_topic(store, topic_id)
     paragraphs = unwrap(
         await find_all(store.paragraphs, [eq("topic_id", topic_id)], sort_field="index")
     )
@@ -161,8 +162,8 @@ async def list_subjective_questions(
     Teachers and admins see every question. Students see the approved ones, or the
     generated ones while a teacher has approved none yet.
     """
-    store = _store(request)
-    await _topic(store, topic_id)
+    store = store_of(request)
+    await load_topic(store, topic_id)
     questions = unwrap(await find_all(store.subjective_questions, [eq("topic_id", topic_id)]))
     if not set(user.roles) & {TEACHER, ADMIN}:
         approved = [q for q in questions if q.approved]
@@ -181,8 +182,8 @@ async def list_keywords_for_curation(
     request: Request, _teacher: TeacherUser, topic_id: TopicId
 ) -> list[KeywordOut]:
     """List a topic's candidate keywords, most frequent first (teachers and admins)."""
-    store = _store(request)
-    await _topic(store, topic_id)
+    store = store_of(request)
+    await load_topic(store, topic_id)
     keywords = unwrap(await find_all(store.keywords, [eq("topic_id", topic_id)]))
     keywords.sort(key=lambda k: (-k.frequency, k.term.lower()))
     return [KeywordOut.model_validate(k.model_dump()) for k in keywords]
