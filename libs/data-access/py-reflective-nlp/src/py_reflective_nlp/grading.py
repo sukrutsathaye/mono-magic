@@ -1,4 +1,10 @@
-"""SemanticGrader and FastEmbedSemanticGrader with injectable embedding backend."""
+"""SemanticGrader and FastEmbedSemanticGrader with injectable embedding backend.
+
+Cosine similarity means different things for different embedding models: a hashed
+bag-of-words vector puts unrelated text near 0.0, while a trained sentence model can
+already score a loosely related answer above 0.5. ``GradeThresholds`` therefore travels
+with the backend, and the grader reads it from there unless one is passed explicitly.
+"""
 
 from __future__ import annotations
 
@@ -7,6 +13,7 @@ import hashlib
 import math
 import re
 from collections.abc import Sequence
+from dataclasses import dataclass
 
 from py_data_access_interfaces import DataAccessError, ErrorCode, Result, err, ok
 from py_data_access_interfaces.reflective import (
@@ -18,6 +25,41 @@ from py_data_access_interfaces.reflective import (
 from py_utils_nlp import clean_text, cosine_similarity
 
 _TOKEN_RE = re.compile(r"[a-z0-9]+")
+
+
+@dataclass(frozen=True, slots=True)
+class GradeThresholds:
+    """Lowest similarity score for each passing band, highest first.
+
+    Scores below ``likely_wrong`` are ``GradeBand.WRONG``.
+    """
+
+    correct: float
+    likely_correct: float
+    likely_wrong: float
+
+    def __post_init__(self) -> None:
+        """Reject thresholds that are not strictly descending within ``[0.0, 1.0]``."""
+        if not 1.0 >= self.correct > self.likely_correct > self.likely_wrong >= 0.0:
+            raise ValueError(
+                "thresholds must satisfy 1 >= correct > likely_correct > likely_wrong >= 0"
+            )
+
+    def classify(self, score: float) -> GradeBand:
+        """Map a similarity score to its ``GradeBand``."""
+        if score >= self.correct:
+            return GradeBand.CORRECT
+        if score >= self.likely_correct:
+            return GradeBand.LIKELY_CORRECT
+        if score >= self.likely_wrong:
+            return GradeBand.LIKELY_WRONG
+        return GradeBand.WRONG
+
+
+HASH_GRADE_THRESHOLDS = GradeThresholds(correct=0.75, likely_correct=0.40, likely_wrong=0.20)
+"""Bands for ``DeterministicHashEmbeddingBackend``, which only measures word overlap."""
+
+HASH_BACKEND_NAME = "deterministic-hash"
 
 
 class DeterministicHashEmbeddingBackend:
@@ -63,43 +105,72 @@ class DeterministicHashEmbeddingBackend:
             return vec
         return [v / norm for v in vec]
 
+    @property
+    def model_name(self) -> str:
+        """Identify this backend in grader output and logs."""
+        return HASH_BACKEND_NAME
+
+    @property
+    def grade_thresholds(self) -> GradeThresholds:
+        """Bands calibrated for word-overlap similarity."""
+        return HASH_GRADE_THRESHOLDS
+
     def embed(self, texts: Sequence[str]) -> list[list[float]]:
         """Compute deterministic unit-normalized embedding vectors for ``texts``."""
         return [self._embed_single(t) for t in texts]
 
 
 class FastEmbedSemanticGrader:
-    """Lightweight semantic answer grader supporting ONNX FastEmbed or injectable backends."""
+    """Semantic answer grader over any ``EmbeddingBackend``.
+
+    Pass ``FastEmbedBackend()`` for real sentence embeddings from a Hugging Face model.
+    With no backend it falls back to ``DeterministicHashEmbeddingBackend``, which only
+    measures word overlap and suits offline unit tests, not real grading.
+    """
 
     def __init__(
         self,
         embedding_backend: EmbeddingBackend | None = None,
         *,
-        model_name: str = "BAAI/bge-small-en-v1.5",
+        thresholds: GradeThresholds | None = None,
     ) -> None:
-        """Initialize with an injectable ``EmbeddingBackend`` or fallback deterministic backend."""
-        self._model_name = model_name
+        """Initialize the grader.
+
+        Args:
+            embedding_backend: Produces the vectors to compare. Defaults to the offline
+                hash backend.
+            thresholds: Band cut-offs. Defaults to the backend's ``grade_thresholds``
+                attribute, or ``HASH_GRADE_THRESHOLDS`` when it has none.
+        """
         self._backend: EmbeddingBackend = (
             embedding_backend
             if embedding_backend is not None
             else DeterministicHashEmbeddingBackend()
         )
+        backend_thresholds = getattr(self._backend, "grade_thresholds", None)
+        self._thresholds = thresholds or (
+            backend_thresholds
+            if isinstance(backend_thresholds, GradeThresholds)
+            else HASH_GRADE_THRESHOLDS
+        )
+        backend_name = getattr(self._backend, "model_name", None)
+        self._model_name = (
+            backend_name if isinstance(backend_name, str) else type(self._backend).__name__
+        )
 
     @property
     def model_name(self) -> str:
-        """Return the configured embedding model identifier."""
+        """Return the embedding model (or backend) identifier."""
         return self._model_name
 
-    @staticmethod
-    def classify_band(score: float) -> GradeBand:
+    @property
+    def thresholds(self) -> GradeThresholds:
+        """Return the band cut-offs in use."""
+        return self._thresholds
+
+    def classify_band(self, score: float) -> GradeBand:
         """Classify a similarity score in ``[0.0, 1.0]`` into a canonical ``GradeBand``."""
-        if score >= 0.75:
-            return GradeBand.CORRECT
-        if score >= 0.40:
-            return GradeBand.LIKELY_CORRECT
-        if score >= 0.20:
-            return GradeBand.LIKELY_WRONG
-        return GradeBand.WRONG
+        return self._thresholds.classify(score)
 
     def _score_sync(self, reference_text: str, user_text: str) -> float:
         ref_clean = clean_text(reference_text).strip()

@@ -27,8 +27,13 @@ from py_data_access_interfaces.reflective import (
     TopicSummaryDTO,
 )
 
-from .embeddings import DEFAULT_EMBEDDING_MODEL, FastEmbedBackend
-from .grading import DeterministicHashEmbeddingBackend, FastEmbedSemanticGrader
+from .embeddings import DEFAULT_EMBEDDING_MODEL, MODEL_GRADE_THRESHOLDS, FastEmbedBackend
+from .grading import (
+    HASH_GRADE_THRESHOLDS,
+    DeterministicHashEmbeddingBackend,
+    FastEmbedSemanticGrader,
+    GradeThresholds,
+)
 from .llm_generator import (
     CHAPTER_PROMPT_TEMPLATE,
     HybridKeywordExtractor,
@@ -46,6 +51,8 @@ from .sources import (
 __all__ = [
     "CHAPTER_PROMPT_TEMPLATE",
     "DEFAULT_EMBEDDING_MODEL",
+    "HASH_GRADE_THRESHOLDS",
+    "MODEL_GRADE_THRESHOLDS",
     "BloomLevel",
     "ChapterQuestionBundle",
     "ContentSourceProvider",
@@ -60,6 +67,7 @@ __all__ = [
     "FastEmbedBackend",
     "FastEmbedSemanticGrader",
     "GradeBand",
+    "GradeThresholds",
     "HybridKeywordExtractor",
     "IngestionStatus",
     "KeywordDTO",
