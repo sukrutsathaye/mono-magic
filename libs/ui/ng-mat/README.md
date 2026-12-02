@@ -71,7 +71,7 @@ Angular Material (`22.2.x`) design-system component library adhering to **Atomic
 | `magic-tabs` | `MagicTabsComponent` | Accessible tablist & tabpanel switcher (`primary`/`secondary`/`pills`, badges, closable tabs) |
 | `magic-toast` | `MagicToastComponent` | Transient notification banner with 6 anchor positions, auto-hide progress, and action button |
 
-### Organisms (10)
+### Organisms (13)
 
 | Selector | Component | Description |
 | --- | --- | --- |
@@ -85,6 +85,9 @@ Angular Material (`22.2.x`) design-system component library adhering to **Atomic
 | `magic-chapter-reader` | `MagicChapterReaderComponent` | Reflective Learning chapter reader: one chapter at a time with whole-word keyword highlighting, reading progress, Previous/Next navigation, a chapter quiz action and loading/empty/error states (`MagicChapterReaderProps`) |
 | `magic-mcq-quiz-runner` | `MagicMcqQuizRunnerComponent` | Reflective Learning multiple-choice quiz: one question at a time with Previous/Next, answered-count progress, single submit, then a read-only review with correct/incorrect marks, score and explanations (`MagicMcqQuizRunnerProps`) |
 | `magic-subjective-quiz-runner` | `MagicSubjectiveQuizRunnerComponent` | Reflective Learning written-answer question: Material textarea in `magic-form-field`, minimum-length gate, then a similarity meter, grade band chip, reference answer, feedback, and Try again / Next actions (`MagicSubjectiveQuizRunnerProps`) |
+| `magic-keyword-curation-deck` | `MagicKeywordCurationDeckComponent` | Reflective Learning teacher review deck: one extracted keyword at a time with highlighted context snippet, frequency and tag chips, Approve/Reject buttons, auto-advance, live approved/rejected/pending counters and a Finish action (`MagicKeywordCurationDeckProps`) |
+| `magic-question-curation-panel` | `MagicQuestionCurationPanelComponent` | Reflective Learning question review list: All/Pending/Approved filter chips with counts, keyword/prompt search, slide-toggle approval, in-place prompt editing with length validation and per-question saving spinners (`MagicQuestionCurationPanelProps`) |
+| `magic-topic-ingestion-panel` | `MagicTopicIngestionPanelComponent` | Reflective Learning admin ingestion form: title, source select (Wikipedia, pasted text/Markdown, PDF/EPUB URL), source-specific query or content field, optional LLM-tier toggle, then a locked stage tracker with progress, failure alert and reset (`MagicTopicIngestionPanelProps`) |
 
 Templates are still on the roadmap (see root `ROADMAP.md`).
 

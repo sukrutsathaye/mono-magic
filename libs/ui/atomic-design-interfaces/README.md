@@ -12,7 +12,7 @@ Framework-agnostic TypeScript Atomic Design component contracts (`Atoms`, `Molec
   - `src/lib/common/` — Shared tier primitives and semantic tokens (`AtomicTier`, `ATOMIC_TIERS`, `ColorIntent`, `AtomicSize`, `BaseAtomicProps`, `BaseAtomProps`).
   - `src/lib/atoms/` — 11 foundational Atom contracts (`*AtomProps`).
   - `src/lib/molecules/` — 17 composite Molecule contracts (`*MoleculeProps`).
-  - `src/lib/organisms/` — 6 Core Organism contracts (`AuthFormOrganismProps`, `DataTableOrganismProps`, `NavbarOrganismProps`, `NotificationFeedOrganismProps`, `MagicShowcaseCatalogProps`, `SidebarOrganismProps`) and Reflective Learning domain organisms (`TopicCatalogGridOrganismProps`, `ChapterReaderOrganismProps`, `McqQuizRunnerOrganismProps`, `SubjectiveQuizRunnerOrganismProps`).
+  - `src/lib/organisms/` — 6 Core Organism contracts (`AuthFormOrganismProps`, `DataTableOrganismProps`, `NavbarOrganismProps`, `NotificationFeedOrganismProps`, `MagicShowcaseCatalogProps`, `SidebarOrganismProps`) and Reflective Learning domain organisms (`TopicCatalogGridOrganismProps`, `ChapterReaderOrganismProps`, `McqQuizRunnerOrganismProps`, `SubjectiveQuizRunnerOrganismProps`, `KeywordCurationDeckOrganismProps`, `QuestionCurationPanelOrganismProps`, `TopicIngestionPanelOrganismProps`).
   - `src/lib/templates/` — Page Template extension point (`PageLayoutTemplateProps`); concrete templates are still on the roadmap.
   - `src/proto.ts` (`./proto`) — Re-exports generated TypeScript enums, tokens, and `PageGraphDocument` AST from workspace package `@mono-magic/proto-ui-contracts` ([`libs/ui/proto-ui-contracts`](../proto-ui-contracts/README.md)).
 
@@ -70,7 +70,7 @@ Framework-agnostic TypeScript Atomic Design component contracts (`Atoms`, `Molec
 | `TabsMoleculeProps` | `molecules/tabs.interface.ts` | Tabbed navigation & panel switcher (`tabs`, `activeTabId`, `variant`: `primary`/`secondary`/`pills`, `scrollable`, `closable`). |
 | `ToastMoleculeProps` | `molecules/toast.interface.ts` | Transient snackbar notification (`open`, `message`, `title`, `severity`, `position`, `autoHideDuration`, `actionLabel`, `showProgress`). |
 
-### Organisms (6)
+### Organisms (13)
 
 | Contract Interface | Module | Description |
 | --- | --- | --- |
@@ -82,6 +82,9 @@ Framework-agnostic TypeScript Atomic Design component contracts (`Atoms`, `Molec
 | `ChapterReaderOrganismProps` (`MagicChapterReaderProps`) | `organisms/chapter-reader.interface.ts` | Paginated chapter reader (`topicTitle`, `chapterIndex`, `totalChapters`, `paragraphs: MagicReaderParagraph[]`, `highlightTerms`, `chaptersReadCount`, `showParagraphNumbers`, `showQuizAction`, `errorMessage`, and `onChapterChange`/`onQuizClick`/`onRetry`). |
 | `McqQuizRunnerOrganismProps` (`MagicMcqQuizRunnerProps`) | `organisms/mcq-quiz-runner.interface.ts` | One-question-at-a-time MCQ quiz (`questions: MagicMcqQuestion[]`, controlled/uncontrolled `questionIndex` and `answers`, `feedback: MagicMcqFeedback[]` switching to review mode, `allowPartialSubmit`, and `onAnswerChange`/`onQuestionChange`/`onSubmit`/`onFinish`). |
 | `SubjectiveQuizRunnerOrganismProps` (`MagicSubjectiveQuizRunnerProps`) | `organisms/subjective-quiz-runner.interface.ts` | Written-answer question with semantic grading (`prompt`, `keyword`, controlled/uncontrolled `answer`, `minAnswerLength`, `grade: MagicSubjectiveGrade` with `band`: `correct`/`likely-ok`/`likely-wrong`/`wrong`, and `onSubmit`/`onNext`/`onRetry`). |
+| `KeywordCurationDeckOrganismProps` (`MagicKeywordCurationDeckProps`) | `organisms/keyword-curation-deck.interface.ts` | Teacher keyword review deck (`keywords: MagicCurationKeyword[]` with `contextSnippet`, `frequency`, `tags`, `decision`; `KEYWORD_DECISIONS`: `approved`/`rejected`), controlled/uncontrolled `currentIndex`, `autoAdvance`, `showContext`, `highlightInContext`, callbacks `onDecision`, `onIndexChange`, `onFinish` |
+| `QuestionCurationPanelOrganismProps` (`MagicQuestionCurationPanelProps`) | `organisms/question-curation-panel.interface.ts` | Generated-question review list (`questions: MagicCurationQuestion[]`, `QUESTION_CURATION_FILTERS`: `all`/`pending`/`approved`, controlled/uncontrolled `filter`, `searchQuery`, `savingIds`, `maxPromptLength`), callbacks `onApprovalChange`, `onPromptSave`, `onFilterChange`, `onSearchChange` |
+| `TopicIngestionPanelOrganismProps` (`MagicTopicIngestionPanelProps`) | `organisms/topic-ingestion-panel.interface.ts` | Topic ingestion form (`MagicIngestionValues`, `INGESTION_SOURCES`: `wikipedia`/`raw-text`/`markdown`/`pdf`/`epub`, `availableSources`, `showLlmToggle`, `llmAvailable`, `progress: MagicIngestionProgress` over `INGESTION_STAGES`, `errors`), callbacks `onValuesChange`, `onSubmit`, `onReset` |
 | `MagicShowcaseCatalogProps` (`ShowcaseCatalogOrganismProps`) | `organisms/showcase-catalog.interface.ts` | Filterable portfolio grid (`items: MagicShowcaseItem[]` with `status` and `metrics`, `categories`, `selectedCategory`, search, `columns`: 1–4, `emptyMessage`, `onSelectItem`). |
 | `SidebarOrganismProps` (`MagicSidebarProps`) | `organisms/sidebar.interface.ts` | Navigation drawer (`variant`: `persistent`/`mini`/`modal`, `position`: `left`/`right`, `open`, `collapsed`, `width`/`collapsedWidth`, flat/nested `items`, collapsible `groups`, `activeItemId`, `disablePortal`, and `onSelect`/`onCollapsedChange`). |
 
