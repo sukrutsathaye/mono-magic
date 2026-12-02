@@ -29,6 +29,7 @@ from .records import (
     KeywordRecord,
     McqQuestionRecord,
     ParagraphRecord,
+    QuizSessionRecord,
     SubjectiveQuestionRecord,
     TopicRecord,
 )
@@ -45,6 +46,7 @@ class ReflectiveStore:
     keywords: DataRepository[KeywordRecord, str]
     mcq_questions: DataRepository[McqQuestionRecord, str]
     subjective_questions: DataRepository[SubjectiveQuestionRecord, str]
+    quiz_sessions: DataRepository[QuizSessionRecord, str]
 
     async def aclose(self) -> None:
         """Close repositories that hold their own connections (SQLite)."""
@@ -54,6 +56,7 @@ class ReflectiveStore:
             self.keywords,
             self.mcq_questions,
             self.subjective_questions,
+            self.quiz_sessions,
         ):
             close = getattr(repo, "close", None)
             if close is not None:
@@ -66,6 +69,7 @@ _TABLES: dict[str, type[BaseModel]] = {
     "keywords": KeywordRecord,
     "mcq_questions": McqQuestionRecord,
     "subjective_questions": SubjectiveQuestionRecord,
+    "quiz_sessions": QuizSessionRecord,
 }
 
 

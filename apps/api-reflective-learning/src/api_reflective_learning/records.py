@@ -89,3 +89,26 @@ class SubjectiveQuestionRecord(BaseModel):
     prompt: str = Field(..., min_length=1)
     reference_sentences: list[str] = Field(default_factory=list[str])
     approved: bool = False
+
+
+class McqAnswerRecord(BaseModel):
+    """One graded answer inside a submitted quiz."""
+
+    question_id: str
+    selected_answer: str
+    correct_answer: str
+    is_correct: bool
+
+
+class QuizSessionRecord(BaseModel):
+    """An MCQ quiz handed to one student, and its result once submitted."""
+
+    id: str = Field(default_factory=new_id)
+    topic_id: str
+    user_id: str
+    max_paragraph_index: int = Field(..., ge=0)
+    question_ids: list[str] = Field(default_factory=list[str])
+    created_at: datetime = Field(default_factory=utc_now)
+    submitted_at: datetime | None = None
+    correct_count: int | None = None
+    answers: list[McqAnswerRecord] = Field(default_factory=list[McqAnswerRecord])

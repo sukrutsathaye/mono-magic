@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from py_data_access_interfaces.reflective import IngestionStatus, SourceKind
+from py_data_access_interfaces.reflective import GradeBand, IngestionStatus, SourceKind
 from pydantic import BaseModel, ConfigDict, Field
 from pydantic.alias_generators import to_camel
 
@@ -98,3 +98,86 @@ class MeOut(CamelModel):
     email: str | None = None
     display_name: str | None = None
     roles: list[str]
+
+
+class McqOptionOut(CamelModel):
+    """`ReflectiveMcqOptionDTO`."""
+
+    id: str
+    text: str
+
+
+class McqQuestionOut(CamelModel):
+    """`ReflectiveMcqQuestionDTO`: a question without its answer key."""
+
+    id: str
+    paragraph_index: int
+    keyword: str
+    prompt: str
+    options: list[McqOptionOut]
+
+
+class McqQuizCreateIn(CamelModel):
+    """Body of `POST /topics/{topicId}/quizzes/mcq`."""
+
+    max_paragraph_index: int = Field(..., ge=0, description="Last paragraph the student read.")
+    count: int = Field(default=5, ge=1, le=20)
+
+
+class McqQuizSessionOut(CamelModel):
+    """`ReflectiveMcqQuizSessionDTO`."""
+
+    session_id: str
+    topic_id: str
+    max_paragraph_index: int
+    questions: list[McqQuestionOut]
+
+
+class McqAnswerIn(CamelModel):
+    """`McqAnswerSubmissionItem`: the chosen option text for one question."""
+
+    question_id: str = Field(..., min_length=1)
+    selected_answer: str = Field(..., max_length=500)
+
+
+class McqQuizSubmitIn(CamelModel):
+    """Body of `POST /quizzes/mcq/{sessionId}/submit`."""
+
+    answers: list[McqAnswerIn] = Field(..., min_length=1, max_length=50)
+
+
+class McqEvaluationOut(CamelModel):
+    """`McqQuestionEvaluationDTO`."""
+
+    question_id: str
+    prompt: str
+    selected_answer: str
+    correct_answer: str
+    is_correct: bool
+    explanation: str | None = None
+
+
+class McqQuizResultOut(CamelModel):
+    """`McqQuizSubmissionResultDTO`."""
+
+    session_id: str
+    correct_count: int
+    total_count: int
+    score_percent: float
+    evaluations: list[McqEvaluationOut]
+
+
+class GradeIn(CamelModel):
+    """Body of `POST /subjective-questions/{questionId}/grade`."""
+
+    user_answer: str = Field(..., min_length=1, max_length=5000)
+
+
+class GradeOut(CamelModel):
+    """`ReflectiveSubjectiveGradeResultDTO`."""
+
+    question_id: str
+    similarity_score: float
+    band: GradeBand
+    reference_answer: str
+    feedback: str | None = None
