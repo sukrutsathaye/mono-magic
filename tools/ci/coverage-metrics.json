@@ -78,10 +78,10 @@
     "branches": 83.2
   },
   "py-reflective-nlp": {
-    "lines": 90.1,
-    "statements": 90.1,
-    "functions": 90.1,
-    "branches": 90.1
+    "lines": 88.6,
+    "statements": 88.6,
+    "functions": 88.6,
+    "branches": 88.6
   },
   "utils-ts-core": {
     "lines": 97.3,
@@ -124,5 +124,11 @@
     "statements": 97.8,
     "functions": 97.8,
     "branches": 97.8
+  },
+  "py-data-access-supabase": {
+    "lines": 97.3,
+    "statements": 97.3,
+    "functions": 97.3,
+    "branches": 97.3
   }
 }

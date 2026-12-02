@@ -71,7 +71,9 @@ pnpm nx run py-data-access-supabase:test-integration
 <!-- COVERAGE_TABLE_START -->
 ## Test & Coverage Summary
 
+> Auto-synced by `node tools/ci/sync-readmes-and-coverage.mjs`. Updated whenever new functions or unit tests are written.
+
 | Project | Runner | Lines | Statements | Functions | Branches | Threshold | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `py-data-access-supabase` | Pytest (`pytest --cov`) | **100.0%** | **100.0%** | **100.0%** | **100.0%** | `>= 80%` | Passing |
+| `py-data-access-supabase` | Pytest (`pytest --cov`) | **97.3%** | **97.3%** | **97.3%** | **97.3%** | `>= 80%` | Passing |
 <!-- COVERAGE_TABLE_END -->
