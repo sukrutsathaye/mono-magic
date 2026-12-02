@@ -298,3 +298,85 @@ export const AlternativeLabel: Story = {
     defaultActiveStep: 1,
   },
 };
+
+/**
+ * Default horizontal stepper wired to Storybook Controls.
+ */
+export const Default: Story = {};
+
+/**
+ * Horizontal, alternative-label, and vertical orientation variants.
+ */
+export const Variants: Story = {
+  render: (args) => ({
+    props: args,
+    template: `
+      <div style="display: grid; gap: 24px; max-width: 640px;">
+        <magic-stepper [steps]="steps" [defaultActiveStep]="1" orientation="horizontal" />
+        <magic-stepper [steps]="steps" [defaultActiveStep]="1" orientation="horizontal" [alternativeLabel]="true" />
+        <magic-stepper [steps]="steps.slice(0, 2)" [defaultActiveStep]="0" orientation="vertical" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Combined atomic sizes (`xs`..`xl`) across semantic palette color intents.
+ */
+export const SizesAndColors: Story = {
+  render: (args) => ({
+    props: args,
+    template: `
+      <div style="display: grid; gap: 16px; max-width: 640px;">
+        <magic-stepper size="xs" color="primary" [steps]="steps" [defaultActiveStep]="1" />
+        <magic-stepper size="md" color="secondary" [steps]="steps" [defaultActiveStep]="1" />
+        <magic-stepper size="xl" color="tertiary" [steps]="steps" [defaultActiveStep]="1" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Disabled stepper preventing step activation.
+ */
+export const DisabledAndLoading: Story = {
+  args: {
+    disabled: true,
+    defaultActiveStep: 1,
+  },
+};
+
+/**
+ * Step validation error state and empty steps list edge case.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => ({
+    template: `
+      <div style="display: grid; gap: 16px; max-width: 640px;">
+        <magic-stepper [defaultActiveStep]="1" [steps]="[{ id: '1', label: 'Build', completed: true }, { id: '2', label: 'Test', error: true, errorMessage: '2 failing checks' }, { id: '3', label: 'Release', disabled: true }]" />
+        <magic-stepper [steps]="[]" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Stepper composed with icons, optional step indicators, and vertical layout.
+ */
+export const CustomSlotsAndComposition: Story = {
+  args: {
+    orientation: 'vertical',
+    color: 'tertiary',
+    defaultActiveStep: 0,
+  },
+};
+
+/**
+ * Dark theme contrast verification using `dark-theme` palette.
+ */
+export const DarkTheme: Story = {
+  globals: { theme: 'dark-theme' },
+  parameters: { backgrounds: { default: 'dark' } },
+  args: { defaultActiveStep: 1 },
+};
+

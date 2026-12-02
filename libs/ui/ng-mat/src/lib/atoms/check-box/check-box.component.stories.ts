@@ -186,3 +186,89 @@ export const ContentProjection: Story = {
     `,
   }),
 };
+
+/**
+ * Unchecked, checked, indeterminate, and before-label variants.
+ */
+export const Variants: Story = {
+  render: () => ({
+    template: `
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        <magic-check-box label="Unchecked" [checked]="false" />
+        <magic-check-box label="Checked" [checked]="true" />
+        <magic-check-box label="Indeterminate" [indeterminate]="true" />
+        <magic-check-box label="Label before" labelPosition="before" [checked]="true" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Combined atomic sizes (`xs`..`xl`) across semantic palette color intents.
+ */
+export const SizesAndColors: Story = {
+  render: () => ({
+    template: `
+      <div style="display: flex; gap: 16px; flex-wrap: wrap; align-items: center;">
+        <magic-check-box size="xs" color="primary" [checked]="true" label="XS Primary" />
+        <magic-check-box size="sm" color="secondary" [checked]="true" label="SM Secondary" />
+        <magic-check-box size="md" color="tertiary" [checked]="true" label="MD Tertiary" />
+        <magic-check-box size="lg" color="success" [checked]="true" label="LG Success" />
+        <magic-check-box size="xl" color="error" [checked]="true" label="XL Error" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Disabled and `disabledInteractive` checkbox states.
+ */
+export const DisabledAndLoading: Story = {
+  render: () => ({
+    template: `
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        <magic-check-box [disabled]="true" label="Disabled Unchecked" />
+        <magic-check-box [disabled]="true" [checked]="true" label="Disabled Checked" />
+        <magic-check-box [disabled]="true" [disabledInteractive]="true" label="Disabled Interactive" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Required validation, error intent, and long wrapping label edge cases.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => ({
+    template: `
+      <div style="display: flex; flex-direction: column; gap: 12px; max-width: 320px;">
+        <magic-check-box [required]="true" color="error" label="Required field with error intent" />
+        <magic-check-box [checked]="true" label="An exceptionally long legal consent checkbox label that wraps cleanly across multiple lines" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Custom projected rich HTML label inside `<magic-check-box>`.
+ */
+export const CustomSlotsAndComposition: Story = {
+  render: (args) => ({
+    props: args,
+    template: `
+      <magic-check-box color="tertiary" [checked]="true">
+        <strong>Enable weekly digest</strong>&nbsp;<span style="opacity: 0.7">(Recommended)</span>
+      </magic-check-box>
+    `,
+  }),
+};
+
+/**
+ * Dark theme contrast verification using `dark-theme` palette.
+ */
+export const DarkTheme: Story = {
+  globals: { theme: 'dark-theme' },
+  parameters: { backgrounds: { default: 'dark' } },
+  args: { checked: true, label: 'Dark theme checkbox' },
+};
+

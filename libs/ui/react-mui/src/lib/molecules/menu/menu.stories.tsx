@@ -1,7 +1,9 @@
+import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, screen, userEvent, within } from 'storybook/test';
 import type { MenuItem } from '@mono-magic/atomic-design-interfaces';
+import { MagicMuiThemeProvider } from '../../theme/mui-theme';
 import { MagicMenu } from './menu';
 
 const DEFAULT_ITEMS: readonly MenuItem[] = [
@@ -256,3 +258,89 @@ export const Disabled: Story = {
     ).toBeDisabled();
   },
 };
+
+/**
+ * Button trigger emphasis variants (`filled`, `tonal`, `outlined`, `text`) and icon trigger.
+ */
+export const Variants: Story = {
+  render: () => (
+    <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: 'wrap', alignItems: 'center' }}>
+      <MagicMenu triggerVariant="filled" triggerLabel="Filled" items={DEFAULT_ITEMS} />
+      <MagicMenu triggerVariant="tonal" triggerLabel="Tonal" items={DEFAULT_ITEMS} />
+      <MagicMenu triggerVariant="outlined" triggerLabel="Outlined" items={DEFAULT_ITEMS} />
+      <MagicMenu triggerVariant="text" triggerLabel="Text" items={DEFAULT_ITEMS} />
+      <MagicMenu triggerType="icon" triggerIcon="more_vert" ariaLabel="Icon menu" items={DEFAULT_ITEMS} />
+    </Stack>
+  ),
+};
+
+/**
+ * Combined atomic sizes (`xs`..`xl`) across semantic color intents.
+ */
+export const SizesAndColors: Story = {
+  render: () => (
+    <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: 'wrap', alignItems: 'center' }}>
+      <MagicMenu size="xs" color="primary" triggerLabel="XS Primary" items={DEFAULT_ITEMS} />
+      <MagicMenu size="sm" color="secondary" triggerLabel="SM Secondary" items={DEFAULT_ITEMS} />
+      <MagicMenu size="md" color="tertiary" triggerLabel="MD Tertiary" items={DEFAULT_ITEMS} />
+      <MagicMenu size="lg" color="success" triggerLabel="LG Success" items={DEFAULT_ITEMS} />
+      <MagicMenu size="xl" color="error" triggerLabel="XL Error" items={DEFAULT_ITEMS} />
+    </Stack>
+  ),
+};
+
+/**
+ * Disabled menu trigger state.
+ */
+export const DisabledAndLoading: Story = {
+  args: {
+    disabled: true,
+    triggerLabel: 'Unavailable Menu',
+  },
+};
+
+/**
+ * Edge cases: empty menu items array and error-colored destructive action trigger.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => (
+    <Stack direction="row" spacing={2}>
+      <MagicMenu triggerLabel="Empty Menu" items={[]} />
+      <MagicMenu
+        color="error"
+        triggerVariant="filled"
+        triggerLabel="Danger Actions"
+        items={[{ id: 'del', label: 'Delete Workspace Permanently', icon: 'delete' }]}
+      />
+    </Stack>
+  ),
+};
+
+/**
+ * Nested recursive submenu composition with leading icons.
+ */
+export const CustomSlotsAndComposition: Story = {
+  args: {
+    triggerLabel: 'Workspace Menu',
+    triggerIcon: 'tune',
+    triggerVariant: 'outlined',
+    color: 'tertiary',
+    items: DEFAULT_ITEMS,
+  },
+};
+
+/**
+ * Dark theme contrast verification using `cyan-orange` dark palette.
+ */
+export const DarkTheme: Story = {
+  globals: { theme: 'cyan-orange' },
+  parameters: { backgrounds: { default: 'dark' } },
+  render: (args) => (
+    <MagicMuiThemeProvider palette="cyan-orange">
+      <Box sx={{ bgcolor: 'background.default', color: 'text.primary', p: 2, borderRadius: 1 }}>
+        <MagicMenu {...args} triggerVariant="tonal" />
+      </Box>
+    </MagicMuiThemeProvider>
+  ),
+};
+

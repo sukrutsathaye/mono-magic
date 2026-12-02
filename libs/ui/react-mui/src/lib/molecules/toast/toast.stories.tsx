@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
+import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import { MagicButton } from '../../atoms/button/button';
+import { MagicMuiThemeProvider } from '../../theme/mui-theme';
 import { MagicToast } from './toast';
 
 function StatefulInlineToast(args: React.ComponentProps<typeof MagicToast>) {
@@ -228,3 +230,97 @@ export const InteractiveFloating: Story = {
   },
   render: (args) => <InteractiveToastDemo {...args} />,
 };
+
+/**
+ * Inline vs. dismissible vs. action-equipped toast variants across severities.
+ */
+export const Variants: Story = {
+  render: () => (
+    <Stack spacing={1.5} sx={{ alignItems: 'flex-start' }}>
+      <MagicToast inline open duration={null} severity="info" title="Info Toast" message="Standard inline notification." />
+      <MagicToast inline open duration={null} severity="success" title="Action Toast" message="With Undo CTA." actionLabel="Undo" />
+      <MagicToast inline open duration={null} severity="warning" message="Compact toast without title." dismissible={false} />
+    </Stack>
+  ),
+};
+
+/**
+ * Semantic severity palette intents (`info`, `success`, `warning`, `error`).
+ */
+export const SizesAndColors: Story = {
+  render: () => (
+    <Stack spacing={1.25} sx={{ alignItems: 'flex-start' }}>
+      <MagicToast inline open duration={null} severity="info" message="Info semantic intent" />
+      <MagicToast inline open duration={null} severity="success" message="Success semantic intent" />
+      <MagicToast inline open duration={null} severity="warning" message="Warning semantic intent" />
+      <MagicToast inline open duration={null} severity="error" message="Error semantic intent" />
+    </Stack>
+  ),
+};
+
+/**
+ * Persistent non-dismissible toast simulating an ongoing background task.
+ */
+export const DisabledAndLoading: Story = {
+  args: {
+    inline: true,
+    open: true,
+    duration: null,
+    dismissible: false,
+    severity: 'info',
+    title: 'Uploading Artifacts...',
+    message: 'Dismissal is disabled while upload is in progress.',
+    actionLabel: undefined,
+  },
+};
+
+/**
+ * Critical error toast with long diagnostic message and retry action.
+ */
+export const ErrorAndEdgeCases: Story = {
+  args: {
+    inline: true,
+    open: true,
+    duration: null,
+    severity: 'error',
+    title: 'Synchronization Failed — Network Timeout',
+    message:
+      'Unable to push visual regression snapshots to remote storage after 3 retries. Check your connection and retry.',
+    actionLabel: 'Retry Now',
+  },
+};
+
+/**
+ * Composite toast pairing title, body message, action button, and close trigger.
+ */
+export const CustomSlotsAndComposition: Story = {
+  args: {
+    inline: true,
+    open: true,
+    duration: null,
+    severity: 'success',
+    title: 'Release v2.4.0 Published',
+    message: 'All Storybook showcases and coverage portals are live.',
+    actionLabel: 'Open Portal',
+    dismissible: true,
+  },
+};
+
+/**
+ * Dark theme contrast verification using `cyan-orange` dark palette.
+ */
+export const DarkTheme: Story = {
+  globals: { theme: 'cyan-orange' },
+  parameters: { backgrounds: { default: 'dark' } },
+  render: () => (
+    <MagicMuiThemeProvider palette="cyan-orange">
+      <Box sx={{ bgcolor: 'background.default', color: 'text.primary', p: 2, borderRadius: 1 }}>
+        <Stack spacing={1.5} sx={{ alignItems: 'flex-start' }}>
+          <MagicToast inline open duration={null} severity="info" title="Dark Info" message="Toast rendered on dark surface." />
+          <MagicToast inline open duration={null} severity="error" title="Dark Error" message="High-contrast error toast." actionLabel="Retry" />
+        </Stack>
+      </Box>
+    </MagicMuiThemeProvider>
+  ),
+};
+

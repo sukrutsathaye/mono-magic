@@ -206,3 +206,106 @@ export const NonDismissible: Story = {
     ],
   },
 };
+
+/**
+ * Default open modal dialog wired to Storybook Controls.
+ */
+export const Default: Story = {
+  args: { open: true },
+};
+
+/**
+ * Compact confirmation dialog variant (`size="sm"`).
+ */
+export const Variants: Story = {
+  args: {
+    open: true,
+    size: 'sm',
+    title: 'Compact Confirmation',
+    subtitle: 'Small dialog variant',
+    content: 'Apply Material 3 token updates across all connected libraries?',
+    actions: [
+      { id: 'no', label: 'Not Now', variant: 'text', color: 'neutral' },
+      { id: 'yes', label: 'Apply', variant: 'tonal', color: 'secondary' },
+    ],
+  },
+};
+
+/**
+ * Large dialog size with semantic action button color intents.
+ */
+export const SizesAndColors: Story = {
+  args: {
+    open: true,
+    size: 'lg',
+    title: 'Large Multi-Action Dialog',
+    subtitle: 'Semantic action color intents',
+    content: 'Choose the target environment for the upcoming release.',
+    actions: [
+      { id: 'cancel', label: 'Cancel', variant: 'text', color: 'neutral' },
+      { id: 'stage', label: 'Stage', variant: 'tonal', color: 'tertiary' },
+      { id: 'prod', label: 'Deploy', variant: 'filled', color: 'success' },
+    ],
+  },
+};
+
+/**
+ * Non-dismissible dialog with disabled actions representing an async task.
+ */
+export const DisabledAndLoading: Story = {
+  args: {
+    open: true,
+    dismissible: false,
+    showCloseButton: false,
+    title: 'Publishing Package...',
+    subtitle: 'Please wait while artifacts are signed',
+    content: 'Closing is temporarily disabled until publication completes.',
+    actions: [
+      { id: 'cancel', label: 'Cancel', variant: 'text', disabled: true },
+      { id: 'busy', label: 'Publishing...', variant: 'filled', disabled: true },
+    ],
+  },
+};
+
+/**
+ * Destructive error confirmation dialog with long wrapping title and warning text.
+ */
+export const ErrorAndEdgeCases: Story = {
+  args: {
+    open: true,
+    title: 'Delete Workspace Permanently — Irreversible Action',
+    subtitle: 'All visual baselines and history will be lost',
+    content: 'Deleting this repository removes all branches, Storybook snapshots, and release tags immediately.',
+    actions: [
+      { id: 'keep', label: 'Keep Workspace', variant: 'outlined', color: 'neutral' },
+      { id: 'delete', label: 'Delete Forever', variant: 'filled', color: 'error', icon: 'delete' },
+    ],
+  },
+};
+
+/**
+ * Dialog composed with subtitle, rich content, and icon-equipped footer actions.
+ */
+export const CustomSlotsAndComposition: Story = {
+  args: {
+    open: true,
+    title: 'Workspace Release Studio',
+    subtitle: 'Composite dialog layout',
+    content: 'Review release notes, verify visual snapshots, and promote artifacts.',
+    alignActions: 'end',
+    actions: [
+      { id: 'preview', label: 'Preview', variant: 'outlined', color: 'tertiary', icon: 'visibility' },
+      { id: 'publish', label: 'Publish', variant: 'filled', color: 'primary', icon: 'rocket_launch' },
+    ],
+  },
+};
+
+/**
+ * Dark theme contrast verification using `dark-theme` palette.
+ */
+export const DarkTheme: Story = {
+  globals: { theme: 'dark-theme' },
+  parameters: { backgrounds: { default: 'dark' } },
+  args: { open: true },
+};
+

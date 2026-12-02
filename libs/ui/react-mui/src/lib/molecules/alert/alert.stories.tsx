@@ -1,8 +1,12 @@
 import { useState } from 'react';
+import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import { MagicButton } from '../../atoms/button/button';
+import { MagicIcon } from '../../core/icon';
+import { MagicMuiThemeProvider } from '../../theme/mui-theme';
 import { MagicAlert } from './alert';
 
 function StatefulAlertDemo(args: React.ComponentProps<typeof MagicAlert>) {
@@ -220,3 +224,95 @@ export const Sizes: Story = {
     </Stack>
   ),
 };
+
+/**
+ * Combined atomic sizes (`xs`..`xl`) across all semantic alert severities.
+ */
+export const SizesAndColors: Story = {
+  render: () => (
+    <Stack spacing={1.25} sx={{ maxWidth: 560 }}>
+      <MagicAlert size="xs" severity="info" message="XS Info alert" />
+      <MagicAlert size="sm" severity="success" message="SM Success alert" />
+      <MagicAlert size="md" severity="warning" message="MD Warning alert" />
+      <MagicAlert size="lg" severity="error" message="LG Error alert" />
+      <MagicAlert size="xl" severity="info" variant="filled" message="XL Filled Info alert" />
+    </Stack>
+  ),
+};
+
+/**
+ * Non-dismissible persistent alert and iconless compact banner state.
+ */
+export const DisabledAndLoading: Story = {
+  render: () => (
+    <Stack spacing={1.5} sx={{ maxWidth: 560 }}>
+      <MagicAlert
+        severity="info"
+        title="Syncing workspace..."
+        message="This banner remains visible until background indexing completes."
+        dismissible={false}
+      />
+      <MagicAlert severity="warning" hideIcon message="Compact iconless read-only notice." dismissible={false} />
+    </Stack>
+  ),
+};
+
+/**
+ * Critical error alert with long multi-line diagnostic text and action trigger.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => (
+    <Stack spacing={1.5} sx={{ maxWidth: 420 }}>
+      <MagicAlert
+        severity="error"
+        variant="filled"
+        title="Critical Synchronization Failure"
+        message="Unable to persist workspace state after 3 retries. Inspect network connectivity or download a local backup before closing this tab."
+        actionLabel="Retry"
+        dismissible
+      />
+    </Stack>
+  ),
+};
+
+/**
+ * Custom `iconSlot` and projected rich JSX children inside `MagicAlert`.
+ */
+export const CustomSlotsAndComposition: Story = {
+  render: () => (
+    <Stack sx={{ maxWidth: 560 }}>
+      <MagicAlert
+        severity="success"
+        variant="outlined"
+        title="Release Ready"
+        message="Release pipeline checks are complete."
+        iconSlot={<MagicIcon icon="rocket_launch" />}
+        actionLabel="Deploy"
+      >
+        <Typography variant="body2">
+          All <strong>31 components</strong> passed visual snapshot verification.
+        </Typography>
+      </MagicAlert>
+    </Stack>
+  ),
+};
+
+/**
+ * Dark theme contrast verification using `cyan-orange` dark palette.
+ */
+export const DarkTheme: Story = {
+  globals: { theme: 'cyan-orange' },
+  parameters: { backgrounds: { default: 'dark' } },
+  render: () => (
+    <MagicMuiThemeProvider palette="cyan-orange">
+      <Box sx={{ bgcolor: 'background.default', color: 'text.primary', p: 2, borderRadius: 1, maxWidth: 580 }}>
+        <Stack spacing={1.5}>
+          <MagicAlert severity="info" title="Dark Info" message="Standard alert on dark surface." />
+          <MagicAlert severity="error" variant="filled" title="Dark Error" message="High-emphasis filled alert." />
+          <MagicAlert severity="success" variant="outlined" title="Dark Success" message="Outlined alert on dark surface." />
+        </Stack>
+      </Box>
+    </MagicMuiThemeProvider>
+  ),
+};
+

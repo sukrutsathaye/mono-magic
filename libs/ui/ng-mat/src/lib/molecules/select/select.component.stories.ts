@@ -235,3 +235,94 @@ export const Sizes: Story = {
     `,
   }),
 };
+
+/**
+ * Outlined vs. filled appearances and single vs. multiple selection variants.
+ */
+export const Variants: Story = {
+  render: (args) => ({
+    props: args,
+    template: `
+      <div style="display: grid; gap: 16px; max-width: 360px;">
+        <magic-select [options]="options" label="Outlined Single" appearance="outlined" value="apple" />
+        <magic-select [options]="options" label="Filled Single" appearance="filled" value="banana" />
+        <magic-select [options]="options" label="Multiple Summary" [multiple]="true" [customTriggerSummary]="true" [value]="['apple', 'banana']" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Atomic size scale (`xs`..`xl`) comparison across select dropdowns.
+ */
+export const SizesAndColors: Story = {
+  render: (args) => ({
+    props: args,
+    template: `
+      <div style="display: grid; gap: 12px; max-width: 360px;">
+        <magic-select [options]="options" size="xs" label="XS Select" value="apple" />
+        <magic-select [options]="options" size="sm" label="SM Select" value="apple" />
+        <magic-select [options]="options" size="md" label="MD Select" value="apple" />
+        <magic-select [options]="options" size="lg" label="LG Select" value="apple" />
+        <magic-select [options]="options" size="xl" label="XL Select" value="apple" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Disabled select control in outlined and filled appearances.
+ */
+export const DisabledAndLoading: Story = {
+  render: (args) => ({
+    props: args,
+    template: `
+      <div style="display: grid; gap: 12px; max-width: 360px;">
+        <magic-select [options]="options" [disabled]="true" label="Disabled Outlined" value="apple" />
+        <magic-select [options]="options" [disabled]="true" appearance="filled" label="Disabled Filled" value="banana" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Validation error state and empty options edge case.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: (args) => ({
+    props: args,
+    template: `
+      <div style="display: grid; gap: 12px; max-width: 360px;">
+        <magic-select [options]="options" [required]="true" [invalid]="true" label="Required Option" errorText="Selection is required before continuing." hint="" />
+        <magic-select [options]="[]" label="No Options Available" placeholder="Empty dataset" hint="0 matching options" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Grouped options with condensed `+N others` multi-select summary.
+ */
+export const CustomSlotsAndComposition: Story = {
+  args: {
+    label: 'Grouped Multi-Select',
+    options: [],
+    multiple: true,
+    customTriggerSummary: true,
+    optionGroups: [
+      { label: 'Citrus', options: [{ value: 'lemon', label: 'Lemon' }, { value: 'orange', label: 'Orange' }] },
+      { label: 'Stone fruit', options: [{ value: 'peach', label: 'Peach' }, { value: 'plum', label: 'Plum' }] },
+    ],
+    value: ['lemon', 'orange', 'peach'],
+  },
+};
+
+/**
+ * Dark theme contrast verification using `dark-theme` palette.
+ */
+export const DarkTheme: Story = {
+  globals: { theme: 'dark-theme' },
+  parameters: { backgrounds: { default: 'dark' } },
+  args: { value: 'apple' },
+};
+

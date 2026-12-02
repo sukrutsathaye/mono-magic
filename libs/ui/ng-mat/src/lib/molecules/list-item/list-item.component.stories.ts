@@ -257,3 +257,89 @@ export const Sizes: Story = {
     `,
   }),
 };
+
+/**
+ * Standard, outlined, and filled list row appearance variants.
+ */
+export const Variants: Story = {
+  render: () => ({
+    template: `
+      <div style="max-width: 460px; display: grid; gap: 10px;">
+        <magic-list-item appearance="standard" primaryText="Standard Row" secondaryText="With divider" [divider]="true" />
+        <magic-list-item appearance="outlined" primaryText="Outlined Row" secondaryText="1px M3 border" />
+        <magic-list-item appearance="filled" primaryText="Filled Row" secondaryText="Tonal container" color="secondary" [selectable]="true" [selected]="true" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Combined atomic sizes (`xs`..`xl`) across semantic palette color intents.
+ */
+export const SizesAndColors: Story = {
+  render: () => ({
+    template: `
+      <div style="max-width: 460px; display: grid; gap: 8px;">
+        <magic-list-item size="xs" color="primary" appearance="outlined" primaryText="XS Primary" leadingIcon="layers" [selectable]="true" [selected]="true" />
+        <magic-list-item size="sm" color="secondary" appearance="outlined" primaryText="SM Secondary" leadingIcon="layers" [selectable]="true" [selected]="true" />
+        <magic-list-item size="md" color="tertiary" appearance="outlined" primaryText="MD Tertiary" leadingIcon="layers" [selectable]="true" [selected]="true" />
+        <magic-list-item size="lg" color="success" appearance="outlined" primaryText="LG Success" leadingIcon="layers" [selectable]="true" [selected]="true" />
+        <magic-list-item size="xl" color="error" appearance="outlined" primaryText="XL Error" leadingIcon="layers" [selectable]="true" [selected]="true" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Disabled and dense non-interactive list rows.
+ */
+export const DisabledAndLoading: Story = {
+  render: () => ({
+    template: `
+      <div style="max-width: 460px; display: grid; gap: 10px;">
+        <magic-list-item appearance="outlined" primaryText="Disabled Row" secondaryText="Interaction blocked" leadingIcon="lock" [disabled]="true" [interactive]="true" />
+        <magic-list-item appearance="outlined" primaryText="Syncing Row..." secondaryText="Background refresh" leadingIcon="sync" [dense]="true" [disabled]="true" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Error intent row and long wrapping primary/secondary text edge cases.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => ({
+    template: `
+      <div style="max-width: 380px;">
+        <magic-list-item appearance="outlined" color="error" primaryText="Failed Deployment Artifact — Exceeded Maximum Storage Threshold" secondaryText="An exceptionally long secondary diagnostic message verifying clean wrapping without crowding trailing badges." leadingIcon="error" trailingBadge="ERR" [selectable]="true" [selected]="true" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Composite list row combining overline, avatar initials, badge, and trailing icon.
+ */
+export const CustomSlotsAndComposition: Story = {
+  args: {
+    overlineText: 'COMPOSITE ROW',
+    primaryText: 'Ada Lovelace',
+    secondaryText: 'Lead Systems Architect',
+    leadingAvatarText: 'AL',
+    leadingIcon: undefined,
+    trailingText: 'Active',
+    trailingBadge: 'PRO',
+    trailingIcon: 'verified',
+    appearance: 'outlined',
+    color: 'tertiary',
+  },
+};
+
+/**
+ * Dark theme contrast verification using `dark-theme` palette.
+ */
+export const DarkTheme: Story = {
+  globals: { theme: 'dark-theme' },
+  parameters: { backgrounds: { default: 'dark' } },
+};
+

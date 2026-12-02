@@ -1,8 +1,10 @@
 import { useState } from 'react';
+import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fireEvent, fn, within } from 'storybook/test';
+import { MagicMuiThemeProvider } from '../../theme/mui-theme';
 import { MagicRating } from './rating';
 
 /**
@@ -190,3 +192,93 @@ export const Sizes: Story = {
     </Stack>
   ),
 };
+
+/**
+ * Default star rating control wired to Storybook Controls.
+ */
+export const Default: Story = {};
+
+/**
+ * Full-star (`precision=1`), half-star (`precision=0.5`), and custom heart icon variants.
+ */
+export const Variants: Story = {
+  render: () => (
+    <Stack spacing={1.5}>
+      <MagicRating label="Full Stars" defaultValue={4} precision={1} showValue />
+      <MagicRating label="Half Stars" defaultValue={3.5} precision={0.5} color="primary" showValue />
+      <MagicRating label="Hearts" defaultValue={4} icon="favorite" emptyIcon="favorite_border" color="error" showValue />
+    </Stack>
+  ),
+};
+
+/**
+ * Combined atomic sizes (`xs`..`xl`) across semantic palette color intents.
+ */
+export const SizesAndColors: Story = {
+  render: () => (
+    <Stack spacing={1.5}>
+      <MagicRating size="xs" color="primary" label="XS Primary" defaultValue={4} />
+      <MagicRating size="sm" color="secondary" label="SM Secondary" defaultValue={4} />
+      <MagicRating size="md" color="tertiary" label="MD Tertiary" defaultValue={4} />
+      <MagicRating size="lg" color="success" label="LG Success" defaultValue={4} />
+      <MagicRating size="xl" color="error" label="XL Error" defaultValue={4} />
+    </Stack>
+  ),
+};
+
+/**
+ * Read-only and disabled rating states.
+ */
+export const DisabledAndLoading: Story = {
+  render: () => (
+    <Stack spacing={1.5}>
+      <MagicRating label="Read-Only Rating" value={4.5} precision={0.5} readOnly showValue reviewCount={312} />
+      <MagicRating label="Disabled Rating" value={2} disabled showValue />
+    </Stack>
+  ),
+};
+
+/**
+ * Edge cases: zero rating, extended `max={10}` scale, and zero reviews.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => (
+    <Stack spacing={1.5}>
+      <MagicRating label="Unrated (0)" value={0} showValue reviewCount={0} color="neutral" />
+      <MagicRating label="Critical Low Score" value={1} color="error" showValue reviewCount={19} />
+      <MagicRating label="10-Point Scale" defaultValue={9} max={10} color="tertiary" showValue />
+    </Stack>
+  ),
+};
+
+/**
+ * Rating composed with custom sentiment icons, numeric value badge, and review count.
+ */
+export const CustomSlotsAndComposition: Story = {
+  args: {
+    label: 'Code Quality Sentiment',
+    defaultValue: 4.5,
+    precision: 0.5,
+    icon: 'thumb_up',
+    emptyIcon: 'thumb_up_off_alt',
+    color: 'success',
+    showValue: true,
+    reviewCount: 84,
+  },
+};
+
+/**
+ * Dark theme contrast verification using `cyan-orange` dark palette.
+ */
+export const DarkTheme: Story = {
+  globals: { theme: 'cyan-orange' },
+  parameters: { backgrounds: { default: 'dark' } },
+  render: (args) => (
+    <MagicMuiThemeProvider palette="cyan-orange">
+      <Box sx={{ bgcolor: 'background.default', color: 'text.primary', p: 2, borderRadius: 1 }}>
+        <MagicRating {...args} defaultValue={4.5} precision={0.5} />
+      </Box>
+    </MagicMuiThemeProvider>
+  ),
+};
+

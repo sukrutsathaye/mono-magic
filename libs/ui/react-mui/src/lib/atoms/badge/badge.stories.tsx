@@ -1,8 +1,10 @@
+import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, within } from 'storybook/test';
 import { MagicIcon } from '../../core/icon';
+import { MagicMuiThemeProvider } from '../../theme/mui-theme';
 import { MagicButton } from '../button/button';
 import { MagicBadge } from './badge';
 
@@ -217,3 +219,93 @@ export const DotHiddenAndDisabled: Story = {
     await expect(canvas.getByText('0')).toBeInTheDocument();
   },
 };
+
+/**
+ * Overlap vs. non-overlapping standard and dot badge variants.
+ */
+export const Variants: Story = {
+  render: () => (
+    <Stack direction="row" spacing={3} useFlexGap sx={{ alignItems: 'center', p: 1 }}>
+      <MagicBadge content={5} icon="mail" overlap description="Overlap numeric" />
+      <MagicBadge content={5} icon="mail" overlap={false} description="Inline numeric" />
+      <MagicBadge icon="notifications" color="secondary" description="Dot variant" />
+    </Stack>
+  ),
+};
+
+/**
+ * Combined atomic sizes (`xs`..`xl`) across semantic palette color intents.
+ */
+export const SizesAndColors: Story = {
+  render: () => (
+    <Stack direction="row" spacing={3} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap', p: 1 }}>
+      <MagicBadge size="xs" color="primary" content={1} icon="mail" />
+      <MagicBadge size="sm" color="secondary" content={2} icon="mail" />
+      <MagicBadge size="md" color="tertiary" content={3} icon="mail" />
+      <MagicBadge size="lg" color="success" content={4} icon="mail" />
+      <MagicBadge size="xl" color="warning" content={5} icon="mail" />
+      <MagicBadge size="md" color="error" content={9} icon="mail" />
+      <MagicBadge size="md" color="neutral" content={0} icon="mail" />
+    </Stack>
+  ),
+};
+
+/**
+ * Disabled and hidden badge states.
+ */
+export const DisabledAndLoading: Story = {
+  render: () => (
+    <Stack direction="row" spacing={3} useFlexGap sx={{ alignItems: 'center', p: 1 }}>
+      <MagicBadge content={7} icon="notifications" disabled description="Disabled badge" />
+      <MagicBadge content={7} icon="notifications" hidden description="Hidden badge" />
+    </Stack>
+  ),
+};
+
+/**
+ * Edge cases including overflow counts (`99+`), zero count, and error color intent.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => (
+    <Stack direction="row" spacing={3} useFlexGap sx={{ alignItems: 'center', p: 1 }}>
+      <MagicBadge content="99+" color="error" icon="warning" description="99 plus alerts" />
+      <MagicBadge content={0} color="neutral" icon="inbox" description="Zero items" />
+      <MagicBadge content="NEW" color="warning" icon="campaign" description="Long badge label" />
+    </Stack>
+  ),
+};
+
+/**
+ * Custom icon and button composition wrapped by `MagicBadge`.
+ */
+export const CustomSlotsAndComposition: Story = {
+  render: () => (
+    <Stack direction="row" spacing={3} useFlexGap sx={{ alignItems: 'center', p: 1 }}>
+      <MagicBadge content={3} color="tertiary">
+        <MagicButton variant="tonal" leadingIcon="shopping_cart" label="Cart" />
+      </MagicBadge>
+      <MagicBadge content="!" color="error" icon={<MagicIcon icon="shield" />} label="Security" />
+    </Stack>
+  ),
+};
+
+/**
+ * Dark theme contrast verification using `cyan-orange` dark palette.
+ */
+export const DarkTheme: Story = {
+  globals: { theme: 'cyan-orange' },
+  parameters: { backgrounds: { default: 'dark' } },
+  render: (args) => (
+    <MagicMuiThemeProvider palette="cyan-orange">
+      <Box sx={{ bgcolor: 'background.default', color: 'text.primary', p: 2, borderRadius: 1 }}>
+        <Stack direction="row" spacing={3} useFlexGap sx={{ alignItems: 'center' }}>
+          <MagicBadge {...args} content={12} color="primary" icon="mail" />
+          <MagicBadge content={4} color="error">
+            <MagicButton variant="tonal" label="Alerts" />
+          </MagicBadge>
+        </Stack>
+      </Box>
+    </MagicMuiThemeProvider>
+  ),
+};
+

@@ -1,7 +1,9 @@
+import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, within } from 'storybook/test';
+import { MagicMuiThemeProvider } from '../../theme/mui-theme';
 import { MagicSlideToggle } from './slide-toggle';
 
 /**
@@ -218,3 +220,96 @@ export const CustomChildren: Story = {
     </MagicSlideToggle>
   ),
 };
+
+/**
+ * Thumb icon visible vs. hidden and `before`/`after` label placement variants.
+ */
+export const Variants: Story = {
+  render: () => (
+    <Stack spacing={1.5}>
+      <MagicSlideToggle label="With M3 thumb icon" defaultChecked />
+      <MagicSlideToggle label="Thumb icon hidden" defaultChecked hideIcon />
+      <MagicSlideToggle label="Label before track" labelPosition="before" defaultChecked />
+    </Stack>
+  ),
+};
+
+/**
+ * Combined atomic sizes (`xs`..`xl`) across semantic palette color intents.
+ */
+export const SizesAndColors: Story = {
+  render: () => (
+    <Stack direction="row" spacing={2} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
+      <MagicSlideToggle size="xs" color="primary" defaultChecked label="XS Primary" />
+      <MagicSlideToggle size="sm" color="secondary" defaultChecked label="SM Secondary" />
+      <MagicSlideToggle size="md" color="tertiary" defaultChecked label="MD Tertiary" />
+      <MagicSlideToggle size="lg" color="success" defaultChecked label="LG Success" />
+      <MagicSlideToggle size="xl" color="warning" defaultChecked label="XL Warning" />
+      <MagicSlideToggle size="md" color="error" defaultChecked label="MD Error" />
+      <MagicSlideToggle size="md" color="neutral" defaultChecked label="MD Neutral" />
+    </Stack>
+  ),
+};
+
+/**
+ * Natively disabled and `disabledInteractive` slide toggle states.
+ */
+export const DisabledAndLoading: Story = {
+  render: () => (
+    <Stack spacing={1.5}>
+      <MagicSlideToggle disabled defaultChecked label="Disabled On" />
+      <MagicSlideToggle disabled label="Disabled Off" />
+      <MagicSlideToggle disabled disabledInteractive label="Disabled Interactive" />
+    </Stack>
+  ),
+};
+
+/**
+ * Required validation, error intent, and long wrapping label edge cases.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => (
+    <Stack spacing={1.5} sx={{ maxWidth: 320 }}>
+      <MagicSlideToggle required color="error" defaultChecked label="Danger mode enabled" />
+      <MagicSlideToggle
+        label="Long slide toggle preference description verifying multi-line wrapping without crowding the switch track"
+      />
+    </Stack>
+  ),
+};
+
+/**
+ * Custom projected JSX children slot overriding the plain `label` string.
+ */
+export const CustomSlotsAndComposition: Story = {
+  render: () => (
+    <MagicSlideToggle defaultChecked color="tertiary">
+      <Typography component="span" sx={{ fontWeight: 700 }}>
+        Auto-save drafts
+      </Typography>
+      <Typography component="span" variant="caption" sx={{ ml: 1, color: 'text.secondary' }}>
+        Every 30s
+      </Typography>
+    </MagicSlideToggle>
+  ),
+};
+
+/**
+ * Dark theme contrast verification using `cyan-orange` dark palette.
+ */
+export const DarkTheme: Story = {
+  globals: { theme: 'cyan-orange' },
+  parameters: { backgrounds: { default: 'dark' } },
+  render: () => (
+    <MagicMuiThemeProvider palette="cyan-orange">
+      <Box sx={{ bgcolor: 'background.default', color: 'text.primary', p: 2, borderRadius: 1 }}>
+        <Stack spacing={1.5}>
+          <MagicSlideToggle defaultChecked color="primary" label="Active Primary" />
+          <MagicSlideToggle color="secondary" label="Inactive Secondary" />
+          <MagicSlideToggle disabled defaultChecked label="Disabled" />
+        </Stack>
+      </Box>
+    </MagicMuiThemeProvider>
+  ),
+};
+

@@ -1,9 +1,12 @@
 import { useState } from 'react';
+import Box from '@mui/material/Box';
 import List from '@mui/material/List';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, within } from 'storybook/test';
+import { MagicIcon } from '../../core/icon';
+import { MagicMuiThemeProvider } from '../../theme/mui-theme';
 import { MagicListItem } from './list-item';
 
 /**
@@ -275,3 +278,84 @@ export const SizesAndColors: Story = {
     </List>
   ),
 };
+
+/**
+ * Standard, outlined, and filled list row appearance variants.
+ */
+export const Variants: Story = {
+  render: () => (
+    <List sx={{ maxWidth: 520, display: 'flex', flexDirection: 'column', gap: 1, p: 0 }}>
+      <MagicListItem appearance="standard" primaryText="Standard Row" secondaryText="With divider" divider />
+      <MagicListItem appearance="outlined" primaryText="Outlined Row" secondaryText="1px M3 border" />
+      <MagicListItem appearance="filled" primaryText="Filled Row" secondaryText="Tonal container" color="secondary" selected selectable />
+    </List>
+  ),
+};
+
+/**
+ * Disabled and dense read-only list rows.
+ */
+export const DisabledAndLoading: Story = {
+  render: () => (
+    <List sx={{ maxWidth: 520, display: 'flex', flexDirection: 'column', gap: 1, p: 0 }}>
+      <MagicListItem appearance="outlined" primaryText="Disabled Row" secondaryText="Action unavailable" leadingIcon="lock" disabled interactive />
+      <MagicListItem appearance="outlined" primaryText="Syncing Row..." secondaryText="Background refresh" leadingIcon="sync" dense disabled />
+    </List>
+  ),
+};
+
+/**
+ * Error intent row and long wrapping primary/secondary text edge cases.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => (
+    <List sx={{ maxWidth: 380, display: 'flex', flexDirection: 'column', gap: 1, p: 0 }}>
+      <MagicListItem
+        appearance="outlined"
+        color="error"
+        primaryText="Failed Deployment Artifact — Exceeded Maximum Storage Threshold"
+        secondaryText="An exceptionally long secondary diagnostic message verifying clean wrapping without crowding trailing badges or icons."
+        leadingIcon="error"
+        trailingBadge="ERR"
+        selectable
+        selected
+      />
+    </List>
+  ),
+};
+
+/**
+ * Custom `leadingSlot` and `trailingSlot` composition.
+ */
+export const CustomSlotsAndComposition: Story = {
+  render: () => (
+    <List sx={{ maxWidth: 520, p: 0 }}>
+      <MagicListItem
+        appearance="outlined"
+        overlineText="CUSTOM SLOTS"
+        primaryText="Composite List Row"
+        secondaryText="Injected custom React nodes in leading and trailing slots"
+        leadingSlot={<MagicIcon icon="auto_awesome" color="primary" />}
+        trailingSlot={<Typography variant="caption" sx={{ fontWeight: 700 }}>v2.4</Typography>}
+      />
+    </List>
+  ),
+};
+
+/**
+ * Dark theme contrast verification using `cyan-orange` dark palette.
+ */
+export const DarkTheme: Story = {
+  globals: { theme: 'cyan-orange' },
+  parameters: { backgrounds: { default: 'dark' } },
+  render: (args) => (
+    <MagicMuiThemeProvider palette="cyan-orange">
+      <Box sx={{ bgcolor: 'background.default', color: 'text.primary', p: 2, borderRadius: 1, maxWidth: 540 }}>
+        <List sx={{ p: 0 }}>
+          <MagicListItem {...args} appearance="outlined" />
+        </List>
+      </Box>
+    </MagicMuiThemeProvider>
+  ),
+};
+
