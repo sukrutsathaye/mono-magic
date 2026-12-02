@@ -71,13 +71,16 @@ Angular Material (`22.2.x`) design-system component library adhering to **Atomic
 | `magic-tabs` | `MagicTabsComponent` | Accessible tablist & tabpanel switcher (`primary`/`secondary`/`pills`, badges, closable tabs) |
 | `magic-toast` | `MagicToastComponent` | Transient notification banner with 6 anchor positions, auto-hide progress, and action button |
 
-### Organisms (3)
+### Organisms (6)
 
 | Selector | Component | Description |
 | --- | --- | --- |
 | `magic-navbar` | `MagicNavbarComponent` | Responsive Material 3 top app bar with brand slot, navigation items, search, theme toggle and user menu (`NavbarOrganismProps`) |
 | `magic-data-table` | `MagicDataTableComponent` | Sortable, filterable, selectable data table with expandable rows and pagination (`DataTableOrganismProps`) |
 | `magic-showcase-catalog` | `MagicShowcaseCatalogComponent` | Filterable showcase grid composing cards, chips, badges, progress and search (`MagicShowcaseCatalogProps`) |
+| `magic-sidebar` | `MagicSidebarComponent` | Persistent, collapsible mini-rail, and modal navigation drawer with nested items, collapsible groups, and active route highlighting (`MagicSidebarProps`) |
+| `magic-auth-form` | `MagicAuthFormComponent` | Multi-mode authentication card (`sign-in`, `sign-up`, `forgot-password`) with OAuth providers, validation alerts, and password visibility toggle (`MagicAuthFormProps`) |
+| `magic-notification-feed` | `MagicNotificationFeedComponent` | Filterable real-time activity/alert stream (`all`, `unread`, `critical`) with unread/critical badges, category chips, and item actions (`MagicNotificationFeedProps`) |
 
 Templates are still on the roadmap (see root `ROADMAP.md`).
 
@@ -172,5 +175,5 @@ pnpm nx build-storybook ng-mat --configuration=ci
 
 | Project | Runner | Lines | Statements | Functions | Branches | Threshold | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `ng-mat` | Vitest V8 (AnalogJS) + Storybook Vitest | **96.4%** | **95.7%** | **94.6%** | **84.5%** | `>= 80%` | Passing |
+| `ng-mat` | Vitest V8 (AnalogJS) + Storybook Vitest | **95.9%** | **95.4%** | **95.3%** | **84.0%** | `>= 80%` | Passing |
 <!-- COVERAGE_TABLE_END -->
