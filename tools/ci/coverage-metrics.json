@@ -18,10 +18,10 @@
     "branches": 84
   },
   "rn-paper": {
-    "lines": 95.4,
-    "statements": 94.9,
-    "functions": 95.3,
-    "branches": 86.6
+    "lines": 95,
+    "statements": 94.5,
+    "functions": 94.4,
+    "branches": 87
   },
   "fl-mat": {
     "lines": 94.5,
