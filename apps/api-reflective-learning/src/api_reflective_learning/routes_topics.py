@@ -42,11 +42,24 @@ _SORT_FIELDS: dict[str, str] = {
 
 
 def store_of(request: Request) -> ReflectiveStore:
+    """Return the app's ``ReflectiveStore`` from request state."""
     store: ReflectiveStore = request.app.state.services.store
     return store
 
 
 async def load_topic(store: ReflectiveStore, topic_id: str) -> TopicRecord:
+    """Load a topic or raise a ``NOT_FOUND`` API error.
+
+    Args:
+        store: Repository bundle.
+        topic_id: Topic to load.
+
+    Returns:
+        The stored topic.
+
+    Raises:
+        ApiError: ``NOT_FOUND`` when no topic has this id.
+    """
     found = unwrap(await store.topics.find_by_id(topic_id))
     if found is None:
         raise ApiError.of(ErrorCode.NOT_FOUND, f"Topic {topic_id!r} was not found.")
@@ -54,6 +67,7 @@ async def load_topic(store: ReflectiveStore, topic_id: str) -> TopicRecord:
 
 
 def _summary(topic: TopicRecord) -> TopicSummaryOut:
+    """Convert a stored topic into its list-view summary."""
     return TopicSummaryOut.model_validate(topic.model_dump())
 
 

@@ -39,21 +39,33 @@ _PROVIDER = "postgres"
 class PgConnection(Protocol):
     """Subset of ``asyncpg.Connection`` used by the repository (eases typing and fakes)."""
 
-    async def execute(self, query: str, *args: Any) -> str: ...
+    async def execute(self, query: str, *args: Any) -> str:
+        """Run a statement and return its command status (for example ``INSERT 0 1``)."""
+        ...
 
-    async def fetch(self, query: str, *args: Any) -> list[Any]: ...
+    async def fetch(self, query: str, *args: Any) -> list[Any]:
+        """Run a query and return every row."""
+        ...
 
-    async def fetchrow(self, query: str, *args: Any) -> Any: ...
+    async def fetchrow(self, query: str, *args: Any) -> Any:
+        """Run a query and return the first row, or ``None``."""
+        ...
 
-    async def fetchval(self, query: str, *args: Any) -> Any: ...
+    async def fetchval(self, query: str, *args: Any) -> Any:
+        """Run a query and return the first column of the first row, or ``None``."""
+        ...
 
-    def transaction(self) -> Any: ...
+    def transaction(self) -> Any:
+        """Return an async context manager that wraps statements in a transaction."""
+        ...
 
 
 class PgPool(Protocol):
     """Subset of ``asyncpg.Pool`` used by the repository."""
 
-    def acquire(self) -> Any: ...
+    def acquire(self) -> Any:
+        """Return an async context manager that yields a pooled ``PgConnection``."""
+        ...
 
 
 def _quote_identifier(name: str) -> str:

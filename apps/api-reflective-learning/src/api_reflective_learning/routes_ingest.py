@@ -26,6 +26,7 @@ _SUPPORTED = {SourceKind.WIKIPEDIA, SourceKind.RAW_TEXT, SourceKind.MARKDOWN}
 
 
 def _ingestion(request: Request) -> IngestionService:
+    """Return the app's ``IngestionService`` from request state."""
     service: IngestionService = request.app.state.services.ingestion
     return service
 
@@ -72,6 +73,7 @@ async def ingest_topic(
 
 
 def _sse(event: IngestionEventOut) -> str:
+    """Format an ingestion event as one Server-Sent Events ``data:`` frame."""
     return f"data: {event.model_dump_json(by_alias=True, exclude_none=True)}\n\n"
 
 
@@ -97,6 +99,11 @@ async def ingestion_events(
     queue = broker.subscribe(topic_id)
 
     async def stream() -> AsyncGenerator[str]:
+        """Yield the current status, then each new event until a terminal status.
+
+        Sends a keep-alive comment whenever no event arrives within
+        ``KEEPALIVE_SECONDS`` and unsubscribes when the client disconnects.
+        """
         try:
             current = await load_topic(store, topic_id)
             yield _sse(event_for(current))

@@ -112,7 +112,7 @@ Use this skill as a **mandatory operating framework** for `/teamwork` coordinato
 3. **Continuous Push-Per-Commit, `<=12`-Tool-Call Checkpoint Cadence & PR Size Cap**:
    - **Push Immediately After Every Atomic Commit**: Never hold local-only commits across turns or waves. Activate workspace hooks once per clone (`git config core.hooksPath .githooks`) so `.githooks/post-commit` auto-pushes every feature-branch commit immediately.
    - **Hard `<=12`-Tool-Call / Subtask Checkpoint**: Never exceed **12 tool calls or 1 completed subtask** without verifying `git status -sb` and pushing (or running `node tools/ci/checkpoint-wip.mjs --mode=stop`).
-   - **PR Size Cap**: Keep every PR to **`<=25` atomic commits and `<=3` libraries** (split larger waves into sequential PRs like Wave 3A / Wave 3B so no PR balloons into a mega-PR).
+   - **PR Size Cap**: Keep every PR to **`<=60` micro-atomic commits and `<=3` libraries** (split larger waves into sequential PRs like Wave 3A / Wave 3B so no PR balloons into a mega-PR).
    - **All PRs MUST be opened against `dev`**:
      ```bash
      gh pr create --base dev --head <branch> --title "<type>(<scope>): <summary>" --body "..."
@@ -142,7 +142,7 @@ Use this skill as a **mandatory operating framework** for `/teamwork` coordinato
 
 - [ ] Starting a task without first merging `origin/main` into `dev`, branching from `dev`, and ensuring `.githooks` are active
 - [ ] Holding unpushed local commits across turns/waves or exceeding 12 tool calls without a Git/token checkpoint
-- [ ] Opening a PR against `main` instead of `dev`, exceeding 25 atomic commits per PR, or merging `dev` into `main` without the repository owner
+- [ ] Opening a PR against `main` instead of `dev`, exceeding 60 micro-atomic commits per PR, or merging `dev` into `main` without the repository owner
 - [ ] Running `find .`, `ls -R`, or `rg` at repo root when `REPO_INDEX.md` answers the question
 - [ ] Reading full files >200 lines when only one function/class is needed
 - [ ] Spawning >6 concurrent agents, or spawning survey explorer / 5-agent verification swarms

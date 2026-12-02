@@ -28,6 +28,10 @@ describe('pyLibGenerator', () => {
       )
     ).toContain('from __future__ import annotations');
     expect(tree.read('pyproject.toml', 'utf8')).toContain('libs/*/py-*');
+
+    const pyproject = tree.read('libs/utils/py-telemetry/pyproject.toml', 'utf8');
+    expect(pyproject).toContain('"SIM", "RUF", "D"]');
+    expect(pyproject).toContain('convention = "google"');
   });
 
   it('scaffolds a data-access interfaces library with 80% coverage gate and preserves existing root pyproject.toml', async () => {

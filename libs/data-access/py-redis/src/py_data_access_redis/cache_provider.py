@@ -56,6 +56,17 @@ class RedisCacheProvider(BaseCacheProvider):
         return raw.decode("utf-8") if isinstance(raw, bytes) else raw
 
     async def get(self, key: str) -> Result[Any | None, DataAccessError]:
+        """Return the cached value for ``key``, or ``None`` when absent or expired.
+
+        Counts a hit or a miss for ``get_stats``.
+
+        Args:
+            key: Cache key, without the namespace prefix.
+
+        Returns:
+            ``Ok`` with the decoded value or ``None``; ``Err`` with ``VALIDATION`` for an
+            empty key, or a mapped Redis error.
+        """
         validation_err = self._validate_key(key)
         if validation_err is not None:
             return err(validation_err)
@@ -81,6 +92,18 @@ class RedisCacheProvider(BaseCacheProvider):
         *,
         ttl_seconds: int = 0,
     ) -> Result[CacheEntry, DataAccessError]:
+        """Store ``value`` under ``key`` as a JSON envelope.
+
+        Args:
+            key: Cache key, without the namespace prefix.
+            value: JSON-serialisable value to store.
+            ttl_seconds: Expiry in seconds; ``0`` uses the provider's default TTL, and a
+                default of ``0`` means no expiry.
+
+        Returns:
+            ``Ok`` with the stored ``CacheEntry``; ``Err`` with ``VALIDATION`` for an empty
+            key or a negative TTL, or a mapped Redis error.
+        """
         validation_err = self._validate_key(key)
         if validation_err is not None:
             return err(validation_err)
@@ -124,6 +147,14 @@ class RedisCacheProvider(BaseCacheProvider):
             )
 
     async def delete(self, key: str) -> Result[bool, DataAccessError]:
+        """Delete ``key``.
+
+        Args:
+            key: Cache key, without the namespace prefix.
+
+        Returns:
+            ``Ok(True)`` when a key was removed, ``Ok(False)`` when it did not exist.
+        """
         validation_err = self._validate_key(key)
         if validation_err is not None:
             return err(validation_err)
@@ -138,6 +169,14 @@ class RedisCacheProvider(BaseCacheProvider):
             )
 
     async def exists(self, key: str) -> Result[bool, DataAccessError]:
+        """Report whether ``key`` holds an unexpired value.
+
+        Args:
+            key: Cache key, without the namespace prefix.
+
+        Returns:
+            ``Ok`` with ``True`` when present, otherwise ``False``.
+        """
         validation_err = self._validate_key(key)
         if validation_err is not None:
             return err(validation_err)
@@ -152,6 +191,16 @@ class RedisCacheProvider(BaseCacheProvider):
             )
 
     async def get_entry(self, key: str) -> Result[CacheEntry | None, DataAccessError]:
+        """Return the full ``CacheEntry`` (value, TTL, creation time) for ``key``.
+
+        Unlike ``get``, this does not count towards hit/miss statistics.
+
+        Args:
+            key: Cache key, without the namespace prefix.
+
+        Returns:
+            ``Ok`` with the entry, or ``Ok(None)`` when absent or expired.
+        """
         validation_err = self._validate_key(key)
         if validation_err is not None:
             return err(validation_err)
@@ -176,6 +225,11 @@ class RedisCacheProvider(BaseCacheProvider):
             )
 
     async def get_stats(self) -> Result[CacheStats, DataAccessError]:
+        """Return hit/miss counters and the number of keys in this namespace.
+
+        Returns:
+            ``Ok`` with ``CacheStats``, or a mapped Redis error.
+        """
         try:
             matched = await self._client.keys(f"{self._key_prefix}*")
             return ok(
@@ -191,6 +245,11 @@ class RedisCacheProvider(BaseCacheProvider):
             )
 
     async def clear(self) -> Result[None, DataAccessError]:
+        """Delete every key under this provider's ``key_prefix``.
+
+        Returns:
+            ``Ok(None)``, or a mapped Redis error.
+        """
         try:
             matched = await self._client.keys(f"{self._key_prefix}*")
             if matched:
