@@ -58,6 +58,8 @@ source = { editable = "apps/api-reflective-learning" }
 dependencies = [
     { name = "fastapi" },
     { name = "httpx" },
+    { name = "py-data-access-interfaces" },
+    { name = "py-data-access-supabase" },
     { name = "pydantic" },
     { name = "pydantic-settings" },
     { name = "uvicorn", extra = ["standard"] },
@@ -76,6 +78,8 @@ dev = [
 requires-dist = [
     { name = "fastapi", specifier = ">=0.115.0" },
     { name = "httpx", specifier = ">=0.28.0" },
+    { name = "py-data-access-interfaces", editable = "libs/data-access/py-interfaces" },
+    { name = "py-data-access-supabase", editable = "libs/data-access/py-supabase" },
     { name = "pydantic", specifier = ">=2.10.0" },
     { name = "pydantic-settings", specifier = ">=2.6.0" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.32.0" },
