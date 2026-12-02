@@ -151,6 +151,7 @@ flowchart LR
   data_access_ts_nestjs --> utils_ts_core
   data_access_ts_redis --> data_access_ts_interfaces
   data_access_ts_redis --> utils_ts_core
+  data_access_ts_reflective_api --> api_reflective_learning
   data_access_ts_reflective_api --> data_access_ts_interfaces
   data_access_ts_reflective_api --> utils_ts_core
   data_access_ts_supabase --> data_access_ts_interfaces
