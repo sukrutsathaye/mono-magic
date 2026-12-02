@@ -143,7 +143,7 @@
                     type="bar"
                     mode="determinate"
                     size="sm"
-                    [value]="progressOf(topic)"
+                    [value]="progressOf(topic) ?? 0"
                     [color]="color()"
                     [ariaLabel]="topic.title + ' ' + progressLabel(topic) + ' ' + progressOf(topic) + '%'"
                   />

@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import type {
   AtomicSize,
+  ButtonVariant,
   ChipItem,
   ColorIntent,
   MagicTopicCardAction,
@@ -284,7 +285,7 @@ export class MagicTopicCatalogGridComponent
   protected actionVariant(
     action: MagicTopicCardAction,
     position: number,
-  ): MagicTopicCardAction['variant'] {
+  ): ButtonVariant {
     return action.variant ?? (position === 0 ? 'filled' : 'outlined');
   }
 
