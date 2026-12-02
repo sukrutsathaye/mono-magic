@@ -103,6 +103,7 @@ flowchart LR
   subgraph data_access["Data Access (libs/data-access/)"]
     data_access_ts_firebase["data-access-ts-firebase"]
     data_access_ts_interfaces["data-access-ts-interfaces"]
+    data_access_ts_nestjs["data-access-ts-nestjs"]
     data_access_ts_redis["data-access-ts-redis"]
     data_access_ts_reflective_api["data-access-ts-reflective-api"]
     data_access_ts_supabase["data-access-ts-supabase"]
@@ -137,6 +138,9 @@ flowchart LR
   data_access_ts_firebase --> utils_ts_core
   data_access_ts_interfaces --> proto_contracts
   data_access_ts_interfaces --> utils_ts_core
+  data_access_ts_nestjs --> data_access_ts_interfaces
+  data_access_ts_nestjs --> data_access_ts_redis
+  data_access_ts_nestjs --> utils_ts_core
   data_access_ts_redis --> data_access_ts_interfaces
   data_access_ts_redis --> utils_ts_core
   data_access_ts_reflective_api --> data_access_ts_interfaces
