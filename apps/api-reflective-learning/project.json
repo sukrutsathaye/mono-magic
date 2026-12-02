@@ -24,6 +24,9 @@
     },
     "serve": {
       "command": "uv run --package api-reflective-learning uvicorn api_reflective_learning.main:app --reload --port 8000"
+    },
+    "test-integration": {
+      "command": "uv run --package api-reflective-learning pytest -c apps/api-reflective-learning/pyproject.toml apps/api-reflective-learning/tests -m integration -rs"
     }
   }
 }
