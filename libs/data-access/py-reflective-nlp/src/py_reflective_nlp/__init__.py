@@ -27,6 +27,7 @@ from py_data_access_interfaces.reflective import (
     TopicSummaryDTO,
 )
 
+from .embeddings import DEFAULT_EMBEDDING_MODEL, FastEmbedBackend
 from .grading import DeterministicHashEmbeddingBackend, FastEmbedSemanticGrader
 from .llm_generator import (
     CHAPTER_PROMPT_TEMPLATE,
@@ -44,6 +45,7 @@ from .sources import (
 
 __all__ = [
     "CHAPTER_PROMPT_TEMPLATE",
+    "DEFAULT_EMBEDDING_MODEL",
     "BloomLevel",
     "ChapterQuestionBundle",
     "ContentSourceProvider",
@@ -55,6 +57,7 @@ __all__ = [
     "DocumentBookSource",
     "DocumentParserAdapter",
     "EmbeddingBackend",
+    "FastEmbedBackend",
     "FastEmbedSemanticGrader",
     "GradeBand",
     "HybridKeywordExtractor",
