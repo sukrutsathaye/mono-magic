@@ -3022,5 +3022,333 @@ class MagicShowcaseCatalogProps implements BaseAtomicProps {
   final AtomicSize size;
 }
 
+/// Supported layout variants for `MagicSidebar`.
+enum MagicSidebarVariant {
+  /// Always-visible persistent side navigation drawer.
+  persistent,
+
+  /// Collapsible icon-only mini rail drawer.
+  mini,
+
+  /// Overlay modal navigation drawer with scrim backdrop.
+  modal,
+}
+
+/// Supported viewport anchor edges for `MagicSidebar`.
+enum MagicSidebarPosition {
+  /// Anchored to the leading (left) edge.
+  left,
+
+  /// Anchored to the trailing (right) edge.
+  right,
+}
+
+/// Navigation item rendered inside `MagicSidebar` (supports nested children).
+@immutable
+class MagicSidebarItem {
+  /// Creates a [MagicSidebarItem].
+  const MagicSidebarItem({
+    required this.id,
+    required this.label,
+    this.icon,
+    this.href,
+    this.badgeCount,
+    this.badgeColor,
+    this.active = false,
+    this.disabled = false,
+    this.tooltip,
+    this.children = const <MagicSidebarItem>[],
+  });
+
+  /// Unique stable identifier for the navigation item.
+  final String id;
+
+  /// Visible navigation label.
+  final String label;
+
+  /// Optional Material icon string name.
+  final String? icon;
+
+  /// Optional target route/URL.
+  final String? href;
+
+  /// Optional numeric badge count displayed on the item.
+  final int? badgeCount;
+
+  /// Optional semantic color intent for the item badge.
+  final ColorIntent? badgeColor;
+
+  /// Marks the navigation item as currently active.
+  final bool active;
+
+  /// Disables interaction on the navigation item when true.
+  final bool disabled;
+
+  /// Optional tooltip text displayed in mini-rail/collapsed mode.
+  final String? tooltip;
+
+  /// Optional nested child navigation items.
+  final List<MagicSidebarItem> children;
+}
+
+/// Collapsible or static section grouping navigation items inside `MagicSidebar`.
+@immutable
+class MagicSidebarGroup {
+  /// Creates a [MagicSidebarGroup].
+  const MagicSidebarGroup({
+    required this.id,
+    this.title,
+    this.icon,
+    this.collapsible = false,
+    this.defaultExpanded = true,
+    required this.items,
+  });
+
+  /// Unique stable identifier for the navigation group.
+  final String id;
+
+  /// Optional visible section heading.
+  final String? title;
+
+  /// Optional Material icon string name for the group header.
+  final String? icon;
+
+  /// Enables accordion collapse/expand behavior when true.
+  final bool collapsible;
+
+  /// Initial expanded state when `expandedGroupIds` is uncontrolled.
+  final bool defaultExpanded;
+
+  /// Navigation items belonging to this group.
+  final List<MagicSidebarItem> items;
+}
+
+/// Supported authentication workflow modes for `MagicAuthForm`.
+enum MagicAuthFormMode {
+  /// Existing user sign-in flow.
+  signIn,
+
+  /// New account registration flow.
+  signUp,
+
+  /// Password recovery flow.
+  forgotPassword,
+}
+
+/// OAuth/social sign-in provider button descriptor for `MagicAuthForm`.
+@immutable
+class MagicAuthOAuthProvider {
+  /// Creates a [MagicAuthOAuthProvider].
+  const MagicAuthOAuthProvider({
+    required this.id,
+    required this.label,
+    this.icon,
+    this.disabled = false,
+  });
+
+  /// Provider identifier (e.g., `'google'`, `'github'`).
+  final String id;
+
+  /// Visible provider button label.
+  final String label;
+
+  /// Optional Material icon string name.
+  final String? icon;
+
+  /// Disables interaction on this provider button when true.
+  final bool disabled;
+}
+
+/// Form field values managed or submitted by `MagicAuthForm`.
+@immutable
+class MagicAuthFormValues {
+  /// Creates a [MagicAuthFormValues] snapshot.
+  const MagicAuthFormValues({
+    this.email = '',
+    this.password,
+    this.confirmPassword,
+    this.fullName,
+    this.rememberMe = false,
+    this.acceptTerms = false,
+  });
+
+  /// User email address.
+  final String email;
+
+  /// Account password.
+  final String? password;
+
+  /// Password confirmation field.
+  final String? confirmPassword;
+
+  /// User display/full name.
+  final String? fullName;
+
+  /// Persistent session preference.
+  final bool rememberMe;
+
+  /// Terms of service acceptance flag.
+  final bool acceptTerms;
+
+  /// Returns an immutable copy with updated fields.
+  MagicAuthFormValues copyWith({
+    String? email,
+    String? password,
+    String? confirmPassword,
+    String? fullName,
+    bool? rememberMe,
+    bool? acceptTerms,
+  }) {
+    return MagicAuthFormValues(
+      email: email ?? this.email,
+      password: password ?? this.password,
+      confirmPassword: confirmPassword ?? this.confirmPassword,
+      fullName: fullName ?? this.fullName,
+      rememberMe: rememberMe ?? this.rememberMe,
+      acceptTerms: acceptTerms ?? this.acceptTerms,
+    );
+  }
+}
+
+/// Field-level and top-level (`form`) validation errors for `MagicAuthForm`.
+@immutable
+class MagicAuthFormErrors {
+  /// Creates a [MagicAuthFormErrors] bundle.
+  const MagicAuthFormErrors({
+    this.form,
+    this.email,
+    this.password,
+    this.confirmPassword,
+    this.fullName,
+    this.acceptTerms,
+  });
+
+  /// Top-level form error displayed via `MagicAlert`.
+  final String? form;
+
+  /// Email validation error.
+  final String? email;
+
+  /// Password validation error.
+  final String? password;
+
+  /// Confirm password validation error.
+  final String? confirmPassword;
+
+  /// Full name validation error.
+  final String? fullName;
+
+  /// Terms checkbox validation error.
+  final String? acceptTerms;
+}
+
+/// Supported stream filter tabs for `MagicNotificationFeed`.
+enum MagicNotificationFilter {
+  /// Displays all notifications.
+  all,
+
+  /// Displays only unread notifications.
+  unread,
+
+  /// Displays only critical notifications.
+  critical,
+}
+
+/// Supported inline action button emphasis variants inside `MagicNotificationFeed`.
+enum MagicNotificationActionVariant {
+  /// High-emphasis filled button.
+  filled,
+
+  /// Medium-emphasis outlined button.
+  outlined,
+
+  /// Low-emphasis text button.
+  text,
+}
+
+/// Contextual inline action button rendered on a [MagicNotificationItem].
+@immutable
+class MagicNotificationAction {
+  /// Creates a [MagicNotificationAction].
+  const MagicNotificationAction({
+    required this.id,
+    required this.label,
+    this.color,
+    this.variant = MagicNotificationActionVariant.outlined,
+  });
+
+  /// Unique stable identifier for the action.
+  final String id;
+
+  /// Visible button label.
+  final String label;
+
+  /// Optional semantic color intent.
+  final ColorIntent? color;
+
+  /// Visual emphasis variant.
+  final MagicNotificationActionVariant variant;
+}
+
+/// Individual alert or activity item rendered inside `MagicNotificationFeed`.
+@immutable
+class MagicNotificationItem {
+  /// Creates a [MagicNotificationItem].
+  const MagicNotificationItem({
+    required this.id,
+    required this.title,
+    required this.message,
+    required this.timestamp,
+    this.severity = AlertSeverity.info,
+    this.read = false,
+    this.critical = false,
+    this.category,
+    this.avatarSrc,
+    this.avatarText,
+    this.icon,
+    this.actions = const <MagicNotificationAction>[],
+    this.disabled = false,
+  });
+
+  /// Unique stable identifier.
+  final String id;
+
+  /// Primary notification heading.
+  final String title;
+
+  /// Detailed notification body text.
+  final String message;
+
+  /// Display-ready timestamp string.
+  final String timestamp;
+
+  /// Semantic severity level.
+  final AlertSeverity severity;
+
+  /// Marks the notification as read when true.
+  final bool read;
+
+  /// Marks the notification as critical when true.
+  final bool critical;
+
+  /// Optional category tag rendered via `MagicChip`.
+  final String? category;
+
+  /// Optional avatar image URL.
+  final String? avatarSrc;
+
+  /// Optional avatar initials fallback.
+  final String? avatarText;
+
+  /// Optional Material icon name.
+  final String? icon;
+
+  /// Optional inline action buttons.
+  final List<MagicNotificationAction> actions;
+
+  /// Disables interaction on this item when true.
+  final bool disabled;
+}
+
 
 
