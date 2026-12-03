@@ -114,6 +114,7 @@
 ## 4. Workspace Skills, Agents & Docs
 
 ### Skills (`.gemini/skills/`)
+- **`co-pilot-mode`** ([SKILL.md](.gemini/skills/co-pilot-mode/SKILL.md)): Opt-in teaching mode where the owner writes the code and the agent guides, explains, reviews and corrects it instead of writing it. Use w...
 - **`code-doc-generator`** ([SKILL.md](.gemini/skills/code-doc-generator/SKILL.md)): Generates and audits thorough inline code documentation (TSDoc/JSDoc, Google-style Python docstrings, Dartdoc, Rustdoc, Godoc, Protobuf c...
 - **`coverage-and-quality`** ([SKILL.md](.gemini/skills/coverage-and-quality/SKILL.md)): Runs and configures unit test coverage, Storybook browser test coverage, static analysis (lint), and typechecking across JS/TS (Vitest V8...
 - **`data-access-provider`** ([SKILL.md](.gemini/skills/data-access-provider/SKILL.md)): Designs and scaffolds contract-first data-access libraries under libs/data-access/*, starting from Protobuf wire schemas in libs/data-acc...
@@ -146,6 +147,6 @@
 - **`qa-visual-coverage-specialist`**: [.gemini/agents/qa-visual-coverage-specialist.md](.gemini/agents/qa-visual-coverage-specialist.md)
 - **`repo-updater`**: [.gemini/agents/repo-updater.md](.gemini/agents/repo-updater.md)
 
-### Custom Slash Commands (`.gemini/commands/`): `/add-data-access`, `/add-fl-mat-component`, `/add-ng-mat-component`, `/add-polyglot-util`, `/add-react-mui-component`, `/add-rn-paper-component`, `/add-svelte-tw-component`, `/add-ui-component`, `/add-vue-vuetify-component`, `/atomic-commit`, `/audit-ui-parity`, `/coverage-report`, `/doc-gen`, `/grill-me`, `/monitor-ci`, `/pre-pr-check`, `/roadmap`, `/unit-test`, `/update-project-readmes`, `/update-repo`, `/visual-test`, `/write-stories`
+### Custom Slash Commands (`.gemini/commands/`): `/add-data-access`, `/add-fl-mat-component`, `/add-ng-mat-component`, `/add-polyglot-util`, `/add-react-mui-component`, `/add-rn-paper-component`, `/add-svelte-tw-component`, `/add-ui-component`, `/add-vue-vuetify-component`, `/atomic-commit`, `/audit-ui-parity`, `/co-pilot`, `/coverage-report`, `/doc-gen`, `/grill-me`, `/monitor-ci`, `/pre-pr-check`, `/roadmap`, `/unit-test`, `/update-project-readmes`, `/update-repo`, `/visual-test`, `/write-stories`
 
 ### Roadmaps & Blueprints: [ROADMAP.md](ROADMAP.md) | [PORTFOLIO_IDEAS.md](PORTFOLIO_IDEAS.md) | [docs/projects/bpmn-claims-studio.md](docs/projects/bpmn-claims-studio.md) | [docs/projects/couples-journal.md](docs/projects/couples-journal.md) | [docs/projects/flow-ui-builder.md](docs/projects/flow-ui-builder.md) | [docs/projects/knitted-showcase.md](docs/projects/knitted-showcase.md) | [docs/projects/ml-rl-data-pipeline.md](docs/projects/ml-rl-data-pipeline.md) | [docs/projects/osm-ev-truck-routing.md](docs/projects/osm-ev-truck-routing.md) | [docs/projects/playwright-qa-explorer.md](docs/projects/playwright-qa-explorer.md) | [docs/projects/quanti-fit.md](docs/projects/quanti-fit.md) | [docs/projects/reflective-learning.md](docs/projects/reflective-learning.md) | [docs/projects/sensor-lidar-controller.md](docs/projects/sensor-lidar-controller.md) | [docs/projects/smarthome-mqtt-hub.md](docs/projects/smarthome-mqtt-hub.md)
