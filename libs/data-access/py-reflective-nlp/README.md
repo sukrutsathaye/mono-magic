@@ -189,5 +189,5 @@ pnpm nx test py-reflective-nlp
 
 | Project | Runner | Lines | Statements | Functions | Branches | Threshold | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `py-reflective-nlp` | Pytest (`pytest --cov`) | **92.6%** | **92.6%** | **92.6%** | **92.6%** | `>= 80%` | Passing |
+| `py-reflective-nlp` | Pytest (`pytest --cov`) | **93.2%** | **93.2%** | **93.2%** | **93.2%** | `>= 80%` | Passing |
 <!-- COVERAGE_TABLE_END -->
