@@ -103,5 +103,5 @@ pnpm nx run-many -t lint typecheck test -p py-utils-nlp
 
 | Project | Runner | Lines | Statements | Functions | Branches | Threshold | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `py-utils-nlp` | Pytest (`pytest --cov`) | **98.9%** | **98.9%** | **98.9%** | **98.9%** | `>= 90%` | Passing |
+| `py-utils-nlp` | Pytest (`pytest --cov`) | **99.0%** | **99.0%** | **99.0%** | **99.0%** | `>= 90%` | Passing |
 <!-- COVERAGE_TABLE_END -->
