@@ -15,7 +15,7 @@ import importlib
 from collections import Counter
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field
-from typing import Any, cast
+from typing import Any, Protocol, cast
 
 from py_data_access_interfaces.reflective import ParagraphDTO
 from py_utils_nlp import plural_to_singular
@@ -78,6 +78,14 @@ class PhraseCandidate:
     is_person: bool
     is_proper: bool
     pos_pattern: str
+
+
+class PhraseSource(Protocol):
+    """Anything that turns paragraphs into ranked :class:`PhraseCandidate` records."""
+
+    def find(self, paragraphs: Sequence[ParagraphDTO]) -> list[PhraseCandidate]:
+        """Return candidate phrases in ``paragraphs``, most frequent first."""
+        ...
 
 
 @dataclass(slots=True)

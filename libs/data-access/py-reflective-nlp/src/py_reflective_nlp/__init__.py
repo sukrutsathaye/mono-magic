@@ -40,7 +40,7 @@ from .llm_generator import (
     HybridKeywordExtractor,
     TemplateLLMQuestionGenerator,
 )
-from .phrases import SPACY_MODEL, PhraseCandidate, SpacyPhraseFinder
+from .phrases import SPACY_MODEL, PhraseCandidate, PhraseSource, SpacyPhraseFinder
 from .repository import SqliteReflectiveRepository
 from .semantic_keywords import KeywordRankingWeights, SemanticKeywordExtractor
 from .sources import (
@@ -83,6 +83,7 @@ __all__ = [
     "MarkdownTextSource",
     "ParagraphDTO",
     "PhraseCandidate",
+    "PhraseSource",
     "SemanticGrader",
     "SemanticKeywordExtractor",
     "SmartMCQItem",

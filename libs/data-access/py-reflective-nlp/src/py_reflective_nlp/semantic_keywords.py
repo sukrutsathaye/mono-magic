@@ -2,7 +2,8 @@
 
 Pipeline, all on CPU:
 
-1. :class:`~py_reflective_nlp.phrases.SpacyPhraseFinder` keeps only noun phrases and
+1. A :class:`~py_reflective_nlp.phrases.PhraseSource` (normally
+   :class:`~py_reflective_nlp.phrases.SpacyPhraseFinder`) keeps only noun phrases and
    named entities, merged across plural and casing variants.
 2. Each candidate is embedded with the topic's sentence model (``all-MiniLM-L6-v2`` by
    default) and scored by how close it is to its own paragraphs and to the topic title,
@@ -25,7 +26,7 @@ from py_data_access_interfaces import DataAccessError, ErrorCode, Result, err, o
 from py_data_access_interfaces.reflective import EmbeddingBackend, KeywordDTO, ParagraphDTO
 from py_utils_nlp import cosine_similarity, mmr_select
 
-from .phrases import PhraseCandidate, SpacyPhraseFinder
+from .phrases import PhraseCandidate, PhraseSource
 
 
 @dataclass(frozen=True, slots=True)
@@ -62,7 +63,7 @@ class SemanticKeywordExtractor:
 
     def __init__(
         self,
-        finder: SpacyPhraseFinder,
+        finder: PhraseSource,
         embeddings: EmbeddingBackend,
         *,
         topic: str = "",
