@@ -2,15 +2,23 @@
 
 from __future__ import annotations
 
+import importlib.util
 from collections.abc import AsyncGenerator
 
 import pytest
-from api_reflective_learning.content import build_topic_content, reference_sentences, slugify
+from api_reflective_learning.content import (
+    build_topic_content,
+    clear_generated_content,
+    reference_sentences,
+    semantic_pipeline,
+    slugify,
+)
 from api_reflective_learning.records import TopicRecord
-from api_reflective_learning.seed import legacy_topic_id, seed_legacy_topic
+from api_reflective_learning.seed import legacy_topic_id, seed_legacy_topic, seed_legacy_topics
 from api_reflective_learning.store import ReflectiveStore, eq, find_all, sqlite_store
 from py_data_access_interfaces import is_ok
 from py_data_access_interfaces.reflective import IngestionStatus, ParagraphDTO
+from py_reflective_nlp import DeterministicHashEmbeddingBackend, SpacyPhraseFinder
 from py_reflective_nlp.fixtures import load_legacy_topic
 
 
@@ -66,3 +74,68 @@ async def test_legacy_seeding_is_idempotent(store: ReflectiveStore) -> None:
     paragraphs = await find_all(store.paragraphs, [eq("topic_id", legacy_topic_id("proton"))])
     assert is_ok(paragraphs)
     assert len(paragraphs.value) == len(fixture.paragraphs)
+
+
+needs_spacy = pytest.mark.skipif(
+    importlib.util.find_spec("en_core_web_sm") is None, reason="needs the 'phrases' extra"
+)
+
+
+@needs_spacy
+async def test_semantic_pipeline_builds_unique_questions(store: ReflectiveStore) -> None:
+    fixture = load_legacy_topic("proton")
+    pipeline = semantic_pipeline(SpacyPhraseFinder(), DeterministicHashEmbeddingBackend())
+    assert is_ok(await seed_legacy_topic(store, fixture, pipeline))
+    topic_id = legacy_topic_id("proton")
+
+    keywords = await find_all(store.keywords, [eq("topic_id", topic_id)])
+    assert is_ok(keywords)
+    terms = [k.term.lower() for k in keywords.value]
+    assert "proton" in terms
+    assert len(terms) == len(set(terms))
+
+    mcqs = await find_all(store.mcq_questions, [eq("topic_id", topic_id)])
+    assert is_ok(mcqs)
+    assert mcqs.value
+    answers = [q.correct_answer for q in mcqs.value]
+    assert len(answers) == len(set(answers))
+    assert len({q.prompt for q in mcqs.value}) == len(mcqs.value)
+    rejected = {k.term for k in keywords.value if k.approved is False}
+    assert not rejected & set(answers)
+
+
+async def test_refresh_regenerates_existing_legacy_topics(store: ReflectiveStore) -> None:
+    fixture = load_legacy_topic("proton")
+    topic_id = legacy_topic_id("proton")
+    assert is_ok(await seed_legacy_topic(store, fixture))
+    before = await find_all(store.mcq_questions, [eq("topic_id", topic_id)])
+    assert is_ok(before)
+
+    refreshed = await seed_legacy_topics(store, refresh=True)
+    assert is_ok(refreshed)
+    assert "proton" in refreshed.value
+
+    after = await find_all(store.mcq_questions, [eq("topic_id", topic_id)])
+    assert is_ok(after)
+    assert len(after.value) == len(before.value)
+    assert not {q.id for q in before.value} & {q.id for q in after.value}
+    paragraphs = await find_all(store.paragraphs, [eq("topic_id", topic_id)])
+    assert is_ok(paragraphs)
+    assert len(paragraphs.value) == len(fixture.paragraphs)
+
+
+async def test_clear_generated_content_keeps_paragraphs(store: ReflectiveStore) -> None:
+    fixture = load_legacy_topic("proton")
+    topic_id = legacy_topic_id("proton")
+    assert is_ok(await seed_legacy_topic(store, fixture))
+    cleared = await clear_generated_content(store, topic_id)
+    assert is_ok(cleared)
+    assert cleared.value > 0
+    keywords = await find_all(store.keywords, [eq("topic_id", topic_id)])
+    mcqs = await find_all(store.mcq_questions, [eq("topic_id", topic_id)])
+    subjective = await find_all(store.subjective_questions, [eq("topic_id", topic_id)])
+    assert is_ok(keywords) and keywords.value == []
+    assert is_ok(mcqs) and mcqs.value == []
+    assert is_ok(subjective) and subjective.value == []
+    paragraphs = await find_all(store.paragraphs, [eq("topic_id", topic_id)])
+    assert is_ok(paragraphs) and paragraphs.value

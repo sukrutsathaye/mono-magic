@@ -14,7 +14,7 @@ from py_data_access_interfaces.reflective import (
 )
 from py_reflective_nlp import ContentSourceRegistry
 
-from .content import build_topic_content
+from .content import ContentPipeline, build_topic_content
 from .records import TopicRecord, utc_now
 from .store import ReflectiveStore
 from .wire import IngestionEventOut
@@ -77,7 +77,11 @@ class IngestionService:
     """Runs ingestion jobs as background tasks and reports their progress."""
 
     def __init__(
-        self, store: ReflectiveStore, registry: ContentSourceRegistry, broker: ProgressBroker
+        self,
+        store: ReflectiveStore,
+        registry: ContentSourceRegistry,
+        broker: ProgressBroker,
+        pipeline: ContentPipeline | None = None,
     ) -> None:
         """Create the service.
 
@@ -85,7 +89,9 @@ class IngestionService:
             store: Repository bundle that ingestion writes topics and content into.
             registry: Content sources that fetch paragraphs for a request.
             broker: Broker that receives a progress event for every status change.
+            pipeline: Keyword and question strategy; ``None`` uses the statistical one.
         """
+        self._pipeline = pipeline
         self._store = store
         self._registry = registry
         self.broker = broker
@@ -148,7 +154,7 @@ class IngestionService:
                 await self._set_status(topic.id, status)
 
             built = await build_topic_content(
-                self._store, topic, paragraphs.value, on_stage=on_stage
+                self._store, topic, paragraphs.value, pipeline=self._pipeline, on_stage=on_stage
             )
             if isinstance(built, Err):
                 await self._set_status(topic.id, IngestionStatus.FAILED, built.error.message)

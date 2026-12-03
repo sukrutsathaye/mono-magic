@@ -83,3 +83,15 @@ async def test_plugs_into_the_semantic_grader() -> None:
 def test_missing_extra_raises_a_helpful_error() -> None:
     with pytest.raises(RuntimeError, match="embeddings"):
         FastEmbedBackend().embed(["hello"])
+
+
+def test_embeds_long_inputs_in_small_batches() -> None:
+    from py_reflective_nlp.embeddings import EMBED_BATCH_SIZE
+
+    model = _FakeModel()
+    backend = FastEmbedBackend(model_factory=lambda _name: model)
+    texts = [f"text {i}" for i in range(EMBED_BATCH_SIZE * 2 + 1)]
+    vectors = backend.embed(texts)
+    assert len(vectors) == len(texts)
+    assert vectors[-1] == [float(len(texts[-1])), 1.0]
+    assert model.calls == 3

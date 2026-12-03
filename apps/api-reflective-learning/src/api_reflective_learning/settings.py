@@ -51,6 +51,14 @@ class Settings(BaseSettings):
         default=DEFAULT_EMBEDDING_MODEL,
         description="Hugging Face model id for the `fastembed` backend.",
     )
+    content_pipeline: Literal["semantic", "statistical"] = Field(
+        default="semantic",
+        description=(
+            "`semantic` extracts keywords as spaCy noun phrases ranked by the embedding "
+            "model and builds topic-aware questions. `statistical` is the older YAKE + "
+            "TextRank merge with template questions and needs no models."
+        ),
+    )
     seed_legacy_topics: bool = Field(
         default=False, description="Import the bundled legacy topics on startup when missing."
     )

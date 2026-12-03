@@ -78,10 +78,10 @@
     "branches": 83.2
   },
   "py-reflective-nlp": {
-    "lines": 89.2,
-    "statements": 89.2,
-    "functions": 89.2,
-    "branches": 89.2
+    "lines": 92.6,
+    "statements": 92.6,
+    "functions": 92.6,
+    "branches": 92.6
   },
   "utils-ts-core": {
     "lines": 97.3,
@@ -102,10 +102,10 @@
     "branches": 98.3
   },
   "py-utils-nlp": {
-    "lines": 98.9,
-    "statements": 98.9,
-    "functions": 98.9,
-    "branches": 98.9
+    "lines": 99,
+    "statements": 99,
+    "functions": 99,
+    "branches": 99
   },
   "rs-utils-pose-math": {
     "lines": 90,

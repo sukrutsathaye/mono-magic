@@ -197,6 +197,26 @@ _INVARIANT_NOUNS: frozenset[str] = frozenset(
     }
 )
 
+_UNCOUNTABLE_ICS_SUFFIXES: tuple[str, ...] = (
+    "physics",
+    "matics",
+    "mechanics",
+    "dynamics",
+    "onics",
+    "nomics",
+    "netics",
+    "optics",
+    "ethics",
+    "politics",
+    "acoustics",
+    "robotics",
+    "semantics",
+    "statistics",
+    "linguistics",
+    "logistics",
+)
+"""Endings of uncountable field names (``physics``, ``economics``) that look plural."""
+
 _FE_TO_VES: dict[str, str] = {
     "knife": "knives",
     "life": "lives",
@@ -250,6 +270,8 @@ def plural_to_singular(word: str) -> str:
 
     Handles common irregular nouns, invariant nouns, ``-ies``, ``-ves``, sibilant
     ``-es``, and regular ``-s`` endings while preserving original casing style.
+    Field-of-study nouns ending in ``-ics`` (``physics``, ``thermodynamics``) are left
+    as-is, while countable ones (``topics``) are still singularized.
 
     Args:
         word: Input English word.
@@ -268,6 +290,8 @@ def plural_to_singular(word: str) -> str:
         return _match_casing(stripped, _IRREGULAR_PLURAL_TO_SINGULAR[lower])
     if lower in _VES_TO_SINGULAR:
         return _match_casing(stripped, _VES_TO_SINGULAR[lower])
+    if lower.endswith(_UNCOUNTABLE_ICS_SUFFIXES):
+        return stripped
 
     if lower.endswith("ies") and len(lower) > 3 and lower[-4] not in _VOWELS:
         return _match_casing(stripped, f"{lower[:-3]}y")
