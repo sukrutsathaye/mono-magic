@@ -136,6 +136,7 @@ class KeywordQuestionGenerator:
         self._asked_subjective: set[str] = set()
         self._used_sentences: set[str] = set()
         self._prompt_turn = 0
+        self._generic_turn = 0
 
     async def generate_for_chapter(
         self,
@@ -386,7 +387,8 @@ class KeywordQuestionGenerator:
             both = [s for s in mentions if other.pattern.search(s)]
             prompt = _RELATION_PROMPT.format(term=keyword.term, other=other.term)
             return prompt, both + mentions
-        template = _GENERIC_PROMPTS[(turn // 2) % len(_GENERIC_PROMPTS)]
+        template = _GENERIC_PROMPTS[self._generic_turn % len(_GENERIC_PROMPTS)]
+        self._generic_turn += 1
         return template.format(term=keyword.term, topic=topic), mentions
 
     def _related(
