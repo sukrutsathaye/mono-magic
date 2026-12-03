@@ -61,10 +61,13 @@ class ContentPipeline:
         extractor_for: Builds the keyword extractor for a topic title.
         generator_for: Builds the question generator for a topic from its stored
             keywords (best-first, with teacher decisions applied).
+        phrases: The phrase source behind ``extractor_for``, if any, so the service can
+            load its model at startup.
     """
 
     extractor_for: Callable[[str], KeywordExtractor]
     generator_for: Callable[[Sequence[KeywordDTO]], LLMQuestionGenerator]
+    phrases: PhraseSource | None = None
 
 
 def statistical_pipeline() -> ContentPipeline:
@@ -90,6 +93,7 @@ def semantic_pipeline(phrases: PhraseSource, embeddings: EmbeddingBackend) -> Co
     return ContentPipeline(
         extractor_for=base.for_topic,
         generator_for=lambda keywords: KeywordQuestionGenerator(keywords, embeddings),
+        phrases=phrases,
     )
 
 
