@@ -54,8 +54,8 @@ from the offline generator.
 | `auth.py` | `CurrentUser` / `TeacherUser` dependencies over `SupabaseJwtVerifier`. |
 | `store.py` | One `DataRepository` per table: `PostgresJsonRepository` in production, in-memory SQLite in unit tests. |
 | `main.py` | Lifespan singletons. `build_grader` grades subjective answers with a real Hugging Face sentence model (`REFLECTIVE_EMBEDDING_MODEL`, default `sentence-transformers/all-MiniLM-L6-v2`) through `fastembed`; the model downloads once and loads at startup, so a missing model fails the deploy, not the first answer. `REFLECTIVE_EMBEDDING_BACKEND=hash` swaps in the offline word-overlap stand-in the unit tests use. |
-| `content.py` | Paragraphs → keywords (`HybridKeywordExtractor`) → MCQ and subjective questions (deterministic `TemplateLLMQuestionGenerator`; no LLM or API key). |
-| `seed.py` | Imports the 10 bundled legacy topics with the teacher's original curation; idempotent. |
+| `content.py` | Paragraphs → keywords → MCQ and subjective questions through a `ContentPipeline`, with no LLM or API key. `semantic_pipeline` (default, `REFLECTIVE_CONTENT_PIPELINE=semantic`) ranks spaCy noun phrases with the grading model and builds non-repeating, topic-aware questions. `statistical_pipeline` (`statistical`) is the older YAKE + TextRank merge with template questions. `clear_generated_content` resets a topic's keywords and questions. |
+| `seed.py` | Imports the 10 bundled legacy topics with the teacher's original curation; idempotent. `seed --refresh` regenerates keywords and questions for legacy topics already stored, keeping paragraphs. |
 | `ingestion.py` | Background ingestion jobs and the `ProgressBroker` behind the SSE stream. |
 | `openapi.py` | Writes or checks the committed `openapi.json`. |
 | `errors.py` | Maps `DataAccessError` codes to HTTP statuses. |
@@ -95,6 +95,12 @@ pnpm nx run api-reflective-learning:seed     # import the legacy topics into Pos
 pnpm nx serve api-reflective-learning        # http://127.0.0.1:8000/docs
 ```
 
+After a change to keyword extraction or question generation, regenerate the stored legacy
+topics with `pnpm nx run api-reflective-learning:seed --args="--refresh"`. Paragraphs and
+reading progress are kept. Keywords and questions are rebuilt, with the fixture's curation
+re-applied. Quiz sessions started before the refresh may point at questions that no longer
+exist.
+
 Sign in as `student@reflective.local` / `password123` through Supabase Auth to get a token.
 The stack uses ports 55320-55329 so it can run next to the `ts-supabase` Docker stack,
 which owns 54321-54323 with a different Postgres password. If `seed` reports a password
@@ -103,7 +109,10 @@ or connection error, check `docker ps` for another stack on 55322 and that
 
 The first `serve` downloads the ~90 MB grading model from the Hugging Face Hub into
 `FASTEMBED_CACHE_PATH` (a temp folder by default; set it to keep the model between
-reboots). Set `REFLECTIVE_EMBEDDING_BACKEND=hash` to work fully offline.
+reboots). The spaCy `en_core_web_sm` pipeline (~12 MB) is installed with the Python
+packages and also loads at startup. With both models loaded, seeding all ten topics peaks at
+about 700 MB of memory. Set `REFLECTIVE_EMBEDDING_BACKEND=hash` and
+`REFLECTIVE_CONTENT_PIPELINE=statistical` to work fully offline.
 
 Run `npx` outside the repo root (or install the CLI) if pnpm's `devEngines` check blocks it.
 The keys `supabase start` prints are the CLI's fixed demo keys and only work locally. Real
