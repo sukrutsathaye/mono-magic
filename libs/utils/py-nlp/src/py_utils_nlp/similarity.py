@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+import operator
 from collections.abc import Sequence
 from dataclasses import dataclass
 
@@ -91,6 +92,12 @@ def top_k_similar(
     return tuple(matches[:k])
 
 
+def _unit(vector: Sequence[float]) -> list[float]:
+    """Return ``vector`` scaled to unit length (all zeros stay zeros)."""
+    norm = math.sqrt(sum(float(x) * float(x) for x in vector))
+    return [float(x) / norm for x in vector] if norm > 0.0 else [0.0] * len(vector)
+
+
 def mmr_select(
     relevance: Sequence[float],
     vectors: Sequence[Sequence[float]],
@@ -126,6 +133,7 @@ def mmr_select(
     if k == 0 or not relevance:
         return ()
 
+    units = [_unit(vector) for vector in vectors]
     low, high = min(relevance), max(relevance)
     span = high - low
     scaled = [(r - low) / span if span > 0.0 else 1.0 for r in relevance]
@@ -141,5 +149,6 @@ def mmr_select(
         picked.append(best)
         remaining.discard(best)
         for i in remaining:
-            redundancy[i] = max(redundancy[i], cosine_similarity(vectors[i], vectors[best]))
+            similarity = sum(map(operator.mul, units[i], units[best]))
+            redundancy[i] = max(redundancy[i], similarity)
     return tuple(picked)
