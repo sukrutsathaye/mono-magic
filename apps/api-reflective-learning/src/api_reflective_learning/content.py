@@ -13,7 +13,7 @@ import re
 from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass
 
-from py_data_access_interfaces import DataAccessError, Err, Result, ok
+from py_data_access_interfaces import DataAccessError, DataRepository, Err, Result, ok
 from py_data_access_interfaces.reflective import (
     ChapterQuestionBundle,
     EmbeddingBackend,
@@ -41,7 +41,7 @@ from .records import (
     TopicRecord,
     utc_now,
 )
-from .store import ReflectiveStore
+from .store import ReflectiveStore, eq, find_all
 
 CHAPTER_SIZE = 10
 """Paragraphs per chapter; matches the client's default ``pageSize``."""
@@ -280,6 +280,47 @@ async def generate_topic_content(
             "updated_at": utc_now(),
         },
     )
+
+
+async def clear_generated_content(
+    store: ReflectiveStore, topic_id: str
+) -> Result[int, DataAccessError]:
+    """Delete a topic's keywords and questions so they can be generated again.
+
+    Paragraphs, quiz sessions and reading progress are kept. Teacher decisions on the
+    deleted keywords and questions are lost, so callers re-apply curated data.
+
+    Args:
+        store: Repository bundle.
+        topic_id: Topic whose generated rows are removed.
+
+    Returns:
+        The number of rows deleted.
+    """
+    deleted = 0
+    for removed in (
+        await _delete_topic_rows(store.keywords, topic_id),
+        await _delete_topic_rows(store.mcq_questions, topic_id),
+        await _delete_topic_rows(store.subjective_questions, topic_id),
+    ):
+        if isinstance(removed, Err):
+            return removed
+        deleted += removed.value
+    return ok(deleted)
+
+
+async def _delete_topic_rows[TRecord: KeywordRecord | McqQuestionRecord | SubjectiveQuestionRecord](
+    repo: DataRepository[TRecord, str], topic_id: str
+) -> Result[int, DataAccessError]:
+    """Delete every row of ``repo`` that belongs to ``topic_id``; return how many."""
+    rows = await find_all(repo, [eq("topic_id", topic_id)])
+    if isinstance(rows, Err):
+        return rows
+    for row in rows.value:
+        removed = await repo.delete(row.id)
+        if isinstance(removed, Err):
+            return removed
+    return ok(len(rows.value))
 
 
 def _keyword_dto(record: KeywordRecord) -> KeywordDTO:
