@@ -30,7 +30,7 @@ def _paragraphs(*texts: str) -> list[ParagraphDTO]:
 def test_normalize_phrase_merges_variants() -> None:
     assert normalize_phrase("Black Holes") == "black hole"
     assert normalize_phrase("Einstein's") == "einstein"
-    assert normalize_phrase("Einstein’s equations") == "einstein equation"
+    assert normalize_phrase("Einstein\u2019s equations") == "einstein equation"
     assert normalize_phrase("black hole mechanics") == "black hole mechanics"
     assert normalize_phrase("   ") == ""
 
