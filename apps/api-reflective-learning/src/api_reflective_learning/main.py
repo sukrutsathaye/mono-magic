@@ -21,10 +21,12 @@ from py_reflective_nlp import (
     FastEmbedBackend,
     FastEmbedSemanticGrader,
     MarkdownTextSource,
+    SpacyPhraseFinder,
     WikipediaApiSource,
 )
 
 from .auth import TokenVerifier
+from .content import ContentPipeline, semantic_pipeline, statistical_pipeline
 from .errors import install_error_handlers
 from .ingestion import IngestionService, ProgressBroker
 from .routes_curation import router as curation_router
@@ -46,6 +48,7 @@ class AppState:
     verifier: TokenVerifier
     grader: SemanticGrader
     ingestion: IngestionService
+    pipeline: ContentPipeline | None = None
 
 
 def build_embedding_backend(settings: Settings) -> EmbeddingBackend:
@@ -58,6 +61,29 @@ def build_embedding_backend(settings: Settings) -> EmbeddingBackend:
 def build_grader(settings: Settings, backend: EmbeddingBackend | None = None) -> SemanticGrader:
     """Semantic grader over ``backend``, or the configured backend when omitted."""
     return FastEmbedSemanticGrader(backend or build_embedding_backend(settings))
+
+
+def build_content_pipeline(settings: Settings, backend: EmbeddingBackend) -> ContentPipeline:
+    """Keyword and question strategy for the configured ``content_pipeline`` setting.
+
+    Args:
+        settings: Service settings.
+        backend: Embedding backend shared with grading.
+
+    Returns:
+        The semantic pipeline (spaCy phrases + ``backend``) or the statistical one.
+    """
+    if settings.content_pipeline == "semantic":
+        return semantic_pipeline(SpacyPhraseFinder(), backend)
+    return statistical_pipeline()
+
+
+async def warm_up_pipeline(pipeline: ContentPipeline) -> None:
+    """Load the spaCy pipeline at startup, off the event loop, when the pipeline uses it."""
+    phrases = pipeline.phrases
+    if isinstance(phrases, SpacyPhraseFinder):
+        logger.info("Loading spaCy pipeline for keyword extraction")
+        await asyncio.to_thread(phrases.warm_up)
 
 
 async def warm_up_embeddings(backend: EmbeddingBackend) -> None:
@@ -90,12 +116,18 @@ async def default_services(settings: Settings, stack: AsyncExitStack) -> AppStat
     http_client = httpx.AsyncClient(timeout=15.0)
     stack.push_async_callback(http_client.aclose)
     store = postgres_store(pool, schema=settings.database_schema)
-    ingestion = IngestionService(store, build_registry(http_client), ProgressBroker())
-    stack.push_async_callback(ingestion.aclose)
     backend = build_embedding_backend(settings)
     await warm_up_embeddings(backend)
+    pipeline = build_content_pipeline(settings, backend)
+    await warm_up_pipeline(pipeline)
+    ingestion = IngestionService(store, build_registry(http_client), ProgressBroker(), pipeline)
+    stack.push_async_callback(ingestion.aclose)
     return AppState(
-        store=store, verifier=verifier, grader=build_grader(settings, backend), ingestion=ingestion
+        store=store,
+        verifier=verifier,
+        grader=build_grader(settings, backend),
+        ingestion=ingestion,
+        pipeline=pipeline,
     )
 
 
@@ -115,7 +147,7 @@ def create_app(
             state = await services(config, stack)
             app.state.services = state
             if config.seed_legacy_topics:
-                seeded = await seed_legacy_topics(state.store)
+                seeded = await seed_legacy_topics(state.store, state.pipeline)
                 if isinstance(seeded, Err):
                     logger.warning("Legacy topic seeding failed: %s", seeded.error.message)
                 elif seeded.value:
