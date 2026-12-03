@@ -10,8 +10,8 @@ from __future__ import annotations
 from functools import lru_cache
 from typing import Literal
 
-from py_reflective_nlp import DEFAULT_EMBEDDING_MODEL
-from pydantic import Field
+from py_reflective_nlp import DEFAULT_EMBEDDING_MODEL, DEFAULT_GEMINI_MODEL
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -58,6 +58,29 @@ class Settings(BaseSettings):
             "model and builds topic-aware questions. `statistical` is the older YAKE + "
             "TextRank merge with template questions and needs no models."
         ),
+    )
+    gemini_api_key: SecretStr | None = Field(
+        default=None,
+        description=(
+            "Google AI Studio key. When set, open questions are written by Gemini (one "
+            "call per topic); without it, or when every LLM fails, local prompts are used."
+        ),
+    )
+    gemini_model: str = Field(
+        default=DEFAULT_GEMINI_MODEL, description="Gemini model id for open questions."
+    )
+    fallback_llm_base_url: str | None = Field(
+        default=None,
+        description=(
+            "OpenAI-compatible endpoint tried after Gemini (Groq, OpenRouter, Hugging Face "
+            "router, or Ollama at http://localhost:11434/v1)."
+        ),
+    )
+    fallback_llm_model: str | None = Field(
+        default=None, description="Model id for the fallback endpoint."
+    )
+    fallback_llm_api_key: SecretStr | None = Field(
+        default=None, description="Key for the fallback endpoint (any text for Ollama)."
     )
     seed_legacy_topics: bool = Field(
         default=False, description="Import the bundled legacy topics on startup when missing."

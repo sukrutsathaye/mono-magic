@@ -54,7 +54,7 @@ from the offline generator.
 | `auth.py` | `CurrentUser` / `TeacherUser` dependencies over `SupabaseJwtVerifier`. |
 | `store.py` | One `DataRepository` per table: `PostgresJsonRepository` in production, in-memory SQLite in unit tests. |
 | `main.py` | Lifespan singletons. `build_grader` grades subjective answers with a real Hugging Face sentence model (`REFLECTIVE_EMBEDDING_MODEL`, default `sentence-transformers/all-MiniLM-L6-v2`) through `fastembed`; the model downloads once and loads at startup, so a missing model fails the deploy, not the first answer. `REFLECTIVE_EMBEDDING_BACKEND=hash` swaps in the offline word-overlap stand-in the unit tests use. |
-| `content.py` | Paragraphs → keywords → MCQ and subjective questions through a `ContentPipeline`, with no LLM or API key. `semantic_pipeline` (default, `REFLECTIVE_CONTENT_PIPELINE=semantic`) ranks spaCy noun phrases with the grading model and builds non-repeating, topic-aware questions. `statistical_pipeline` (`statistical`) is the older YAKE + TextRank merge with template questions. `clear_generated_content` resets a topic's keywords and questions. |
+| `content.py` | Paragraphs → keywords → MCQ and subjective questions through a `ContentPipeline`, with no LLM or API key. `semantic_pipeline` (default, `REFLECTIVE_CONTENT_PIPELINE=semantic`) ranks spaCy noun phrases with the grading model and builds non-repeating, topic-aware questions. `statistical_pipeline` (`statistical`) is the older YAKE + TextRank merge with template questions. `clear_generated_content` resets a topic's keywords and questions. With `REFLECTIVE_GEMINI_API_KEY` set, and optionally a `REFLECTIVE_FALLBACK_LLM_*` OpenAI-compatible endpoint, open questions come from one LLM call per topic. If every provider fails, for example on an exhausted free quota, the topic still gets the local open questions and ingestion never fails because of the LLM. |
 | `seed.py` | Imports the 10 bundled legacy topics with the teacher's original curation; idempotent. `seed --refresh` regenerates keywords and questions for legacy topics already stored, keeping paragraphs. |
 | `ingestion.py` | Background ingestion jobs and the `ProgressBroker` behind the SSE stream. |
 | `openapi.py` | Writes or checks the committed `openapi.json`. |
@@ -94,6 +94,14 @@ Then:
 pnpm nx run api-reflective-learning:seed     # import the legacy topics into Postgres
 pnpm nx serve api-reflective-learning        # http://127.0.0.1:8000/docs
 ```
+
+Optional LLM open questions: create a free key in [Google AI Studio](https://aistudio.google.com/apikey) and set
+`REFLECTIVE_GEMINI_API_KEY` in your gitignored `.env`. To keep LLM questions when the
+Gemini quota runs out, also set `REFLECTIVE_FALLBACK_LLM_BASE_URL`,
+`REFLECTIVE_FALLBACK_LLM_MODEL` and `REFLECTIVE_FALLBACK_LLM_API_KEY`. These work with any
+OpenAI-compatible endpoint, such as Groq, OpenRouter or a local Ollama at
+`http://localhost:11434/v1`. Free-tier limits change often, so check your project's limits
+in AI Studio. Each topic uses one request.
 
 After a change to keyword extraction or question generation, regenerate the stored legacy
 topics with `pnpm nx run api-reflective-learning:seed --args="--refresh"`. Paragraphs and

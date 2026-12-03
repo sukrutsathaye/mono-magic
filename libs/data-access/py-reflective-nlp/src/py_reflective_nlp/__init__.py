@@ -40,6 +40,15 @@ from .llm_generator import (
     HybridKeywordExtractor,
     TemplateLLMQuestionGenerator,
 )
+from .open_questions import (
+    DEFAULT_GEMINI_MODEL,
+    LangChainOpenQuestionWriter,
+    OpenQuestionTarget,
+    OpenQuestionWriter,
+    choose_open_question_targets,
+    gemini_chat_model,
+    openai_compatible_chat_model,
+)
 from .phrases import SPACY_MODEL, PhraseCandidate, PhraseSource, SpacyPhraseFinder
 from .repository import SqliteReflectiveRepository
 from .semantic_keywords import KeywordRankingWeights, SemanticKeywordExtractor
@@ -54,6 +63,7 @@ from .sources import (
 __all__ = [
     "CHAPTER_PROMPT_TEMPLATE",
     "DEFAULT_EMBEDDING_MODEL",
+    "DEFAULT_GEMINI_MODEL",
     "HASH_GRADE_THRESHOLDS",
     "MODEL_GRADE_THRESHOLDS",
     "SPACY_MODEL",
@@ -79,8 +89,11 @@ __all__ = [
     "KeywordQuestionGenerator",
     "KeywordRankingWeights",
     "LLMQuestionGenerator",
+    "LangChainOpenQuestionWriter",
     "MCQQuestionDTO",
     "MarkdownTextSource",
+    "OpenQuestionTarget",
+    "OpenQuestionWriter",
     "ParagraphDTO",
     "PhraseCandidate",
     "PhraseSource",
@@ -97,4 +110,7 @@ __all__ = [
     "TemplateLLMQuestionGenerator",
     "TopicSummaryDTO",
     "WikipediaApiSource",
+    "choose_open_question_targets",
+    "gemini_chat_model",
+    "openai_compatible_chat_model",
 ]

@@ -7,11 +7,12 @@ requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.115.0",
     "httpx>=0.28.0",
+    "langchain-core>=1.0.0",
     "pydantic>=2.10.0",
     "pydantic-settings>=2.6.0",
     "py-data-access-interfaces",
     "py-data-access-supabase",
-    "py-reflective-nlp[embeddings,phrases]",
+    "py-reflective-nlp[embeddings,llm,phrases]",
     "py-utils-nlp",
     "asyncpg>=0.30.0",
     "uvicorn[standard]>=0.32.0",

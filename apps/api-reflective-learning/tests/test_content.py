@@ -3,22 +3,29 @@
 from __future__ import annotations
 
 import importlib.util
-from collections.abc import AsyncGenerator
+from collections.abc import AsyncGenerator, Sequence
 
 import pytest
 from api_reflective_learning.content import (
+    ContentPipeline,
     build_topic_content,
     clear_generated_content,
     reference_sentences,
     semantic_pipeline,
     slugify,
+    statistical_pipeline,
 )
 from api_reflective_learning.records import TopicRecord
 from api_reflective_learning.seed import legacy_topic_id, seed_legacy_topic, seed_legacy_topics
 from api_reflective_learning.store import ReflectiveStore, eq, find_all, sqlite_store
-from py_data_access_interfaces import is_ok
-from py_data_access_interfaces.reflective import IngestionStatus, ParagraphDTO
-from py_reflective_nlp import DeterministicHashEmbeddingBackend, SpacyPhraseFinder
+from py_data_access_interfaces import DataAccessError, ErrorCode, Result, err, is_ok, ok
+from py_data_access_interfaces.reflective import IngestionStatus, ParagraphDTO, SmartSubjectiveItem
+from py_reflective_nlp import (
+    DeterministicHashEmbeddingBackend,
+    KeywordQuestionGenerator,
+    OpenQuestionTarget,
+    SpacyPhraseFinder,
+)
 from py_reflective_nlp.fixtures import load_legacy_topic
 
 
@@ -139,3 +146,67 @@ async def test_clear_generated_content_keeps_paragraphs(store: ReflectiveStore) 
     assert is_ok(subjective) and subjective.value == []
     paragraphs = await find_all(store.paragraphs, [eq("topic_id", topic_id)])
     assert is_ok(paragraphs) and paragraphs.value
+
+
+class _Writer:
+    """Fake LLM writer: answers every target, or fails like an exhausted quota."""
+
+    def __init__(self, *, fail: bool = False) -> None:
+        self.fail = fail
+        self.calls = 0
+
+    async def write(
+        self, topic: str, targets: Sequence[OpenQuestionTarget]
+    ) -> Result[list[SmartSubjectiveItem], DataAccessError]:
+        self.calls += 1
+        if self.fail:
+            return err(DataAccessError(code=ErrorCode.UNAVAILABLE, message="429 quota"))
+        return ok(
+            [
+                SmartSubjectiveItem(
+                    concept=t.keyword.term,
+                    prompt=f"LLM: why does {t.keyword.term} matter?",
+                    model_answer="Because of the text.",
+                    rubric_key_points=["a", "b"],
+                )
+                for t in targets
+            ]
+        )
+
+
+def _pipeline(writer: _Writer) -> ContentPipeline:
+    base = statistical_pipeline()
+    return ContentPipeline(
+        extractor_for=base.extractor_for,
+        generator_for=lambda keywords: KeywordQuestionGenerator(keywords),
+        open_questions=writer,
+    )
+
+
+async def test_llm_writes_open_questions_once_per_topic(store: ReflectiveStore) -> None:
+    writer = _Writer()
+    fixture = load_legacy_topic("car")
+    assert is_ok(await seed_legacy_topic(store, fixture, _pipeline(writer)))
+    assert writer.calls == 1
+    questions = await find_all(store.subjective_questions, [eq("topic_id", legacy_topic_id("car"))])
+    assert is_ok(questions)
+    assert questions.value
+    assert all(q.prompt.startswith("LLM: ") for q in questions.value)
+    mcqs = await find_all(store.mcq_questions, [eq("topic_id", legacy_topic_id("car"))])
+    assert is_ok(mcqs) and mcqs.value
+
+
+async def test_llm_failure_falls_back_to_local_prompts(store: ReflectiveStore) -> None:
+    writer = _Writer(fail=True)
+    assert is_ok(await seed_legacy_topic(store, load_legacy_topic("car"), _pipeline(writer)))
+    assert writer.calls == 1
+    questions = await find_all(store.subjective_questions, [eq("topic_id", legacy_topic_id("car"))])
+    assert is_ok(questions)
+    assert questions.value
+    assert not any(q.prompt.startswith("LLM: ") for q in questions.value)
+
+
+async def test_curated_questions_skip_the_llm(store: ReflectiveStore) -> None:
+    writer = _Writer()
+    assert is_ok(await seed_legacy_topic(store, load_legacy_topic("black-hole"), _pipeline(writer)))
+    assert writer.calls == 0

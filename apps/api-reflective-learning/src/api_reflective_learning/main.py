@@ -12,6 +12,7 @@ import asyncpg  # pyright: ignore[reportMissingTypeStubs]
 import httpx
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from langchain_core.language_models import BaseChatModel
 from py_data_access_interfaces import Err
 from py_data_access_interfaces.reflective import EmbeddingBackend, SemanticGrader
 from py_data_access_supabase import SupabaseJwtVerifier
@@ -20,9 +21,13 @@ from py_reflective_nlp import (
     DeterministicHashEmbeddingBackend,
     FastEmbedBackend,
     FastEmbedSemanticGrader,
+    LangChainOpenQuestionWriter,
     MarkdownTextSource,
+    OpenQuestionWriter,
     SpacyPhraseFinder,
     WikipediaApiSource,
+    gemini_chat_model,
+    openai_compatible_chat_model,
 )
 
 from .auth import TokenVerifier
@@ -63,6 +68,34 @@ def build_grader(settings: Settings, backend: EmbeddingBackend | None = None) ->
     return FastEmbedSemanticGrader(backend or build_embedding_backend(settings))
 
 
+def build_open_question_writer(settings: Settings) -> OpenQuestionWriter | None:
+    """LLM chain for open questions: Gemini, then the OpenAI-compatible fallback.
+
+    Args:
+        settings: Service settings; providers without credentials are left out.
+
+    Returns:
+        The writer, or ``None`` when no provider is configured (local prompts only).
+    """
+    models: list[BaseChatModel] = []
+    if settings.gemini_api_key is not None:
+        models.append(
+            gemini_chat_model(settings.gemini_api_key.get_secret_value(), settings.gemini_model)
+        )
+    if settings.fallback_llm_base_url and settings.fallback_llm_model:
+        key = settings.fallback_llm_api_key
+        models.append(
+            openai_compatible_chat_model(
+                settings.fallback_llm_base_url,
+                key.get_secret_value() if key is not None else "none",
+                settings.fallback_llm_model,
+            )
+        )
+    if not models:
+        return None
+    return LangChainOpenQuestionWriter.from_chat_models(models[0], *models[1:])
+
+
 def build_content_pipeline(settings: Settings, backend: EmbeddingBackend) -> ContentPipeline:
     """Keyword and question strategy for the configured ``content_pipeline`` setting.
 
@@ -71,10 +104,11 @@ def build_content_pipeline(settings: Settings, backend: EmbeddingBackend) -> Con
         backend: Embedding backend shared with grading.
 
     Returns:
-        The semantic pipeline (spaCy phrases + ``backend``) or the statistical one.
+        The semantic pipeline (spaCy phrases + ``backend``, plus LLM open questions when
+        a provider is configured) or the statistical one.
     """
     if settings.content_pipeline == "semantic":
-        return semantic_pipeline(SpacyPhraseFinder(), backend)
+        return semantic_pipeline(SpacyPhraseFinder(), backend, build_open_question_writer(settings))
     return statistical_pipeline()
 
 

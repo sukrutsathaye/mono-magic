@@ -42,6 +42,13 @@
   - Distractors are same-kind keywords (people for people, phrases of similar length) that are close to the answer in embedding space, but not near-synonyms (cosine below 0.9). No two distractors share a word.
   - Open questions rotate by keyword type: people ("Who is …"), places and organisations ("What part does … play …"), "How is X related to Y?", and four explain or describe variants.
   - Teacher-rejected keywords are never asked, and approved keywords are asked first.
+- **`LangChainOpenQuestionWriter`** (optional `llm` extra): LLM-written open questions at **one call per topic**. Free Gemini quotas can be a few dozen requests a day, so per-chapter calls would run out after a couple of topics.
+  - `choose_open_question_targets` picks one keyword per chapter locally, approved ones first, and gathers up to three sentences that mention it.
+  - All targets go in one prompt through LangChain structured output (`OpenQuestionSet`).
+  - `from_chat_models(primary, *fallbacks)` chains providers with `with_fallbacks`. `gemini_chat_model` (default `gemini-flash-lite-latest`, the free model with the largest daily quota) comes first, then `openai_compatible_chat_model` for Groq, OpenRouter, the Hugging Face router or a local Ollama.
+  - Each model retries once and times out after 60 s, so an exhausted quota moves on quickly.
+  - When every provider fails, it returns `UNAVAILABLE` and the caller keeps the local `KeywordQuestionGenerator` prompts.
+  - Drafts naming a keyword that wasn't requested, or missing rubric points, are dropped.
 - **`HybridKeywordExtractor`**: the older `KeywordExtractor`, which merges the `py_utils_nlp` YAKE and TextRank extractors per paragraph and ranks by frequency, with TF-IDF as a tie-breaker. It is kept for the model-free `statistical` pipeline.
 - **`ContentSourceRegistry`**: Open/Closed dispatcher routing a `ContentSourceRequest` to the provider registered for its `SourceKind`.
 - **`SqliteReflectiveRepository`**:
@@ -60,6 +67,7 @@
 | **KeyBERT / embedding keyword ranking** | [KeyBERT](https://maartengr.github.io/KeyBERT/) | `SemanticKeywordExtractor` scoring |
 | **Maximal Marginal Relevance** | [Carbonell & Goldstein, SIGIR 1998](https://www.cs.cmu.edu/~jgc/publication/The_Use_MMR_Diversity_Based_LTMIR_1998.pdf) | Diverse keyword and distractor picks via `py_utils_nlp.mmr_select` |
 | **TF-IDF / TextRank / YAKE** | [TF-IDF](https://en.wikipedia.org/wiki/Tf%E2%80%93idf), [TextRank (EMNLP 2004)](https://aclanthology.org/W04-3252/), [YAKE](https://github.com/LIAAD/yake) | `HybridKeywordExtractor`, via `py-utils-nlp` |
+| **LangChain** | [Structured output](https://docs.langchain.com/oss/python/langchain/structured-output), [Fallbacks](https://python.langchain.com/docs/how_to/fallbacks/), [Google Gemini](https://docs.langchain.com/oss/python/integrations/chat/google_generative_ai) | `LangChainOpenQuestionWriter` provider chain |
 | **Bloom's Taxonomy** | [Vanderbilt CFT: Bloom's Taxonomy](https://cft.vanderbilt.edu/guides-sub-pages/blooms-taxonomy/) | `BloomLevel` on generated subjective questions |
 | **SQLite + asyncio** | [`sqlite3`](https://docs.python.org/3/library/sqlite3.html), [`asyncio.to_thread`](https://docs.python.org/3/library/asyncio-task.html#asyncio.to_thread) | `SqliteReflectiveRepository` runs blocking SQLite calls off the event loop |
 
@@ -74,6 +82,7 @@
 | `phrases` | `SpacyPhraseFinder(model_name=SPACY_MODEL, loader=None)`, `PhraseSource`, `PhraseCandidate` | class / Protocol / dataclass | `find(paragraphs)` → candidates merged across variants; `warm_up()` (needs the `phrases` extra) |
 | `semantic_keywords` | `SemanticKeywordExtractor(finder, embeddings, topic="", max_keywords=None, weights=None)`, `KeywordRankingWeights` | `KeywordExtractor` | `extract(paragraphs)` → ranked `KeywordDTO`s; `for_topic(title)` shares the models |
 | `keyword_questions` | `KeywordQuestionGenerator(keywords, embeddings=None)` | `LLMQuestionGenerator` | Per-topic, non-repeating MCQs and open questions from keywords |
+| `open_questions` | `LangChainOpenQuestionWriter(chain)`, `.from_chat_models(primary, *fallbacks)`, `OpenQuestionWriter`, `OpenQuestionTarget`, `choose_open_question_targets(...)`, `gemini_chat_model(api_key, model)`, `openai_compatible_chat_model(base_url, api_key, model)` | `OpenQuestionWriter` | One structured LLM call per topic with provider fallback (needs the `llm` extra) |
 | `llm_generator` | `HybridKeywordExtractor(top_k_per_paragraph=5)` | `KeywordExtractor` | `extract(paragraphs)` → `KeywordDTO`s (statistical pipeline) |
 | `llm_generator` | `TemplateLLMQuestionGenerator(llm_client=None, model=...)` | `LLMQuestionGenerator` | `build_prompt(...)` and `generate_for_chapter(topic, paragraphs, max_mcqs=8, max_subjective=3)` → `ChapterQuestionBundle` |
 | `llm_generator` | `CHAPTER_PROMPT_TEMPLATE` | `str` | Prompt template sent to the `StructuredLLMClient` |
@@ -180,5 +189,5 @@ pnpm nx test py-reflective-nlp
 
 | Project | Runner | Lines | Statements | Functions | Branches | Threshold | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `py-reflective-nlp` | Pytest (`pytest --cov`) | **92.6%** | **92.6%** | **92.6%** | **92.6%** | `>= 80%` | Passing |
+| `py-reflective-nlp` | Pytest (`pytest --cov`) | **93.2%** | **93.2%** | **93.2%** | **93.2%** | `>= 80%` | Passing |
 <!-- COVERAGE_TABLE_END -->

@@ -4,11 +4,13 @@ Shared by legacy seeding and live ingestion. A :class:`ContentPipeline` decides 
 keywords and questions are made: :func:`semantic_pipeline` (spaCy noun phrases ranked by
 sentence embeddings, then topic-aware questions) in the running service, or
 :func:`statistical_pipeline` (YAKE + TextRank and template questions, no models) in
-lightweight tests. Neither needs an LLM or an API key.
+lightweight tests. Neither needs an LLM; when an LLM writer is configured it writes the
+open questions in one call per topic, and any failure falls back to the local prompts.
 """
 
 from __future__ import annotations
 
+import logging
 import re
 from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass
@@ -22,13 +24,16 @@ from py_data_access_interfaces.reflective import (
     KeywordExtractor,
     LLMQuestionGenerator,
     ParagraphDTO,
+    SmartSubjectiveItem,
 )
 from py_reflective_nlp import (
     HybridKeywordExtractor,
     KeywordQuestionGenerator,
+    OpenQuestionWriter,
     PhraseSource,
     SemanticKeywordExtractor,
     TemplateLLMQuestionGenerator,
+    choose_open_question_targets,
 )
 from py_reflective_nlp.fixtures import CuratedSubjectiveQuestion
 from py_utils_nlp import split_sentences
@@ -42,6 +47,8 @@ from .records import (
     utc_now,
 )
 from .store import ReflectiveStore, eq, find_all
+
+logger = logging.getLogger("api_reflective_learning.content")
 
 CHAPTER_SIZE = 10
 """Paragraphs per chapter; matches the client's default ``pageSize``."""
@@ -63,11 +70,14 @@ class ContentPipeline:
             keywords (best-first, with teacher decisions applied).
         phrases: The phrase source behind ``extractor_for``, if any, so the service can
             load its model at startup.
+        open_questions: Optional LLM writer for open questions. When it fails, the
+            question generator's own open questions are used instead.
     """
 
     extractor_for: Callable[[str], KeywordExtractor]
     generator_for: Callable[[Sequence[KeywordDTO]], LLMQuestionGenerator]
     phrases: PhraseSource | None = None
+    open_questions: OpenQuestionWriter | None = None
 
 
 def statistical_pipeline() -> ContentPipeline:
@@ -78,12 +88,17 @@ def statistical_pipeline() -> ContentPipeline:
     )
 
 
-def semantic_pipeline(phrases: PhraseSource, embeddings: EmbeddingBackend) -> ContentPipeline:
+def semantic_pipeline(
+    phrases: PhraseSource,
+    embeddings: EmbeddingBackend,
+    open_questions: OpenQuestionWriter | None = None,
+) -> ContentPipeline:
     """Return the pipeline used by the service.
 
     Args:
         phrases: Noun-phrase candidate source, normally a shared ``SpacyPhraseFinder``.
         embeddings: Sentence embedding backend, shared with grading.
+        open_questions: Optional LLM writer for open questions (one call per topic).
 
     Returns:
         A pipeline ranking keywords with ``SemanticKeywordExtractor`` and writing
@@ -94,6 +109,7 @@ def semantic_pipeline(phrases: PhraseSource, embeddings: EmbeddingBackend) -> Co
         extractor_for=base.for_topic,
         generator_for=lambda keywords: KeywordQuestionGenerator(keywords, embeddings),
         phrases=phrases,
+        open_questions=open_questions,
     )
 
 
@@ -245,8 +261,23 @@ async def generate_topic_content(
 
     if on_stage is not None:
         await on_stage(IngestionStatus.GENERATING)
-    gen = generator or chosen.generator_for([_keyword_dto(k) for k in keywords])
+    keyword_dtos = [_keyword_dto(k) for k in keywords]
+    gen = generator or chosen.generator_for(keyword_dtos)
     want_generated_subjective = not curated_questions
+    llm_questions: list[SmartSubjectiveItem] = []
+    if want_generated_subjective and chosen.open_questions is not None:
+        targets = choose_open_question_targets(
+            topic.title, keyword_dtos, paragraphs, chapter_size=CHAPTER_SIZE
+        )
+        written = await chosen.open_questions.write(topic.title, targets)
+        if isinstance(written, Err):
+            logger.warning(
+                "Open questions for %s use local prompts: %s", topic.id, written.error.message
+            )
+        else:
+            llm_questions = written.value
+    if llm_questions:
+        want_generated_subjective = False
     for start in range(0, len(paragraphs), CHAPTER_SIZE):
         chapter = paragraphs[start : start + CHAPTER_SIZE]
         bundle = await gen.generate_for_chapter(
@@ -258,6 +289,12 @@ async def generate_topic_content(
         if isinstance(bundle, Err):
             return bundle
         stored = await _store_bundle(store, topic.id, bundle.value)
+        if isinstance(stored, Err):
+            return stored
+    if llm_questions:
+        stored = await _store_bundle(
+            store, topic.id, ChapterQuestionBundle(subjective_questions=llm_questions)
+        )
         if isinstance(stored, Err):
             return stored
 

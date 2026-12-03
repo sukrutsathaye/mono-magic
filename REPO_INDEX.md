@@ -94,7 +94,7 @@
 - **`py-data-access-nest`** (`libs/data-access/py-nest`): modules: py_data_access_nest/auth, py_data_access_nest/core, py_data_access_nest/db, py_data_access_nest/graphql, py_data_access_nest/otel, py_data_access_nest/redis, py_data_access_nest/swagger
 - **`py-data-access-redis`** (`libs/data-access/py-redis`): modules: py_data_access_redis/cache_provider, py_data_access_redis/client, py_data_access_redis/errors, py_data_access_redis/lock_provider
 - **`py-data-access-supabase`** (`libs/data-access/py-supabase`): modules: py_data_access_supabase/jwt_verifier, py_data_access_supabase/postgres_repository
-- **`py-reflective-nlp`** (`libs/data-access/py-reflective-nlp`): modules: py_reflective_nlp/embeddings, py_reflective_nlp/fixtures, py_reflective_nlp/grading, py_reflective_nlp/keyword_questions, py_reflective_nlp/llm_generator, py_reflective_nlp/phrases, py_reflective_nlp/repository, py_reflective_nlp/semantic_keywords, py_reflective_nlp/sources
+- **`py-reflective-nlp`** (`libs/data-access/py-reflective-nlp`): modules: py_reflective_nlp/embeddings, py_reflective_nlp/fixtures, py_reflective_nlp/grading, py_reflective_nlp/keyword_questions, py_reflective_nlp/llm_generator, py_reflective_nlp/open_questions, py_reflective_nlp/phrases, py_reflective_nlp/repository, py_reflective_nlp/semantic_keywords, py_reflective_nlp/sources
 - **`go-utils-core`** (`libs/utils/go-core`): modules: apperror, logging, retry, telemetry
 - **`py-utils-common`** (`libs/utils/py-common`): modules: py_utils_common/errors, py_utils_common/logging, py_utils_common/settings
 - **`py-utils-nlp`** (`libs/utils/py-nlp`): modules: py_utils_nlp/cleaning, py_utils_nlp/keywords, py_utils_nlp/masking, py_utils_nlp/segmentation, py_utils_nlp/similarity
