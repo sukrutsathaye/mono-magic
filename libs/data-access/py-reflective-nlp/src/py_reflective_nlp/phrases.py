@@ -62,7 +62,8 @@ class PhraseCandidate:
 
     Attributes:
         key: Lowercase, singularized form used to merge variants ("black holes").
-        text: Display form: the most frequent surface form for proper nouns, else ``key``.
+        text: Display form: the most frequent surface form for proper nouns, else ``key``
+            with any capitalized words restored (see :func:`display_form`).
         paragraph_indices: Absolute paragraph indices containing the phrase, ascending.
         frequency: Number of occurrences across the topic.
         is_person: Whether spaCy tagged any occurrence as a ``PERSON`` entity.
@@ -84,6 +85,7 @@ class _Tally:
     """Mutable accumulator behind one :class:`PhraseCandidate`."""
 
     surfaces: Counter[str] = field(default_factory=Counter[str])
+    initial_surfaces: Counter[str] = field(default_factory=Counter[str])
     paragraphs: set[int] = field(default_factory=set[int])
     frequency: int = 0
     proper_count: int = 0
@@ -92,7 +94,8 @@ class _Tally:
     def freeze(self, key: str) -> PhraseCandidate:
         """Return the immutable candidate for ``key``."""
         is_proper = self.is_person or self.proper_count * 2 > self.frequency
-        text = self.surfaces.most_common(1)[0][0] if is_proper else key
+        surface = (self.surfaces or self.initial_surfaces).most_common(1)[0][0]
+        text = surface if is_proper else display_form(key, surface)
         words = len(key.split())
         if is_proper:
             pattern = "PROPN PROPN" if words > 1 else "PROPN"
@@ -126,6 +129,28 @@ def normalize_phrase(text: str) -> str:
         return ""
     words[-1] = plural_to_singular(words[-1])
     return " ".join(words)
+
+
+def display_form(key: str, surface: str) -> str:
+    """Return ``key`` with the capitalized words of ``surface`` restored.
+
+    ``("schwarzschild radius", "Schwarzschild radii")`` gives ``"Schwarzschild radius"``:
+    the singular head from the key, the proper-noun casing from the text.
+
+    Args:
+        key: Normalized lowercase key.
+        surface: A surface form seen in the text, ideally not sentence-initial.
+
+    Returns:
+        The display term; ``key`` itself when the word counts differ.
+    """
+    key_words, surface_words = key.split(), surface.split()
+    if len(key_words) != len(surface_words):
+        return key
+    return " ".join(
+        s if s != s.lower() and s.lower().startswith(k[:3]) else k
+        for k, s in zip(key_words, surface_words, strict=True)
+    )
 
 
 def _spacy_loader(model_name: str) -> Any:
@@ -244,7 +269,8 @@ class SpacyPhraseFinder:
         if token_range in seen:
             return
         seen.add(token_range)
-        tally.surfaces[text] += 1
+        surfaces = tally.initial_surfaces if tokens[0].is_sent_start else tally.surfaces
+        surfaces[text] += 1
         tally.paragraphs.add(paragraph_index)
         tally.frequency += 1
         tally.proper_count += int(proper)
