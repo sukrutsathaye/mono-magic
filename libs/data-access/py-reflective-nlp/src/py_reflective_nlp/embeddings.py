@@ -30,6 +30,9 @@ BGE models squeeze every English sentence pair into roughly 0.4 to 0.9, so their
 sit much higher than MiniLM's.
 """
 
+EMBED_BATCH_SIZE = 16
+"""Texts per model call; keeps peak memory near the model's own size on small hosts."""
+
 ModelFactory = Callable[[str], Any]
 """Builds an object whose ``embed(texts)`` yields one vector per text."""
 
@@ -100,8 +103,17 @@ class FastEmbedBackend:
         return self._model
 
     def embed(self, texts: Sequence[str]) -> list[list[float]]:
-        """Embed ``texts`` and return plain float lists in input order."""
+        """Embed ``texts`` and return plain float lists in input order.
+
+        Texts go to the model in slices of ``EMBED_BATCH_SIZE``: fastembed's own default
+        batch of 256 long paragraphs peaks above 1 GB of memory.
+        """
         if not texts:
             return []
-        vectors = cast(Iterable[Iterable[Any]], self._load().embed(list(texts)))
-        return [[float(x) for x in vector] for vector in vectors]
+        model = self._load()
+        result: list[list[float]] = []
+        for start in range(0, len(texts), EMBED_BATCH_SIZE):
+            batch = list(texts[start : start + EMBED_BATCH_SIZE])
+            vectors = cast(Iterable[Iterable[Any]], model.embed(batch))
+            result.extend([float(x) for x in vector] for vector in vectors)
+        return result
