@@ -34,12 +34,15 @@ from .grading import (
     FastEmbedSemanticGrader,
     GradeThresholds,
 )
+from .keyword_questions import KeywordQuestionGenerator
 from .llm_generator import (
     CHAPTER_PROMPT_TEMPLATE,
     HybridKeywordExtractor,
     TemplateLLMQuestionGenerator,
 )
+from .phrases import SPACY_MODEL, PhraseCandidate, SpacyPhraseFinder
 from .repository import SqliteReflectiveRepository
+from .semantic_keywords import KeywordRankingWeights, SemanticKeywordExtractor
 from .sources import (
     ContentSourceRegistry,
     DefaultDocumentParserAdapter,
@@ -53,6 +56,7 @@ __all__ = [
     "DEFAULT_EMBEDDING_MODEL",
     "HASH_GRADE_THRESHOLDS",
     "MODEL_GRADE_THRESHOLDS",
+    "SPACY_MODEL",
     "BloomLevel",
     "ChapterQuestionBundle",
     "ContentSourceProvider",
@@ -72,14 +76,19 @@ __all__ = [
     "IngestionStatus",
     "KeywordDTO",
     "KeywordExtractor",
+    "KeywordQuestionGenerator",
+    "KeywordRankingWeights",
     "LLMQuestionGenerator",
     "MCQQuestionDTO",
     "MarkdownTextSource",
     "ParagraphDTO",
+    "PhraseCandidate",
     "SemanticGrader",
+    "SemanticKeywordExtractor",
     "SmartMCQItem",
     "SmartSubjectiveItem",
     "SourceKind",
+    "SpacyPhraseFinder",
     "SqliteReflectiveRepository",
     "StructuredLLMClient",
     "SubjectiveGradeResult",
