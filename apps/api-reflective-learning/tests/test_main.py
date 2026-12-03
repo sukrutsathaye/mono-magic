@@ -11,6 +11,7 @@ from api_reflective_learning.main import (
     build_content_pipeline,
     build_embedding_backend,
     build_grader,
+    build_open_question_writer,
     create_app,
     warm_up_embeddings,
     warm_up_pipeline,
@@ -20,6 +21,7 @@ from api_reflective_learning.store import sqlite_store
 from py_data_access_interfaces import is_ok
 from py_data_access_supabase import SupabaseJwtVerifier
 from py_reflective_nlp import ContentSourceRegistry, FastEmbedBackend
+from pydantic import SecretStr
 
 
 async def test_healthz_endpoint(client: httpx.AsyncClient) -> None:
@@ -134,3 +136,29 @@ async def test_warm_up_pipeline_loads_spacy_only_when_used() -> None:
     assert loaded == []
     await warm_up_pipeline(semantic_pipeline(finder, DeterministicHashEmbeddingBackend()))
     assert loaded == ["en_core_web_sm"]
+
+
+def test_open_question_writer_needs_a_configured_provider() -> None:
+    from py_reflective_nlp import LangChainOpenQuestionWriter
+
+    assert build_open_question_writer(Settings()) is None
+    assert build_open_question_writer(Settings(fallback_llm_base_url="http://x/v1")) is None
+    gemini = build_open_question_writer(Settings(gemini_api_key=SecretStr("test-key")))
+    assert isinstance(gemini, LangChainOpenQuestionWriter)
+    both = build_open_question_writer(
+        Settings(
+            gemini_api_key=SecretStr("test-key"),
+            fallback_llm_base_url="http://localhost:11434/v1",
+            fallback_llm_model="llama3",
+        )
+    )
+    assert isinstance(both, LangChainOpenQuestionWriter)
+    ollama_only = build_open_question_writer(
+        Settings(fallback_llm_base_url="http://localhost:11434/v1", fallback_llm_model="llama3")
+    )
+    assert isinstance(ollama_only, LangChainOpenQuestionWriter)
+    semantic = build_content_pipeline(
+        Settings(gemini_api_key=SecretStr("test-key")),
+        build_embedding_backend(Settings(embedding_backend="hash")),
+    )
+    assert isinstance(semantic.open_questions, LangChainOpenQuestionWriter)
