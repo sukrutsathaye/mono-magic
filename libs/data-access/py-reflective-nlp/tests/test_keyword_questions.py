@@ -182,3 +182,22 @@ async def test_rejects_blank_topic_or_chapter() -> None:
         result = await generator.generate_for_chapter(topic, paragraphs)
         assert isinstance(result, Err)
         assert result.error.code == ErrorCode.VALIDATION
+
+
+@pytest.mark.asyncio
+async def test_consecutive_generic_prompts_use_different_templates() -> None:
+    paragraphs = [
+        ParagraphDTO(index=i, text=f"The {term} is described in this long enough sentence here.")
+        for i, term in enumerate(("liquid water", "boiling point", "water vapor", "ice sheet"))
+    ]
+    keywords = [
+        KeywordDTO(term=t) for t in ("liquid water", "boiling point", "water vapor", "ice sheet")
+    ]
+    generator = KeywordQuestionGenerator(keywords, None)
+    bundle = await _bundle(generator, paragraphs, max_mcqs=0, max_subjective=4)
+    templates = [
+        s.prompt.replace(s.concept, "{term}").replace(TOPIC, "{topic}")
+        for s in bundle.subjective_questions
+    ]
+    assert len(templates) == 4
+    assert len(set(templates)) == 4
