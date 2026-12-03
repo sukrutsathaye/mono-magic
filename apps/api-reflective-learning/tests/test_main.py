@@ -8,10 +8,12 @@ import httpx
 from api_reflective_learning.ingestion import IngestionService, ProgressBroker
 from api_reflective_learning.main import (
     AppState,
+    build_content_pipeline,
     build_embedding_backend,
     build_grader,
     create_app,
     warm_up_embeddings,
+    warm_up_pipeline,
 )
 from api_reflective_learning.settings import Settings
 from api_reflective_learning.store import sqlite_store
@@ -103,3 +105,32 @@ async def test_warm_up_loads_only_real_models() -> None:
     assert loaded == []
     await warm_up_embeddings(FastEmbedBackend(model_factory=factory))
     assert len(loaded) == 1
+
+
+async def test_content_pipeline_follows_the_setting() -> None:
+    from py_reflective_nlp import (
+        DeterministicHashEmbeddingBackend,
+        HybridKeywordExtractor,
+        SemanticKeywordExtractor,
+        SpacyPhraseFinder,
+    )
+
+    backend = DeterministicHashEmbeddingBackend()
+    semantic = build_content_pipeline(Settings(), backend)
+    assert isinstance(semantic.phrases, SpacyPhraseFinder)
+    assert isinstance(semantic.extractor_for("Proton"), SemanticKeywordExtractor)
+    statistical = build_content_pipeline(Settings(content_pipeline="statistical"), backend)
+    assert statistical.phrases is None
+    assert isinstance(statistical.extractor_for("Proton"), HybridKeywordExtractor)
+
+
+async def test_warm_up_pipeline_loads_spacy_only_when_used() -> None:
+    from api_reflective_learning.content import semantic_pipeline, statistical_pipeline
+    from py_reflective_nlp import DeterministicHashEmbeddingBackend, SpacyPhraseFinder
+
+    loaded: list[str] = []
+    finder = SpacyPhraseFinder(loader=lambda name: loaded.append(name) or object())
+    await warm_up_pipeline(statistical_pipeline())
+    assert loaded == []
+    await warm_up_pipeline(semantic_pipeline(finder, DeterministicHashEmbeddingBackend()))
+    assert loaded == ["en_core_web_sm"]
