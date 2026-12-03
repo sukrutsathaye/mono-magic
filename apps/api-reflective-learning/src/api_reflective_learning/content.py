@@ -1,23 +1,35 @@
 """Turn a topic's paragraphs into stored paragraphs, keywords and questions.
 
-Shared by legacy seeding and (later) live ingestion. Questions come from the
-deterministic ``TemplateLLMQuestionGenerator`` fallback, so no LLM or API key is needed;
-an LLM client can be injected into the generator later without changing this module.
+Shared by legacy seeding and live ingestion. A :class:`ContentPipeline` decides how
+keywords and questions are made: :func:`semantic_pipeline` (spaCy noun phrases ranked by
+sentence embeddings, then topic-aware questions) in the running service, or
+:func:`statistical_pipeline` (YAKE + TextRank and template questions, no models) in
+lightweight tests. Neither needs an LLM or an API key.
 """
 
 from __future__ import annotations
 
 import re
 from collections.abc import Awaitable, Callable, Sequence
+from dataclasses import dataclass
 
 from py_data_access_interfaces import DataAccessError, Err, Result, ok
 from py_data_access_interfaces.reflective import (
     ChapterQuestionBundle,
+    EmbeddingBackend,
     IngestionStatus,
     KeywordDTO,
+    KeywordExtractor,
+    LLMQuestionGenerator,
     ParagraphDTO,
 )
-from py_reflective_nlp import HybridKeywordExtractor, TemplateLLMQuestionGenerator
+from py_reflective_nlp import (
+    HybridKeywordExtractor,
+    KeywordQuestionGenerator,
+    PhraseSource,
+    SemanticKeywordExtractor,
+    TemplateLLMQuestionGenerator,
+)
 from py_reflective_nlp.fixtures import CuratedSubjectiveQuestion
 from py_utils_nlp import split_sentences
 
@@ -39,6 +51,46 @@ StageCallback = Callable[[IngestionStatus], Awaitable[None]]
 
 MCQS_PER_CHAPTER = 6
 SUBJECTIVE_PER_CHAPTER = 1
+
+
+@dataclass(frozen=True, slots=True)
+class ContentPipeline:
+    """How a topic's keywords and questions are produced.
+
+    Attributes:
+        extractor_for: Builds the keyword extractor for a topic title.
+        generator_for: Builds the question generator for a topic from its stored
+            keywords (best-first, with teacher decisions applied).
+    """
+
+    extractor_for: Callable[[str], KeywordExtractor]
+    generator_for: Callable[[Sequence[KeywordDTO]], LLMQuestionGenerator]
+
+
+def statistical_pipeline() -> ContentPipeline:
+    """Return the model-free pipeline: YAKE + TextRank keywords and template questions."""
+    return ContentPipeline(
+        extractor_for=lambda _title: HybridKeywordExtractor(),
+        generator_for=lambda _keywords: TemplateLLMQuestionGenerator(),
+    )
+
+
+def semantic_pipeline(phrases: PhraseSource, embeddings: EmbeddingBackend) -> ContentPipeline:
+    """Return the pipeline used by the service.
+
+    Args:
+        phrases: Noun-phrase candidate source, normally a shared ``SpacyPhraseFinder``.
+        embeddings: Sentence embedding backend, shared with grading.
+
+    Returns:
+        A pipeline ranking keywords with ``SemanticKeywordExtractor`` and writing
+        questions with a fresh ``KeywordQuestionGenerator`` per topic.
+    """
+    base = SemanticKeywordExtractor(phrases, embeddings)
+    return ContentPipeline(
+        extractor_for=base.for_topic,
+        generator_for=lambda keywords: KeywordQuestionGenerator(keywords, embeddings),
+    )
 
 
 def slugify(title: str) -> str:
@@ -114,7 +166,8 @@ async def build_topic_content(
     *,
     approved_terms: set[str] | None = None,
     curated_questions: Sequence[CuratedSubjectiveQuestion] | None = None,
-    generator: TemplateLLMQuestionGenerator | None = None,
+    pipeline: ContentPipeline | None = None,
+    generator: LLMQuestionGenerator | None = None,
     on_stage: StageCallback | None = None,
 ) -> Result[TopicRecord, DataAccessError]:
     """Store paragraphs, keywords and questions for ``topic`` and mark it ready.
@@ -125,7 +178,8 @@ async def build_topic_content(
         paragraphs: Source paragraphs with absolute indices.
         approved_terms: Teacher-approved keywords (legacy curation), if any.
         curated_questions: Teacher-written subjective questions, stored as approved.
-        generator: Question generator; defaults to the deterministic template generator.
+        pipeline: Keyword and question strategy; defaults to :func:`statistical_pipeline`.
+        generator: Overrides the pipeline's question generator (tests, LLM providers).
         on_stage: Optional progress hook for live ingestion.
 
     Returns:
@@ -143,10 +197,40 @@ async def build_topic_content(
         )
         if isinstance(created, Err):
             return created
+    return await generate_topic_content(
+        store,
+        topic,
+        paragraphs,
+        approved_terms=approved_terms,
+        curated_questions=curated_questions,
+        pipeline=pipeline,
+        generator=generator,
+        on_stage=on_stage,
+    )
 
+
+async def generate_topic_content(
+    store: ReflectiveStore,
+    topic: TopicRecord,
+    paragraphs: Sequence[ParagraphDTO],
+    *,
+    approved_terms: set[str] | None = None,
+    curated_questions: Sequence[CuratedSubjectiveQuestion] | None = None,
+    pipeline: ContentPipeline | None = None,
+    generator: LLMQuestionGenerator | None = None,
+    on_stage: StageCallback | None = None,
+) -> Result[TopicRecord, DataAccessError]:
+    """Extract keywords and generate questions for a topic whose paragraphs are stored.
+
+    Takes the same arguments as :func:`build_topic_content`.
+
+    Returns:
+        The updated topic record with counts and ``READY`` status.
+    """
+    chosen = pipeline or statistical_pipeline()
     if on_stage is not None:
         await on_stage(IngestionStatus.EXTRACTING)
-    extracted = await HybridKeywordExtractor().extract(paragraphs)
+    extracted = await chosen.extractor_for(topic.title).extract(paragraphs)
     if isinstance(extracted, Err):
         return extracted
     keywords = _keyword_records(topic.id, extracted.value, paragraphs, approved_terms)
@@ -157,7 +241,7 @@ async def build_topic_content(
 
     if on_stage is not None:
         await on_stage(IngestionStatus.GENERATING)
-    gen = generator or TemplateLLMQuestionGenerator()
+    gen = generator or chosen.generator_for([_keyword_dto(k) for k in keywords])
     want_generated_subjective = not curated_questions
     for start in range(0, len(paragraphs), CHAPTER_SIZE):
         chapter = paragraphs[start : start + CHAPTER_SIZE]
@@ -195,6 +279,18 @@ async def build_topic_content(
             "approved_keyword_count": sum(1 for k in keywords if k.approved),
             "updated_at": utc_now(),
         },
+    )
+
+
+def _keyword_dto(record: KeywordRecord) -> KeywordDTO:
+    """Convert a stored keyword to the DTO question generators take."""
+    return KeywordDTO(
+        term=record.term,
+        paragraph_indices=record.paragraph_indices,
+        is_person=record.is_person,
+        pos_pattern=record.pos_pattern,
+        frequency=max(1, record.frequency),
+        approved=record.approved,
     )
 
 
