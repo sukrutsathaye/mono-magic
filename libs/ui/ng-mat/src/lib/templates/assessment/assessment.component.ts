@@ -7,6 +7,7 @@ import type {
   MagicAssessmentSubjectiveProps,
   MagicMcqAnswers,
   MagicQuizResultFilter,
+  MagicQuizResultItem,
 } from '@mono-magic/atomic-design-interfaces';
 import { MagicButtonComponent } from '../../atoms/button/button.component';
 import type { SignalProps } from '../../core/signal-props';
@@ -33,6 +34,7 @@ type AssessmentTemplateSignalInputs = Omit<
   | 'onSubjectiveNext'
   | 'onSubjectiveRetry'
   | 'onResultFilterChange'
+  | 'onResultReviewSource'
   | 'onResultRetry'
   | 'onResultContinue'
 >;
@@ -118,6 +120,8 @@ export class MagicAssessmentTemplateComponent
   readonly subjectiveRetry = output<void>();
   /** Emits the result review filter. */
   readonly resultFilterChange = output<MagicQuizResultFilter>();
+  /** Emits a missed result item when its "reread" link is activated. */
+  readonly resultReviewSource = output<MagicQuizResultItem>();
   /** Emits when the quiz is retried from the result. */
   readonly resultRetry = output<void>();
   /** Emits when continuing from the result. */
