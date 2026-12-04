@@ -26,6 +26,7 @@ import type {
   ReflectiveSourceKind,
   ReflectiveSubjectiveGradeResultDTO,
   ReflectiveSubjectiveQuestionDTO,
+  ReflectiveTopicProgressDTO,
   ReflectiveTopicSummaryDTO,
 } from '@mono-magic/data-access-ts-interfaces';
 
@@ -114,6 +115,28 @@ export function toTopicCard(
   };
 }
 
+/**
+ * Adds a student's saved progress to a topic card: reading progress in percent
+ * and a "2 of 5 chapters · Score 80%" summary.
+ */
+export function withTopicProgress(
+  card: MagicTopicCardItem,
+  progress: ReflectiveTopicProgressDTO | undefined,
+  pageSize = 10,
+): MagicTopicCardItem {
+  if (!progress || card.status === 'ingesting') {
+    return card;
+  }
+  const chapters = card.chapterCount ?? Math.max(1, Math.ceil(card.paragraphCount / pageSize));
+  const completed = progress.chaptersCompleted.filter((index) => index < chapters).length;
+  const score = progress.quizzesTaken > 0 ? ` · Score ${Math.round(progress.scorePercent)}%` : '';
+  return {
+    ...card,
+    progressPercent: Math.round((100 * completed) / chapters),
+    summary: `${completed} of ${chapters} chapter${chapters === 1 ? '' : 's'}${score}`,
+  };
+}
+
 // ---------------------------------------------------------------------------
 // Reader
 // ---------------------------------------------------------------------------
@@ -175,6 +198,7 @@ export function toMcqResultItem(evaluation: McqQuestionEvaluationDTO): MagicQuiz
     userAnswer: evaluation.selectedAnswer,
     expectedAnswer: evaluation.correctAnswer,
     ...(evaluation.explanation ? { explanation: evaluation.explanation } : {}),
+    ...(evaluation.paragraphIndex !== undefined ? { sourceParagraphIndex: evaluation.paragraphIndex } : {}),
   };
 }
 
