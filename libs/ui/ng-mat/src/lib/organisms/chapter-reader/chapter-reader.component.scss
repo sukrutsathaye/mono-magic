@@ -68,6 +68,16 @@
 .magic-chapter-reader__paragraph {
   position: relative;
   margin: 0 0 1em;
+  scroll-margin-block: 96px;
+}
+
+.magic-chapter-reader__paragraph--focused {
+  margin-inline: -12px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--mat-sys-tertiary-container, #ffd8e4);
+  color: var(--mat-sys-on-tertiary-container, #31111d);
+  transition: background-color 0.4s ease;
 }
 
 .magic-chapter-reader__number {
