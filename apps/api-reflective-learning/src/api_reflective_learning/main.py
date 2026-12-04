@@ -36,6 +36,7 @@ from .errors import install_error_handlers
 from .ingestion import IngestionService, ProgressBroker
 from .routes_curation import router as curation_router
 from .routes_ingest import router as ingest_router
+from .routes_progress import router as progress_router
 from .routes_quiz import router as quiz_router
 from .routes_topics import router as topics_router
 from .seed import seed_legacy_topics
@@ -203,6 +204,7 @@ def create_app(
     install_error_handlers(app)
     app.include_router(topics_router)
     app.include_router(quiz_router)
+    app.include_router(progress_router)
     app.include_router(curation_router)
     app.include_router(ingest_router)
 
