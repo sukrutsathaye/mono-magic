@@ -1,6 +1,6 @@
 # `reflective-learning-web` (`apps/reflective-learning-web`)
 
-Angular 22 web app for **Reflective Learning**: students read a topic chapter by chapter and take a quiz after each one; teachers and admins also curate keywords and questions and add new topics. Pages are thin shells over the `@mono-magic/ng-mat` templates, driven by the framework-agnostic controllers in `@mono-magic/features-ts-reflective-learning` and the `@mono-magic/data-access-ts-reflective-api` client.
+Angular 22 web app for **Reflective Learning**: students read a topic chapter by chapter (the chapter pane collapses), and finishing a chapter saves it and offers a quiz on everything read so far, also available any time from the Practice button. MCQ quizzes hold every unseen question up to that point in random order, never repeat questions from earlier quizzes, and missed answers link back to their paragraph; chapters completed and the overall score show in the reader and on library cards; teachers and admins also curate keywords and questions and add new topics. Pages are thin shells over the `@mono-magic/ng-mat` templates, driven by the framework-agnostic controllers in `@mono-magic/features-ts-reflective-learning` and the `@mono-magic/data-access-ts-reflective-api` client.
 
 ## Official References
 
@@ -25,8 +25,8 @@ Angular 22 web app for **Reflective Learning**: students read a topic chapter by
 | --- | --- | --- |
 | `/login` | guests | `magic-auth-template` (sign in, or sign up as student or teacher) |
 | `/library` | signed in | `magic-topic-library-template` |
-| `/topics/:id/read` | signed in | `magic-study-reader-template` |
-| `/topics/:id/quiz?kind=mcq\|subjective` | signed in | `magic-assessment-template` |
+| `/topics/:id/read?chapter=&focus=` | signed in | `magic-study-reader-template` (`focus` scrolls to and highlights a paragraph) |
+| `/topics/:id/quiz?kind=mcq\|subjective&max=&count=&next=` | signed in | `magic-assessment-template` (no `count`: every unseen question) |
 | `/topics/:id/curate` | teacher, admin | `magic-curation-workspace-template` (keywords, questions) |
 | `/topics/new` | teacher, admin | `magic-curation-workspace-template` (ingestion) |
 
