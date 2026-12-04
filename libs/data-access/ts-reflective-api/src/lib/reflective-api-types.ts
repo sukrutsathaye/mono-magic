@@ -20,8 +20,8 @@ export interface ReflectiveHttpResponseLike {
  * Request init options passed to {@link ReflectiveFetchFn}.
  */
 export interface ReflectiveHttpRequestInit {
-  /** HTTP method (`'GET'`, `'POST'`, `'PATCH'`, `'DELETE'`). */
-  readonly method: 'GET' | 'POST' | 'PATCH' | 'DELETE';
+  /** HTTP method (`'GET'`, `'POST'`, `'PUT'`, `'PATCH'`, `'DELETE'`). */
+  readonly method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   /** HTTP request headers. */
   readonly headers: Readonly<Record<string, string>>;
   /** Optional serialized JSON body. */
