@@ -113,7 +113,7 @@
 
     @if (isLauncherOpen()) {
       <aside class="magic-study-reader-template__launcher" aria-label="Chapter quiz" data-testid="study-reader-launcher">
-        <magic-card appearance="outlined" title="Practice what you've read" [subtitle]="'Up to chapter ' + (reader().chapterIndex + 1)">
+        <magic-card appearance="outlined" title="Practice" [subtitle]="'Everything up to chapter ' + (reader().chapterIndex + 1)">
           <magic-button
             class="magic-study-reader-template__launcher-close"
             testId="study-reader-close-launcher"

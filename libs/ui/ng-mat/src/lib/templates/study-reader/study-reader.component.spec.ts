@@ -78,7 +78,7 @@ describe('MagicStudyReaderTemplateComponent (ng-mat)', () => {
     expect(items[1].getAttribute('aria-current')).toBe('page');
     expect(items[0].textContent).toContain('✓');
     expect(host.textContent).toContain('Black holes form when massive stars collapse.');
-    expect(host.textContent).toContain("Practice what you've read");
+    expect(host.textContent).toContain('Everything up to chapter 2');
     expect(host.textContent).toContain('5 of 8');
     expect(host.textContent).toContain('Written questions (3)');
 
