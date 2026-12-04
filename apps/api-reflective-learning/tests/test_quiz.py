@@ -30,9 +30,6 @@ async def test_quiz_only_uses_read_paragraphs_and_hides_answers(
     questions = session["questions"]
     assert questions
     assert all(q["paragraphIndex"] <= 9 for q in questions)
-    assert [q["paragraphIndex"] for q in questions] == sorted(
-        q["paragraphIndex"] for q in questions
-    )
     first = questions[0]
     assert set(first) == {"id", "paragraphIndex", "keyword", "prompt", "options"}
     assert len(first["options"]) >= 2
@@ -64,6 +61,7 @@ async def test_submitting_scores_answers_once(client: httpx.AsyncClient, auth: A
     assert result["scorePercent"] == 25.0
     evaluation = {e["questionId"]: e for e in result["evaluations"]}
     assert evaluation[right["id"]]["isCorrect"] is True
+    assert evaluation[right["id"]]["paragraphIndex"] == right["paragraphIndex"]
     assert evaluation[wrong["id"]]["correctAnswer"] == wrong["keyword"]
     assert evaluation[questions[2]["id"]]["selectedAnswer"] == ""
 
@@ -94,6 +92,61 @@ async def test_quiz_errors(client: httpx.AsyncClient, auth: Auth) -> None:
     assert no_topic.status_code == 404
     bad = await client.post(QUIZ, json={"maxParagraphIndex": -1}, headers=auth())
     assert bad.status_code == 422
+
+
+async def _submit_all(client: httpx.AsyncClient, auth: Auth, session: Any) -> Any:
+    answers = [
+        {"questionId": q["id"], "selectedAnswer": q["keyword"]} for q in session["questions"]
+    ]
+    submit = f"/api/v1/quizzes/mcq/{session['sessionId']}/submit"
+    return await _json(await client.post(submit, json={"answers": answers}, headers=auth()))
+
+
+async def test_quiz_without_count_offers_every_question_read(
+    client: httpx.AsyncClient, auth: Auth
+) -> None:
+    availability = await _json(
+        await client.get(f"{QUIZ}/availability?maxParagraphIndex=9", headers=auth())
+    )
+    assert availability["topicId"] == "legacy-proton"
+    assert availability["maxParagraphIndex"] == 9
+    assert availability["totalCount"] == availability["unseenCount"] > 0
+    session = await _start(client, auth, maxParagraphIndex=9, count=None)
+    assert len(session["questions"]) == availability["totalCount"]
+
+
+async def test_retakes_never_repeat_submitted_questions(
+    client: httpx.AsyncClient, auth: Auth
+) -> None:
+    first = await _start(client, auth, maxParagraphIndex=9, count=2)
+    abandoned = await _start(client, auth, maxParagraphIndex=9, count=2)
+    assert abandoned["questions"]  # an unsubmitted quiz does not use questions up
+    await _submit_all(client, auth, first)
+    seen = {q["id"] for q in first["questions"]}
+
+    availability = await _json(
+        await client.get(f"{QUIZ}/availability?maxParagraphIndex=9", headers=auth())
+    )
+    assert availability["unseenCount"] == availability["totalCount"] - 2
+    retake = await _start(client, auth, maxParagraphIndex=9, count=None)
+    assert seen.isdisjoint(q["id"] for q in retake["questions"])
+    assert len(retake["questions"]) == availability["unseenCount"]
+
+    await _submit_all(client, auth, retake)
+    exhausted = await _json(
+        await client.post(QUIZ, json={"maxParagraphIndex": 9}, headers=auth()), 422
+    )
+    assert "answered every question" in exhausted["message"]
+    other = await client.post(QUIZ, json={"maxParagraphIndex": 9}, headers=auth(sub="user-2"))
+    assert other.status_code == 201  # seen questions are tracked per student
+
+
+async def test_quiz_order_is_random(client: httpx.AsyncClient, auth: Auth) -> None:
+    orders = {
+        tuple(q["id"] for q in (await _start(client, auth, count=None))["questions"])
+        for _ in range(5)
+    }
+    assert len(orders) > 1
 
 
 async def test_grades_subjective_answers_by_similarity(
