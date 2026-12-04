@@ -89,6 +89,19 @@
                 @if (item.explanation) {
                   <p class="magic-quiz-result-summary__explanation">{{ item.explanation }}</p>
                 }
+                @if (canReviewSource(item)) {
+                  <magic-button
+                    class="magic-quiz-result-summary__source"
+                    variant="text"
+                    size="sm"
+                    leadingIcon="menu_book"
+                    [testId]="'quiz-result-source-' + item.id"
+                    [label]="reviewSourceLabel() + ' ' + ((item.sourceParagraphIndex ?? 0) + 1)"
+                    [color]="color()"
+                    [disabled]="disabled() || loading()"
+                    (clicked)="handleReviewSource(item)"
+                  />
+                }
               </div>
             </li>
           }
