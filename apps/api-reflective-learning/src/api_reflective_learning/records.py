@@ -113,3 +113,18 @@ class QuizSessionRecord(BaseModel):
     submitted_at: datetime | None = None
     correct_count: int | None = None
     answers: list[McqAnswerRecord] = Field(default_factory=list[McqAnswerRecord])
+
+
+def progress_id(user_id: str, topic_id: str) -> str:
+    """Return the id of a user's reading-progress record for one topic."""
+    return f"{user_id}:{topic_id}"
+
+
+class ReadingProgressRecord(BaseModel):
+    """`reflective.reading_progress` row: chapters a student finished in one topic."""
+
+    id: str
+    topic_id: str
+    user_id: str
+    chapters_completed: list[int] = Field(default_factory=list[int])
+    updated_at: datetime = Field(default_factory=utc_now)
