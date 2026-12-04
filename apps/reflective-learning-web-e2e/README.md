@@ -12,12 +12,17 @@ Playwright journeys for [`reflective-learning-web`](../reflective-learning-web/R
 | Journey | Checks |
 | --- | --- |
 | Guest deep link | Redirects to `/login` with a return URL |
-| Student MCQ quiz | Library, reader, answer every question, graded review, results, back to reading |
+| Student practice quiz | A new student opens the Practice card; the quiz holds every question read so far (count defaults to all), graded review, results, saved score, answered questions not offered again |
+| Chapter prompt and progress | Next saves the chapter and opens the quiz prompt; Keep reading moves on; progress survives a reload and shows on the library card |
+| Collapsible chapter pane | Hide and show the chapter outline |
+| Reread a missed answer | A missed question's "Reread paragraph N" opens the reader on that paragraph, highlighted |
 | Student written answer | Free-text answer gets a similarity grade |
 | Student and curation | `/topics/:id/curate` sends a student back to the library |
 | Teacher keyword review | Flips a keyword decision and restores it, so reruns start from the seeded state |
 | Teacher add topic | Opens the ingestion form |
 | Theme switching | Switches to dark, keeps it after a reload, and switches back to light |
+
+Journeys that depend on quiz history sign up a fresh student through the local Supabase Auth API, so reruns against the same stack start with every question unseen.
 
 ## Running
 
