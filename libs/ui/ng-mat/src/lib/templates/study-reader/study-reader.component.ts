@@ -157,7 +157,8 @@ export class MagicStudyReaderTemplateComponent
     if (!progress) {
       return '';
     }
-    const chapters = `${Math.min(progress.chaptersCompleted, progress.totalChapters)} of ${progress.totalChapters} chapters`;
+    const total = progress.totalChapters;
+    const chapters = `${Math.min(progress.chaptersCompleted, total)} of ${total} chapter${total === 1 ? '' : 's'}`;
     return progress.scorePercent === undefined ? chapters : `${chapters} · Score ${Math.round(progress.scorePercent)}%`;
   });
 
