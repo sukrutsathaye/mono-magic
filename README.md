@@ -287,7 +287,7 @@ Framework-agnostic domain state that composes `ui` contracts, `data-access` inte
 
 | Nx Project | Location & Detailed Docs | Language | Role | Unit Coverage |
 | --- | --- | --- | --- | --- |
-| `features-ts-reflective-learning` | `libs/features/ts-reflective-learning` ([README.md](libs/features/ts-reflective-learning/README.md)) | TypeScript | Reflective Learning library, reader, quiz, curation and ingestion controllers + DTO mappers | <!-- COV:features-ts-reflective-learning -->**99.7%** lines / **98.8%** branches<!-- /COV:features-ts-reflective-learning --> |
+| `features-ts-reflective-learning` | `libs/features/ts-reflective-learning` ([README.md](libs/features/ts-reflective-learning/README.md)) | TypeScript | Reflective Learning library, reader, quiz, curation and ingestion controllers + DTO mappers | <!-- COV:features-ts-reflective-learning -->**99.4%** lines / **98.5%** branches<!-- /COV:features-ts-reflective-learning --> |
 
 ## Polyglot Utility Libraries (`libs/utils/`)
 
