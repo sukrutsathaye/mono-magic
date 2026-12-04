@@ -107,6 +107,24 @@ describe('ReflectiveLearningApiClient', () => {
     const badMcqCount = await client.createMcqQuiz('topic-seed', -1, 0);
     expect(!badMcqCount.ok && badMcqCount.error.code).toBe('VALIDATION');
 
+    const zeroCount = await client.createMcqQuiz('topic-seed', 3, 0);
+    expect(!zeroCount.ok && zeroCount.error.code).toBe('VALIDATION');
+
+    const badAvailabilityTopic = await client.getMcqAvailability(' ', 3);
+    expect(!badAvailabilityTopic.ok && badAvailabilityTopic.error.code).toBe('VALIDATION');
+
+    const badAvailabilityIndex = await client.getMcqAvailability('topic-seed', -1);
+    expect(!badAvailabilityIndex.ok && badAvailabilityIndex.error.code).toBe('VALIDATION');
+
+    const badProgressTopic = await client.getTopicProgress('');
+    expect(!badProgressTopic.ok && badProgressTopic.error.code).toBe('VALIDATION');
+
+    const badChapterTopic = await client.completeChapter('', 0);
+    expect(!badChapterTopic.ok && badChapterTopic.error.code).toBe('VALIDATION');
+
+    const badChapterIndex = await client.completeChapter('topic-seed', 1.5);
+    expect(!badChapterIndex.ok && badChapterIndex.error.code).toBe('VALIDATION');
+
     const badSubmitId = await client.submitMcqQuiz('  ', [
       { questionId: 'q1', selectedAnswer: 'a' },
     ]);

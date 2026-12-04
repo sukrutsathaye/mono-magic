@@ -15,9 +15,11 @@ import type {
   McqQuizSubmissionResultDTO,
   PaginatedResult,
   ReflectiveKeywordDTO,
+  ReflectiveMcqAvailabilityDTO,
   ReflectiveMcqQuizSessionDTO,
   ReflectiveSubjectiveGradeResultDTO,
   ReflectiveSubjectiveQuestionDTO,
+  ReflectiveTopicProgressDTO,
   ReflectiveTopicSummaryDTO,
   TopicChapterPageDTO,
 } from '@mono-magic/data-access-ts-interfaces';
@@ -40,12 +42,15 @@ export type ReflectiveApiResponseContract = [
   Fits<Schemas['ExtractorComparisonOut'], ExtractorComparisonDTO>,
   Fits<Schemas['IngestAcceptedOut'], IngestTopicAcceptedDTO>,
   Fits<Schemas['IngestionEventOut'], IngestionProgressEvent>,
+  Fits<Schemas['McqAvailabilityOut'], ReflectiveMcqAvailabilityDTO>,
+  Fits<Schemas['TopicProgressOut'], ReflectiveTopicProgressDTO>,
+  Fits<Schemas['TopicProgressOut'][], ReadonlyArray<ReflectiveTopicProgressDTO>>,
 ];
 
 /** Client request bodies must satisfy what the server accepts. */
 export type ReflectiveApiRequestContract = [
   Fits<IngestTopicInput, Schemas['IngestTopicIn']>,
-  Fits<{ readonly maxParagraphIndex: number; readonly count: number }, Schemas['McqQuizCreateIn']>,
+  Fits<{ readonly maxParagraphIndex: number; readonly count?: number }, Schemas['McqQuizCreateIn']>,
   Fits<{ readonly answers: ReadonlyArray<McqAnswerSubmissionItem> }, Schemas['McqQuizSubmitIn']>,
   Fits<{ readonly userAnswer: string }, Schemas['GradeIn']>,
   Fits<{ readonly approved: boolean }, Schemas['KeywordCurateIn']>,

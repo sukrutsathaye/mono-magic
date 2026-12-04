@@ -7,11 +7,15 @@ wire format stays camelCase.
 from __future__ import annotations
 
 from datetime import datetime
+from typing import Annotated
 
 from py_data_access_interfaces.reflective import GradeBand, IngestionStatus, SourceKind
 from pydantic import BaseModel, ConfigDict, Field
 from pydantic.alias_generators import to_camel
 from pydantic.json_schema import SkipJsonSchema
+
+MAX_QUIZ_QUESTIONS = 200
+"""Most questions one MCQ quiz may hold."""
 
 
 class CamelModel(BaseModel):
@@ -124,7 +128,10 @@ class McqQuizCreateIn(CamelModel):
     """Body of `POST /topics/{topicId}/quizzes/mcq`."""
 
     max_paragraph_index: int = Field(..., ge=0, description="Last paragraph the student read.")
-    count: int = Field(default=5, ge=1, le=20)
+    count: Annotated[int, Field(ge=1, le=MAX_QUIZ_QUESTIONS)] | SkipJsonSchema[None] = Field(
+        default=None,
+        description="Questions to draw; omit to get every unseen question read so far.",
+    )
 
 
 class McqQuizSessionOut(CamelModel):
@@ -146,13 +153,14 @@ class McqAnswerIn(CamelModel):
 class McqQuizSubmitIn(CamelModel):
     """Body of `POST /quizzes/mcq/{sessionId}/submit`."""
 
-    answers: list[McqAnswerIn] = Field(..., min_length=1, max_length=50)
+    answers: list[McqAnswerIn] = Field(..., min_length=1, max_length=MAX_QUIZ_QUESTIONS)
 
 
 class McqEvaluationOut(CamelModel):
     """`McqQuestionEvaluationDTO`."""
 
     question_id: str
+    paragraph_index: int = Field(..., description="Source paragraph, for a link back to it.")
     prompt: str
     selected_answer: str
     correct_answer: str
@@ -168,6 +176,27 @@ class McqQuizResultOut(CamelModel):
     total_count: int
     score_percent: float
     evaluations: list[McqEvaluationOut]
+
+
+class McqAvailabilityOut(CamelModel):
+    """`ReflectiveMcqAvailabilityDTO`: questions a student can still be quizzed on."""
+
+    topic_id: str
+    max_paragraph_index: int
+    total_count: int = Field(..., description="Questions on paragraphs read so far.")
+    unseen_count: int = Field(..., description="Of those, questions not in a submitted quiz.")
+
+
+class TopicProgressOut(CamelModel):
+    """`ReflectiveTopicProgressDTO`: a student's chapters and score in one topic."""
+
+    topic_id: str
+    chapters_completed: list[int] = Field(..., description="Zero-based, ascending.")
+    quizzes_taken: int = Field(..., description="Submitted MCQ quizzes.")
+    correct_count: int
+    answered_count: int = Field(..., description="Questions graded across submitted quizzes.")
+    score_percent: float = Field(..., description="`correct / answered`, 0 before any quiz.")
+    updated_at: datetime | SkipJsonSchema[None] = None
 
 
 class GradeIn(CamelModel):

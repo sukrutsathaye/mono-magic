@@ -20,8 +20,12 @@ to match `ts-reflective-api`.
 | `GET /api/v1/me` | signed in | user id, email, display name, roles |
 | `GET /api/v1/topics?limit&offset&cursor&search&status&sortBy&sortDir` | signed in | `Page<TopicSummary>` |
 | `GET /api/v1/topics/{topicId}/chapters?page&pageSize` | signed in | one chapter of paragraphs |
-| `POST /api/v1/topics/{topicId}/quizzes/mcq` | signed in | quiz from paragraphs up to `maxParagraphIndex`, answers hidden |
-| `POST /api/v1/quizzes/mcq/{sessionId}/submit` | quiz owner | grades once; unanswered counts as wrong |
+| `GET /api/v1/topics/{topicId}/quizzes/mcq/availability` | signed in | questions on paragraphs up to `maxParagraphIndex`, and how many are unseen |
+| `POST /api/v1/topics/{topicId}/quizzes/mcq` | signed in | random-order quiz of unseen questions up to `maxParagraphIndex` (all of them unless `count` is set), answers hidden; questions from your submitted quizzes never repeat |
+| `POST /api/v1/quizzes/mcq/{sessionId}/submit` | quiz owner | grades once; unanswered counts as wrong; each evaluation carries its `paragraphIndex` |
+| `GET /api/v1/progress` | signed in | your progress in every topic you started |
+| `GET /api/v1/topics/{topicId}/progress` | signed in | chapters completed, quizzes taken and overall score |
+| `PUT /api/v1/topics/{topicId}/progress/chapters/{chapterIndex}` | signed in | marks a chapter completed (idempotent) |
 | `GET /api/v1/topics/{topicId}/subjective-questions` | signed in | students: approved questions (or generated ones until a teacher approves any); teachers: all |
 | `POST /api/v1/subjective-questions/{questionId}/grade` | signed in | semantic similarity band and feedback |
 | `GET /api/v1/topics/{topicId}/curation/keywords` | teacher, admin | keywords, most frequent first |

@@ -7,7 +7,7 @@ import random
 from typing import Annotated
 from uuid import NAMESPACE_URL, UUID, uuid5
 
-from fastapi import APIRouter, Path, Request
+from fastapi import APIRouter, Path, Query, Request
 from py_data_access_interfaces import ErrorCode
 from py_data_access_interfaces.reflective import (
     GradeBand,
@@ -19,10 +19,11 @@ from .auth import CurrentUser
 from .errors import ERROR_RESPONSES, ApiError, unwrap
 from .records import McqAnswerRecord, McqQuestionRecord, QuizSessionRecord, utc_now
 from .routes_topics import TopicId, load_topic, store_of
-from .store import eq, find_all
+from .store import ReflectiveStore, eq, find_all
 from .wire import (
     GradeIn,
     GradeOut,
+    McqAvailabilityOut,
     McqEvaluationOut,
     McqOptionOut,
     McqQuestionOut,
@@ -36,6 +37,9 @@ router = APIRouter(prefix="/api/v1", responses=ERROR_RESPONSES)
 
 SessionId = Annotated[str, Path(min_length=1, max_length=100, alias="sessionId")]
 QuestionId = Annotated[str, Path(min_length=1, max_length=100, alias="questionId")]
+MaxParagraph = Annotated[
+    int, Query(ge=0, alias="maxParagraphIndex", description="Last paragraph the student read.")
+]
 
 _FEEDBACK: dict[GradeBand, str] = {
     GradeBand.CORRECT: "Great answer: it covers the key idea.",
@@ -71,6 +75,59 @@ def _public_question(question: McqQuestionRecord, rng: random.Random) -> McqQues
     )
 
 
+async def _read_questions(
+    store: ReflectiveStore, topic_id: str, max_paragraph_index: int
+) -> list[McqQuestionRecord]:
+    """Return the topic's MCQs on paragraphs ``0..max_paragraph_index``."""
+    return [
+        q
+        for q in unwrap(await find_all(store.mcq_questions, [eq("topic_id", topic_id)]))
+        if q.paragraph_index <= max_paragraph_index
+    ]
+
+
+async def submitted_sessions(
+    store: ReflectiveStore, topic_id: str, user_id: str
+) -> list[QuizSessionRecord]:
+    """Return the user's submitted MCQ quizzes on one topic."""
+    sessions = unwrap(
+        await find_all(store.quiz_sessions, [eq("user_id", user_id), eq("topic_id", topic_id)])
+    )
+    return [s for s in sessions if s.submitted_at is not None]
+
+
+async def seen_question_ids(store: ReflectiveStore, topic_id: str, user_id: str) -> set[str]:
+    """Return ids of questions the user already answered in a submitted quiz."""
+    return {
+        question_id
+        for session in await submitted_sessions(store, topic_id, user_id)
+        for question_id in session.question_ids
+    }
+
+
+@router.get(
+    "/topics/{topicId}/quizzes/mcq/availability",
+    response_model=McqAvailabilityOut,
+    response_model_by_alias=True,
+    tags=["quizzes"],
+    summary="Count MCQ questions available so far",
+)
+async def mcq_availability(
+    request: Request, user: CurrentUser, topic_id: TopicId, max_paragraph_index: MaxParagraph
+) -> McqAvailabilityOut:
+    """Count questions on paragraphs read so far, and how many the student hasn't seen."""
+    store = store_of(request)
+    await load_topic(store, topic_id)
+    read = await _read_questions(store, topic_id, max_paragraph_index)
+    seen = await seen_question_ids(store, topic_id, user.user_id)
+    return McqAvailabilityOut(
+        topic_id=topic_id,
+        max_paragraph_index=max_paragraph_index,
+        total_count=len(read),
+        unseen_count=sum(1 for q in read if q.id not in seen),
+    )
+
+
 @router.post(
     "/topics/{topicId}/quizzes/mcq",
     response_model=McqQuizSessionOut,
@@ -82,21 +139,28 @@ def _public_question(question: McqQuestionRecord, rng: random.Random) -> McqQues
 async def create_mcq_quiz(
     request: Request, user: CurrentUser, topic_id: TopicId, body: McqQuizCreateIn
 ) -> McqQuizSessionOut:
-    """Draw up to ``count`` questions from paragraphs the student has read so far."""
+    """Draw unseen questions from paragraphs read so far, in random order.
+
+    Questions from the student's earlier submitted quizzes on this topic are never
+    drawn again. Without ``count`` the quiz holds every unseen question.
+    """
     store = store_of(request)
     await load_topic(store, topic_id)
-    pool = [
-        q
-        for q in unwrap(await find_all(store.mcq_questions, [eq("topic_id", topic_id)]))
-        if q.paragraph_index <= body.max_paragraph_index
-    ]
-    if not pool:
+    read = await _read_questions(store, topic_id, body.max_paragraph_index)
+    if not read:
         raise ApiError.of(
             ErrorCode.VALIDATION,
             f"No questions cover paragraphs 0-{body.max_paragraph_index} yet. Keep reading.",
         )
+    seen = await seen_question_ids(store, topic_id, user.user_id)
+    pool = [q for q in read if q.id not in seen]
+    if not pool:
+        raise ApiError.of(
+            ErrorCode.VALIDATION,
+            "You have answered every question on what you've read so far. Keep reading.",
+        )
     rng = random.Random()
-    chosen = sorted(rng.sample(pool, min(body.count, len(pool))), key=lambda q: q.paragraph_index)
+    chosen = rng.sample(pool, min(body.count or len(pool), len(pool)))
     session = unwrap(
         await store.quiz_sessions.create(
             QuizSessionRecord(
@@ -157,6 +221,7 @@ async def submit_mcq_quiz(
         evaluations.append(
             McqEvaluationOut(
                 question_id=question_id,
+                paragraph_index=question.paragraph_index,
                 prompt=question.prompt,
                 selected_answer=choice,
                 correct_answer=question.correct_answer,

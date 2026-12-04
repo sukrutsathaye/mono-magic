@@ -368,6 +368,37 @@
         "title": "McqAnswerIn",
         "type": "object"
       },
+      "McqAvailabilityOut": {
+        "description": "`ReflectiveMcqAvailabilityDTO`: questions a student can still be quizzed on.",
+        "properties": {
+          "maxParagraphIndex": {
+            "title": "Maxparagraphindex",
+            "type": "integer"
+          },
+          "topicId": {
+            "title": "Topicid",
+            "type": "string"
+          },
+          "totalCount": {
+            "description": "Questions on paragraphs read so far.",
+            "title": "Totalcount",
+            "type": "integer"
+          },
+          "unseenCount": {
+            "description": "Of those, questions not in a submitted quiz.",
+            "title": "Unseencount",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "topicId",
+          "maxParagraphIndex",
+          "totalCount",
+          "unseenCount"
+        ],
+        "title": "McqAvailabilityOut",
+        "type": "object"
+      },
       "McqEvaluationOut": {
         "description": "`McqQuestionEvaluationDTO`.",
         "properties": {
@@ -382,6 +413,11 @@
           "isCorrect": {
             "title": "Iscorrect",
             "type": "boolean"
+          },
+          "paragraphIndex": {
+            "description": "Source paragraph, for a link back to it.",
+            "title": "Paragraphindex",
+            "type": "integer"
           },
           "prompt": {
             "title": "Prompt",
@@ -398,6 +434,7 @@
         },
         "required": [
           "questionId",
+          "paragraphIndex",
           "prompt",
           "selectedAnswer",
           "correctAnswer",
@@ -466,8 +503,8 @@
         "description": "Body of `POST /topics/{topicId}/quizzes/mcq`.",
         "properties": {
           "count": {
-            "default": 5,
-            "maximum": 20.0,
+            "description": "Questions to draw; omit to get every unseen question read so far.",
+            "maximum": 200.0,
             "minimum": 1.0,
             "title": "Count",
             "type": "integer"
@@ -561,7 +598,7 @@
             "items": {
               "$ref": "#/components/schemas/McqAnswerIn"
             },
-            "maxItems": 50,
+            "maxItems": 200,
             "minItems": 1,
             "title": "Answers",
             "type": "array"
@@ -754,6 +791,57 @@
         "title": "SubjectiveQuestionOut",
         "type": "object"
       },
+      "TopicProgressOut": {
+        "description": "`ReflectiveTopicProgressDTO`: a student's chapters and score in one topic.",
+        "properties": {
+          "answeredCount": {
+            "description": "Questions graded across submitted quizzes.",
+            "title": "Answeredcount",
+            "type": "integer"
+          },
+          "chaptersCompleted": {
+            "description": "Zero-based, ascending.",
+            "items": {
+              "type": "integer"
+            },
+            "title": "Chapterscompleted",
+            "type": "array"
+          },
+          "correctCount": {
+            "title": "Correctcount",
+            "type": "integer"
+          },
+          "quizzesTaken": {
+            "description": "Submitted MCQ quizzes.",
+            "title": "Quizzestaken",
+            "type": "integer"
+          },
+          "scorePercent": {
+            "description": "`correct / answered`, 0 before any quiz.",
+            "title": "Scorepercent",
+            "type": "number"
+          },
+          "topicId": {
+            "title": "Topicid",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "title": "Updatedat",
+            "type": "string"
+          }
+        },
+        "required": [
+          "topicId",
+          "chaptersCompleted",
+          "quizzesTaken",
+          "correctCount",
+          "answeredCount",
+          "scorePercent"
+        ],
+        "title": "TopicProgressOut",
+        "type": "object"
+      },
       "TopicSummaryOut": {
         "description": "`ReflectiveTopicSummaryDTO`.",
         "properties": {
@@ -897,6 +985,87 @@
         "summary": "Current user",
         "tags": [
           "auth"
+        ]
+      }
+    },
+    "/api/v1/progress": {
+      "get": {
+        "description": "Return progress for each topic where the student finished a chapter or a quiz.",
+        "operationId": "list_progress_api_v1_progress_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TopicProgressOut"
+                  },
+                  "title": "Response List Progress Api V1 Progress Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List my progress in every topic",
+        "tags": [
+          "progress"
         ]
       }
     },
@@ -1978,9 +2147,200 @@
         ]
       }
     },
+    "/api/v1/topics/{topicId}/progress": {
+      "get": {
+        "description": "Return chapters completed and the overall MCQ score in one topic.",
+        "operationId": "get_topic_progress_api_v1_topics__topicId__progress_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "topicId",
+            "required": true,
+            "schema": {
+              "maxLength": 200,
+              "minLength": 1,
+              "title": "Topicid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopicProgressOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get my progress in a topic",
+        "tags": [
+          "progress"
+        ]
+      }
+    },
+    "/api/v1/topics/{topicId}/progress/chapters/{chapterIndex}": {
+      "put": {
+        "description": "Record that the student finished a chapter. Repeating the call changes nothing.",
+        "operationId": "complete_chapter_api_v1_topics__topicId__progress_chapters__chapterIndex__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "topicId",
+            "required": true,
+            "schema": {
+              "maxLength": 200,
+              "minLength": 1,
+              "title": "Topicid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "chapterIndex",
+            "required": true,
+            "schema": {
+              "maximum": 10000,
+              "minimum": 0,
+              "title": "Chapterindex",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopicProgressOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Mark a chapter completed",
+        "tags": [
+          "progress"
+        ]
+      }
+    },
     "/api/v1/topics/{topicId}/quizzes/mcq": {
       "post": {
-        "description": "Draw up to ``count`` questions from paragraphs the student has read so far.",
+        "description": "Draw unseen questions from paragraphs read so far, in random order.\n\nQuestions from the student's earlier submitted quizzes on this topic are never\ndrawn again. Without ``count`` the quiz holds every unseen question.",
         "operationId": "create_mcq_quiz_api_v1_topics__topicId__quizzes_mcq_post",
         "parameters": [
           {
@@ -2073,6 +2433,108 @@
           }
         ],
         "summary": "Start an MCQ quiz",
+        "tags": [
+          "quizzes"
+        ]
+      }
+    },
+    "/api/v1/topics/{topicId}/quizzes/mcq/availability": {
+      "get": {
+        "description": "Count questions on paragraphs read so far, and how many the student hasn't seen.",
+        "operationId": "mcq_availability_api_v1_topics__topicId__quizzes_mcq_availability_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "topicId",
+            "required": true,
+            "schema": {
+              "maxLength": 200,
+              "minLength": 1,
+              "title": "Topicid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Last paragraph the student read.",
+            "in": "query",
+            "name": "maxParagraphIndex",
+            "required": true,
+            "schema": {
+              "description": "Last paragraph the student read.",
+              "minimum": 0,
+              "title": "Maxparagraphindex",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McqAvailabilityOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Count MCQ questions available so far",
         "tags": [
           "quizzes"
         ]

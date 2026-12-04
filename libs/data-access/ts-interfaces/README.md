@@ -44,8 +44,8 @@
 | `payments` | `IPaymentProvider`, `BasePaymentProvider`, `Money`, `PaymentIntent`, `PaymentStatus`, `CreatePaymentIntentInput` | `interface` / `class` / `type` | Payment intents in minor currency units |
 | `caching` | `ICacheProvider`, `BaseCacheProvider`, `CacheEntry`, `CacheSetOptions`, `CacheStats` | `interface` / `class` | Key/value cache: `get`, `set` (optional `ttlSeconds`), `delete`, `exists`, `getEntry`, `getStats` (hits, misses, key count), `clear` |
 | `caching` | `IDistributedLock`, `BaseDistributedLock`, `LockLease` | `interface` / `class` | Lease-based distributed lock: `acquire(resourceKey, ttlMs)`, `renew`, `release`, `isLocked` |
-| `reflective` | `IReflectiveLearningService`, `BaseReflectiveLearningService` | `interface` / `class` | Topic ingestion (+ SSE progress), chapters, MCQ quizzes, subjective grading, keyword / question curation, extractor comparison |
-| `reflective` | `ReflectiveSourceKind`, `ReflectiveIngestionStatus`, `ReflectiveGradeBand`, `IngestTopicInput`, `IngestTopicAcceptedDTO`, `IngestionProgressEvent`, `ReflectiveTopicSummaryDTO`, `TopicChapterPageDTO`, `ReflectiveParagraphDTO`, `ReflectiveKeywordDTO`, `ReflectiveMcqOptionDTO`, `ReflectiveMcqQuestionDTO`, `ReflectiveMcqQuizSessionDTO`, `McqAnswerSubmissionItem`, `McqQuestionEvaluationDTO`, `McqQuizSubmissionResultDTO`, `ReflectiveSubjectiveQuestionDTO`, `ReflectiveSubjectiveGradeResultDTO`, `ExtractorComparisonDTO` | `type` / `interface` | Reflective Learning DTOs, mirrored from `monomagic.reflective.v1` |
+| `reflective` | `IReflectiveLearningService`, `BaseReflectiveLearningService` | `interface` / `class` | Topic ingestion (+ SSE progress), chapters, MCQ availability and no-repeat quizzes, per-topic progress (chapters completed, overall score), subjective grading, keyword / question curation, extractor comparison |
+| `reflective` | `ReflectiveSourceKind`, `ReflectiveIngestionStatus`, `ReflectiveGradeBand`, `IngestTopicInput`, `IngestTopicAcceptedDTO`, `IngestionProgressEvent`, `ReflectiveTopicSummaryDTO`, `TopicChapterPageDTO`, `ReflectiveParagraphDTO`, `ReflectiveKeywordDTO`, `ReflectiveMcqOptionDTO`, `ReflectiveMcqQuestionDTO`, `ReflectiveMcqQuizSessionDTO`, `McqAnswerSubmissionItem`, `McqQuestionEvaluationDTO`, `McqQuizSubmissionResultDTO`, `ReflectiveMcqAvailabilityDTO`, `ReflectiveTopicProgressDTO`, `ReflectiveSubjectiveQuestionDTO`, `ReflectiveSubjectiveGradeResultDTO`, `ExtractorComparisonDTO` | `type` / `interface` | Reflective Learning DTOs, mirrored from `monomagic.reflective.v1` |
 
 ### Protobuf Codecs (`@mono-magic/data-access-ts-interfaces/proto`)
 
@@ -136,5 +136,5 @@ pnpm nx test data-access-ts-interfaces -- --coverage
 
 | Project | Runner | Lines | Statements | Functions | Branches | Threshold | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `data-access-ts-interfaces` | Vitest V8 (`@vitest/coverage-v8`) | **100.0%** | **100.0%** | **100.0%** | **97.0%** | `>= 80%` | Passing |
+| `data-access-ts-interfaces` | Vitest V8 (`@vitest/coverage-v8`) | **100.0%** | **100.0%** | **100.0%** | **92.8%** | `>= 80%` | Passing |
 <!-- COVERAGE_TABLE_END -->

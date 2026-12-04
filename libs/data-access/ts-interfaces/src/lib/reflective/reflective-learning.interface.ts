@@ -196,6 +196,8 @@ export interface McqAnswerSubmissionItem {
 export interface McqQuestionEvaluationDTO {
   /** Question identifier. */
   readonly questionId: string;
+  /** Source paragraph index, for linking back to the passage (absent on older servers). */
+  readonly paragraphIndex?: number;
   /** Question prompt. */
   readonly prompt: string;
   /** Answer selected by the student. */
@@ -222,6 +224,40 @@ export interface McqQuizSubmissionResultDTO {
   readonly scorePercent: number;
   /** Per-question evaluation details. */
   readonly evaluations: ReadonlyArray<McqQuestionEvaluationDTO>;
+}
+
+/**
+ * MCQ questions a student can be quizzed on after reading up to a paragraph.
+ */
+export interface ReflectiveMcqAvailabilityDTO {
+  /** Topic identifier. */
+  readonly topicId: string;
+  /** Last paragraph the student has read. */
+  readonly maxParagraphIndex: number;
+  /** Questions generated for paragraphs `0..maxParagraphIndex`. */
+  readonly totalCount: number;
+  /** Of those, questions the student has not answered in a submitted quiz. */
+  readonly unseenCount: number;
+}
+
+/**
+ * A student's progress in one topic: chapters finished and overall MCQ score.
+ */
+export interface ReflectiveTopicProgressDTO {
+  /** Topic identifier. */
+  readonly topicId: string;
+  /** Zero-based indices of completed chapters, ascending. */
+  readonly chaptersCompleted: ReadonlyArray<number>;
+  /** Submitted MCQ quizzes. */
+  readonly quizzesTaken: number;
+  /** Correct answers across submitted quizzes. */
+  readonly correctCount: number;
+  /** Questions graded across submitted quizzes. */
+  readonly answeredCount: number;
+  /** `correctCount / answeredCount` in percent; `0` before any quiz. */
+  readonly scorePercent: number;
+  /** ISO-8601 time a chapter was last completed, if any. */
+  readonly updatedAt?: string;
 }
 
 /**
@@ -294,7 +330,16 @@ export interface IReflectiveLearningService {
     pageSize?: number,
   ): Promise<Result<TopicChapterPageDTO, DataAccessError>>;
 
-  /** Generates a chapter-gated MCQ quiz session with shuffled options. */
+  /** Counts MCQ questions on paragraphs read so far, and how many are still unseen. */
+  getMcqAvailability(
+    topicId: string,
+    maxParagraphIndex: number,
+  ): Promise<Result<ReflectiveMcqAvailabilityDTO, DataAccessError>>;
+
+  /**
+   * Starts a chapter-gated MCQ quiz of questions the student has not answered before,
+   * in random order. Omit `count` to include every unseen question read so far.
+   */
   createMcqQuiz(
     topicId: string,
     maxParagraphIndex: number,
@@ -306,6 +351,18 @@ export interface IReflectiveLearningService {
     sessionId: string,
     answers: ReadonlyArray<McqAnswerSubmissionItem>,
   ): Promise<Result<McqQuizSubmissionResultDTO, DataAccessError>>;
+
+  /** Lists the student's progress in every topic they have started. */
+  listProgress(): Promise<Result<ReadonlyArray<ReflectiveTopicProgressDTO>, DataAccessError>>;
+
+  /** Fetches the student's chapters completed and overall score in a topic. */
+  getTopicProgress(topicId: string): Promise<Result<ReflectiveTopicProgressDTO, DataAccessError>>;
+
+  /** Marks a chapter completed (idempotent) and returns the updated progress. */
+  completeChapter(
+    topicId: string,
+    chapterIndex: number,
+  ): Promise<Result<ReflectiveTopicProgressDTO, DataAccessError>>;
 
   /** Lists subjective open-ended questions for a topic. */
   listSubjectiveQuestions(

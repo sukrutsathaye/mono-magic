@@ -24,9 +24,11 @@ import {
   type QuerySpec,
   type RealtimeEnvelope,
   type ReflectiveKeywordDTO,
+  type ReflectiveMcqAvailabilityDTO,
   type ReflectiveMcqQuizSessionDTO,
   type ReflectiveSubjectiveGradeResultDTO,
   type ReflectiveSubjectiveQuestionDTO,
+  type ReflectiveTopicProgressDTO,
   type ReflectiveTopicSummaryDTO,
   type SignInWithEmailInput,
   type SignUpWithEmailInput,
@@ -355,6 +357,50 @@ runRealtimeProviderContractTests(async () => new InMemoryRealtimeProvider());
 runPaymentProviderContractTests(async () => new InMemoryPaymentProvider());
 
 class InMemoryReflectiveLearningService extends BaseReflectiveLearningService {
+  private readonly chapters = new Set<number>();
+  private readonly seen = new Set<string>();
+  private quizzes = 0;
+  private correct = 0;
+  private answered = 0;
+
+  private progress(topicId: string): ReflectiveTopicProgressDTO {
+    return {
+      topicId,
+      chaptersCompleted: [...this.chapters].sort((a, b) => a - b),
+      quizzesTaken: this.quizzes,
+      correctCount: this.correct,
+      answeredCount: this.answered,
+      scorePercent: this.answered ? (100 * this.correct) / this.answered : 0,
+    };
+  }
+
+  public async getMcqAvailability(
+    topicId: string,
+    maxParagraphIndex: number,
+  ): Promise<Result<ReflectiveMcqAvailabilityDTO, DataAccessError>> {
+    return ok({ topicId, maxParagraphIndex, totalCount: 1, unseenCount: 1 - this.seen.size });
+  }
+
+  public async listProgress(): Promise<
+    Result<ReadonlyArray<ReflectiveTopicProgressDTO>, DataAccessError>
+  > {
+    return ok([this.progress('topic-1')]);
+  }
+
+  public async getTopicProgress(
+    topicId: string,
+  ): Promise<Result<ReflectiveTopicProgressDTO, DataAccessError>> {
+    return ok(this.progress(topicId));
+  }
+
+  public async completeChapter(
+    topicId: string,
+    chapterIndex: number,
+  ): Promise<Result<ReflectiveTopicProgressDTO, DataAccessError>> {
+    this.chapters.add(chapterIndex);
+    return ok(this.progress(topicId));
+  }
+
   public async ingestTopic(
     input: IngestTopicInput,
   ): Promise<Result<IngestTopicAcceptedDTO, DataAccessError>> {
@@ -440,6 +486,10 @@ class InMemoryReflectiveLearningService extends BaseReflectiveLearningService {
     sessionId: string,
     answers: ReadonlyArray<McqAnswerSubmissionItem>,
   ): Promise<Result<McqQuizSubmissionResultDTO, DataAccessError>> {
+    this.quizzes += 1;
+    this.correct += answers.length;
+    this.answered += answers.length;
+    answers.forEach((a) => this.seen.add(a.questionId));
     return ok({
       sessionId,
       correctCount: answers.length,
@@ -447,6 +497,7 @@ class InMemoryReflectiveLearningService extends BaseReflectiveLearningService {
       scorePercent: 100,
       evaluations: answers.map((a) => ({
         questionId: a.questionId,
+        paragraphIndex: 0,
         prompt: 'A black hole is a region of ____.',
         selectedAnswer: a.selectedAnswer,
         correctAnswer: 'spacetime',

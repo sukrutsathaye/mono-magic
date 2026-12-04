@@ -51,7 +51,7 @@
     "lines": 100,
     "statements": 100,
     "functions": 100,
-    "branches": 97
+    "branches": 92.8
   },
   "py-data-access-interfaces": {
     "lines": 99.7,
@@ -72,10 +72,10 @@
     "branches": 81.5
   },
   "data-access-ts-reflective-api": {
-    "lines": 94.8,
+    "lines": 94.6,
     "statements": 93.7,
-    "functions": 95.7,
-    "branches": 83.2
+    "functions": 94.7,
+    "branches": 84.8
   },
   "py-reflective-nlp": {
     "lines": 93.2,

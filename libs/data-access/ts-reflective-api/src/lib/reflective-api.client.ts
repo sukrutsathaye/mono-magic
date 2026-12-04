@@ -11,9 +11,11 @@ import {
   type PaginatedResult,
   type QuerySpec,
   type ReflectiveKeywordDTO,
+  type ReflectiveMcqAvailabilityDTO,
   type ReflectiveMcqQuizSessionDTO,
   type ReflectiveSubjectiveGradeResultDTO,
   type ReflectiveSubjectiveQuestionDTO,
+  type ReflectiveTopicProgressDTO,
   type ReflectiveTopicSummaryDTO,
   type TopicChapterPageDTO,
 } from '@mono-magic/data-access-ts-interfaces';
@@ -288,17 +290,38 @@ export class ReflectiveLearningApiClient extends BaseReflectiveLearningService {
   }
 
   /**
-   * Generates a chapter-gated MCQ quiz session with server-shuffled options.
+   * Counts MCQ questions on paragraphs `0..maxParagraphIndex` and how many the student
+   * has not answered in a submitted quiz yet.
+   */
+  public async getMcqAvailability(
+    topicId: string,
+    maxParagraphIndex: number,
+  ): Promise<Result<ReflectiveMcqAvailabilityDTO, DataAccessError>> {
+    if (!topicId.trim()) {
+      return err(createDataAccessError('VALIDATION', 'topicId is required.'));
+    }
+    if (maxParagraphIndex < 0) {
+      return err(createDataAccessError('VALIDATION', 'maxParagraphIndex must be >= 0.'));
+    }
+    return this.requestJson<ReflectiveMcqAvailabilityDTO>(
+      'GET',
+      `/topics/${encodeURIComponent(topicId)}/quizzes/mcq/availability`,
+      { query: { maxParagraphIndex } },
+    );
+  }
+
+  /**
+   * Starts an MCQ quiz of unseen questions in random order; omit `count` for all of them.
    */
   public async createMcqQuiz(
     topicId: string,
     maxParagraphIndex: number,
-    count = 5,
+    count?: number,
   ): Promise<Result<ReflectiveMcqQuizSessionDTO, DataAccessError>> {
     if (!topicId.trim()) {
       return err(createDataAccessError('VALIDATION', 'topicId is required.'));
     }
-    if (maxParagraphIndex < 0 || count < 1) {
+    if (maxParagraphIndex < 0 || (count !== undefined && count < 1)) {
       return err(
         createDataAccessError(
           'VALIDATION',
@@ -312,6 +335,49 @@ export class ReflectiveLearningApiClient extends BaseReflectiveLearningService {
       {
         body: { maxParagraphIndex, count },
       },
+    );
+  }
+
+  /**
+   * Lists the student's progress in every topic they have started.
+   */
+  public async listProgress(): Promise<
+    Result<ReadonlyArray<ReflectiveTopicProgressDTO>, DataAccessError>
+  > {
+    return this.requestJson<ReadonlyArray<ReflectiveTopicProgressDTO>>('GET', '/progress');
+  }
+
+  /**
+   * Fetches the student's chapters completed and overall MCQ score in a topic.
+   */
+  public async getTopicProgress(
+    topicId: string,
+  ): Promise<Result<ReflectiveTopicProgressDTO, DataAccessError>> {
+    if (!topicId.trim()) {
+      return err(createDataAccessError('VALIDATION', 'topicId is required.'));
+    }
+    return this.requestJson<ReflectiveTopicProgressDTO>(
+      'GET',
+      `/topics/${encodeURIComponent(topicId)}/progress`,
+    );
+  }
+
+  /**
+   * Marks a chapter completed (idempotent) and returns the updated progress.
+   */
+  public async completeChapter(
+    topicId: string,
+    chapterIndex: number,
+  ): Promise<Result<ReflectiveTopicProgressDTO, DataAccessError>> {
+    if (!topicId.trim()) {
+      return err(createDataAccessError('VALIDATION', 'topicId is required.'));
+    }
+    if (!Number.isInteger(chapterIndex) || chapterIndex < 0) {
+      return err(createDataAccessError('VALIDATION', 'chapterIndex must be an integer >= 0.'));
+    }
+    return this.requestJson<ReflectiveTopicProgressDTO>(
+      'PUT',
+      `/topics/${encodeURIComponent(topicId)}/progress/chapters/${chapterIndex}`,
     );
   }
 

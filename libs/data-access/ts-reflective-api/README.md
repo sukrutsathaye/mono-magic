@@ -44,8 +44,12 @@
 | `subscribeIngestionEvents` | SSE | `/topics/{topicId}/events` |
 | `listTopics` | `GET` | `/topics` |
 | `getChapters` | `GET` | `/topics/{topicId}/chapters` |
+| `getMcqAvailability` | `GET` | `/topics/{topicId}/quizzes/mcq/availability` |
 | `createMcqQuiz` | `POST` | `/topics/{topicId}/quizzes/mcq` |
 | `submitMcqQuiz` | `POST` | `/quizzes/mcq/{sessionId}/submit` |
+| `listProgress` | `GET` | `/progress` |
+| `getTopicProgress` | `GET` | `/topics/{topicId}/progress` |
+| `completeChapter` | `PUT` | `/topics/{topicId}/progress/chapters/{chapterIndex}` |
 | `listSubjectiveQuestions` | `GET` | `/topics/{topicId}/subjective-questions` |
 | `gradeSubjectiveAnswer` | `POST` | `/subjective-questions/{questionId}/grade` |
 | `listKeywordsForCuration` | `GET` | `/topics/{topicId}/curation/keywords` |
@@ -78,7 +82,7 @@ const unsubscribe = await client.subscribeIngestionEvents(accepted.value.topicId
 ### 2. Chapter-Gated MCQ Quiz
 
 ```ts
-const quiz = await client.createMcqQuiz(topicId, /* maxParagraphIndex */ 9, /* count */ 5);
+const quiz = await client.createMcqQuiz(topicId, /* maxParagraphIndex */ 9); // every unseen question, random order
 if (quiz.ok) {
   render(quiz.value); // server-shuffled options
 }
@@ -133,5 +137,5 @@ pnpm nx test data-access-ts-reflective-api
 
 | Project | Runner | Lines | Statements | Functions | Branches | Threshold | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `data-access-ts-reflective-api` | Vitest V8 (`@vitest/coverage-v8`) | **94.8%** | **93.7%** | **95.7%** | **83.2%** | `>= 80%` | Passing |
+| `data-access-ts-reflective-api` | Vitest V8 (`@vitest/coverage-v8`) | **94.6%** | **93.7%** | **94.7%** | **84.8%** | `>= 80%` | Passing |
 <!-- COVERAGE_TABLE_END -->
