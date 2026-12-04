@@ -104,4 +104,76 @@ describe('StudyReaderController', () => {
     await slow;
     expect(reader.getState().chapterIndex).toBe(2);
   });
+
+  it('loads saved progress, availability and saves completed chapters', async () => {
+    const progress = (chaptersCompleted: number[], quizzesTaken = 0) =>
+      okAsync({
+        topicId: 't1',
+        chaptersCompleted,
+        quizzesTaken,
+        correctCount: quizzesTaken * 3,
+        answeredCount: quizzesTaken * 4,
+        scorePercent: quizzesTaken ? 75 : 0,
+      });
+    const getChapters = vi.fn((_t: string, page = 1) => chapter(page));
+    const getTopicProgress = vi.fn(() => progress([2], 1));
+    const completeChapter = vi.fn((_t: string, index: number) => progress([index, 2], 1));
+    const getMcqAvailability = vi.fn((topicId: string, maxParagraphIndex: number) =>
+      okAsync({ topicId, maxParagraphIndex, totalCount: maxParagraphIndex + 1, unseenCount: maxParagraphIndex }),
+    );
+    const reader = new StudyReaderController(
+      createFakeService({ getChapters, getTopicProgress, completeChapter, getMcqAvailability }),
+      { pageSize: 3 },
+    );
+    await reader.open('t1', 'Black Hole');
+    expect(getMcqAvailability).toHaveBeenLastCalledWith('t1', 2);
+    expect(reader.getState()).toMatchObject({
+      mcqAvailable: 2,
+      mcqTotal: 3,
+      chaptersReadCount: 1,
+      progress: { chaptersCompleted: 1, totalChapters: 3, scorePercent: 75, quizzesTaken: 1 },
+    });
+    expect(reader.getState().chapters[2].read).toBe(true);
+
+    await reader.next();
+    expect(completeChapter).toHaveBeenCalledWith('t1', 0);
+    expect(getMcqAvailability).toHaveBeenLastCalledWith('t1', 5);
+    expect(reader.getState().progress).toMatchObject({ chaptersCompleted: 2, totalChapters: 3 });
+
+    getTopicProgress.mockReturnValueOnce(progress([0, 1, 2], 2));
+    await reader.refresh();
+    expect(reader.getState().progress?.chaptersCompleted).toBe(3);
+  });
+
+  it('keeps reading when progress and availability requests fail', async () => {
+    const getChapters = vi.fn((_t: string, page = 1) => chapter(page));
+    const reader = new StudyReaderController(createFakeService({ getChapters }), { pageSize: 3 });
+    await reader.open('t1', 'Black Hole');
+    await reader.markRead();
+    expect(reader.getState()).toMatchObject({
+      error: undefined,
+      mcqAvailable: 0,
+      chaptersReadCount: 1,
+      progress: { chaptersCompleted: 1, totalChapters: 3 },
+    });
+    expect(reader.getState().progress?.scorePercent).toBeUndefined();
+  });
+
+  it('applies progress that arrives before the first chapter', async () => {
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    const getChapters = vi.fn(async (_t: string, page = 1) => {
+      await gate;
+      return chapter(page);
+    });
+    const getTopicProgress = vi.fn(() =>
+      okAsync({ topicId: 't1', chaptersCompleted: [0, 1], quizzesTaken: 0, correctCount: 0, answeredCount: 0, scorePercent: 0 }),
+    );
+    const reader = new StudyReaderController(createFakeService({ getChapters, getTopicProgress }), { pageSize: 3 });
+    const opening = reader.open('t1', 'Black Hole');
+    await vi.waitFor(() => expect(reader.getState().chaptersReadCount).toBe(2));
+    release();
+    await opening;
+    expect(reader.getState().progress).toEqual({ chaptersCompleted: 2, totalChapters: 3 });
+  });
 });
