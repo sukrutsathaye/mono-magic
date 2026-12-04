@@ -30,8 +30,10 @@ const CHAPTERS = [
 ];
 
 /**
- * `MagicStudyReaderTemplateComponent` is the study page: a chapter outline,
- * the chapter reader and a quiz launcher for the current chapter.
+ * `MagicStudyReaderTemplateComponent` is the study page: a collapsible chapter
+ * outline, the chapter reader, the learner's progress and a "Practice" button
+ * that expands into the quiz launcher. The host opens the same launcher in an
+ * end-of-chapter quiz prompt with `quizPromptOpen`.
  */
 const meta: Meta<MagicStudyReaderTemplateComponent> = {
   title: 'Templates/StudyReader',
@@ -45,10 +47,18 @@ const meta: Meta<MagicStudyReaderTemplateComponent> = {
     availableMcqCount: 8,
     availableSubjectiveCount: 3,
     defaultMcqCount: 5,
+    progress: { chaptersCompleted: 1, totalChapters: 3, scorePercent: 75, quizzesTaken: 2 },
+    defaultLauncherOpen: true,
+    defaultOutlineCollapsed: false,
+    quizPromptOpen: false,
+    quizPromptDismissLabel: 'Keep reading',
     back: fn(),
     chapterChange: fn(),
     mcqCountChange: fn(),
     startQuiz: fn(),
+    outlineCollapsedChange: fn(),
+    launcherOpenChange: fn(),
+    quizPromptDismiss: fn(),
     retry: fn(),
   },
   argTypes: {
@@ -59,10 +69,20 @@ const meta: Meta<MagicStudyReaderTemplateComponent> = {
     availableSubjectiveCount: { control: 'number', table: { category: 'Content' } },
     mcqCount: { control: 'number', table: { category: 'State' } },
     defaultMcqCount: { control: 'number', table: { category: 'State' } },
+    progress: { control: 'object', table: { category: 'Content' } },
+    outlineCollapsed: { control: 'boolean', table: { category: 'State' } },
+    defaultOutlineCollapsed: { control: 'boolean', table: { category: 'State' } },
+    launcherOpen: { control: 'boolean', table: { category: 'State' } },
+    defaultLauncherOpen: { control: 'boolean', table: { category: 'State' } },
+    quizPromptOpen: { control: 'boolean', table: { category: 'State' } },
+    quizPromptDismissLabel: { control: 'text', table: { category: 'Content' } },
     back: { action: 'back', table: { category: 'Events' } },
     chapterChange: { action: 'chapterChange', table: { category: 'Events' } },
     mcqCountChange: { action: 'mcqCountChange', table: { category: 'Events' } },
     startQuiz: { action: 'startQuiz', table: { category: 'Events' } },
+    outlineCollapsedChange: { action: 'outlineCollapsedChange', table: { category: 'Events' } },
+    launcherOpenChange: { action: 'launcherOpenChange', table: { category: 'Events' } },
+    quizPromptDismiss: { action: 'quizPromptDismiss', table: { category: 'Events' } },
     retry: { action: 'retry', table: { category: 'Events' } },
   },
 };
@@ -82,8 +102,28 @@ export const Default: Story = {
 
 export const Variants: Story = {
   args: {
-    chapters: [],
-    reader: { ...READER, showParagraphNumbers: true, showQuizAction: true },
+    reader: { ...READER, showParagraphNumbers: true, showQuizAction: true, focusParagraphIndex: 11 },
+    defaultLauncherOpen: false,
+    defaultOutlineCollapsed: true,
+  },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('button', { name: 'Show chapters' }));
+    await expect(args.outlineCollapsedChange).toHaveBeenCalledWith(false);
+    await userEvent.click(canvas.getByRole('button', { name: 'Hide chapters' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'Open the quiz launcher' }));
+    await expect(args.launcherOpenChange).toHaveBeenCalledWith(true);
+    await userEvent.click(canvas.getByRole('button', { name: 'Close the quiz launcher' }));
+    await expect(args.launcherOpenChange).toHaveBeenLastCalledWith(false);
+  },
+};
+
+/** The end-of-chapter quiz prompt the host opens when a chapter is finished. */
+export const EndOfChapterPrompt: Story = {
+  args: {
+    defaultLauncherOpen: false,
+    quizPromptOpen: true,
+    progress: { chaptersCompleted: 3, totalChapters: 3, scorePercent: 82 },
   },
 };
 
