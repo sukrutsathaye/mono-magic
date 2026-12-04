@@ -37,8 +37,8 @@
 | `mappers/reflective.mappers` | `toMcqQuestion`, `toMcqFeedback`, `toMcqResultItem`, `toSubjectiveGrade`, `toSubjectiveResultItem` | `function` | Quiz DTOs → runner questions, feedback, grades and result rows |
 | `mappers/reflective.mappers` | `toKeywordDecision`, `toCurationKeyword`, `toCurationQuestion` | `function` | Curation DTOs → keyword cards and question rows |
 | `mappers/reflective.mappers` | `toIngestTopicInput`, `toIngestionProgress` | `function` | Ingestion form values → `IngestTopicInput`; SSE events → panel progress |
-| `controllers/topic-library.controller` | `TopicLibraryController`, `TopicLibraryState` | `class` / `interface` | `load(query)`, `refresh()`, `findTopic(id)` |
-| `controllers/study-reader.controller` | `StudyReaderController`, `StudyReaderState` | `class` / `interface` | `open(topicId, title, chapter?)`, `goToChapter`, `next`, `previous`, `markRead`; exposes `maxParagraphIndex` for chapter-gated quizzes |
+| `controllers/topic-library.controller` | `TopicLibraryController`, `TopicLibraryState` | `class` / `interface` | `load(query)`, `refresh()`, `findTopic(id)`; cards carry saved progress (`progressPercent`, "2 of 5 chapters · Score 80%" summary) |
+| `controllers/study-reader.controller` | `StudyReaderController`, `StudyReaderState` | `class` / `interface` | `open(topicId, title, chapter?)`, `goToChapter`, `next`, `previous`, `markRead` (saves the chapter as completed), `refresh`; exposes `maxParagraphIndex` for chapter-gated quizzes, `progress` (chapters completed, overall score) and `mcqAvailable`/`mcqTotal` |
 | `controllers/mcq-quiz.controller` | `McqQuizController`, `McqQuizState`, `QuizScore` | `class` / `interface` | `start(topicId, maxParagraphIndex, count?)`, `answer`, `setQuestionIndex`, `submit`, `reset` |
 | `controllers/subjective-quiz.controller` | `SubjectiveQuizController`, `SubjectiveQuizState` | `class` / `interface` | `load(topicId)` (approved questions only), `setAnswer`, `submit`, `retry`, `next`, `restart` |
 | `controllers/curation.controller` | `CurationController`, `CurationState` | `class` / `interface` | `load(topicId, paragraphs?)`, `setKeywordIndex`, `decideKeyword`, `setQuestionApproval`, `saveQuestionPrompt` |
@@ -107,5 +107,5 @@ Tests use a fake `IReflectiveLearningService` (`src/lib/testing/fake-service.ts`
 
 | Project | Runner | Lines | Statements | Functions | Branches | Threshold | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `features-ts-reflective-learning` | Vitest V8 (`@vitest/coverage-v8`) | **99.7%** | **99.4%** | **99.2%** | **98.8%** | `>= 80%` | Passing |
+| `features-ts-reflective-learning` | Vitest V8 (`@vitest/coverage-v8`) | **99.4%** | **99.5%** | **100.0%** | **98.5%** | `>= 80%` | Passing |
 <!-- COVERAGE_TABLE_END -->
