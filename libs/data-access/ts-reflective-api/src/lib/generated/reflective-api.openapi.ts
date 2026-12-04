@@ -24,6 +24,26 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
+    readonly "/api/v1/progress": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        /**
+         * List my progress in every topic
+         * @description Return progress for each topic where the student finished a chapter or a quiz.
+         */
+        readonly get: operations["list_progress_api_v1_progress_get"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
     readonly "/api/v1/quizzes/mcq/{sessionId}/submit": {
         readonly parameters: {
             readonly query?: never;
@@ -226,6 +246,46 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
+    readonly "/api/v1/topics/{topicId}/progress": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        /**
+         * Get my progress in a topic
+         * @description Return chapters completed and the overall MCQ score in one topic.
+         */
+        readonly get: operations["get_topic_progress_api_v1_topics__topicId__progress_get"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/v1/topics/{topicId}/progress/chapters/{chapterIndex}": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        /**
+         * Mark a chapter completed
+         * @description Record that the student finished a chapter. Repeating the call changes nothing.
+         */
+        readonly put: operations["complete_chapter_api_v1_topics__topicId__progress_chapters__chapterIndex__put"];
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
     readonly "/api/v1/topics/{topicId}/quizzes/mcq": {
         readonly parameters: {
             readonly query?: never;
@@ -237,9 +297,32 @@ export interface paths {
         readonly put?: never;
         /**
          * Start an MCQ quiz
-         * @description Draw up to ``count`` questions from paragraphs the student has read so far.
+         * @description Draw unseen questions from paragraphs read so far, in random order.
+         *
+         *     Questions from the student's earlier submitted quizzes on this topic are never
+         *     drawn again. Without ``count`` the quiz holds every unseen question.
          */
         readonly post: operations["create_mcq_quiz_api_v1_topics__topicId__quizzes_mcq_post"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/v1/topics/{topicId}/quizzes/mcq/availability": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        /**
+         * Count MCQ questions available so far
+         * @description Count questions on paragraphs read so far, and how many the student hasn't seen.
+         */
+        readonly get: operations["mcq_availability_api_v1_topics__topicId__quizzes_mcq_availability_get"];
+        readonly put?: never;
+        readonly post?: never;
         readonly delete?: never;
         readonly options?: never;
         readonly head?: never;
@@ -466,6 +549,26 @@ export interface components {
             readonly selectedAnswer: string;
         };
         /**
+         * McqAvailabilityOut
+         * @description `ReflectiveMcqAvailabilityDTO`: questions a student can still be quizzed on.
+         */
+        readonly McqAvailabilityOut: {
+            /** Maxparagraphindex */
+            readonly maxParagraphIndex: number;
+            /** Topicid */
+            readonly topicId: string;
+            /**
+             * Totalcount
+             * @description Questions on paragraphs read so far.
+             */
+            readonly totalCount: number;
+            /**
+             * Unseencount
+             * @description Of those, questions not in a submitted quiz.
+             */
+            readonly unseenCount: number;
+        };
+        /**
          * McqEvaluationOut
          * @description `McqQuestionEvaluationDTO`.
          */
@@ -476,6 +579,11 @@ export interface components {
             readonly explanation?: string;
             /** Iscorrect */
             readonly isCorrect: boolean;
+            /**
+             * Paragraphindex
+             * @description Source paragraph, for a link back to it.
+             */
+            readonly paragraphIndex: number;
             /** Prompt */
             readonly prompt: string;
             /** Questionid */
@@ -516,7 +624,7 @@ export interface components {
         readonly McqQuizCreateIn: {
             /**
              * Count
-             * @default 5
+             * @description Questions to draw; omit to get every unseen question read so far.
              */
             readonly count?: number;
             /**
@@ -636,6 +744,41 @@ export interface components {
             readonly referenceSentences: readonly string[];
         };
         /**
+         * TopicProgressOut
+         * @description `ReflectiveTopicProgressDTO`: a student's chapters and score in one topic.
+         */
+        readonly TopicProgressOut: {
+            /**
+             * Answeredcount
+             * @description Questions graded across submitted quizzes.
+             */
+            readonly answeredCount: number;
+            /**
+             * Chapterscompleted
+             * @description Zero-based, ascending.
+             */
+            readonly chaptersCompleted: readonly number[];
+            /** Correctcount */
+            readonly correctCount: number;
+            /**
+             * Quizzestaken
+             * @description Submitted MCQ quizzes.
+             */
+            readonly quizzesTaken: number;
+            /**
+             * Scorepercent
+             * @description `correct / answered`, 0 before any quiz.
+             */
+            readonly scorePercent: number;
+            /** Topicid */
+            readonly topicId: string;
+            /**
+             * Updatedat
+             * Format: date-time
+             */
+            readonly updatedAt?: string;
+        };
+        /**
          * TopicSummaryOut
          * @description `ReflectiveTopicSummaryDTO`.
          */
@@ -685,6 +828,71 @@ export interface operations {
                 };
                 content: {
                     readonly "application/json": components["schemas"]["MeOut"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Content */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Service Unavailable */
+            readonly 503: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    readonly list_progress_api_v1_progress_get: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description Successful Response */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": readonly components["schemas"]["TopicProgressOut"][];
                 };
             };
             /** @description Unauthorized */
@@ -1434,6 +1642,141 @@ export interface operations {
             };
         };
     };
+    readonly get_topic_progress_api_v1_topics__topicId__progress_get: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly topicId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description Successful Response */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["TopicProgressOut"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Content */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Service Unavailable */
+            readonly 503: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    readonly complete_chapter_api_v1_topics__topicId__progress_chapters__chapterIndex__put: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly topicId: string;
+                readonly chapterIndex: number;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description Successful Response */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["TopicProgressOut"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Content */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Service Unavailable */
+            readonly 503: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
     readonly create_mcq_quiz_api_v1_topics__topicId__quizzes_mcq_post: {
         readonly parameters: {
             readonly query?: never;
@@ -1456,6 +1799,76 @@ export interface operations {
                 };
                 content: {
                     readonly "application/json": components["schemas"]["McqQuizSessionOut"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Content */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Service Unavailable */
+            readonly 503: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    readonly mcq_availability_api_v1_topics__topicId__quizzes_mcq_availability_get: {
+        readonly parameters: {
+            readonly query: {
+                /** @description Last paragraph the student read. */
+                readonly maxParagraphIndex: number;
+            };
+            readonly header?: never;
+            readonly path: {
+                readonly topicId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description Successful Response */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["McqAvailabilityOut"];
                 };
             };
             /** @description Unauthorized */
