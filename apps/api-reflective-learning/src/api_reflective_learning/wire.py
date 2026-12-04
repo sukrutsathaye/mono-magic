@@ -7,6 +7,7 @@ wire format stays camelCase.
 from __future__ import annotations
 
 from datetime import datetime
+from typing import Annotated
 
 from py_data_access_interfaces.reflective import GradeBand, IngestionStatus, SourceKind
 from pydantic import BaseModel, ConfigDict, Field
@@ -127,10 +128,8 @@ class McqQuizCreateIn(CamelModel):
     """Body of `POST /topics/{topicId}/quizzes/mcq`."""
 
     max_paragraph_index: int = Field(..., ge=0, description="Last paragraph the student read.")
-    count: int | SkipJsonSchema[None] = Field(
+    count: Annotated[int, Field(ge=1, le=MAX_QUIZ_QUESTIONS)] | SkipJsonSchema[None] = Field(
         default=None,
-        ge=1,
-        le=MAX_QUIZ_QUESTIONS,
         description="Questions to draw; omit to get every unseen question read so far.",
     )
 
