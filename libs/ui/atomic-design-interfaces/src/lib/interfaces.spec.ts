@@ -1067,6 +1067,7 @@ describe('atomic-design-interfaces', () => {
       chaptersReadCount: 1,
       highlightTerms: ['event horizon'],
       showParagraphNumbers: true,
+      focusParagraphIndex: 11,
       showProgress: true,
       showQuizAction: true,
       quizActionLabel: 'Quiz me',
@@ -1345,7 +1346,7 @@ describe('atomic-design-interfaces', () => {
     expect(QUIZ_RESULT_FILTERS).toEqual(['all', 'missed', 'correct']);
     const items: MagicQuizResultItem[] = [
       { id: 'q1', prompt: 'What is an event horizon?', isCorrect: true, userAnswer: 'A boundary', expectedAnswer: 'A boundary' },
-      { id: 'q2', prompt: 'Define accretion.', isCorrect: false, similarity: 0.42, band: 'likely-wrong', explanation: 'Mention infall.' },
+      { id: 'q2', prompt: 'Define accretion.', isCorrect: false, similarity: 0.42, band: 'likely-wrong', explanation: 'Mention infall.', sourceParagraphIndex: 12 },
     ];
     const calls: string[] = [];
     const summary: QuizResultSummaryOrganismProps = {
@@ -1362,21 +1363,24 @@ describe('atomic-design-interfaces', () => {
       showContinue: true,
       retryLabel: 'Retry',
       continueLabel: 'Continue',
+      reviewSourceLabel: 'Reread',
       elevated: true,
       color: 'primary',
       size: 'md',
       disabled: false,
       loading: false,
       onFilterChange: (f) => calls.push(`filter:${f}`),
+      onReviewSource: (item) => calls.push(`source:${item.sourceParagraphIndex}`),
       onRetry: () => calls.push('retry'),
       onContinue: () => calls.push('continue'),
     };
     const magic: MagicQuizResultSummaryProps = summary;
     magic.onFilterChange?.('correct');
+    magic.onReviewSource?.(items[1]);
     magic.onRetry?.();
     magic.onContinue?.();
     expect(magic.items?.[1].band).toBe('likely-wrong');
-    expect(calls).toEqual(['filter:correct', 'retry', 'continue']);
+    expect(calls).toEqual(['filter:correct', 'source:12', 'retry', 'continue']);
   });
 
   it('defines the Auth template contract', () => {
@@ -1456,10 +1460,20 @@ describe('atomic-design-interfaces', () => {
       availableSubjectiveCount: 3,
       mcqCount: 5,
       defaultMcqCount: 4,
+      progress: { chaptersCompleted: 1, totalChapters: 2, scorePercent: 75, quizzesTaken: 2 },
+      outlineCollapsed: false,
+      defaultOutlineCollapsed: true,
+      launcherOpen: true,
+      defaultLauncherOpen: false,
+      quizPromptOpen: true,
+      quizPromptDismissLabel: 'Later',
       onBack: () => calls.push('back'),
       onChapterChange: (i) => calls.push(`chapter:${i}`),
       onMcqCountChange: (n) => calls.push(`count:${n}`),
       onStartQuiz: (r) => calls.push(`quiz:${r.kind}:${r.chapterIndex}:${r.questionCount}`),
+      onOutlineCollapsedChange: (c) => calls.push(`outline:${c}`),
+      onLauncherOpenChange: (o) => calls.push(`launcher:${o}`),
+      onQuizPromptDismiss: () => calls.push('dismiss'),
       onRetry: () => calls.push('retry'),
     };
     const magic: MagicStudyReaderTemplateProps = study;
@@ -1467,8 +1481,21 @@ describe('atomic-design-interfaces', () => {
     magic.onChapterChange?.(1);
     magic.onMcqCountChange?.(6);
     magic.onStartQuiz?.({ kind: 'mcq', chapterIndex: 1, questionCount: 6 });
+    magic.onOutlineCollapsedChange?.(true);
+    magic.onLauncherOpenChange?.(false);
+    magic.onQuizPromptDismiss?.();
     magic.onRetry?.();
-    expect(calls).toEqual(['back', 'chapter:1', 'count:6', 'quiz:mcq:1:6', 'retry']);
+    expect(magic.progress?.scorePercent).toBe(75);
+    expect(calls).toEqual([
+      'back',
+      'chapter:1',
+      'count:6',
+      'quiz:mcq:1:6',
+      'outline:true',
+      'launcher:false',
+      'dismiss',
+      'retry',
+    ]);
   });
 
   it('defines the Assessment template contract', () => {

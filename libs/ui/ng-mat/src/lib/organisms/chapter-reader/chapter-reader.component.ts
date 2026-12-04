@@ -1,7 +1,10 @@
 import {
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   computed,
+  ElementRef,
+  inject,
   input,
   output,
 } from '@angular/core';
@@ -143,6 +146,8 @@ export class MagicChapterReaderComponent
   readonly highlightTerms = input<readonly string[]>([]);
   /** Renders paragraph numbers in the margin when true. */
   readonly showParagraphNumbers = input<boolean>(false);
+  /** Topic-wide index of a paragraph to scroll to and emphasise. */
+  readonly focusParagraphIndex = input<number | undefined>(undefined);
   /** Renders the reading progress bar when true. */
   readonly showProgress = input<boolean>(true);
   /** Renders the quiz call to action when true. */
@@ -178,6 +183,22 @@ export class MagicChapterReaderComponent
   readonly quizClick = output<number>();
   /** Emits when the error alert's retry action is activated. */
   readonly retry = output<void>();
+
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  constructor() {
+    // Scroll the focused paragraph into view once it is rendered.
+    afterRenderEffect(() => {
+      const index = this.focusParagraphIndex();
+      if (index === undefined || this.loading() || this.paragraphs().length === 0) {
+        return;
+      }
+      const target = this.host.nativeElement.querySelector<HTMLElement>(
+        `[data-paragraph-index="${index}"]`,
+      );
+      target?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+    });
+  }
 
   /** Total chapters, never below 1. */
   readonly safeTotal = computed(() => Math.max(1, this.totalChapters()));

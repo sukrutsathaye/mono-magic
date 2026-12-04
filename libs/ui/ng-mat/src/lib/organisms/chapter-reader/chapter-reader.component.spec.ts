@@ -85,6 +85,23 @@ describe('MagicChapterReaderComponent (ng-mat)', () => {
     ).toBe('11');
   });
 
+  it('scrolls to and emphasises the focused paragraph', async () => {
+    const scrolled = vi.fn();
+    const original = HTMLElement.prototype.scrollIntoView;
+    HTMLElement.prototype.scrollIntoView = scrolled;
+    try {
+      const { fixture, host } = setup({ focusParagraphIndex: 11 });
+      await fixture.whenStable();
+      const focused = host.querySelector('[data-paragraph-index="11"]');
+      expect(focused?.classList).toContain('magic-chapter-reader__paragraph--focused');
+      expect(focused?.getAttribute('id')).toBe('paragraph-11');
+      expect(host.querySelectorAll('.magic-chapter-reader__paragraph--focused')).toHaveLength(1);
+      expect(scrolled).toHaveBeenCalled();
+    } finally {
+      HTMLElement.prototype.scrollIntoView = original;
+    }
+  });
+
   it('highlights terms with <mark> elements', () => {
     const { host } = setup({ highlightTerms: ['event horizon'] });
     const marks = Array.from(host.querySelectorAll('mark')).map((m) => m.textContent);

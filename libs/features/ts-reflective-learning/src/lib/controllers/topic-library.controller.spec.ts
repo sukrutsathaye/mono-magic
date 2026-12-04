@@ -34,6 +34,21 @@ describe('TopicLibraryController', () => {
     expect(library.getState().cards[0].updatedLabel).toBe('today');
   });
 
+  it('adds saved progress to the cards', async () => {
+    const listTopics = vi.fn(() => okAsync(page(['a', 'b'])));
+    const listProgress = vi.fn(() =>
+      okAsync([
+        { topicId: 'a', chaptersCompleted: [0], quizzesTaken: 2, correctCount: 6, answeredCount: 8, scorePercent: 75 },
+      ]),
+    );
+    const library = new TopicLibraryController(createFakeService({ listTopics, listProgress }));
+    await library.load();
+    const [a, b] = library.getState().cards;
+    expect(a.summary).toMatch(/^1 of \d+ chapters · Score 75%$/);
+    expect(a.progressPercent).toBeGreaterThan(0);
+    expect(b.summary).toBeUndefined();
+  });
+
   it('uses the default date label and reports errors', async () => {
     const library = new TopicLibraryController(
       createFakeService({

@@ -31,7 +31,7 @@ export type { MagicQuizResultFilter, MagicQuizResultItem, MagicQuizResultKind };
 
 type QuizResultSummarySignalInputs = Omit<
   QuizResultSummaryOrganismProps,
-  'onFilterChange' | 'onRetry' | 'onContinue'
+  'onFilterChange' | 'onReviewSource' | 'onRetry' | 'onContinue'
 >;
 
 const FILTER_LABEL: Record<MagicQuizResultFilter, string> = {
@@ -126,6 +126,8 @@ export class MagicQuizResultSummaryComponent
   readonly retryLabel = input<string>('Try again');
   /** Continue button label. */
   readonly continueLabel = input<string>('Back to reading');
+  /** Label of the link on missed items that have a source paragraph. */
+  readonly reviewSourceLabel = input<string>('Reread paragraph');
   /** Applies raised card styling. */
   readonly elevated = input<boolean>(false);
   /** Semantic color intent. */
@@ -139,6 +141,8 @@ export class MagicQuizResultSummaryComponent
 
   /** Emits the review filter when it changes. */
   readonly filterChange = output<MagicQuizResultFilter>();
+  /** Emits a missed item when its "reread" link is activated. */
+  readonly reviewSource = output<MagicQuizResultItem>();
   /** Emits when retry is activated. */
   readonly retry = output<void>();
   /** Emits when continue is activated. */
@@ -233,6 +237,18 @@ export class MagicQuizResultSummaryComponent
       this.internalFilter.set(next);
     }
     this.filterChange.emit(next);
+  }
+
+  /** True when a missed item can link back to the paragraph it came from. */
+  protected canReviewSource(item: MagicQuizResultItem): boolean {
+    return !item.isCorrect && item.sourceParagraphIndex !== undefined;
+  }
+
+  protected handleReviewSource(item: MagicQuizResultItem): void {
+    if (this.disabled() || this.loading()) {
+      return;
+    }
+    this.reviewSource.emit(item);
   }
 
   protected handleRetry(): void {

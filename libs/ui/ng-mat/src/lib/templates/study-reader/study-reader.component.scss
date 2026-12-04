@@ -13,15 +13,77 @@
   box-sizing: border-box;
 }
 
+.magic-study-reader-template__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.magic-study-reader-template__bar-end {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.magic-study-reader-template__progress {
+  margin: 0;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--mat-sys-on-surface-variant, #49454f);
+}
+
 .magic-study-reader-template__layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 280px;
+  grid-template-columns: minmax(0, 1fr);
   align-items: start;
   gap: 24px;
 }
 
 :host(.magic-study-reader-template--with-outline) .magic-study-reader-template__layout {
+  grid-template-columns: 220px minmax(0, 1fr);
+}
+
+:host(.magic-study-reader-template--outline-collapsed) .magic-study-reader-template__layout {
+  grid-template-columns: 40px minmax(0, 1fr);
+}
+
+:host(.magic-study-reader-template--launcher-open) .magic-study-reader-template__layout {
+  grid-template-columns: minmax(0, 1fr) 280px;
+}
+
+:host(.magic-study-reader-template--with-outline.magic-study-reader-template--launcher-open)
+  .magic-study-reader-template__layout {
   grid-template-columns: 220px minmax(0, 1fr) 280px;
+}
+
+:host(.magic-study-reader-template--outline-collapsed.magic-study-reader-template--launcher-open)
+  .magic-study-reader-template__layout {
+  grid-template-columns: 40px minmax(0, 1fr) 280px;
+}
+
+.magic-study-reader-template__outline-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.magic-study-reader-template__outline--collapsed .magic-study-reader-template__outline-header {
+  justify-content: center;
+}
+
+.magic-study-reader-template__launcher magic-card {
+  position: relative;
+  display: block;
+}
+
+.magic-study-reader-template__launcher-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
 }
 
 .magic-study-reader-template__outline {
@@ -39,7 +101,7 @@
 }
 
 .magic-study-reader-template__outline-title {
-  margin: 0 0 8px;
+  margin: 0;
   font-size: 0.875rem;
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -118,9 +180,9 @@
 }
 
 @media (max-width: 1024px) {
-  :host(.magic-study-reader-template--with-outline) .magic-study-reader-template__layout,
-  .magic-study-reader-template__layout {
-    grid-template-columns: minmax(0, 1fr);
+  // Single column on narrow screens, whatever the outline and launcher state.
+  :host .magic-study-reader-template__layout {
+    grid-template-columns: minmax(0, 1fr) !important;
   }
 
   .magic-study-reader-template__outline,

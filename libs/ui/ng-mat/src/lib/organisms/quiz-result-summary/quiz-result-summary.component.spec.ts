@@ -14,6 +14,7 @@ const ITEMS: readonly MagicQuizResultItem[] = [
     similarity: 0.42,
     band: 'likely-wrong',
     explanation: 'Mention infalling matter.',
+    sourceParagraphIndex: 11,
   },
   { id: 'q3', prompt: 'Who solved the field equations?', isCorrect: false, similarity: 1.4 },
 ];
@@ -22,6 +23,7 @@ type Internals = {
   handleFilterChip(event: { chip: ChipItem; selected: boolean }): void;
   handleRetry(): void;
   handleContinue(): void;
+  handleReviewSource(item: MagicQuizResultItem): void;
 };
 
 function setup(inputs: Record<string, unknown> = {}) {
@@ -106,6 +108,23 @@ describe('MagicQuizResultSummaryComponent (ng-mat)', () => {
     fixture.componentRef.setInput('filter', 'correct');
     fixture.detectChanges();
     expect(host.textContent).toContain('No questions here.');
+  });
+
+  it('links missed items with a source paragraph back to it', () => {
+    const { fixture, component, host, button, internals } = setup({ reviewSourceLabel: 'Reread' });
+    const reviewed = vi.fn();
+    component.reviewSource.subscribe(reviewed);
+    expect(host.querySelector('[data-testid="quiz-result-source-q1"]')).toBeNull();
+    expect(host.querySelector('[data-testid="quiz-result-source-q3"]')).toBeNull();
+    const link = button('quiz-result-source-q2');
+    expect(link?.textContent).toContain('Reread 12');
+    link?.click();
+    expect(reviewed).toHaveBeenCalledWith(ITEMS[1]);
+
+    fixture.componentRef.setInput('disabled', true);
+    fixture.detectChanges();
+    internals.handleReviewSource(ITEMS[1]);
+    expect(reviewed).toHaveBeenCalledTimes(1);
   });
 
   it('emits retry and continue unless disabled or loading', () => {

@@ -62,7 +62,10 @@
           }
           <p
             class="magic-chapter-reader__paragraph"
+            [class.magic-chapter-reader__paragraph--focused]="paragraph.index === focusParagraphIndex()"
             [attr.data-paragraph-index]="paragraph.index"
+            [attr.id]="'paragraph-' + paragraph.index"
+            [attr.tabindex]="paragraph.index === focusParagraphIndex() ? -1 : null"
           >
             @if (showParagraphNumbers()) {
               <span class="magic-chapter-reader__number" aria-hidden="true">{{

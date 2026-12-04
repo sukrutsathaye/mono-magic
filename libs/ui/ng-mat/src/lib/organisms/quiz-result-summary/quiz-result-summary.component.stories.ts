@@ -18,6 +18,7 @@ const MCQ_ITEMS: readonly MagicQuizResultItem[] = [
     userAnswer: 'The singularity',
     expectedAnswer: 'The accretion disk',
     explanation: 'Matter in the accretion disk heats up as it spirals inward.',
+    sourceParagraphIndex: 6,
   },
   {
     id: 'q3',
@@ -69,12 +70,14 @@ const meta: Meta<MagicQuizResultSummaryComponent> = {
     showContinue: true,
     retryLabel: 'Try again',
     continueLabel: 'Back to reading',
+    reviewSourceLabel: 'Reread paragraph',
     elevated: false,
     color: 'primary',
     size: 'md',
     disabled: false,
     loading: false,
     filterChange: fn(),
+    reviewSource: fn(),
     retry: fn(),
     continued: fn(),
   },
@@ -95,6 +98,7 @@ const meta: Meta<MagicQuizResultSummaryComponent> = {
     showContinue: { control: 'boolean', table: { category: 'Behavior' } },
     retryLabel: { control: 'text', table: { category: 'Content' } },
     continueLabel: { control: 'text', table: { category: 'Content' } },
+    reviewSourceLabel: { control: 'text', table: { category: 'Content' } },
     elevated: { control: 'boolean', table: { category: 'Appearance' } },
     color: {
       control: 'select',
@@ -105,6 +109,7 @@ const meta: Meta<MagicQuizResultSummaryComponent> = {
     disabled: { control: 'boolean', table: { category: 'State' } },
     loading: { control: 'boolean', table: { category: 'State' } },
     filterChange: { action: 'filterChange', table: { category: 'Events' } },
+    reviewSource: { action: 'reviewSource', table: { category: 'Events' } },
     retry: { action: 'retry', table: { category: 'Events' } },
     continued: { action: 'continued', table: { category: 'Events' } },
   },
@@ -117,6 +122,8 @@ export const Default: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByText('2 of 3 correct')).toBeTruthy();
+    await userEvent.click(canvas.getByRole('button', { name: /Reread paragraph 7/ }));
+    await expect(args.reviewSource).toHaveBeenCalledWith(MCQ_ITEMS[1]);
     await userEvent.click(canvas.getByRole('button', { name: /Back to reading/ }));
     await expect(args.continued).toHaveBeenCalled();
   },

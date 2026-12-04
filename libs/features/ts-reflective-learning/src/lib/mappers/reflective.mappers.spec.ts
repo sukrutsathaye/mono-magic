@@ -25,6 +25,7 @@ import {
   toSubjectiveResultItem,
   toTopicCard,
   toTopicStatus,
+  withTopicProgress,
 } from './reflective.mappers.js';
 
 describe('enumeration mappers', () => {
@@ -119,6 +120,8 @@ describe('quiz mappers', () => {
       explanation: 'Spacetime is the manifold.',
     });
     expect(toMcqResultItem({ ...evaluation, explanation: undefined })).not.toHaveProperty('explanation');
+    expect(toMcqResultItem({ ...evaluation, paragraphIndex: 7 }).sourceParagraphIndex).toBe(7);
+    expect(toMcqResultItem(evaluation)).not.toHaveProperty('sourceParagraphIndex');
   });
 
   it('maps subjective grades and result rows', () => {
@@ -211,5 +214,25 @@ describe('ingestion mappers', () => {
     });
     expect(toIngestionProgress({ topicId: 't', status: 'ready', progressPercent: 140 }).percent).toBe(100);
     expect(toIngestionProgress({ topicId: 't', status: 'pending', progressPercent: -3 })).toEqual({ stage: 'pending', percent: 0 });
+  });
+});
+
+describe('withTopicProgress', () => {
+  const card = { id: 't', title: 'T', paragraphCount: 45, status: 'ready' as const };
+  const progress = { topicId: 't', chaptersCompleted: [0, 1, 9], quizzesTaken: 0, correctCount: 0, answeredCount: 0, scorePercent: 0 };
+
+  it('adds reading progress and the score once a quiz was taken', () => {
+    expect(withTopicProgress(card, progress)).toMatchObject({ progressPercent: 40, summary: '2 of 5 chapters' });
+    expect(withTopicProgress({ ...card, chapterCount: 2 }, { ...progress, quizzesTaken: 1, scorePercent: 66.7 })).toMatchObject({
+      progressPercent: 100,
+      summary: '2 of 2 chapters · Score 67%',
+    });
+    expect(withTopicProgress({ ...card, paragraphCount: 0 }, progress).summary).toBe('1 of 1 chapter');
+  });
+
+  it('leaves cards without progress or still ingesting untouched', () => {
+    expect(withTopicProgress(card, undefined)).toBe(card);
+    const ingesting = { ...card, status: 'ingesting' as const, progressPercent: 30 };
+    expect(withTopicProgress(ingesting, progress)).toBe(ingesting);
   });
 });

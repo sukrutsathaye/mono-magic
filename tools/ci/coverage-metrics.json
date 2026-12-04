@@ -132,9 +132,9 @@
     "branches": 97.3
   },
   "features-ts-reflective-learning": {
-    "lines": 99.7,
-    "statements": 99.4,
-    "functions": 99.2,
-    "branches": 98.8
+    "lines": 99.4,
+    "statements": 99.5,
+    "functions": 100,
+    "branches": 98.5
   }
 }

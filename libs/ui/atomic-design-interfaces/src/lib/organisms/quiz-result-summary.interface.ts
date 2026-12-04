@@ -35,6 +35,8 @@ export interface MagicQuizResultItem {
   band?: MagicSubjectiveGradeBand;
   /** Optional explanation or rubric feedback. */
   explanation?: string;
+  /** Zero-based index of the paragraph the question came from, for a "reread" link. */
+  sourceParagraphIndex?: number;
 }
 
 /**
@@ -70,6 +72,8 @@ export interface QuizResultSummaryOrganismProps extends BaseOrganismProps {
   retryLabel?: string;
   /** Continue button label. */
   continueLabel?: string;
+  /** Label of the link on missed items that have a `sourceParagraphIndex` (default "Reread paragraph"). */
+  reviewSourceLabel?: string;
   /** Applies elevated card styling when true. */
   elevated?: boolean;
   /** Semantic color intent. */
@@ -82,6 +86,8 @@ export interface QuizResultSummaryOrganismProps extends BaseOrganismProps {
   loading?: boolean;
   /** Fires when the review filter changes. */
   onFilterChange?: (filter: MagicQuizResultFilter) => void;
+  /** Fires with a missed item when its "reread" link is activated. */
+  onReviewSource?: (item: MagicQuizResultItem) => void;
   /** Fires when retry is activated. */
   onRetry?: () => void;
   /** Fires when continue is activated. */

@@ -39,6 +39,8 @@ export interface ChapterReaderOrganismProps extends BaseOrganismProps {
   highlightTerms?: readonly string[];
   /** Renders paragraph numbers in the margin when true. */
   showParagraphNumbers?: boolean;
+  /** Topic-wide index of a paragraph to scroll to and emphasise (e.g., from a missed quiz answer). */
+  focusParagraphIndex?: number;
   /** Renders the reading progress bar when true (default `true`). */
   showProgress?: boolean;
   /** Renders the quiz call to action when true (default `true`). */

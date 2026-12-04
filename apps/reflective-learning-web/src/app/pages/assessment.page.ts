@@ -1,11 +1,16 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal, type OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import type { MagicAssessmentMode } from '@mono-magic/atomic-design-interfaces';
+import type { MagicAssessmentMode, MagicQuizResultItem } from '@mono-magic/atomic-design-interfaces';
 import { McqQuizController, SubjectiveQuizController } from '@mono-magic/features-ts-reflective-learning';
 import { MagicAssessmentTemplateComponent } from '@mono-magic/ng-mat';
 import { REFLECTIVE_SERVICE, stateSignal } from '../core/reflective.providers';
+import { CHAPTER_SIZE } from './reader.page';
 
-/** Chapter quiz: multiple choice or free text, then the result summary. */
+/**
+ * Quiz on everything read so far: multiple choice (every unseen question unless a
+ * count was picked) or free text, then the result summary, whose missed answers
+ * link back to their paragraph.
+ */
 @Component({
   selector: 'rl-assessment-page',
   imports: [MagicAssessmentTemplateComponent],
@@ -44,8 +49,10 @@ import { REFLECTIVE_SERVICE, stateSignal } from '../core/reflective.providers';
         totalCount: score().totalCount,
         items: score().items,
         showRetry: true,
+        retryLabel: kind === 'mcq' ? 'New questions' : 'Try again',
         showContinue: true,
         continueLabel: 'Keep reading',
+        reviewSourceLabel: 'Reread paragraph',
       }"
       (back)="backToReader()"
       (mcqAnswerChange)="quiz.answer($event.questionId, $event.optionId)"
@@ -56,6 +63,7 @@ import { REFLECTIVE_SERVICE, stateSignal } from '../core/reflective.providers';
       (subjectiveSubmitted)="onSubjectiveSubmit($event)"
       (subjectiveNext)="freeText.next()"
       (subjectiveRetry)="freeText.retry()"
+      (resultReviewSource)="reviewSource($event)"
       (resultRetry)="restart()"
       (resultContinue)="backToReader()"
     />
@@ -72,7 +80,10 @@ export class AssessmentPage implements OnInit {
   protected readonly title = this.params.get('title') ?? 'Topic';
   protected readonly chapter = Number(this.params.get('chapter') ?? 0) || 0;
   private readonly maxParagraphIndex = Number(this.params.get('max') ?? 0) || 0;
-  private readonly count = Number(this.params.get('count') ?? 5) || 5;
+  /** Questions to draw; `undefined` asks for every unseen question. */
+  private readonly count = Number(this.params.get('count')) || undefined;
+  /** Chapter to continue with after the quiz (set when it was taken at the end of a chapter). */
+  private readonly nextChapter = this.params.has('next') ? Number(this.params.get('next')) || 0 : undefined;
 
   protected readonly quiz = new McqQuizController(this.service);
   protected readonly freeText = new SubjectiveQuizController(this.service);
@@ -113,7 +124,18 @@ export class AssessmentPage implements OnInit {
 
   protected backToReader(): void {
     void this.router.navigate(['/topics', this.topicId, 'read'], {
-      queryParams: { title: this.title, chapter: this.chapter },
+      queryParams: { title: this.title, chapter: this.nextChapter ?? this.chapter },
+    });
+  }
+
+  /** Opens the reader on the paragraph a missed question came from. */
+  protected reviewSource(item: MagicQuizResultItem): void {
+    const focus = item.sourceParagraphIndex;
+    if (focus === undefined) {
+      return;
+    }
+    void this.router.navigate(['/topics', this.topicId, 'read'], {
+      queryParams: { title: this.title, chapter: Math.floor(focus / CHAPTER_SIZE), focus },
     });
   }
 }

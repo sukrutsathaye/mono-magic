@@ -43,6 +43,19 @@ async def test_cors_allows_the_angular_dev_server(client: httpx.AsyncClient) -> 
     assert response.headers["access-control-allow-origin"] == "http://localhost:4200"
 
 
+async def test_cors_allows_put_for_progress(client: httpx.AsyncClient) -> None:
+    response = await client.options(
+        "/api/v1/topics/legacy-proton/progress/chapters/0",
+        headers={
+            "Origin": "http://localhost:4200",
+            "Access-Control-Request-Method": "PUT",
+            "Access-Control-Request-Headers": "Authorization",
+        },
+    )
+    assert response.status_code == 200
+    assert "PUT" in response.headers["access-control-allow-methods"]
+
+
 async def test_startup_seeds_legacy_topics_once() -> None:
     store = sqlite_store()
 
