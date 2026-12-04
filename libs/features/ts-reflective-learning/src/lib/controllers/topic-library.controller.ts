@@ -2,10 +2,11 @@ import type { MagicTopicCardItem } from '@mono-magic/atomic-design-interfaces';
 import type {
   IReflectiveLearningService,
   QuerySpec,
+  ReflectiveTopicProgressDTO,
   ReflectiveTopicSummaryDTO,
 } from '@mono-magic/data-access-ts-interfaces';
 import { BaseController, type AsyncState } from '../core/controller.js';
-import { formatUpdatedLabel, toTopicCard } from '../mappers/reflective.mappers.js';
+import { formatUpdatedLabel, toTopicCard, withTopicProgress } from '../mappers/reflective.mappers.js';
 
 /** State of the topic library. */
 export interface TopicLibraryState extends AsyncState {
@@ -26,7 +27,8 @@ export interface TopicLibraryControllerOptions {
 }
 
 /**
- * Loads the topic catalog for the library page and maps it to catalog cards.
+ * Loads the topic catalog for the library page and maps it to catalog cards,
+ * adding the student's saved progress (chapters completed, score) when available.
  *
  * @example
  * ```ts
@@ -37,6 +39,7 @@ export interface TopicLibraryControllerOptions {
  */
 export class TopicLibraryController extends BaseController<TopicLibraryState> {
   private lastQuery?: QuerySpec<ReflectiveTopicSummaryDTO>;
+  private progress = new Map<string, ReflectiveTopicProgressDTO>();
 
   constructor(
     private readonly service: IReflectiveLearningService,
@@ -49,7 +52,15 @@ export class TopicLibraryController extends BaseController<TopicLibraryState> {
   async load(query?: QuerySpec<ReflectiveTopicSummaryDTO>): Promise<void> {
     this.lastQuery = query;
     this.store.patch({ loading: true, error: undefined });
-    const result = await this.latest('list', () => this.service.listTopics(query));
+    const result = await this.latest('list', async () => {
+      const [topics, progress] = await Promise.all([
+        this.service.listTopics(query),
+        this.service.listProgress(),
+      ]);
+      // Progress is optional: the catalog still loads when it fails.
+      this.progress = new Map(progress.ok ? progress.value.map((p) => [p.topicId, p]) : []);
+      return topics;
+    });
     if (!result) {
       return;
     }
@@ -62,7 +73,7 @@ export class TopicLibraryController extends BaseController<TopicLibraryState> {
     this.store.set({
       loading: false,
       topics: items,
-      cards: items.map((topic) => toTopicCard(topic, format)),
+      cards: items.map((topic) => withTopicProgress(toTopicCard(topic, format), this.progress.get(topic.id))),
       hasMore,
       ...(total !== undefined ? { total } : {}),
     });
