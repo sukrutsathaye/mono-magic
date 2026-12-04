@@ -5,6 +5,7 @@ import type {
 } from '../organisms/mcq-quiz-runner.interface.js';
 import type {
   MagicQuizResultFilter,
+  MagicQuizResultItem,
   QuizResultSummaryOrganismProps,
 } from '../organisms/quiz-result-summary.interface.js';
 import type { SubjectiveQuizRunnerOrganismProps } from '../organisms/subjective-quiz-runner.interface.js';
@@ -32,7 +33,7 @@ export type MagicAssessmentSubjectiveProps = Omit<
 /** Result summary props the template forwards (callbacks are template-level). */
 export type MagicAssessmentResultProps = Omit<
   QuizResultSummaryOrganismProps,
-  ForwardedBase | 'onFilterChange' | 'onRetry' | 'onContinue'
+  ForwardedBase | 'onFilterChange' | 'onReviewSource' | 'onRetry' | 'onContinue'
 >;
 
 /**
@@ -76,6 +77,8 @@ export interface AssessmentTemplateProps extends BaseTemplateProps {
   onSubjectiveRetry?: () => void;
   /** Fires when the result review filter changes. */
   onResultFilterChange?: (filter: MagicQuizResultFilter) => void;
+  /** Fires with a missed item when its "reread" link is activated. */
+  onResultReviewSource?: (item: MagicQuizResultItem) => void;
   /** Fires when the quiz is retried from the result. */
   onResultRetry?: () => void;
   /** Fires when continuing from the result. */
