@@ -1,5 +1,10 @@
 # Incrementally discover, build, and deploy only affected Storybooks, Flutter Widgetbooks,
-# and Coverage Reports to GitHub Pages (with full rebuild on workflow_dispatch / cold cache).
+# web apps with a `build-pages` target, and Coverage Reports to GitHub Pages (with full
+# rebuild on workflow_dispatch / cold cache).
+#
+# Web apps join only when their browser-safe repository variables are set
+# (Settings > Secrets and variables > Actions > Variables), e.g. Reflective Learning:
+# RL_API_BASE_URL, RL_SUPABASE_URL, RL_SUPABASE_PUBLISHABLE_KEY.
 name: Deploy Showcases to GitHub Pages
 
 on:
@@ -18,6 +23,9 @@ concurrency:
 
 env:
   NX_NO_CLOUD: 'true'
+  RL_API_BASE_URL: ${{ vars.RL_API_BASE_URL }}
+  RL_SUPABASE_URL: ${{ vars.RL_SUPABASE_URL }}
+  RL_SUPABASE_PUBLISHABLE_KEY: ${{ vars.RL_SUPABASE_PUBLISHABLE_KEY }}
 
 jobs:
   discover:
