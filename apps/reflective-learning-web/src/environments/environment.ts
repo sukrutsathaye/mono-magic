@@ -6,12 +6,16 @@
  * `pnpm nx serve api-reflective-learning`. The publishable key is the CLI's
  * fixed local demo key, which only works against a local stack; hosted builds
  * replace this file through a build configuration and never commit real keys.
+ * The GitHub Pages build (`build-pages`) writes `environment.pages.ts` from
+ * repository variables and swaps it in.
  */
-export const environment = {
+import type { AppEnvironment } from './app-environment';
+
+export type { AppEnvironment };
+
+export const environment: AppEnvironment = {
   apiBaseUrl: 'http://127.0.0.1:8000',
   supabaseUrl: 'http://127.0.0.1:55321',
   supabasePublishableKey: 'sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH',
-} as const;
-
-/** Shape of {@link environment}. */
-export type AppEnvironment = typeof environment;
+  hashRouting: false,
+};
