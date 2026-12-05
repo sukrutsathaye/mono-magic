@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * Modular helper for discovering, building, and assembling all workspace
- * showcases (Storybooks and Flutter Widgetbooks) plus Unit and Storybook
+ * showcases (Storybooks, Flutter Widgetbooks and deployable web apps that
+ * define a `build-pages` target) plus Unit and Storybook
  * coverage reports and coverage percentage badges into a single static
  * GitHub Pages bundle (`dist/storybook-pages`).
  *
@@ -77,6 +78,45 @@ function resolveProjectIdentity(absDir, relDir) {
   return { projectJson, packageJson, name, packageName, tags };
 }
 
+/**
+ * True when `absDir` is an app deployable to Pages: its project.json has a
+ * `build-pages` target and it ships `scripts/build-pages.mjs`, which must
+ * support `--check` (exit 0 only when its required configuration is set).
+ */
+function isPagesWebApp(absDir) {
+  const projectJson = readJsonIfExists(join(absDir, 'project.json'));
+  return Boolean(
+    projectJson?.targets?.['build-pages'] &&
+      existsSync(join(absDir, 'scripts/build-pages.mjs')),
+  );
+}
+
+/**
+ * True when a web app's deploy configuration (e.g. repository variables with
+ * hosted API URLs) is present, so its Pages build can succeed. Storybook and
+ * Widgetbook projects are always ready.
+ */
+function isShowcaseReady(project, env = process.env) {
+  if (project.type !== 'webapp') {
+    return true;
+  }
+  try {
+    execFileSync(
+      'node',
+      [join(WORKSPACE_ROOT, project.root, 'scripts/build-pages.mjs'), '--check'],
+      { cwd: WORKSPACE_ROOT, env, stdio: 'ignore' },
+    );
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Showcases that can be built now (web apps without deploy config are left out). */
+function findBuildableShowcases() {
+  return findShowcaseProjects().filter((project) => isShowcaseReady(project));
+}
+
 function findShowcaseProjects() {
   const excluded = readExcludedPaths();
   const projects = [];
@@ -120,6 +160,18 @@ function findShowcaseProjects() {
           hasCompodoc,
         });
       }
+    } else if (relDir && !isNodeExcluded && isPagesWebApp(absDir)) {
+      const { name, packageName, tags } = resolveProjectIdentity(absDir, relDir);
+      projects.push({
+        name,
+        type: 'webapp',
+        packageName,
+        root: relDir,
+        tags,
+        outputDir: posix.join('dist', relDir, 'browser'),
+        hasCiConfig: false,
+        hasCompodoc: false,
+      });
     } else if (hasWidgetbook) {
       const { projectJson, name, packageName, tags } = resolveProjectIdentity(
         absDir,
@@ -868,7 +920,7 @@ function parseOnlyLibs(args) {
 }
 
 function discoverAffectedPlan(args) {
-  const allShowcases = findShowcaseProjects();
+  const allShowcases = findBuildableShowcases();
   const forceFull = args.includes('--full');
   const base = getFlagValue(args, '--base') ?? process.env['NX_BASE'] ?? null;
   const head = getFlagValue(args, '--head') ?? process.env['NX_HEAD'] ?? 'HEAD';
@@ -953,7 +1005,7 @@ switch (command) {
       console.log(JSON.stringify(plan, null, 2));
       break;
     }
-    const projects = findShowcaseProjects();
+    const projects = findBuildableShowcases();
     if (rest.includes('--matrix')) {
       console.log(
         JSON.stringify(projects.map(({ name, type }) => ({ name, type }))),
