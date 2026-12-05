@@ -492,7 +492,11 @@ function buildProject(projectName, outDir, options = {}) {
   console.log(`Staged ${project.name} (${project.type}) -> ${destDir}`);
 }
 
-function summarizeSite(projectDir, type) {
+function summarizeSite(projectDir, type, tags = []) {
+  if (type === 'webapp') {
+    const framework = tags.find((t) => t.startsWith('framework:'))?.split(':')[1];
+    return framework ? `Live web app · ${framework}` : 'Live web app';
+  }
   if (type === 'widgetbook' || existsSync(join(projectDir, 'flutter_bootstrap.js'))) {
     return 'Widgetbook · Flutter Web';
   }
@@ -698,11 +702,37 @@ function buildNonShowcaseCoverage(outDir, onlyLibs = null) {
   );
 }
 
+/** Portal card for a deployed web app: opens the live app, links its README. */
+function buildWebAppCard(site) {
+  const root = site.root ?? `apps/${site.name}`;
+  const repoUrl = process.env['GITHUB_REPOSITORY']
+    ? `https://github.com/${process.env['GITHUB_REPOSITORY']}`
+    : 'https://github.com/sukrutsathaye/mono-magic';
+  return {
+    id: site.name,
+    title: site.name,
+    packageName: site.packageName,
+    category: 'app',
+    framework: site.tags.find((t) => t.startsWith('framework:'))?.split(':')[1] ?? 'web',
+    description: `${site.packageName} · ${site.summary ?? 'Live web app'}`,
+    tags: site.tags,
+    primaryHref: `./${site.name}/`,
+    primaryLabel: 'Open app',
+    secondaryHref: `${repoUrl}/blob/dev/${root}/README.md`,
+    secondaryLabel: 'README',
+    status: 'passing',
+    metrics: [],
+  };
+}
+
 function buildPortalManifest(outDir, sites, libraryCards, projectMap) {
   const metricsManifest =
     readJsonIfExists(join(WORKSPACE_ROOT, 'tools/ci/coverage-metrics.json')) ?? {};
 
   const showcases = sites.map((site) => {
+    if ((site.type ?? projectMap.get(site.name)?.type) === 'webapp') {
+      return buildWebAppCard(site);
+    }
     const isWidgetbook = site.summary?.startsWith('Widgetbook') || projectMap.get(site.name)?.type === 'widgetbook';
     const type = isWidgetbook ? 'widgetbook' : 'storybook';
     const m = metricsManifest[site.name];
@@ -744,6 +774,7 @@ function buildPortalManifest(outDir, sites, libraryCards, projectMap) {
 
   for (const [name, info] of projectMap.entries()) {
     seenProjects.add(name);
+    if (info.type === 'webapp') continue;
     const kind = info.type === 'widgetbook' ? 'lcov' : 'vitest';
     const disk = collectProjectCoverage(join(WORKSPACE_ROOT, info.root), kind, info.root);
     const fallback = metricsManifest[name];
@@ -857,14 +888,20 @@ function assemblePages(outDir, onlyLibs = null) {
       const projectInfo = projectMap.get(entry.name);
       const metadata = readJsonIfExists(metadataPath) ?? projectInfo;
       let coverage = metadata?.coverage ?? null;
-      if ((!coverage || (!coverage.unit && !coverage.storybook)) && projectInfo) {
+      if (
+        (!coverage || (!coverage.unit && !coverage.storybook)) &&
+        projectInfo &&
+        projectInfo.type !== 'webapp'
+      ) {
         coverage = stageProjectCoverage(projectInfo, dir);
       }
       return {
         name: entry.name,
         packageName: metadata?.packageName ?? entry.name,
         tags: metadata?.tags ?? [],
-        summary: summarizeSite(dir, metadata?.type),
+        type: metadata?.type,
+        root: metadata?.root,
+        summary: summarizeSite(dir, metadata?.type, metadata?.tags),
         coverage,
       };
     })
