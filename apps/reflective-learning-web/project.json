@@ -53,7 +53,37 @@
           "optimization": false,
           "extractLicenses": false,
           "sourceMap": true
+        },
+        "pages": {
+          "budgets": [
+            {
+              "type": "initial",
+              "maximumWarning": "1.5mb",
+              "maximumError": "2mb"
+            },
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "4kb",
+              "maximumError": "8kb"
+            }
+          ],
+          "outputHashing": "all",
+          "fileReplacements": [
+            {
+              "replace": "apps/reflective-learning-web/src/environments/environment.ts",
+              "with": "apps/reflective-learning-web/src/environments/environment.pages.ts"
+            }
+          ]
         }
+      }
+    },
+    "build-pages": {
+      "command": "node apps/reflective-learning-web/scripts/build-pages.mjs",
+      "outputs": [
+        "{workspaceRoot}/dist/apps/reflective-learning-web"
+      ],
+      "metadata": {
+        "description": "Build for the GitHub Pages showcase portal from RL_* repository variables (see scripts/build-pages.mjs)."
       }
     },
     "serve": {

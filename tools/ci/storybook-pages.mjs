@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * Modular helper for discovering, building, and assembling all workspace
- * showcases (Storybooks and Flutter Widgetbooks) plus Unit and Storybook
+ * showcases (Storybooks, Flutter Widgetbooks and deployable web apps that
+ * define a `build-pages` target) plus Unit and Storybook
  * coverage reports and coverage percentage badges into a single static
  * GitHub Pages bundle (`dist/storybook-pages`).
  *
@@ -77,6 +78,45 @@ function resolveProjectIdentity(absDir, relDir) {
   return { projectJson, packageJson, name, packageName, tags };
 }
 
+/**
+ * True when `absDir` is an app deployable to Pages: its project.json has a
+ * `build-pages` target and it ships `scripts/build-pages.mjs`, which must
+ * support `--check` (exit 0 only when its required configuration is set).
+ */
+function isPagesWebApp(absDir) {
+  const projectJson = readJsonIfExists(join(absDir, 'project.json'));
+  return Boolean(
+    projectJson?.targets?.['build-pages'] &&
+      existsSync(join(absDir, 'scripts/build-pages.mjs')),
+  );
+}
+
+/**
+ * True when a web app's deploy configuration (e.g. repository variables with
+ * hosted API URLs) is present, so its Pages build can succeed. Storybook and
+ * Widgetbook projects are always ready.
+ */
+function isShowcaseReady(project, env = process.env) {
+  if (project.type !== 'webapp') {
+    return true;
+  }
+  try {
+    execFileSync(
+      'node',
+      [join(WORKSPACE_ROOT, project.root, 'scripts/build-pages.mjs'), '--check'],
+      { cwd: WORKSPACE_ROOT, env, stdio: 'ignore' },
+    );
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Showcases that can be built now (web apps without deploy config are left out). */
+function findBuildableShowcases() {
+  return findShowcaseProjects().filter((project) => isShowcaseReady(project));
+}
+
 function findShowcaseProjects() {
   const excluded = readExcludedPaths();
   const projects = [];
@@ -120,6 +160,18 @@ function findShowcaseProjects() {
           hasCompodoc,
         });
       }
+    } else if (relDir && !isNodeExcluded && isPagesWebApp(absDir)) {
+      const { name, packageName, tags } = resolveProjectIdentity(absDir, relDir);
+      projects.push({
+        name,
+        type: 'webapp',
+        packageName,
+        root: relDir,
+        tags,
+        outputDir: posix.join('dist', relDir, 'browser'),
+        hasCiConfig: false,
+        hasCompodoc: false,
+      });
     } else if (hasWidgetbook) {
       const { projectJson, name, packageName, tags } = resolveProjectIdentity(
         absDir,
@@ -338,7 +390,7 @@ function buildProject(projectName, outDir, options = {}) {
     process.exit(1);
   }
 
-  if (options.withCoverage) {
+  if (options.withCoverage && project.type !== 'webapp') {
     if (project.type === 'widgetbook') {
       runCommand('pnpm', ['exec', 'nx', 'run', `${project.name}:test-coverage`]);
     } else {
@@ -368,7 +420,10 @@ function buildProject(projectName, outDir, options = {}) {
     }
   }
 
-  if (project.type === 'widgetbook') {
+  if (project.type === 'webapp') {
+    // The app's own script injects the hosted config and Pages base href.
+    runCommand('pnpm', ['exec', 'nx', 'run', `${project.name}:build-pages`]);
+  } else if (project.type === 'widgetbook') {
     const nxTarget = project.hasCiConfig
       ? `${project.name}:build-widgetbook:ci`
       : `${project.name}:build-widgetbook`;
@@ -414,7 +469,10 @@ function buildProject(projectName, outDir, options = {}) {
   mkdirSync(destDir, { recursive: true });
   cpSync(builtAbsDir, destDir, { recursive: true });
 
-  const coverage = stageProjectCoverage(project, destDir);
+  const coverage =
+    project.type === 'webapp'
+      ? { unit: null, storybook: null }
+      : stageProjectCoverage(project, destDir);
 
   writeFileSync(
     join(destDir, 'showcase-metadata.json'),
@@ -434,7 +492,11 @@ function buildProject(projectName, outDir, options = {}) {
   console.log(`Staged ${project.name} (${project.type}) -> ${destDir}`);
 }
 
-function summarizeSite(projectDir, type) {
+function summarizeSite(projectDir, type, tags = []) {
+  if (type === 'webapp') {
+    const framework = tags.find((t) => t.startsWith('framework:'))?.split(':')[1];
+    return framework ? `Live web app · ${framework}` : 'Live web app';
+  }
   if (type === 'widgetbook' || existsSync(join(projectDir, 'flutter_bootstrap.js'))) {
     return 'Widgetbook · Flutter Web';
   }
@@ -640,11 +702,37 @@ function buildNonShowcaseCoverage(outDir, onlyLibs = null) {
   );
 }
 
+/** Portal card for a deployed web app: opens the live app, links its README. */
+function buildWebAppCard(site) {
+  const root = site.root ?? `apps/${site.name}`;
+  const repoUrl = process.env['GITHUB_REPOSITORY']
+    ? `https://github.com/${process.env['GITHUB_REPOSITORY']}`
+    : 'https://github.com/sukrutsathaye/mono-magic';
+  return {
+    id: site.name,
+    title: site.name,
+    packageName: site.packageName,
+    category: 'app',
+    framework: site.tags.find((t) => t.startsWith('framework:'))?.split(':')[1] ?? 'web',
+    description: `${site.packageName} · ${site.summary ?? 'Live web app'}`,
+    tags: site.tags,
+    primaryHref: `./${site.name}/`,
+    primaryLabel: 'Open app',
+    secondaryHref: `${repoUrl}/blob/dev/${root}/README.md`,
+    secondaryLabel: 'README',
+    status: 'passing',
+    metrics: [],
+  };
+}
+
 function buildPortalManifest(outDir, sites, libraryCards, projectMap) {
   const metricsManifest =
     readJsonIfExists(join(WORKSPACE_ROOT, 'tools/ci/coverage-metrics.json')) ?? {};
 
   const showcases = sites.map((site) => {
+    if ((site.type ?? projectMap.get(site.name)?.type) === 'webapp') {
+      return buildWebAppCard(site);
+    }
     const isWidgetbook = site.summary?.startsWith('Widgetbook') || projectMap.get(site.name)?.type === 'widgetbook';
     const type = isWidgetbook ? 'widgetbook' : 'storybook';
     const m = metricsManifest[site.name];
@@ -686,6 +774,7 @@ function buildPortalManifest(outDir, sites, libraryCards, projectMap) {
 
   for (const [name, info] of projectMap.entries()) {
     seenProjects.add(name);
+    if (info.type === 'webapp') continue;
     const kind = info.type === 'widgetbook' ? 'lcov' : 'vitest';
     const disk = collectProjectCoverage(join(WORKSPACE_ROOT, info.root), kind, info.root);
     const fallback = metricsManifest[name];
@@ -799,14 +888,20 @@ function assemblePages(outDir, onlyLibs = null) {
       const projectInfo = projectMap.get(entry.name);
       const metadata = readJsonIfExists(metadataPath) ?? projectInfo;
       let coverage = metadata?.coverage ?? null;
-      if ((!coverage || (!coverage.unit && !coverage.storybook)) && projectInfo) {
+      if (
+        (!coverage || (!coverage.unit && !coverage.storybook)) &&
+        projectInfo &&
+        projectInfo.type !== 'webapp'
+      ) {
         coverage = stageProjectCoverage(projectInfo, dir);
       }
       return {
         name: entry.name,
         packageName: metadata?.packageName ?? entry.name,
         tags: metadata?.tags ?? [],
-        summary: summarizeSite(dir, metadata?.type),
+        type: metadata?.type,
+        root: metadata?.root,
+        summary: summarizeSite(dir, metadata?.type, metadata?.tags),
         coverage,
       };
     })
@@ -868,7 +963,7 @@ function parseOnlyLibs(args) {
 }
 
 function discoverAffectedPlan(args) {
-  const allShowcases = findShowcaseProjects();
+  const allShowcases = findBuildableShowcases();
   const forceFull = args.includes('--full');
   const base = getFlagValue(args, '--base') ?? process.env['NX_BASE'] ?? null;
   const head = getFlagValue(args, '--head') ?? process.env['NX_HEAD'] ?? 'HEAD';
@@ -953,7 +1048,7 @@ switch (command) {
       console.log(JSON.stringify(plan, null, 2));
       break;
     }
-    const projects = findShowcaseProjects();
+    const projects = findBuildableShowcases();
     if (rest.includes('--matrix')) {
       console.log(
         JSON.stringify(projects.map(({ name, type }) => ({ name, type }))),

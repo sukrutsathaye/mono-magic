@@ -54,11 +54,22 @@ pnpm nx serve reflective-learning-web             # http://localhost:4200
 
 Seeded accounts: `student@reflective.local`, `teacher@reflective.local` and `admin@reflective.local`, all with password `password123`.
 
+## GitHub Pages Deploy
+
+The showcase portal ([`showcase-portal`](../showcase-portal/README.md)) hosts the app at `<pages-url>/reflective-learning-web/`. Pages serves static files only, so the app calls a hosted Supabase project and a hosted copy of `api-reflective-learning`. `pnpm nx run reflective-learning-web:build-pages` runs `scripts/build-pages.mjs`, which:
+
+1. reads the browser-safe repository variables `RL_API_BASE_URL`, `RL_SUPABASE_URL` and `RL_SUPABASE_PUBLISHABLE_KEY` (Settings > Secrets and variables > Actions > Variables);
+2. writes the git-ignored `src/environments/environment.pages.ts` with hash routing on, so deep links work without server rewrites;
+3. builds the `pages` configuration with base href `$PAGES_BASE_PATH/reflective-learning-web/`.
+
+`tools/ci/storybook-pages.mjs` discovers any app with a `build-pages` target and only builds it when `scripts/build-pages.mjs --check` passes, so the portal skips the app until the variables exist. Server secrets (database URL, Gemini key) live with the API host, never here. `node --test apps/reflective-learning-web/scripts/build-pages.spec.mjs` covers the helpers.
+
 ## Commands
 
 ```bash
 pnpm nx serve reflective-learning-web
 pnpm nx build reflective-learning-web
+pnpm nx run reflective-learning-web:build-pages   # needs the RL_* variables
 pnpm nx test reflective-learning-web
 pnpm nx lint reflective-learning-web
 pnpm nx typecheck reflective-learning-web
