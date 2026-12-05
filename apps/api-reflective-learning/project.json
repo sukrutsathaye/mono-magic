@@ -45,6 +45,12 @@
     },
     "emulator-status": {
       "command": "pnpm exec supabase status --workdir apps/api-reflective-learning"
+    },
+    "space-context": {
+      "command": "apps/api-reflective-learning/deploy/build-space.sh",
+      "outputs": [
+        "{workspaceRoot}/dist/hf-space/api-reflective-learning"
+      ]
     }
   }
 }
