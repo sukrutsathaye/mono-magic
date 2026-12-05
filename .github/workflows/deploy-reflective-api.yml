@@ -1,0 +1,68 @@
+# Deploy api-reflective-learning to a free Hugging Face Docker Space.
+#
+# Skips (with a notice) until these are set under Settings > Secrets and variables > Actions:
+#   secret   HF_TOKEN              Hugging Face write token
+#   variable HF_SPACE_ID           <hf-user>/reflective-learning-api
+#   secret   RL_DATABASE_URL       hosted Supabase Postgres URI (Session pooler, IPv4)
+#   variable RL_SUPABASE_URL       hosted Supabase project URL (also used by the Pages build)
+#   secret   GEMINI_API_KEY        optional: Gemini writes open questions
+#   secret   RL_SUPABASE_JWT_SECRET  optional: only for projects on legacy HS256 JWTs
+# The Space seeds the bundled legacy topics on first start when the database is empty.
+name: Deploy Reflective Learning API
+
+on:
+  push:
+    branches: ["main", "dev"]
+    paths:
+      - "apps/api-reflective-learning/**"
+      - "libs/data-access/proto-contracts/**"
+      - "libs/data-access/py-*/**"
+      - "libs/utils/py-*/**"
+      - "uv.lock"
+      - ".github/workflows/deploy-reflective-api.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hf-space-reflective-api
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Deploy · api-reflective-learning (Hugging Face Space)
+    runs-on: ubuntu-latest
+    env:
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      HF_SPACE_ID: ${{ vars.HF_SPACE_ID }}
+      RL_DATABASE_URL: ${{ secrets.RL_DATABASE_URL }}
+    steps:
+      - name: Check deploy configuration
+        id: config
+        run: |
+          if [ -z "$HF_TOKEN" ] || [ -z "$HF_SPACE_ID" ] || [ -z "$RL_DATABASE_URL" ]; then
+            echo "::notice::Set HF_TOKEN, HF_SPACE_ID and RL_DATABASE_URL to deploy the Reflective Learning API."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v7
+        if: steps.config.outputs.ready == 'true'
+      - uses: astral-sh/setup-uv@v7
+        if: steps.config.outputs.ready == 'true'
+      - name: Assemble Space context
+        if: steps.config.outputs.ready == 'true'
+        run: apps/api-reflective-learning/deploy/build-space.sh dist/hf-space/api-reflective-learning
+      - name: Upload to Hugging Face
+        if: steps.config.outputs.ready == 'true'
+        env:
+          SPACE_SECRET_REFLECTIVE_DATABASE_URL: ${{ secrets.RL_DATABASE_URL }}
+          SPACE_SECRET_REFLECTIVE_GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SPACE_SECRET_REFLECTIVE_JWT_SECRET: ${{ secrets.RL_SUPABASE_JWT_SECRET }}
+          SPACE_VAR_REFLECTIVE_SUPABASE_URL: ${{ vars.RL_SUPABASE_URL }}
+          SPACE_VAR_REFLECTIVE_CORS_ORIGINS: '["https://${{ github.repository_owner }}.github.io"]'
+          SPACE_VAR_REFLECTIVE_SEED_LEGACY_TOPICS: "true"
+        run: >-
+          uv run --no-project --with huggingface_hub python
+          apps/api-reflective-learning/deploy/deploy_space.py dist/hf-space/api-reflective-learning
