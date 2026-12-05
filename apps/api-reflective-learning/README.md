@@ -137,6 +137,7 @@ gitignored `.env`.
 pnpm nx serve api-reflective-learning
 pnpm nx run api-reflective-learning:seed
 pnpm nx run api-reflective-learning:openapi
+pnpm nx run api-reflective-learning:space-context   # Hugging Face Space build context
 pnpm nx lint api-reflective-learning
 pnpm nx typecheck api-reflective-learning
 pnpm nx test api-reflective-learning
@@ -146,6 +147,25 @@ MM_SUPABASE_URL=http://127.0.0.1:55321 pnpm nx run api-reflective-learning:test-
 `test-integration` checks sign-up roles, seeded logins (tokens verified through the local
 JWKS), that the Data API refuses the `reflective` schema, and the API end to end on
 Postgres with real Supabase tokens: reading, a quiz round trip and an ingestion job.
+
+## Hosting (Hugging Face Space + Supabase)
+
+The live app runs this API in a free Hugging Face Docker Space against a hosted Supabase
+project (migrations in `supabase/migrations`, applied once by hand; `seed.sql` demo accounts
+are local only).
+
+- `deploy/build-space.sh` (`space-context` target) assembles a self-contained context in
+  `dist/hf-space/api-reflective-learning`: `requirements.txt` exported from `uv.lock`,
+  wheels of the workspace packages, the Space `Dockerfile` (port 7860, uid 1000, grading
+  model baked in) and the Space card (`deploy/SPACE_README.md`).
+- `.github/workflows/deploy-reflective-api.yml` uploads it with `deploy/deploy_space.py`
+  on pushes to `dev`/`main` that touch the API or its Python libs, and syncs Space
+  secrets (`REFLECTIVE_DATABASE_URL`, optional `REFLECTIVE_GEMINI_API_KEY`) and variables
+  (`REFLECTIVE_SUPABASE_URL`, CORS origin `https://<owner>.github.io`,
+  `REFLECTIVE_SEED_LEGACY_TOPICS=true`). It skips until the `HF_TOKEN` and
+  `RL_DATABASE_URL` secrets and the `HF_SPACE_ID` variable exist.
+- With `REFLECTIVE_SEED_LEGACY_TOPICS=true` the first start on an empty database imports
+  the 10 legacy topics (about a minute on CPU) and later starts skip them.
 
 ## Official Documentation
 
