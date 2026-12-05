@@ -390,7 +390,7 @@ function buildProject(projectName, outDir, options = {}) {
     process.exit(1);
   }
 
-  if (options.withCoverage) {
+  if (options.withCoverage && project.type !== 'webapp') {
     if (project.type === 'widgetbook') {
       runCommand('pnpm', ['exec', 'nx', 'run', `${project.name}:test-coverage`]);
     } else {
@@ -420,7 +420,10 @@ function buildProject(projectName, outDir, options = {}) {
     }
   }
 
-  if (project.type === 'widgetbook') {
+  if (project.type === 'webapp') {
+    // The app's own script injects the hosted config and Pages base href.
+    runCommand('pnpm', ['exec', 'nx', 'run', `${project.name}:build-pages`]);
+  } else if (project.type === 'widgetbook') {
     const nxTarget = project.hasCiConfig
       ? `${project.name}:build-widgetbook:ci`
       : `${project.name}:build-widgetbook`;
@@ -466,7 +469,10 @@ function buildProject(projectName, outDir, options = {}) {
   mkdirSync(destDir, { recursive: true });
   cpSync(builtAbsDir, destDir, { recursive: true });
 
-  const coverage = stageProjectCoverage(project, destDir);
+  const coverage =
+    project.type === 'webapp'
+      ? { unit: null, storybook: null }
+      : stageProjectCoverage(project, destDir);
 
   writeFileSync(
     join(destDir, 'showcase-metadata.json'),
