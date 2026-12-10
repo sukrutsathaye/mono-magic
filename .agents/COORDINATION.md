@@ -29,6 +29,7 @@ Issue labels are the source of truth. This table is the human-readable mirror.
 | #50, #51, #53 | Track 2 Phase 2B Core Organisms (`MagicSidebar`, `MagicAuthForm`, `MagicNotificationFeed`) | `agent:gemini` | `libs/ui/atomic-design-interfaces/src/lib/organisms/{sidebar,auth-form,notification-feed}.interface.ts`, `libs/ui/*/src/lib/organisms/{sidebar,auth-form,notification-feed}/`, `libs/ui/fl-mat/lib/src/organisms/{sidebar,auth_form,notification_feed}/` | `feat/ui-phase2b-*`, `feat/*-phase2b-organisms` |
 | #87 | Reflective Learning slice: data foundation + `api-reflective-learning` | `agent:claude` | `apps/api-reflective-learning`, `libs/data-access/py-supabase`, `libs/data-access/py-reflective-nlp`, `tools/scripts/export-legacy-topics.py` | `claude/*` |
 | #114, #115, #116, #119 | Reflective Learning organisms + templates (ng-mat first) | `agent:claude` | Reflective files under `libs/ui/atomic-design-interfaces/src/lib/{organisms,templates}/` and `libs/ui/ng-mat/src/lib/{organisms,templates}/` | `claude/*` |
+| #81, #264, #265, #266, #267, #268, #269 | Track 2 Phase 4B new UI libraries (`react-shadcn`, `vue-shadcn`, `ng-primeng`, `rn-tamagui`, `solid-kobalte`, `qwik-qwikui`, `lit-webawesome`) | `agent:lovable` | `libs/ui/{react-shadcn,vue-shadcn,ng-primeng,rn-tamagui,solid-kobalte,qwik-qwikui,lit-webawesome}/`, plus additive-only edits to `tools/plugins/ui` targets and new `ui-<lib>` skills / `add-<lib>-component` commands | `feat/<lib>-*`, `chore/<lib>-*` |
 
 ## 4. Released Claims
 
