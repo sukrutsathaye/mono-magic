@@ -7,6 +7,7 @@
 1. **Claim on GitHub first.** Before writing code, add `status:in-progress` **and** your agent label to the issue:
    - `agent:claude`: Claude (Anthropic) sessions.
    - `agent:gemini`: Gemini / Antigravity sessions.
+   - `agent:lovable`: Lovable agent sessions.
 2. **Record the claim below** (issue, milestone, owned paths, branch prefix) in the same PR that starts the work, or in a tiny `chore(agents): ...` PR.
 3. **Disjoint file ownership.** Never edit a path owned by another agent's active claim. If you need a change there, comment on the owning issue instead.
 4. **Release on merge.** When the claim's last PR merges into `dev`, swap `status:in-progress` for `status:in-review` and move the row to *Released Claims*.
