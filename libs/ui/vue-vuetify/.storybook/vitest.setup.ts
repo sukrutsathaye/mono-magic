@@ -1,9 +1,4 @@
-import * as a11yAddonAnnotations from '@storybook/addon-a11y/preview';
-import { setProjectAnnotations } from '@storybook/vue3-vite';
 import { vis } from 'storybook-addon-vis/vitest-setup';
-import * as projectAnnotations from './preview';
-
-setProjectAnnotations([a11yAddonAnnotations, projectAnnotations]);
 
 if (typeof document !== 'undefined') {
   const styleId = 'magic-vis-disable-animations';
