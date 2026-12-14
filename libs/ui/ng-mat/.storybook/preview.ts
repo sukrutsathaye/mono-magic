@@ -52,11 +52,11 @@ const preview: Preview = {
     }),
     withTheme,
   ],
+  initialGlobals: { theme: 'azure-blue' },
   globalTypes: {
     theme: {
       name: 'Theme',
       description: 'Material 3 palette class applied to document.body',
-      defaultValue: 'azure-blue',
       toolbar: {
         icon: 'paintbrush',
         items: [
