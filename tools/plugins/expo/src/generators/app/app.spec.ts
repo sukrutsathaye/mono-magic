@@ -24,12 +24,12 @@ describe('expoAppGenerator', () => {
       ...pkg,
       dependencies: {
         ...(pkg.dependencies ?? {}),
-        expo: '~56.0.0',
+        expo: '~57.0.0',
       },
     }));
   });
 
-  it('scaffolds an Expo SDK 56 app with expo-router (tabs) navigation and removes legacy App.tsx', async () => {
+  it('scaffolds an Expo SDK 57 app with expo-router (tabs) navigation and removes legacy App.tsx', async () => {
     await expoAppGenerator(tree, {
       directory: 'sandbox-expo',
       skipFormat: true,
@@ -89,11 +89,11 @@ describe('expoAppGenerator', () => {
     expect(appPkg.dependencies['expo-router']).toBe('*');
     expect(appPkg.dependencies['react']).toBe('19.2.3');
     expect(appPkg.dependencies['react-dom']).toBe('19.2.3');
-    expect(appPkg.dependencies['react-native']).toBe('0.85.3');
+    expect(appPkg.dependencies['react-native']).toBe('0.86.3');
     expect(appPkg.dependencies['react-native-paper']).toBe('^5.15.4');
     expect(appPkg.dependencies['react-native-safe-area-context']).toBe('~5.7.0');
     expect(appPkg.dependencies['react-native-svg']).toBe('15.15.4');
-    expect(appPkg.dependencies['jest-expo']).toBe('~56.0.6');
+    expect(appPkg.dependencies['jest-expo']).toBe('~57.0.6');
     expect(appPkg.dependencies['@expo/metro-runtime']).toBe('*');
     expect(appPkg.nx.tags).toEqual([
       'scope:app',
@@ -110,11 +110,11 @@ describe('expoAppGenerator', () => {
     expect(appJson.expo.web.output).toBe('static');
     expect(appJson.expo.experiments.typedRoutes).toBe(true);
 
-    // Root package.json must receive SDK 56 expo-router dependencies
+    // Root package.json must receive SDK 57 expo-router dependencies
     const rootPkg = readJson(tree, 'package.json');
-    expect(rootPkg.dependencies['expo-router']).toBe('~56.2.22');
-    expect(rootPkg.dependencies['expo-linking']).toBe('~56.0.19');
-    expect(rootPkg.dependencies['expo-constants']).toBe('~56.0.27');
+    expect(rootPkg.dependencies['expo-router']).toBe('~57.0.32');
+    expect(rootPkg.dependencies['expo-linking']).toBe('~57.0.14');
+    expect(rootPkg.dependencies['expo-constants']).toBe('~57.0.25');
   });
 
   it('supports single-stack mode (withTabs: false), explicit apps/ path, custom scheme, tags, and skipPackageJson', async () => {
