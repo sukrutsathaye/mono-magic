@@ -23,7 +23,7 @@
     "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
-    "@storybook/svelte-vite": "^10.6.7",
+    "@storybook/svelte-vite": "^11.0.5",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/jest-dom": "^6.9.1",
