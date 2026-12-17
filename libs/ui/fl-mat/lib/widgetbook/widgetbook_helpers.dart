@@ -14,8 +14,8 @@ final List<ViewportData> magicWidgetbookViewports = <ViewportData>[
   MacosViewports.macbookPro,
 ];
 
-/// Standard Widgetbook Material 3 themes corresponding to all 7
-/// [MagicPaletteName] palettes.
+/// Standard Widgetbook Material 3 themes corresponding to every
+/// [MagicPaletteName] theme.
 final List<WidgetbookTheme<ThemeData>> magicWidgetbookThemes =
     <WidgetbookTheme<ThemeData>>[
       for (final palette in MagicPaletteName.values)
