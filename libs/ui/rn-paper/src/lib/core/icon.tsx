@@ -1,4 +1,10 @@
-import type { ComponentProps, ComponentType, ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  type ComponentProps,
+  type ComponentType,
+  type ReactNode,
+} from 'react';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import {
   Platform,
@@ -57,6 +63,39 @@ const PAPER_TO_MATERIAL_LIGATURE_MAP: Readonly<Record<string, string>> = {
   'star-half-full': 'star_half',
 };
 
+/** Material Icons family a theme renders string icons with. */
+export type MagicIconStyle = 'filled' | 'outlined' | 'rounded' | 'sharp';
+
+/** Web font family for each {@link MagicIconStyle}. */
+export const MAGIC_ICON_STYLE_FONT_FAMILY: Readonly<
+  Record<MagicIconStyle, string>
+> = {
+  filled: '"Material Icons"',
+  outlined: '"Material Icons Outlined"',
+  rounded: '"Material Icons Round"',
+  sharp: '"Material Icons Sharp"',
+};
+
+/**
+ * Active theme icon style, provided by `MagicPaperProvider`. Defaults to `filled`.
+ * Only React Native Web switches family; native renders `@expo/vector-icons` filled glyphs.
+ */
+export const MagicIconStyleContext = createContext<MagicIconStyle>('filled');
+
+const WEB_FONT_STYLESHEETS: Readonly<Record<string, string>> = {
+  'magic-material-icons-font':
+    'https://fonts.googleapis.com/icon?family=Material+Icons|Material+Icons+Outlined|Material+Icons+Round|Material+Icons+Sharp',
+  'magic-theme-fonts':
+    'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,100..900&family=Inter:wght@100..900&family=Plus+Jakarta+Sans:wght@200..800&family=Roboto:wght@100..900&family=Space+Grotesk:wght@300..700&display=swap',
+};
+
+const webIconFamilyStyles = StyleSheet.create({
+  filled: { fontFamily: MAGIC_ICON_STYLE_FONT_FAMILY.filled },
+  outlined: { fontFamily: MAGIC_ICON_STYLE_FONT_FAMILY.outlined },
+  rounded: { fontFamily: MAGIC_ICON_STYLE_FONT_FAMILY.rounded },
+  sharp: { fontFamily: MAGIC_ICON_STYLE_FONT_FAMILY.sharp },
+});
+
 const styles = StyleSheet.create({
   base: {
     textAlign: 'center',
@@ -70,7 +109,7 @@ const styles = StyleSheet.create({
 });
 
 /**
- * Injects the Google Fonts `Material Icons` stylesheet on web if not already present,
+ * Injects the Google Fonts stylesheets for every Material Icons family and theme typeface on web if not already present,
  * ensuring `MagicIcon` and `MagicPaperProvider` render icon ligatures in web apps
  * (such as `sandbox-expo` web) without manual HTML setup.
  */
@@ -82,13 +121,14 @@ export function ensureWebMaterialIconsFont(): void {
   ) {
     return;
   }
-  const id = 'magic-material-icons-font';
-  if (!document.getElementById(id)) {
-    const link = document.createElement('link');
-    link.id = id;
-    link.rel = 'stylesheet';
-    link.href = 'https://fonts.googleapis.com/icon?family=Material+Icons';
-    document.head.appendChild(link);
+  for (const [id, href] of Object.entries(WEB_FONT_STYLESHEETS)) {
+    if (!document.getElementById(id)) {
+      const link = document.createElement('link');
+      link.id = id;
+      link.rel = 'stylesheet';
+      link.href = href;
+      document.head.appendChild(link);
+    }
   }
 }
 
@@ -137,6 +177,7 @@ export function MagicIcon({
   style,
 }: MagicIconProps) {
   const theme = useTheme<MD3Theme>();
+  const iconStyle = useContext(MagicIconStyleContext);
 
   if (icon === null || icon === undefined || icon === false || icon === '') {
     return null;
@@ -180,6 +221,7 @@ export function MagicIcon({
         style={[
           styles.base,
           Platform.OS === 'web' ? styles.webMaterialIcons : undefined,
+          Platform.OS === 'web' ? webIconFamilyStyles[iconStyle] : undefined,
           {
             fontSize: size,
             lineHeight: size,
