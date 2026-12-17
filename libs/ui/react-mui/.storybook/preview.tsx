@@ -8,17 +8,26 @@ import {
 } from '../src/lib/theme/mui-theme';
 import DocumentationTemplate from './DocumentationTemplate.mdx';
 
+const MAGIC_FONT_STYLESHEETS: Readonly<Record<string, string>> = {
+  'magic-material-icons-font':
+    'https://fonts.googleapis.com/icon?family=Material+Icons|Material+Icons+Outlined|Material+Icons+Round|Material+Icons+Sharp',
+  'magic-theme-fonts':
+    'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,100..900&family=Inter:wght@100..900&family=Plus+Jakarta+Sans:wght@200..800&family=Roboto:wght@100..900&family=Space+Grotesk:wght@300..700&display=swap',
+};
+
+/** Loads every icon family and typeface the Magic themes reference. */
 const ensureMaterialIconsFont = (): void => {
   if (typeof document === 'undefined') {
     return;
   }
-  const id = 'magic-material-icons-font';
-  if (!document.getElementById(id)) {
-    const link = document.createElement('link');
-    link.id = id;
-    link.rel = 'stylesheet';
-    link.href = 'https://fonts.googleapis.com/icon?family=Material+Icons';
-    document.head.appendChild(link);
+  for (const [id, href] of Object.entries(MAGIC_FONT_STYLESHEETS)) {
+    if (!document.getElementById(id)) {
+      const link = document.createElement('link');
+      link.id = id;
+      link.rel = 'stylesheet';
+      link.href = href;
+      document.head.appendChild(link);
+    }
   }
 };
 
@@ -62,26 +71,13 @@ const preview: Preview = {
   globalTypes: {
     theme: {
       name: 'Theme',
-      description: 'Material 3 palette applied via MagicMuiThemeProvider',
+      description: 'Material 3 theme applied via MagicMuiThemeProvider',
       toolbar: {
         icon: 'paintbrush',
-        items: [
-          { value: 'azure-blue', right: '💙', title: 'Azure Blue (Light)' },
-          {
-            value: 'light-theme',
-            right: '☀️',
-            title: 'Violet / Orange (Light)',
-          },
-          { value: 'dark-theme', right: '🌙', title: 'Green / Orange (Dark)' },
-          { value: 'rose-red', right: '🌹', title: 'Rose Red (Light)' },
-          { value: 'cyan-orange', right: '🟦', title: 'Cyan Orange (Dark)' },
-          { value: 'orange-red', right: '🟧', title: 'Orange Red (Light)' },
-          {
-            value: 'magenta-violet',
-            right: '💜',
-            title: 'Magenta Violet (Dark)',
-          },
-        ],
+        items: Object.values(MAGIC_PALETTE_DEFINITIONS).map((definition) => ({
+          value: definition.id,
+          title: definition.displayName,
+        })),
         dynamicTitle: true,
       },
     },
