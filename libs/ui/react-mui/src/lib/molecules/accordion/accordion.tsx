@@ -158,7 +158,7 @@ export function MagicAccordion({
             data-testid={testId ? `${testId}-item-${item.id}` : undefined}
             sx={{
               backgroundColor: surfaceColor,
-              borderRadius: '12px !important',
+              borderRadius: `${theme.shape.borderRadius}px !important`,
               border:
                 appearance === 'outlined'
                   ? `1px solid ${outlineColor}`
