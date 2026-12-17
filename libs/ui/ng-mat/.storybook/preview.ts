@@ -8,28 +8,41 @@ import {
 import { visAnnotations } from 'storybook-addon-vis';
 import DocumentationTemplate from './DocumentationTemplate.mdx';
 
+const MAGIC_FONT_STYLESHEETS: Readonly<Record<string, string>> = {
+  'magic-material-icons-font':
+    'https://fonts.googleapis.com/icon?family=Material+Icons|Material+Icons+Outlined|Material+Icons+Round|Material+Icons+Sharp',
+  'magic-theme-fonts':
+    'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,100..900&family=Inter:wght@100..900&family=Plus+Jakarta+Sans:wght@200..800&family=Roboto:wght@100..900&family=Space+Grotesk:wght@300..700&display=swap',
+};
+
+/** Loads every icon family and typeface the Magic themes reference. */
 const ensureMaterialIconsFont = (): void => {
   if (typeof document === 'undefined') {
     return;
   }
-  const id = 'magic-material-icons-font';
-  if (!document.getElementById(id)) {
-    const link = document.createElement('link');
-    link.id = id;
-    link.rel = 'stylesheet';
-    link.href = 'https://fonts.googleapis.com/icon?family=Material+Icons';
-    document.head.appendChild(link);
+  for (const [id, href] of Object.entries(MAGIC_FONT_STYLESHEETS)) {
+    if (!document.getElementById(id)) {
+      const link = document.createElement('link');
+      link.id = id;
+      link.rel = 'stylesheet';
+      link.href = href;
+      document.head.appendChild(link);
+    }
   }
 };
 
 const PALETTE_CLASSES = [
+  'azure-blue',
   'light-theme',
   'dark-theme',
   'rose-red',
   'cyan-orange',
   'orange-red',
-  'azure-blue',
   'magenta-violet',
+  'emerald-forest',
+  'midnight-violet',
+  'nordic-slate',
+  'amber-copper',
 ] as const;
 
 const withTheme: Decorator = (storyFn, context) => {
@@ -56,17 +69,21 @@ const preview: Preview = {
   globalTypes: {
     theme: {
       name: 'Theme',
-      description: 'Material 3 palette class applied to document.body',
+      description: 'Material 3 theme class applied to document.body',
       toolbar: {
         icon: 'paintbrush',
         items: [
-          { value: 'azure-blue', right: '💙', title: 'Azure Blue (Light)' },
-          { value: 'light-theme', right: '☀️', title: 'Violet / Orange (Light)' },
-          { value: 'dark-theme', right: '🌙', title: 'Green / Orange (Dark)' },
-          { value: 'rose-red', right: '🌹', title: 'Rose Red (Light)' },
-          { value: 'cyan-orange', right: '🟦', title: 'Cyan Orange (Dark)' },
-          { value: 'orange-red', right: '🟧', title: 'Orange Red (Light)' },
-          { value: 'magenta-violet', right: '💜', title: 'Magenta Violet (Dark)' },
+          { value: 'azure-blue', right: '💙', title: 'Azure (Light)' },
+          { value: 'light-theme', right: '🪻', title: 'Iris (Light)' },
+          { value: 'dark-theme', right: '🖥️', title: 'Terminal (Dark)' },
+          { value: 'rose-red', right: '🌹', title: 'Rosewood (Light)' },
+          { value: 'cyan-orange', right: '🌊', title: 'Deep Sea (Dark)' },
+          { value: 'orange-red', right: '🏺', title: 'Terracotta (Light)' },
+          { value: 'magenta-violet', right: '🌌', title: 'Nebula (Dark)' },
+          { value: 'emerald-forest', right: '🌲', title: 'Emerald Forest (Light)' },
+          { value: 'midnight-violet', right: '🔮', title: 'Midnight Violet (Dark)' },
+          { value: 'nordic-slate', right: '🧊', title: 'Nordic Slate (Light)' },
+          { value: 'amber-copper', right: '☕', title: 'Amber Copper (Dark)' },
         ],
         dynamicTitle: true,
       },
