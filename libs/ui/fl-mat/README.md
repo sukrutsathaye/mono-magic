@@ -36,17 +36,23 @@
 
 ## Material 3 Palettes (`MagicTheme` & `MagicSemanticColors`)
 
-`MagicTheme` provides 7 Material 3 palettes matching `ng-mat`:
+`MagicTheme` provides 11 Material 3 themes shared with the other Mono-Magic UI libraries. Each theme owns its color roles, heading and body typefaces, preferred Material Icons style, and base corner radius. Color roles are generated from each theme's seed colors with Material's HCT tonal palettes.
 
-| Palette (`MagicPaletteName`) | ID | Brightness | Display Name |
-| --- | --- | --- | --- |
-| `MagicPaletteName.azureBlue` | `azure-blue` | Light | Azure Blue (Light) |
-| `MagicPaletteName.lightTheme` | `light-theme` | Light | Violet / Orange (Light) |
-| `MagicPaletteName.darkTheme` | `dark-theme` | Dark | Green / Orange (Dark) |
-| `MagicPaletteName.roseRed` | `rose-red` | Light | Rose Red (Light) |
-| `MagicPaletteName.cyanOrange` | `cyan-orange` | Dark | Cyan Orange (Dark) |
-| `MagicPaletteName.orangeRed` | `orange-red` | Light | Orange Red (Light) |
-| `MagicPaletteName.magentaViolet` | `magenta-violet` | Dark | Magenta Violet (Dark) |
+| Theme (`MagicPaletteName`) | ID | Brightness | Display Name | Headings / Body | Icons | Radius |
+| --- | --- | --- | --- | --- | --- | --- |
+| `MagicPaletteName.azureBlue` | `azure-blue` | Light | Azure (Light) | Roboto / Roboto | filled | 12 |
+| `MagicPaletteName.lightTheme` | `light-theme` | Light | Iris (Light) | Plus Jakarta Sans / Plus Jakarta Sans | rounded | 16 |
+| `MagicPaletteName.darkTheme` | `dark-theme` | Dark | Terminal (Dark) | Space Grotesk / Inter | sharp | 4 |
+| `MagicPaletteName.roseRed` | `rose-red` | Light | Rosewood (Light) | Fraunces / Inter | outlined | 20 |
+| `MagicPaletteName.cyanOrange` | `cyan-orange` | Dark | Deep Sea (Dark) | Inter / Inter | outlined | 8 |
+| `MagicPaletteName.orangeRed` | `orange-red` | Light | Terracotta (Light) | Fraunces / Plus Jakarta Sans | rounded | 16 |
+| `MagicPaletteName.magentaViolet` | `magenta-violet` | Dark | Nebula (Dark) | Space Grotesk / Plus Jakarta Sans | rounded | 20 |
+| `MagicPaletteName.emeraldForest` | `emerald-forest` | Light | Emerald Forest (Light) | Fraunces / Inter | outlined | 12 |
+| `MagicPaletteName.midnightViolet` | `midnight-violet` | Dark | Midnight Violet (Dark) | Space Grotesk / Space Grotesk | sharp | 2 |
+| `MagicPaletteName.nordicSlate` | `nordic-slate` | Light | Nordic Slate (Light) | Inter / Inter | outlined | 6 |
+| `MagicPaletteName.amberCopper` | `amber-copper` | Dark | Amber Copper (Dark) | Fraunces / Roboto | filled | 12 |
+
+Typefaces other than the platform default (Inter, Plus Jakarta Sans, Space Grotesk, Fraunces) must be bundled by the host app; Flutter falls back to the platform font when a family is not registered. `iconStyle` is exposed on `MagicPaletteName` for apps to choose `Icons.*_outlined` / `_rounded` / `_sharp` variants; `MagicIcon` name lookups still resolve filled glyphs.
 
 ### Applying a Palette
 
@@ -195,7 +201,7 @@ MagicSelect<String>(
 ## Widgetbook 3.25 Catalog
 
 `lib/widgetbook.dart` configures `Widgetbook.material` with:
-- **Addons**: `MaterialThemeAddon` (all 7 `MagicPaletteName` palettes), `ViewportAddon` (none, iPhone 13, Galaxy S20, MacBook Pro), `TextScaleAddon` (`0.75`–`2.0`), `AlignmentAddon`, and `InspectorAddon`.
+- **Addons**: `MaterialThemeAddon` (all 11 `MagicPaletteName` themes), `ViewportAddon` (none, iPhone 13, Galaxy S20, MacBook Pro), `TextScaleAddon` (`0.75`–`2.0`), `AlignmentAddon`, and `InspectorAddon`.
 - **Categories**:
   - **Atoms** (`lib/widgetbook/atoms/*_use_cases.dart`): Interactive Playground knobs and visual galleries for all 11 atoms.
   - **Molecules** (`lib/widgetbook/molecules/*_use_cases.dart`): Interactive Playgrounds and variant galleries for all 17 molecules.
