@@ -4,99 +4,257 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('MagicTheme palettes and tokens', () {
-    test('exposes all 7 Material 3 palettes with metadata and exact colors', () {
+    test('exposes all 11 Material 3 themes with metadata and exact colors', () {
       final all = MagicTheme.allThemes;
-      expect(all.length, 7);
-      expect(MagicPaletteName.values.length, 7);
+      expect(all.length, 11);
+      expect(MagicPaletteName.values.length, 11);
 
       expect(MagicPaletteName.azureBlue.id, 'azure-blue');
-      expect(MagicPaletteName.azureBlue.displayName, 'Azure Blue (Light)');
+      expect(MagicPaletteName.azureBlue.displayName, 'Azure (Light)');
       expect(MagicPaletteName.azureBlue.brightness, Brightness.light);
 
       expect(MagicPaletteName.lightTheme.id, 'light-theme');
-      expect(MagicPaletteName.lightTheme.displayName, 'Violet / Orange (Light)');
+      expect(MagicPaletteName.lightTheme.displayName, 'Iris (Light)');
       expect(MagicPaletteName.lightTheme.brightness, Brightness.light);
 
       expect(MagicPaletteName.darkTheme.id, 'dark-theme');
-      expect(MagicPaletteName.darkTheme.displayName, 'Green / Orange (Dark)');
+      expect(MagicPaletteName.darkTheme.displayName, 'Terminal (Dark)');
       expect(MagicPaletteName.darkTheme.brightness, Brightness.dark);
 
       expect(MagicPaletteName.roseRed.id, 'rose-red');
-      expect(MagicPaletteName.roseRed.displayName, 'Rose Red (Light)');
+      expect(MagicPaletteName.roseRed.displayName, 'Rosewood (Light)');
       expect(MagicPaletteName.roseRed.brightness, Brightness.light);
 
       expect(MagicPaletteName.cyanOrange.id, 'cyan-orange');
-      expect(MagicPaletteName.cyanOrange.displayName, 'Cyan Orange (Dark)');
+      expect(MagicPaletteName.cyanOrange.displayName, 'Deep Sea (Dark)');
       expect(MagicPaletteName.cyanOrange.brightness, Brightness.dark);
 
       expect(MagicPaletteName.orangeRed.id, 'orange-red');
-      expect(MagicPaletteName.orangeRed.displayName, 'Orange Red (Light)');
+      expect(MagicPaletteName.orangeRed.displayName, 'Terracotta (Light)');
       expect(MagicPaletteName.orangeRed.brightness, Brightness.light);
 
       expect(MagicPaletteName.magentaViolet.id, 'magenta-violet');
-      expect(
-        MagicPaletteName.magentaViolet.displayName,
-        'Magenta Violet (Dark)',
-      );
+      expect(MagicPaletteName.magentaViolet.displayName, 'Nebula (Dark)');
       expect(MagicPaletteName.magentaViolet.brightness, Brightness.dark);
 
-      // Verify exact key tokens for every palette.
-      final azure = MagicTheme.byPalette(MagicPaletteName.azureBlue);
-      expect(azure.colorScheme.brightness, Brightness.light);
-      expect(azure.colorScheme.primary, const Color(0xFF005CBB));
-      expect(azure.colorScheme.primaryContainer, const Color(0xFFD7E3FF));
-      expect(azure.colorScheme.secondary, const Color(0xFF565E71));
-      expect(azure.colorScheme.secondaryContainer, const Color(0xFFDAE2F9));
-      expect(azure.colorScheme.tertiary, const Color(0xFF343DFF));
-      expect(azure.colorScheme.tertiaryContainer, const Color(0xFFE0E0FF));
-      expect(azure.colorScheme.surface, const Color(0xFFFAF9FD));
+      expect(MagicPaletteName.emeraldForest.id, 'emerald-forest');
       expect(
-        azure.colorScheme.surfaceContainerHighest,
-        const Color(0xFFE3E2E6),
+        MagicPaletteName.emeraldForest.displayName,
+        'Emerald Forest (Light)',
       );
-      expect(azure.colorScheme.onSurface, const Color(0xFF1A1B1F));
-      expect(azure.colorScheme.outline, const Color(0xFF74777F));
-      expect(azure.colorScheme.error, const Color(0xFFBA1A1A));
-      expect(azure.colorScheme.onError, const Color(0xFFFFFFFF));
-      expect(azure.colorScheme.errorContainer, const Color(0xFFFFDAD6));
-      expect(azure.colorScheme.onErrorContainer, const Color(0xFF410002));
+      expect(MagicPaletteName.emeraldForest.brightness, Brightness.light);
 
-      final violet = MagicTheme.byPalette(MagicPaletteName.lightTheme);
-      expect(violet.colorScheme.primary, const Color(0xFF7D00FA));
-      expect(violet.colorScheme.tertiary, const Color(0xFF964900));
+      expect(MagicPaletteName.midnightViolet.id, 'midnight-violet');
+      expect(
+        MagicPaletteName.midnightViolet.displayName,
+        'Midnight Violet (Dark)',
+      );
+      expect(MagicPaletteName.midnightViolet.brightness, Brightness.dark);
 
-      final greenDark = MagicTheme.byPalette(MagicPaletteName.darkTheme);
-      expect(greenDark.colorScheme.brightness, Brightness.dark);
-      expect(greenDark.colorScheme.primary, const Color(0xFF02E600));
-      expect(greenDark.colorScheme.primaryContainer, const Color(0xFF015300));
-      expect(greenDark.colorScheme.surface, const Color(0xFF121410));
-      expect(greenDark.colorScheme.error, const Color(0xFFFFB4AB));
-      expect(greenDark.colorScheme.onError, const Color(0xFF690005));
-      expect(greenDark.colorScheme.errorContainer, const Color(0xFF93000A));
-      expect(greenDark.colorScheme.onErrorContainer, const Color(0xFFFFDAD6));
+      expect(MagicPaletteName.nordicSlate.id, 'nordic-slate');
+      expect(MagicPaletteName.nordicSlate.displayName, 'Nordic Slate (Light)');
+      expect(MagicPaletteName.nordicSlate.brightness, Brightness.light);
 
-      final rose = MagicTheme.byPalette(MagicPaletteName.roseRed);
-      expect(rose.colorScheme.primary, const Color(0xFFBA005C));
-      expect(rose.colorScheme.tertiary, const Color(0xFFC00100));
+      expect(MagicPaletteName.amberCopper.id, 'amber-copper');
+      expect(MagicPaletteName.amberCopper.displayName, 'Amber Copper (Dark)');
+      expect(MagicPaletteName.amberCopper.brightness, Brightness.dark);
 
-      final cyan = MagicTheme.byPalette(MagicPaletteName.cyanOrange);
-      expect(cyan.colorScheme.brightness, Brightness.dark);
-      expect(cyan.colorScheme.primary, const Color(0xFF00DDDD));
-      expect(cyan.colorScheme.tertiary, const Color(0xFFFFB787));
+      // Verify exact key tokens for every theme.
+      final azureBlue = MagicTheme.byPalette(MagicPaletteName.azureBlue);
+      expect(azureBlue.colorScheme.primary, const Color(0xFF055AC2));
+      expect(azureBlue.colorScheme.onPrimary, const Color(0xFFFFFFFF));
+      expect(azureBlue.colorScheme.primaryContainer, const Color(0xFFD8E2FF));
+      expect(azureBlue.colorScheme.onPrimaryContainer, const Color(0xFF004395));
+      expect(azureBlue.colorScheme.secondary, const Color(0xFF575E71));
+      expect(azureBlue.colorScheme.onSecondary, const Color(0xFFFFFFFF));
+      expect(azureBlue.colorScheme.secondaryContainer, const Color(0xFFDBE2F9));
+      expect(
+        azureBlue.colorScheme.onSecondaryContainer,
+        const Color(0xFF3F4759),
+      );
+      expect(azureBlue.colorScheme.tertiary, const Color(0xFF8B5000));
+      expect(azureBlue.colorScheme.onTertiary, const Color(0xFFFFFFFF));
+      expect(azureBlue.colorScheme.tertiaryContainer, const Color(0xFFFFDCBE));
+      expect(
+        azureBlue.colorScheme.onTertiaryContainer,
+        const Color(0xFF6A3C00),
+      );
+      expect(azureBlue.colorScheme.surface, const Color(0xFFFAF9FE));
+      expect(azureBlue.colorScheme.surfaceContainer, const Color(0xFFEEEDF3));
+      expect(
+        azureBlue.colorScheme.surfaceContainerHighest,
+        const Color(0xFFE3E2E7),
+      );
+      expect(azureBlue.colorScheme.onSurface, const Color(0xFF1A1B1F));
+      expect(azureBlue.colorScheme.onSurfaceVariant, const Color(0xFF434750));
+      expect(azureBlue.colorScheme.outline, const Color(0xFF747781));
+      expect(azureBlue.colorScheme.outlineVariant, const Color(0xFFC4C6D1));
+      expect(azureBlue.colorScheme.error, const Color(0xFFBA1A1A));
+      expect(azureBlue.colorScheme.onError, const Color(0xFFFFFFFF));
+      expect(azureBlue.colorScheme.errorContainer, const Color(0xFFFFDAD6));
+      expect(azureBlue.colorScheme.onErrorContainer, const Color(0xFF410002));
 
-      final orange = MagicTheme.byPalette(MagicPaletteName.orangeRed);
-      expect(orange.colorScheme.primary, const Color(0xFF964900));
-      expect(orange.colorScheme.surface, const Color(0xFFFFF8F5));
+      final lightTheme = MagicTheme.byPalette(MagicPaletteName.lightTheme);
+      expect(lightTheme.colorScheme.primary, const Color(0xFF693ED5));
+      expect(lightTheme.colorScheme.primaryContainer, const Color(0xFFE8DDFF));
+      expect(lightTheme.colorScheme.tertiary, const Color(0xFFA43C25));
+      expect(lightTheme.colorScheme.surface, const Color(0xFFFDF7FF));
+      expect(lightTheme.colorScheme.error, const Color(0xFFBA1A1A));
+      expect(lightTheme.colorScheme.onError, const Color(0xFFFFFFFF));
+      expect(lightTheme.colorScheme.errorContainer, const Color(0xFFFFDAD6));
+      expect(lightTheme.colorScheme.onErrorContainer, const Color(0xFF410002));
 
-      final magenta = MagicTheme.byPalette(MagicPaletteName.magentaViolet);
-      expect(magenta.colorScheme.brightness, Brightness.dark);
-      expect(magenta.colorScheme.primary, const Color(0xFFFFABF3));
-      expect(magenta.colorScheme.tertiary, const Color(0xFFD5BAFF));
+      final darkTheme = MagicTheme.byPalette(MagicPaletteName.darkTheme);
+      expect(darkTheme.colorScheme.primary, const Color(0xFF57DF8D));
+      expect(darkTheme.colorScheme.primaryContainer, const Color(0xFF00522B));
+      expect(darkTheme.colorScheme.tertiary, const Color(0xFFF7BD4F));
+      expect(darkTheme.colorScheme.surface, const Color(0xFF101411));
+      expect(darkTheme.colorScheme.error, const Color(0xFFFFB4AB));
+      expect(darkTheme.colorScheme.onError, const Color(0xFF690005));
+      expect(darkTheme.colorScheme.errorContainer, const Color(0xFF93000A));
+      expect(darkTheme.colorScheme.onErrorContainer, const Color(0xFFFFDAD6));
+
+      final roseRed = MagicTheme.byPalette(MagicPaletteName.roseRed);
+      expect(roseRed.colorScheme.primary, const Color(0xFFB5185E));
+      expect(roseRed.colorScheme.primaryContainer, const Color(0xFFFFD9E1));
+      expect(roseRed.colorScheme.tertiary, const Color(0xFFA33C2B));
+      expect(roseRed.colorScheme.surface, const Color(0xFFFFF8F8));
+      expect(roseRed.colorScheme.error, const Color(0xFFBA1A1A));
+      expect(roseRed.colorScheme.onError, const Color(0xFFFFFFFF));
+      expect(roseRed.colorScheme.errorContainer, const Color(0xFFFFDAD6));
+      expect(roseRed.colorScheme.onErrorContainer, const Color(0xFF410002));
+
+      final cyanOrange = MagicTheme.byPalette(MagicPaletteName.cyanOrange);
+      expect(cyanOrange.colorScheme.primary, const Color(0xFF49D7F4));
+      expect(cyanOrange.colorScheme.primaryContainer, const Color(0xFF004E5B));
+      expect(cyanOrange.colorScheme.tertiary, const Color(0xFFFFB786));
+      expect(cyanOrange.colorScheme.surface, const Color(0xFF0F1416));
+      expect(cyanOrange.colorScheme.error, const Color(0xFFFFB4AB));
+      expect(cyanOrange.colorScheme.onError, const Color(0xFF690005));
+      expect(cyanOrange.colorScheme.errorContainer, const Color(0xFF93000A));
+      expect(cyanOrange.colorScheme.onErrorContainer, const Color(0xFFFFDAD6));
+
+      final orangeRed = MagicTheme.byPalette(MagicPaletteName.orangeRed);
+      expect(orangeRed.colorScheme.primary, const Color(0xFF9A460D));
+      expect(orangeRed.colorScheme.primaryContainer, const Color(0xFFFFDBCA));
+      expect(orangeRed.colorScheme.tertiary, const Color(0xFFAE2F32));
+      expect(orangeRed.colorScheme.surface, const Color(0xFFFFF8F6));
+      expect(orangeRed.colorScheme.error, const Color(0xFFBA1A1A));
+      expect(orangeRed.colorScheme.onError, const Color(0xFFFFFFFF));
+      expect(orangeRed.colorScheme.errorContainer, const Color(0xFFFFDAD6));
+      expect(orangeRed.colorScheme.onErrorContainer, const Color(0xFF410002));
+
+      final magentaViolet = MagicTheme.byPalette(
+        MagicPaletteName.magentaViolet,
+      );
+      expect(magentaViolet.colorScheme.primary, const Color(0xFFFFACE9));
+      expect(
+        magentaViolet.colorScheme.primaryContainer,
+        const Color(0xFF840077),
+      );
+      expect(magentaViolet.colorScheme.tertiary, const Color(0xFFCEBDFF));
+      expect(magentaViolet.colorScheme.surface, const Color(0xFF181216));
+      expect(magentaViolet.colorScheme.error, const Color(0xFFFFB4AB));
+      expect(magentaViolet.colorScheme.onError, const Color(0xFF690005));
+      expect(magentaViolet.colorScheme.errorContainer, const Color(0xFF93000A));
+      expect(
+        magentaViolet.colorScheme.onErrorContainer,
+        const Color(0xFFFFDAD6),
+      );
+
+      final emeraldForest = MagicTheme.byPalette(
+        MagicPaletteName.emeraldForest,
+      );
+      expect(emeraldForest.colorScheme.primary, const Color(0xFF136C48));
+      expect(
+        emeraldForest.colorScheme.primaryContainer,
+        const Color(0xFFA2F4C7),
+      );
+      expect(emeraldForest.colorScheme.tertiary, const Color(0xFF835424));
+      expect(emeraldForest.colorScheme.surface, const Color(0xFFFFF8EF));
+      expect(emeraldForest.colorScheme.error, const Color(0xFFBA1A1A));
+      expect(emeraldForest.colorScheme.onError, const Color(0xFFFFFFFF));
+      expect(emeraldForest.colorScheme.errorContainer, const Color(0xFFFFDAD6));
+      expect(
+        emeraldForest.colorScheme.onErrorContainer,
+        const Color(0xFF410002),
+      );
+
+      final midnightViolet = MagicTheme.byPalette(
+        MagicPaletteName.midnightViolet,
+      );
+      expect(midnightViolet.colorScheme.primary, const Color(0xFFD0BCFF));
+      expect(
+        midnightViolet.colorScheme.primaryContainer,
+        const Color(0xFF5516BE),
+      );
+      expect(midnightViolet.colorScheme.tertiary, const Color(0xFF3CDDC7));
+      expect(midnightViolet.colorScheme.surface, const Color(0xFF131316));
+      expect(midnightViolet.colorScheme.error, const Color(0xFFFFB4AB));
+      expect(midnightViolet.colorScheme.onError, const Color(0xFF690005));
+      expect(
+        midnightViolet.colorScheme.errorContainer,
+        const Color(0xFF93000A),
+      );
+      expect(
+        midnightViolet.colorScheme.onErrorContainer,
+        const Color(0xFFFFDAD6),
+      );
+
+      final nordicSlate = MagicTheme.byPalette(MagicPaletteName.nordicSlate);
+      expect(nordicSlate.colorScheme.primary, const Color(0xFF4B6078));
+      expect(nordicSlate.colorScheme.primaryContainer, const Color(0xFFD0E4FF));
+      expect(nordicSlate.colorScheme.tertiary, const Color(0xFF00658E));
+      expect(nordicSlate.colorScheme.surface, const Color(0xFFFAF9FB));
+      expect(nordicSlate.colorScheme.error, const Color(0xFFBA1A1A));
+      expect(nordicSlate.colorScheme.onError, const Color(0xFFFFFFFF));
+      expect(nordicSlate.colorScheme.errorContainer, const Color(0xFFFFDAD6));
+      expect(nordicSlate.colorScheme.onErrorContainer, const Color(0xFF410002));
+
+      final amberCopper = MagicTheme.byPalette(MagicPaletteName.amberCopper);
+      expect(amberCopper.colorScheme.primary, const Color(0xFFFFB94C));
+      expect(amberCopper.colorScheme.primaryContainer, const Color(0xFF624000));
+      expect(amberCopper.colorScheme.tertiary, const Color(0xFFFFB596));
+      expect(amberCopper.colorScheme.surface, const Color(0xFF1B110A));
+      expect(amberCopper.colorScheme.error, const Color(0xFFFFB4AB));
+      expect(amberCopper.colorScheme.onError, const Color(0xFF690005));
+      expect(amberCopper.colorScheme.errorContainer, const Color(0xFF93000A));
+      expect(amberCopper.colorScheme.onErrorContainer, const Color(0xFFFFDAD6));
 
       for (final entry in all.entries) {
         expect(entry.value.colorScheme.brightness, entry.key.brightness);
         expect(entry.value.extension<MagicSemanticColors>(), isNotNull);
       }
+    });
+
+    test('every theme owns its typefaces, icon style, and corner radius', () {
+      for (final palette in MagicPaletteName.values) {
+        final theme = MagicTheme.byPalette(palette);
+        expect(palette.description, isNotEmpty);
+        expect(theme.textTheme.bodyMedium?.fontFamily, palette.bodyFontFamily);
+        expect(
+          theme.textTheme.headlineLarge?.fontFamily,
+          palette.displayFontFamily,
+        );
+        expect(
+          theme.cardTheme.shape,
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(palette.radius),
+          ),
+        );
+        // Crisp themes square off buttons; soft themes keep the stadium.
+        expect(
+          theme.filledButtonTheme.style == null,
+          palette.radius >= MagicTheme.pillRadiusThreshold,
+        );
+      }
+
+      expect(MagicPaletteName.darkTheme.iconStyle, MagicIconStyle.sharp);
+      expect(MagicPaletteName.darkTheme.radius, 4);
+      expect(MagicPaletteName.darkTheme.displayFontFamily, 'Space Grotesk');
+      expect(MagicPaletteName.roseRed.iconStyle, MagicIconStyle.outlined);
+      expect(MagicPaletteName.roseRed.displayFontFamily, 'Fraunces');
+      expect(MagicPaletteName.nordicSlate.radius, 6);
     });
 
     test('MagicSemanticColors supports copyWith, lerp, and value equality', () {
@@ -135,81 +293,80 @@ void main() {
       expect(mid.neutral, Color.lerp(light.neutral, dark.neutral, 0.5));
     });
 
-    testWidgets('resolveIntent resolves all 7 intents with extension attached',
-        (tester) async {
-      final resolvedLight = <ColorIntent, MagicIntentColorSet>{};
+    testWidgets(
+      'resolveIntent resolves all 7 intents with extension attached',
+      (tester) async {
+        final resolvedLight = <ColorIntent, MagicIntentColorSet>{};
 
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: MagicTheme.azureBlue,
-          home: Builder(
-            builder: (context) {
-              for (final intent in ColorIntent.values) {
-                resolvedLight[intent] = MagicTheme.resolveIntent(
-                  context,
-                  intent,
-                );
-              }
-              return const SizedBox.shrink();
-            },
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: MagicTheme.azureBlue,
+            home: Builder(
+              builder: (context) {
+                for (final intent in ColorIntent.values) {
+                  resolvedLight[intent] = MagicTheme.resolveIntent(
+                    context,
+                    intent,
+                  );
+                }
+                return const SizedBox.shrink();
+              },
+            ),
           ),
-        ),
-      );
+        );
 
-      expect(
-        resolvedLight[ColorIntent.primary]?.main,
-        const Color(0xFF005CBB),
-      );
-      expect(
-        resolvedLight[ColorIntent.secondary]?.main,
-        const Color(0xFF565E71),
-      );
-      expect(
-        resolvedLight[ColorIntent.tertiary]?.main,
-        const Color(0xFF343DFF),
-      );
-      expect(
-        resolvedLight[ColorIntent.success]?.main,
-        const Color(0xFF1B6E3A),
-      );
-      expect(
-        resolvedLight[ColorIntent.warning]?.main,
-        const Color(0xFF8A5100),
-      );
-      expect(
-        resolvedLight[ColorIntent.error]?.main,
-        const Color(0xFFBA1A1A),
-      );
-      expect(
-        resolvedLight[ColorIntent.neutral]?.container,
-        const Color(0xFFE3E2E6),
-      );
+        expect(
+          resolvedLight[ColorIntent.primary]?.main,
+          const Color(0xFF055AC2),
+        );
+        expect(
+          resolvedLight[ColorIntent.secondary]?.main,
+          const Color(0xFF575E71),
+        );
+        expect(
+          resolvedLight[ColorIntent.tertiary]?.main,
+          const Color(0xFF8B5000),
+        );
+        expect(
+          resolvedLight[ColorIntent.success]?.main,
+          const Color(0xFF1B6E3A),
+        );
+        expect(
+          resolvedLight[ColorIntent.warning]?.main,
+          const Color(0xFF8A5100),
+        );
+        expect(resolvedLight[ColorIntent.error]?.main, const Color(0xFFBA1A1A));
+        expect(
+          resolvedLight[ColorIntent.neutral]?.container,
+          const Color(0xFFE3E2E7),
+        );
 
-      // Value equality on MagicIntentColorSet.
-      final primarySet = resolvedLight[ColorIntent.primary]!;
-      expect(
-        primarySet,
-        equals(
-          MagicIntentColorSet(
-            main: primarySet.main,
-            onMain: primarySet.onMain,
-            container: primarySet.container,
-            onContainer: primarySet.onContainer,
+        // Value equality on MagicIntentColorSet.
+        final primarySet = resolvedLight[ColorIntent.primary]!;
+        expect(
+          primarySet,
+          equals(
+            MagicIntentColorSet(
+              main: primarySet.main,
+              onMain: primarySet.onMain,
+              container: primarySet.container,
+              onContainer: primarySet.onContainer,
+            ),
           ),
-        ),
-      );
-      expect(
-        primarySet.hashCode,
-        equals(
-          MagicIntentColorSet(
-            main: primarySet.main,
-            onMain: primarySet.onMain,
-            container: primarySet.container,
-            onContainer: primarySet.onContainer,
-          ).hashCode,
-        ),
-      );
-    });
+        );
+        expect(
+          primarySet.hashCode,
+          equals(
+            MagicIntentColorSet(
+              main: primarySet.main,
+              onMain: primarySet.onMain,
+              container: primarySet.container,
+              onContainer: primarySet.onContainer,
+            ).hashCode,
+          ),
+        );
+      },
+    );
 
     testWidgets(
       'resolveIntent safely falls back when ThemeData omits MagicSemanticColors',
@@ -310,85 +467,99 @@ void main() {
       );
     });
 
-    test('borderRadiusFor returns expected radius for all ButtonShape values',
-        () {
-      expect(MagicTheme.borderRadiusFor(ButtonShape.standard), isNull);
-      expect(MagicTheme.borderRadiusFor(ButtonShape.square), BorderRadius.zero);
-      expect(
-        MagicTheme.borderRadiusFor(ButtonShape.rounded),
-        const BorderRadius.all(Radius.circular(8)),
-      );
-      expect(
-        MagicTheme.borderRadiusFor(ButtonShape.pill),
-        const BorderRadius.all(Radius.circular(999)),
-      );
-    });
+    test(
+      'borderRadiusFor returns expected radius for all ButtonShape values',
+      () {
+        expect(MagicTheme.borderRadiusFor(ButtonShape.standard), isNull);
+        expect(
+          MagicTheme.borderRadiusFor(ButtonShape.square),
+          BorderRadius.zero,
+        );
+        expect(
+          MagicTheme.borderRadiusFor(ButtonShape.rounded),
+          const BorderRadius.all(Radius.circular(8)),
+        );
+        expect(
+          MagicTheme.borderRadiusFor(ButtonShape.pill),
+          const BorderRadius.all(Radius.circular(999)),
+        );
+      },
+    );
   });
 
   group('MagicIcon', () {
     test('resolveMagicIconData maps >= 70 names and normalizes input', () {
       expect(magicIconMap.length, greaterThanOrEqualTo(70));
-      expect(resolveMagicIconData(icon: Icons.home, iconName: 'search'), Icons.home);
+      expect(
+        resolveMagicIconData(icon: Icons.home, iconName: 'search'),
+        Icons.home,
+      );
       expect(resolveMagicIconData(iconName: 'search'), Icons.search);
       expect(resolveMagicIconData(iconName: 'more-vert'), Icons.more_vert);
-      expect(resolveMagicIconData(iconName: '  Check Circle  '), Icons.check_circle);
+      expect(
+        resolveMagicIconData(iconName: '  Check Circle  '),
+        Icons.check_circle,
+      );
       expect(resolveMagicIconData(iconName: ''), isNull);
       expect(resolveMagicIconData(iconName: 'does_not_exist_xyz'), isNull);
       expect(resolveMagicIconData(), isNull);
     });
 
-    testWidgets('renders IconData, iconName, customIcon, fallbackIcon, or empty',
-        (tester) async {
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(
-            body: Column(
-              children: [
-                MagicIcon(icon: Icons.star, size: 20, color: Colors.amber),
-                MagicIcon(iconName: 'arrow-forward', semanticLabel: 'Next'),
-                MagicIcon(
-                  iconName: 'unknown_icon',
-                  fallbackIcon: Icons.help_outline,
-                ),
-                MagicIcon(
-                  key: ValueKey<String>('empty-icon'),
-                  iconName: 'unknown_icon',
-                ),
-                MagicIcon(
-                  customIcon: Icon(Icons.bolt),
-                  size: 28,
-                  semanticLabel: 'Custom Bolt',
-                ),
-              ],
+    testWidgets(
+      'renders IconData, iconName, customIcon, fallbackIcon, or empty',
+      (tester) async {
+        await tester.pumpWidget(
+          const MaterialApp(
+            home: Scaffold(
+              body: Column(
+                children: [
+                  MagicIcon(icon: Icons.star, size: 20, color: Colors.amber),
+                  MagicIcon(iconName: 'arrow-forward', semanticLabel: 'Next'),
+                  MagicIcon(
+                    iconName: 'unknown_icon',
+                    fallbackIcon: Icons.help_outline,
+                  ),
+                  MagicIcon(
+                    key: ValueKey<String>('empty-icon'),
+                    iconName: 'unknown_icon',
+                  ),
+                  MagicIcon(
+                    customIcon: Icon(Icons.bolt),
+                    size: 28,
+                    semanticLabel: 'Custom Bolt',
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
-      );
+        );
 
-      expect(find.byIcon(Icons.star), findsOneWidget);
-      expect(find.byIcon(Icons.arrow_forward), findsOneWidget);
-      expect(find.byIcon(Icons.help_outline), findsOneWidget);
-      expect(find.byIcon(Icons.bolt), findsOneWidget);
-      expect(
-        find.descendant(
-          of: find.byKey(const ValueKey<String>('empty-icon')),
-          matching: find.byType(SizedBox),
-        ),
-        findsOneWidget,
-      );
-      expect(
-        find.descendant(
-          of: find.byKey(const ValueKey<String>('empty-icon')),
-          matching: find.byType(Icon),
-        ),
-        findsNothing,
-      );
-    });
+        expect(find.byIcon(Icons.star), findsOneWidget);
+        expect(find.byIcon(Icons.arrow_forward), findsOneWidget);
+        expect(find.byIcon(Icons.help_outline), findsOneWidget);
+        expect(find.byIcon(Icons.bolt), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byKey(const ValueKey<String>('empty-icon')),
+            matching: find.byType(SizedBox),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: find.byKey(const ValueKey<String>('empty-icon')),
+            matching: find.byType(Icon),
+          ),
+          findsNothing,
+        );
+      },
+    );
   });
 
   group('MagicFormFieldScope', () {
-    testWidgets('maybeOf returns null outside scope and scope inside tree',
-        (tester) async {
+    testWidgets('maybeOf returns null outside scope and scope inside tree', (
+      tester,
+    ) async {
       MagicFormFieldScope? outside;
       MagicFormFieldScope? inside;
 
@@ -444,49 +615,51 @@ void main() {
       expect(decoration.suffixIcon, isNotNull);
     });
 
-    test('buildDecoration handles outlined, hideRequiredMarker, and overrides',
-        () {
-      const scope = MagicFormFieldScope(
-        label: 'Username',
-        hint: '3-20 characters',
-        hideRequiredMarker: true,
-        requiredField: true,
-        child: SizedBox.shrink(),
-      );
+    test(
+      'buildDecoration handles outlined, hideRequiredMarker, and overrides',
+      () {
+        const scope = MagicFormFieldScope(
+          label: 'Username',
+          hint: '3-20 characters',
+          hideRequiredMarker: true,
+          requiredField: true,
+          child: SizedBox.shrink(),
+        );
 
-      expect(scope.hasError, isFalse);
+        expect(scope.hasError, isFalse);
 
-      final decoration = scope.buildDecoration(
-        disabledOverride: true,
-        suffixOverride: const Icon(Icons.check),
-      );
-      expect(decoration.labelText, 'Username');
-      expect(decoration.helperText, '3-20 characters');
-      expect(decoration.errorText, isNull);
-      expect(decoration.filled, isFalse);
-      expect(decoration.isDense, isFalse);
-      expect(decoration.enabled, isFalse);
-      expect(decoration.border, isA<OutlineInputBorder>());
-      expect(decoration.helperMaxLines, 1);
-      expect(decoration.suffixIcon, isA<Icon>());
+        final decoration = scope.buildDecoration(
+          disabledOverride: true,
+          suffixOverride: const Icon(Icons.check),
+        );
+        expect(decoration.labelText, 'Username');
+        expect(decoration.helperText, '3-20 characters');
+        expect(decoration.errorText, isNull);
+        expect(decoration.filled, isFalse);
+        expect(decoration.isDense, isFalse);
+        expect(decoration.enabled, isFalse);
+        expect(decoration.border, isA<OutlineInputBorder>());
+        expect(decoration.helperMaxLines, 1);
+        expect(decoration.suffixIcon, isA<Icon>());
 
-      const sameScope = MagicFormFieldScope(
-        label: 'Username',
-        hint: '3-20 characters',
-        hideRequiredMarker: true,
-        requiredField: true,
-        child: SizedBox.shrink(),
-      );
-      const changedScope = MagicFormFieldScope(
-        label: 'Handle',
-        hint: '3-20 characters',
-        hideRequiredMarker: true,
-        requiredField: true,
-        child: SizedBox.shrink(),
-      );
-      expect(scope.updateShouldNotify(sameScope), isFalse);
-      expect(scope.updateShouldNotify(changedScope), isTrue);
-    });
+        const sameScope = MagicFormFieldScope(
+          label: 'Username',
+          hint: '3-20 characters',
+          hideRequiredMarker: true,
+          requiredField: true,
+          child: SizedBox.shrink(),
+        );
+        const changedScope = MagicFormFieldScope(
+          label: 'Handle',
+          hint: '3-20 characters',
+          hideRequiredMarker: true,
+          requiredField: true,
+          child: SizedBox.shrink(),
+        );
+        expect(scope.updateShouldNotify(sameScope), isFalse);
+        expect(scope.updateShouldNotify(changedScope), isTrue);
+      },
+    );
   });
 
   group('Atomic interface contracts', () {
