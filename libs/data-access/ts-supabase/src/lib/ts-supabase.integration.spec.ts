@@ -1,5 +1,10 @@
 /**
- * Live integration tests against the local Supabase Docker stack.
+ * Live integration tests: our Supabase providers against the local Supabase Docker stack.
+ *
+ * Every provider is built on the real `@supabase/supabase-js` client pointed at the
+ * stack, then run through the same `run*ContractTests` suites the unit tests use with
+ * the in-memory client, so a pass proves the adapters work against real GoTrue,
+ * PostgREST, Storage and Realtime.
  *
  * Start the local Supabase stack first:
  *   pnpm nx emulator-up data-access-ts-supabase
@@ -10,11 +15,28 @@
  * Inspect the written Auth users, Postgres rows (`public.contract_entities`),
  * and Storage objects in Supabase Studio at http://localhost:54323.
  */
-import { describe, expect, it } from 'vitest';
+import type { RealtimeEnvelope } from '@mono-magic/data-access-ts-interfaces';
+import {
+  expectOk,
+  runAuthProviderContractTests,
+  runDataRepositoryContractTests,
+  runStorageProviderContractTests,
+  type ContractTestEntity,
+} from '@mono-magic/data-access-ts-interfaces/testing';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { afterAll, describe, expect, it } from 'vitest';
+import {
+  SupabaseAuthProvider,
+  SupabaseDataRepository,
+  SupabaseRealtimeProvider,
+  SupabaseStorageProvider,
+  type SupabaseClientLike,
+} from '../index.js';
 
 const IS_INTEGRATION = process.env['SUPABASE_INTEGRATION'] === 'true';
 
 const SUPABASE_URL = process.env['SUPABASE_URL'] ?? 'http://127.0.0.1:54321';
+// Fixed demo keys of the local stack (docker/docker-compose.yml), not secrets.
 const ANON_KEY =
   process.env['SUPABASE_ANON_KEY'] ??
   'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0';
@@ -23,135 +45,86 @@ const SERVICE_ROLE_KEY =
   'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImV4cCI6MTk4MzgxMjk5Nn0.EGIM96RAZx35lJzdJsyH-qQwv8Hdp7fsn3W0YpN81IU';
 
 const RUN_ID = Date.now().toString(36);
+const BUCKET_ID = 'integration-contracts';
 
-interface GoTrueAuthResponse {
-  access_token?: string;
-  user?: {
-    id: string;
-    email: string;
-  };
+const clients: SupabaseClient[] = [];
+
+/**
+ * Creates a real supabase-js client for one provider (no session persistence in Node).
+ */
+function realClient(key: string): SupabaseClientLike {
+  const client = createClient(SUPABASE_URL, key, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    realtime: { params: { eventsPerSecond: 20 } },
+  });
+  clients.push(client as unknown as SupabaseClient);
+  return client as unknown as SupabaseClientLike;
 }
 
-interface ContractEntityRow {
-  id: string;
-  name: string;
-  score: number;
+/**
+ * Polls `predicate` until it holds or `timeoutMs` passes (realtime delivery is async).
+ */
+async function waitFor(predicate: () => boolean, timeoutMs = 10_000): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  while (!predicate()) {
+    if (Date.now() > deadline) throw new Error(`Condition not met within ${timeoutMs} ms`);
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }
 }
 
-describe.runIf(IS_INTEGRATION)('Supabase Local Docker Stack (live integration)', () => {
-  it('signs up and signs in a user via GoTrue Auth', async () => {
-    const email = `integration-${RUN_ID}@mono-magic.local`;
-    const password = 'Password123!';
-
-    const signUpRes = await fetch(`${SUPABASE_URL}/auth/v1/signup`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        apikey: ANON_KEY,
-        Authorization: `Bearer ${ANON_KEY}`,
-      },
-      body: JSON.stringify({ email, password }),
-    });
-    expect(signUpRes.ok).toBe(true);
-    const created = (await signUpRes.json()) as GoTrueAuthResponse;
-    expect(created.user?.email).toBe(email);
-
-    const signInRes = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        apikey: ANON_KEY,
-        Authorization: `Bearer ${ANON_KEY}`,
-      },
-      body: JSON.stringify({ email, password }),
-    });
-    expect(signInRes.ok).toBe(true);
-    const session = (await signInRes.json()) as GoTrueAuthResponse;
-    expect(session.access_token).toBeTruthy();
-    expect(session.user?.id).toBe(created.user?.id);
+describe.runIf(IS_INTEGRATION)('Supabase providers against the local stack (live integration)', () => {
+  afterAll(async () => {
+    for (const client of clients) await client.removeAllChannels();
   });
 
-  it('inserts, reads, and updates a row in Postgres via PostgREST', async () => {
-    const rowId = `entity-${RUN_ID}`;
-    const headers = {
-      'Content-Type': 'application/json',
-      apikey: SERVICE_ROLE_KEY,
-      Authorization: `Bearer ${SERVICE_ROLE_KEY}`,
-      Prefer: 'return=representation',
-    };
+  runDataRepositoryContractTests(async () =>
+    new SupabaseDataRepository<ContractTestEntity, string>(
+      realClient(SERVICE_ROLE_KEY),
+      'contract_entities',
+    ),
+  );
 
-    const insertRes = await fetch(`${SUPABASE_URL}/rest/v1/contract_entities`, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify({
-        id: rowId,
-        name: `Supabase Entity ${RUN_ID}`,
-        score: 42,
-      }),
-    });
-    expect(insertRes.ok).toBe(true);
-    const inserted = (await insertRes.json()) as ContractEntityRow[];
-    expect(inserted[0]?.id).toBe(rowId);
-    expect(inserted[0]?.score).toBe(42);
-
-    const patchRes = await fetch(
-      `${SUPABASE_URL}/rest/v1/contract_entities?id=eq.${encodeURIComponent(rowId)}`,
-      {
-        method: 'PATCH',
-        headers,
-        body: JSON.stringify({ score: 99 }),
-      }
-    );
-    expect(patchRes.ok).toBe(true);
-    const updated = (await patchRes.json()) as ContractEntityRow[];
-    expect(updated[0]?.score).toBe(99);
-
-    const selectRes = await fetch(
-      `${SUPABASE_URL}/rest/v1/contract_entities?id=eq.${encodeURIComponent(rowId)}`,
-      { headers }
-    );
-    expect(selectRes.ok).toBe(true);
-    const rows = (await selectRes.json()) as ContractEntityRow[];
-    expect(rows).toHaveLength(1);
-    expect(rows[0]?.name).toBe(`Supabase Entity ${RUN_ID}`);
-    expect(rows[0]?.score).toBe(99);
+  runAuthProviderContractTests(async () => new SupabaseAuthProvider(realClient(ANON_KEY)), {
+    email: `contract-${RUN_ID}@mono-magic.local`,
   });
 
-  it('creates a bucket, uploads, and downloads an object via Storage API', async () => {
-    const bucketId = 'integration-artifacts';
-    const objectPath = `hello-${RUN_ID}.txt`;
-    const content = `Hello from Supabase integration run ${RUN_ID}`;
-    const authHeaders = {
-      apikey: SERVICE_ROLE_KEY,
-      Authorization: `Bearer ${SERVICE_ROLE_KEY}`,
-    };
-
-    // Ensure bucket exists (409/400 duplicate is fine across repeated runs)
-    await fetch(`${SUPABASE_URL}/storage/v1/bucket`, {
-      method: 'POST',
-      headers: { ...authHeaders, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id: bucketId, name: bucketId, public: false }),
+  runStorageProviderContractTests(async () => {
+    const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
+      auth: { persistSession: false },
     });
+    const { error } = await admin.storage.createBucket(BUCKET_ID, { public: false });
+    // Re-runs against the same stack find the bucket already there.
+    if (error && !/already exists/i.test(error.message)) throw error;
+    return new SupabaseStorageProvider(realClient(SERVICE_ROLE_KEY), BUCKET_ID);
+  });
 
-    const uploadRes = await fetch(
-      `${SUPABASE_URL}/storage/v1/object/${bucketId}/${objectPath}`,
-      {
-        method: 'POST',
-        headers: {
-          ...authHeaders,
-          'Content-Type': 'text/plain',
-          'x-upsert': 'true',
-        },
-        body: content,
-      }
-    );
-    expect(uploadRes.ok).toBe(true);
+  describe('SupabaseRealtimeProvider', () => {
+    it('delivers a broadcast from one client to a subscriber on another', { timeout: 30_000 }, async () => {
+      const subscriber = new SupabaseRealtimeProvider(realClient(ANON_KEY));
+      const publisher = new SupabaseRealtimeProvider(realClient(ANON_KEY));
+      const channel = `contract-realtime-${RUN_ID}`;
+      const received: Array<RealtimeEnvelope<{ readonly text: string }>> = [];
 
-    const downloadRes = await fetch(
-      `${SUPABASE_URL}/storage/v1/object/${bucketId}/${objectPath}`,
-      { headers: authHeaders }
-    );
-    expect(downloadRes.ok).toBe(true);
-    expect(await downloadRes.text()).toBe(content);
+      const unsubscribe = expectOk(
+        await subscriber.subscribe<{ readonly text: string }>(channel, (message) => {
+          received.push(message);
+        }),
+      );
+
+      // The subscription joins asynchronously; keep publishing until it is delivered.
+      await waitFor(() => {
+        void publisher.publish(channel, 'contract.ping', { text: 'hello realtime' });
+        return received.length > 0;
+      });
+
+      expect(received[0]?.channel).toBe(channel);
+      expect(received[0]?.event).toBe('contract.ping');
+      expect(received[0]?.payload).toEqual({ text: 'hello realtime' });
+
+      const presence = expectOk(await subscriber.presence(channel));
+      expect(Array.isArray(presence)).toBe(true);
+
+      await unsubscribe();
+    });
   });
 });
