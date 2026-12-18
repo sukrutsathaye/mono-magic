@@ -65,8 +65,11 @@
       "executor": "nx:run-commands",
       "options": {
         "cwd": "libs/ui/fl-mat",
-        "command": "flutter build web --release -t lib/showcase.dart"
-      }
+        "command": "flutter build web --release -t lib/showcase.dart --no-web-resources-cdn --output \"$PWD/../../../dist/showcase/fl-mat\""
+      },
+      "outputs": [
+        "{workspaceRoot}/dist/showcase/fl-mat"
+      ]
     },
     "typecheck-showcase": {
       "executor": "nx:run-commands",
