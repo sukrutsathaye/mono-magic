@@ -66,3 +66,8 @@
 - Check [ROADMAP.md](ROADMAP.md), [PORTFOLIO_IDEAS.md](PORTFOLIO_IDEAS.md), and `docs/projects/` for the chronological phase timeline, flagship apps, and project blueprints.
 - See [.gemini/MCP.md](.gemini/MCP.md) for configured local MCP servers (`nx-mcp`, `playwright`, `context7`) and opt-in credentialed MCP instructions.
 - Repository-specific skills live in `.gemini/skills/` (registered via `.agents/skills.json` and symlinked to `.claude/skills`), custom commands live in `.gemini/commands/` (mirrored to `.claude/commands/`), and specialist agent profiles live in `.gemini/agents/` (copied to `.claude/agents` with Claude-only model defaults).
+
+## Standalone UI showcases
+
+- Keep framework-specific showcase code out of production barrels, with Nx `showcase` and `build-showcase` targets, because previews must not increase the consumer API.
+- Angular reuses its story templates with explicit JIT registration; Flutter reuses its use cases with initial presets, because the real specimens preserve full component coverage without a Storybook/Widgetbook runtime.
