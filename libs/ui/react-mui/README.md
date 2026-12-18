@@ -265,3 +265,11 @@ pnpm exec nx run react-mui:test-storybook
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `react-mui` | Vitest V8 + Storybook Vitest | **95.4%** | **95.1%** | **96.4%** | **89.4%** | `>= 80%` | Passing |
 <!-- COVERAGE_TABLE_END -->
+
+## Standalone themed showcase
+
+```bash
+pnpm exec nx run react-mui:showcase
+pnpm exec nx run react-mui:build-showcase
+pnpm exec nx run react-mui:typecheck-showcase
+```
