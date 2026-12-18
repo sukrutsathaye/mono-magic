@@ -5,6 +5,7 @@ import path from 'node:path';
 import { describe, it } from 'node:test';
 
 import {
+  collectSkills,
   loadAgentModels,
   loadClaudeCommandMap,
   renderClaudeAgentMarkdown,
@@ -123,5 +124,81 @@ describe('sync-claude-config agent copies', () => {
       () => renderClaudeAgentMarkdown('---\nname: x\nmodel: opus\n---\n', 'haiku', 'x.md'),
       /sets model:/
     );
+  });
+});
+
+describe('sync-claude-config skill links', () => {
+  function addSkill(root, source, name) {
+    fs.mkdirSync(path.join(root, source, name), { recursive: true });
+    fs.writeFileSync(path.join(root, source, name, 'SKILL.md'), `---\nname: ${name}\n---\n`);
+  }
+
+  function createSkillsFixture(sources) {
+    const root = createFixture(validMap);
+    fs.mkdirSync(path.join(root, '.agents'), { recursive: true });
+    fs.writeFileSync(
+      path.join(root, '.agents/skills.json'),
+      JSON.stringify({ entries: sources.map((p) => ({ path: p })) })
+    );
+    addSkill(root, '.agents/skills', 'shared-skill');
+    return root;
+  }
+
+  const linkOf = (root, name) => fs.readlinkSync(path.join(root, '.claude/skills', name));
+
+  it('links every skill from every registered source', () => {
+    const root = createSkillsFixture(['.gemini/skills', '.agents/skills']);
+    const result = syncClaudeConfig({ rootDir: root });
+    assert.equal(result.ok, true);
+    assert.equal(result.skillCount, 2);
+    assert.equal(linkOf(root, 'real-skill'), '../../.gemini/skills/real-skill');
+    assert.equal(linkOf(root, 'shared-skill'), '../../.agents/skills/shared-skill');
+    assert.ok(fs.existsSync(path.join(root, '.claude/skills/shared-skill/SKILL.md')));
+    assert.equal(syncClaudeConfig({ rootDir: root, checkOnly: true }).ok, true);
+  });
+
+  it('replaces the legacy single .claude/skills symlink', () => {
+    const root = createSkillsFixture(['.gemini/skills', '.agents/skills']);
+    fs.mkdirSync(path.join(root, '.claude'), { recursive: true });
+    fs.symlinkSync('../.gemini/skills', path.join(root, '.claude/skills'));
+    const check = syncClaudeConfig({ rootDir: root, checkOnly: true });
+    assert.ok(check.drifts.some((d) => d.includes('single symlink')));
+    syncClaudeConfig({ rootDir: root });
+    assert.equal(fs.lstatSync(path.join(root, '.claude/skills')).isSymbolicLink(), false);
+    assert.equal(fs.readdirSync(path.join(root, '.gemini/skills')).length, 1);
+  });
+
+  it('reports and prunes stale links but never deletes a real directory', () => {
+    const root = createSkillsFixture(['.gemini/skills', '.agents/skills']);
+    syncClaudeConfig({ rootDir: root });
+    fs.rmSync(path.join(root, '.agents/skills/shared-skill'), { recursive: true });
+    fs.mkdirSync(path.join(root, '.claude/skills/hand-made'));
+    const check = syncClaudeConfig({ rootDir: root, checkOnly: true });
+    assert.ok(check.drifts.includes('Stale skill link: .claude/skills/shared-skill'));
+    assert.ok(check.drifts.some((d) => d.startsWith('.claude/skills/hand-made is not a symlink')));
+    syncClaudeConfig({ rootDir: root });
+    assert.equal(fs.existsSync(path.join(root, '.claude/skills/shared-skill')), false);
+    assert.equal(fs.existsSync(path.join(root, '.claude/skills/hand-made')), true);
+  });
+
+  it('rejects a skill name registered by two sources', () => {
+    const root = createSkillsFixture(['.gemini/skills', '.agents/skills']);
+    addSkill(root, '.agents/skills', 'real-skill');
+    assert.throws(() => collectSkills(root), /"real-skill" exists in both/);
+  });
+
+  it('tolerates an uninstalled node_modules source and keeps its links', () => {
+    const root = createSkillsFixture(['.gemini/skills', 'node_modules/pkg/skills']);
+    addSkill(root, 'node_modules/pkg/skills', 'pkg-skill');
+    syncClaudeConfig({ rootDir: root });
+    fs.rmSync(path.join(root, 'node_modules'), { recursive: true });
+    assert.deepEqual(collectSkills(root).optional, ['node_modules/pkg/skills']);
+    assert.equal(syncClaudeConfig({ rootDir: root, checkOnly: true }).ok, true);
+    assert.equal(linkOf(root, 'pkg-skill'), '../../node_modules/pkg/skills/pkg-skill');
+  });
+
+  it('rejects a missing non-optional source and paths outside the repo', () => {
+    assert.throws(() => collectSkills(createSkillsFixture(['.gemini/skills', 'nope/skills'])), /nope\/skills does not exist/);
+    assert.throws(() => collectSkills(createSkillsFixture(['../outside'])), /must stay inside the repo/);
   });
 });
