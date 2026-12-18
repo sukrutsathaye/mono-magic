@@ -18,3 +18,9 @@ git mv .agents/skills-paused/monitor-ci \
        .agents/skills-paused/nx-cloud-ci-failure-review \
        .agents/skills/
 ```
+
+Then regenerate the Claude Code skill links (CI fails with `Stale skill link` / `expected -> …` drift until you do):
+
+```bash
+node tools/ci/sync-claude-config.mjs
+```
