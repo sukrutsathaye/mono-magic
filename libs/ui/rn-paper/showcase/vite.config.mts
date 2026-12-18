@@ -29,10 +29,11 @@ function rnPaperWebPlugin(): Plugin {
 const extensions = ['.web.tsx', '.web.ts', '.web.jsx', '.web.js', '.tsx', '.ts', '.jsx', '.js', '.json'];
 export default defineConfig({
   root: showcaseRoot,
+  base: './',
   plugins: [rnPaperWebPlugin(), react()],
   define: { __DEV__: false, global: 'globalThis' },
   resolve: { alias: { 'react-native': webEntry, 'react-native-paper': paperEntry, 'react-native-safe-area-context': safeAreaEntry }, extensions },
   optimizeDeps: { rolldownOptions: { plugins: [rnPaperWebPlugin()], resolve: { extensions } } },
   server: { port: 4302, fs: { allow: [resolve(libraryRoot, '../../..')] } },
-  build: { outDir: resolve(libraryRoot, 'dist/showcase'), emptyOutDir: true },
+  build: { outDir: resolve(libraryRoot, '../../../dist/showcase/rn-paper'), emptyOutDir: true },
 });
