@@ -46,8 +46,9 @@ jobs:
           node tools/ci/generate-repo-index.mjs --check
           node tools/ci/sync-readmes-and-coverage.mjs --check
           node tools/ci/sync-claude-config.mjs --check
+          node tools/ci/showcase-parity.mjs
           pnpm exec eslint --max-warnings=0 --no-error-on-unmatched-pattern tools/ci tools/scripts apps/*/scripts
-          node --test tools/ci/checkpoint-wip.spec.mjs tools/ci/test-reports.spec.mjs tools/ci/sync-claude-config.spec.mjs tools/ci/sync-readmes-and-coverage.spec.mjs apps/reflective-learning-web/scripts/build-pages.spec.mjs apps/sandbox-ng/scripts/build-pages.spec.mjs apps/sandbox-expo/scripts/build-pages.spec.mjs
+          node --test tools/ci/checkpoint-wip.spec.mjs tools/ci/showcase-parity.spec.mjs tools/ci/test-reports.spec.mjs tools/ci/sync-claude-config.spec.mjs tools/ci/sync-readmes-and-coverage.spec.mjs apps/reflective-learning-web/scripts/build-pages.spec.mjs apps/sandbox-ng/scripts/build-pages.spec.mjs apps/sandbox-expo/scripts/build-pages.spec.mjs
       - name: Verify PR base branch & Conventional Commit title
         if: github.event_name == 'pull_request'
         env:
@@ -75,6 +76,8 @@ jobs:
       - uses: ./.github/actions/setup-pnpm
       - name: Run affected TS/JS targets
         run: pnpm nx run-many -t lint typecheck test build -p "${{ needs.plan.outputs.ts }}"
+      - name: Build and check affected UI showcases
+        run: pnpm nx run-many -t typecheck-showcase test-showcase build-showcase -p "${{ needs.plan.outputs.ts }}"
 
   ci-flutter:
     name: CI · Flutter / Dart
@@ -87,6 +90,8 @@ jobs:
       - uses: ./.github/actions/setup-flutter
       - name: Run affected Flutter targets
         run: pnpm nx run-many -t lint test -p "${{ needs.plan.outputs.flutter }}"
+      - name: Build and check affected UI showcases
+        run: pnpm nx run-many -t typecheck-showcase build-showcase -p "${{ needs.plan.outputs.flutter }}"
 
   ci-python:
     name: CI · Python (uv)
