@@ -245,6 +245,15 @@ export function restoreShadowSnapshot(cwd, branch, remote = 'origin') {
  * @returns {object} Structured execution report.
  */
 export function runCheckpoint({ mode = 'stop', cwd = process.cwd(), remote = 'origin' } = {}) {
+  // The @claude workflow (or any run setting MM_SKIP_WIP_CHECKPOINT=1) pushes its own commits and
+  // must not leave stray `wip/<branch>` snapshots behind; restore/cleanup stay usable manually.
+  const disabled =
+    process.env.MM_SKIP_WIP_CHECKPOINT === '1' ||
+    (process.env.GITHUB_ACTIONS === 'true' && process.env.GITHUB_WORKFLOW === 'Claude');
+  if (disabled && (mode === 'stop' || mode === 'precompact')) {
+    return { skipped: true, reason: 'Shadow snapshots disabled for this run', branch: '' };
+  }
+
   const branchRes = tryGit(['rev-parse', '--abbrev-ref', 'HEAD'], { cwd });
   const branch = branchRes.ok ? branchRes.stdout : '';
 
