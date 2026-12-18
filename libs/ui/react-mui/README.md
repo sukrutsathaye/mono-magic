@@ -273,3 +273,5 @@ pnpm exec nx run react-mui:showcase
 pnpm exec nx run react-mui:build-showcase
 pnpm exec nx run react-mui:typecheck-showcase
 ```
+
+The showcase builds its component catalog from every `*.stories.tsx` file with Storybook portable stories (`composeStories`), so each story is a live example on its component's page (`#/components/<id>`) with a "Show code" snippet. A new story appears in the showcase without any extra code. `showcase/stories.spec.tsx` (run by `nx test react-mui`) fails when a story file is missing from the catalog or an example fails to render.
