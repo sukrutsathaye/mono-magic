@@ -16,7 +16,7 @@ export default defineConfig({
     },
   },
   build: {
-    outDir: '../dist/showcase',
+    outDir: '../../../../dist/showcase/vue-vuetify',
     emptyOutDir: true,
   },
 });
