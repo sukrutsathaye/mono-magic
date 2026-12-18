@@ -109,7 +109,7 @@
 - **`reflective-learning-web`** (`apps/reflective-learning-web`): modules: app/app, app/app.config, app/app.routes, app/core, app/pages, environments/app-environment, environments/environment, theme/_overrides.scss, theme/_palette.scss
 - **`sandbox-expo`** (`apps/sandbox-expo`): modules: app/(tabs), app/+not-found, app/_layout, components/atoms-playground, components/molecules-playground, components/sandbox-playgrounds.spec, components/theme-context, components/theme-settings, components/welcome, components/welcome.spec
 - **`sandbox-ng`** (`apps/sandbox-ng`): modules: app/app, app/app.config, app/app.html, app/app.routes, app/app.scss, app/pages
-- **`showcase-portal`** (`apps/showcase-portal`): modules: app/app, app/app.spec, app/coverage-explorer, app/portal-types
+- **`showcase-portal`** (`apps/showcase-portal`): modules: app/app, app/app.spec, app/coverage-explorer, app/portal-card-grid, app/portal-types
 
 ## 4. Workspace Skills, Agents & Docs
 
