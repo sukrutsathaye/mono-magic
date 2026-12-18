@@ -157,3 +157,10 @@ pnpm nx test-storybook svelte-tw
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `svelte-tw` | Vitest V8 + Storybook Vitest | **95.9%** | **94.4%** | **93.2%** | **83.6%** | `>= 80%` | Passing |
 <!-- COVERAGE_TABLE_END -->
+
+## Standalone themed showcase
+
+```bash
+pnpm exec nx run svelte-tw:showcase
+pnpm exec nx run svelte-tw:build-showcase
+```
