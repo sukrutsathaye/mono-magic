@@ -224,3 +224,14 @@ pnpm exec nx run rn-paper:test-storybook
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `rn-paper` | Vitest V8 + Storybook Vitest | **95.0%** | **94.5%** | **94.4%** | **87.0%** | `>= 80%` | Passing |
 <!-- COVERAGE_TABLE_END -->
+
+## Standalone themed showcase
+
+The showcase is separate from Storybook/Widgetbook and stays out of the public library API.
+It contains overview, colors, typography, iconography and a searchable live gallery.
+The eleven themes remain selectable throughout.
+
+```bash
+pnpm exec nx run rn-paper:showcase
+pnpm exec nx run rn-paper:build-showcase
+```
