@@ -10,7 +10,7 @@ export default defineConfig({
   cacheDir: resolve(import.meta.dirname, '../../../node_modules/.vite/svelte-tw-showcase'),
   server: { host: '0.0.0.0', port: 4300, fs: { allow: [resolve(import.meta.dirname, '../../..')] } },
   build: {
-    outDir: resolve(import.meta.dirname, '../../../dist/libs/ui/svelte-tw/showcase'),
+    outDir: resolve(import.meta.dirname, '../../../dist/showcase/svelte-tw'),
     emptyOutDir: true,
   },
 });

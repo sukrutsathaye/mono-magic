@@ -66,7 +66,7 @@
       "executor": "nx:run-commands",
       "cache": true,
       "outputs": [
-        "{workspaceRoot}/dist/libs/ui/svelte-tw/showcase"
+        "{workspaceRoot}/dist/showcase/svelte-tw"
       ],
       "options": {
         "cwd": "libs/ui/svelte-tw",
