@@ -13,7 +13,8 @@ import {
 import { ShowcaseShell } from "./ShowcaseShell";
 import { Caption, PageHeader, Section } from "./primitives";
 import { useShowcaseTheme } from "./theme-context";
-import { useShowcaseNavigation } from "./navigation";
+import { SHOWCASE_ENTRIES, SHOWCASE_EXAMPLE_COUNT } from "./stories";
+import { showcaseHref, useShowcaseNavigation } from "./navigation";
 
 const fontName = (stack: string) => (stack.split(",")[0] ?? stack).replace(/"/g, "").trim();
 
@@ -25,9 +26,9 @@ function OverviewContent() {
   const { palette, setPalette } = useShowcaseTheme();
   const { navigate } = useShowcaseNavigation();
   const stats = [
-    { value: "37", label: "Live library exports", icon: "widgets" },
-    { value: String(Object.keys(MAGIC_PALETTE_DEFINITIONS).length), label: "Purpose-built themes", icon: "palette" },
-    { value: "5", label: "Shared density sizes", icon: "density_medium" },
+    { value: String(SHOWCASE_ENTRIES.length), label: "Components", icon: "widgets" },
+    { value: String(SHOWCASE_EXAMPLE_COUNT), label: "Live examples", icon: "preview" },
+    { value: String(Object.keys(MAGIC_PALETTE_DEFINITIONS).length), label: "Themes", icon: "palette" },
   ];
 
   return (
@@ -38,8 +39,8 @@ function OverviewContent() {
         description="Magic pairs Material 3 color, type, shape, and motion with accessible React components and shared cross-platform contracts. Explore the foundations, then try every component live."
       />
       <Stack direction="row" spacing={1.5} sx={{ flexWrap: "wrap", mb: 5 }} useFlexGap>
-        <MagicButton href="/components" label="Explore components" trailingIcon="arrow_forward" onClick={(event) => { event.preventDefault(); navigate("/components"); }} />
-        <MagicButton href="/colors" label="Review color roles" variant="outlined" leadingIcon="palette" onClick={(event) => { event.preventDefault(); navigate("/colors"); }} />
+        <MagicButton href={showcaseHref("/components")} label="Explore components" trailingIcon="arrow_forward" onClick={(event) => { event.preventDefault(); navigate("/components"); }} />
+        <MagicButton href={showcaseHref("/colors")} label="Review color roles" variant="outlined" leadingIcon="palette" onClick={(event) => { event.preventDefault(); navigate("/colors"); }} />
       </Stack>
 
       <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(3, minmax(0, 1fr))" }, gap: 2, mb: 6 }}>
