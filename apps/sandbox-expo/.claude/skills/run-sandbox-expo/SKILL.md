@@ -75,11 +75,20 @@ needed.
   `[data-testid=…]`. Tabs are real `role=tab` elements named by their title.
 - **Palette ids don't match chip labels.** Clicking "Violet / Orange (Light)"
   shows `Current: light-theme`, not "violet". Assert on the id.
-- **Selecting a palette chip scrolls the whole card sideways** (the chip row
-  overflows at phone width and the card scrolls with it). The screenshot looks
-  clipped. That's the app's layout, not a capture bug.
+- **Icons show as words right after load** ("check", "widgets", "palette").
+  The `Material Icons` font finishes loading about 1.5s after first render, so
+  add `sleep 1500` before a screenshot that should show icons. Check with
+  `eval [...document.fonts].map(f=>f.family+':'+f.status).join()`.
+- **Checking a box for horizontal overflow:** measure that box, not the whole
+  page (react-native-web always has about a dozen harmlessly clipped elements). For the
+  palette card:
+  `eval (()=>{const t=[...document.querySelectorAll('div')].find(d=>d.textContent.startsWith('Active Material 3 Palette')&&d.scrollWidth>d.clientWidth);return t?{client:t.clientWidth,scroll:t.scrollWidth}:null})()`
+  prints `null` when nothing overflows. Wrapping `MagicChip` (or any wrapping
+  row) in a `flexDirection: 'row'` parent defeats its wrap: React Native
+  defaults `flexShrink` to 0.
 - **`CI=1` matters.** Without it `expo start` expects an interactive TTY. With it
-  Metro prints "reloads are disabled", so restart the server to pick up edits.
+  Metro prints "reloads are disabled", so **edits are not picked up: stop and
+  restart the server** before re-checking a change.
 - **`EXPO_OFFLINE=1`** stops Expo calling `api.expo.dev` / `cdp.expo.dev`,
   which this container's proxy blocks (HTTP 403 noise).
 - **`ERROR … installing React Native DevTools`** appears in the log on every
