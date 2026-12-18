@@ -1,5 +1,5 @@
 ---
-description: "Run the complete pre-PR verification gate (affected lint/typecheck/test, REPO_INDEX drift check, and README coverage table sync check) before opening or merging a PR into dev."
+description: "Run the complete pre-PR verification gate (affected lint/typecheck/test, secure-coding and CodeQL check, REPO_INDEX drift check, and README coverage table sync check) before opening or merging a PR into dev."
 ---
 <!-- Auto-generated from .gemini/commands/pre-pr-check.toml by tools/ci/sync-claude-config.mjs. Do NOT hand-edit. -->
 
@@ -22,4 +22,8 @@ $ARGUMENTS
    node tools/ci/generate-repo-index.mjs --check
    node tools/ci/sync-readmes-and-coverage.mjs --check
    ```
-5. Open the Pull Request against `--base dev` (`gh pr create --base dev ...`) with `Closes #<issue>` or `Part of #<issue>`.
+5. Self-review the diff for secure coding (`engineering-standards` §3a): no backtracking regexes, untrusted input validated, no string-built shell/SQL/HTML/paths. After pushing, check the PR's `CodeQL` check run and fix any new alert in the same PR before merging:
+   ```bash
+   gh api repos/sukrutsathaye/mono-magic/commits/$(git rev-parse HEAD)/check-runs --jq '.check_runs[] | select(.name=="CodeQL") | [.conclusion, .output.title] | @tsv'
+   ```
+6. Open the Pull Request against `--base dev` (`gh pr create --base dev ...`) with `Closes #<issue>` or `Part of #<issue>`.
