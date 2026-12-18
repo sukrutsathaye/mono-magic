@@ -251,7 +251,7 @@ describe('renderReportHtml', () => {
     });
     assert.ok(html.includes('Integration test report'));
     assert.ok(html.includes('failing'));
-    assert.ok(html.includes('coverage is not measured here'));
+    assert.ok(html.includes('Coverage is not measured here'));
     assert.ok(!html.includes('Line-by-line coverage'));
     assert.ok(html.includes('<details open>'));
   });
