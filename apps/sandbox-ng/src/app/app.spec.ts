@@ -33,6 +33,12 @@ describe('sandbox-ng', () => {
     fixture.componentInstance.toggleDarkMode();
     fixture.detectChanges();
     expect(fixture.componentInstance.darkMode()).toBe(false);
+    expect(document.documentElement.classList.contains('dark-theme')).toBe(
+      false
+    );
+    expect(document.documentElement.classList.contains('light-theme')).toBe(
+      true
+    );
   });
 
   it('renders AtomsPlaygroundComponent and increments/resets tap counter', async () => {

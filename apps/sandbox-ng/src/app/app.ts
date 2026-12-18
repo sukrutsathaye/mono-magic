@@ -21,5 +21,6 @@ export class App {
     this.darkMode.set(next);
     document.documentElement.style.colorScheme = next ? 'dark' : 'light';
     document.documentElement.classList.toggle('dark-theme', next);
+    document.documentElement.classList.toggle('light-theme', !next);
   }
 }
