@@ -7,6 +7,8 @@ export default defineConfig({
   root: fileURLToPath(new URL('.', import.meta.url)),
   base: './',
   plugins: [vue(), vuetify({ autoImport: true })],
+  // Story render functions use `template` strings, which need Vue's runtime compiler.
+  resolve: { alias: { vue: 'vue/dist/vue.esm-bundler.js' } },
   server: {
     host: '0.0.0.0',
     port: 4305,

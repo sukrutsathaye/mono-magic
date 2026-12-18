@@ -1,20 +1,20 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { useTheme } from 'vuetify';
-import { MagicButton, MagicSearchBar, MagicSelect } from '../src';
+import { MagicSelect } from '../src';
 import {
   MAGIC_VUETIFY_PALETTES,
   MAGIC_VUETIFY_THEME_TOKENS,
   type MagicVuetifyPaletteName,
 } from '../src/lib/vuetify';
-import GalleryExample from './GalleryExample.vue';
-import { catalog } from './catalog';
+import ComponentsView from './ComponentsView.vue';
+import { showcaseHref, useShowcaseLocation, type Page } from './navigation';
+import { SHOWCASE_ENTRIES, SHOWCASE_EXAMPLE_COUNT } from './stories';
 
 const theme = useTheme();
 const selectedTheme = ref<MagicVuetifyPaletteName>('azure-blue');
-const query = ref('');
-const group = ref('All');
-const navigation = [
+const location = useShowcaseLocation();
+const navigation: [Page, string][] = [
   ['overview', 'Overview'],
   ['colors', 'Semantic colors'],
   ['typography', 'Typography'],
@@ -37,13 +37,10 @@ const colors = computed(() =>
     ].includes(name),
   ),
 );
-const filtered = computed(() => {
-  const search = query.value.trim().toLowerCase();
-  return catalog.filter((entry) =>
-    (group.value === 'All' || entry.group === group.value) &&
-    `${entry.name} ${entry.description} ${entry.group}`.toLowerCase().includes(search),
-  );
-});
+/** Moves focus to the main region without touching the routing hash. */
+function skipToMain() {
+  document.getElementById('main')?.focus();
+}
 
 watch(selectedTheme, (name) => {
   theme.change(name);
@@ -63,10 +60,10 @@ const icons = [
 
 <template>
   <v-app>
-    <a class="skip-link" href="#main">Skip to content</a>
+    <a class="skip-link" href="#main" @click.prevent="skipToMain">Skip to content</a>
 
     <header class="masthead">
-      <a class="brand" href="#overview" aria-label="Magic showcase home">
+      <a class="brand" :href="showcaseHref('overview')" aria-label="Magic showcase home">
         <span class="brand-mark" aria-hidden="true">M</span>
         <span>magic<span class="brand-dot">.</span></span>
       </a>
@@ -86,27 +83,52 @@ const icons = [
       <aside class="rail">
         <p class="eyebrow">DESIGN EXPLORER</p>
         <nav aria-label="Showcase sections">
-          <a v-for="[id, label] in navigation" :key="id" :href="`#${id}`">
+          <a v-for="[id, label] in navigation" :key="id" :href="showcaseHref(id)" :aria-current="location.page === id ? 'page' : undefined">
             {{ label }}
           </a>
         </nav>
         <div class="rail-note">
-          <strong>{{ catalog.length }} components. Eleven perspectives.</strong>
+          <strong>{{ SHOWCASE_ENTRIES.length }} components. {{ SHOWCASE_EXAMPLE_COUNT }} live examples. {{ themes.length }} themes.</strong>
           <p>Real components, local interactions, and production theme tokens.</p>
         </div>
       </aside>
 
-      <main id="main">
-        <section id="overview" class="hero">
+      <main id="main" tabindex="-1">
+        <section v-if="location.page === 'overview'" id="overview" class="hero">
           <p class="eyebrow">ONE SYSTEM. EVERY EXPRESSION.</p>
           <h1>Make it feel<br /><span class="text-primary">like your product.</span></h1>
           <p class="hero-copy">
             Explore the Vue + Vuetify design system. Switch themes, try the
             components, and take the patterns into your next workspace.
           </p>
-          <a class="primary-link" href="#components">
-            Explore {{ catalog.length }} components <span aria-hidden="true">↗</span>
+          <a class="primary-link" :href="showcaseHref('components')">
+            Explore {{ SHOWCASE_ENTRIES.length }} components <span aria-hidden="true">↗</span>
           </a>
+          <dl class="stat-row">
+            <div><dt>Components</dt><dd>{{ SHOWCASE_ENTRIES.length }}</dd></div>
+            <div><dt>Live examples</dt><dd>{{ SHOWCASE_EXAMPLE_COUNT }}</dd></div>
+            <div><dt>Themes</dt><dd>{{ themes.length }}</dd></div>
+          </dl>
+          <div class="theme-cards" role="list" aria-label="Themes">
+            <button
+              v-for="option in themes"
+              :key="option.value"
+              type="button"
+              role="listitem"
+              class="theme-card"
+              :aria-pressed="selectedTheme === option.value"
+              @click="selectedTheme = option.value as MagicVuetifyPaletteName"
+            >
+              <span class="theme-card__swatches" aria-hidden="true">
+                <span
+                  v-for="role in ['primary', 'secondary', 'tertiary', 'surface']"
+                  :key="role"
+                  :style="{ backgroundColor: String(MAGIC_VUETIFY_PALETTES[option.value as MagicVuetifyPaletteName].colors?.[role] ?? 'transparent') }"
+                />
+              </span>
+              <strong>{{ option.label }}</strong>
+            </button>
+          </div>
           <div class="theme-description">
             <p class="eyebrow">NOW EXPLORING / {{ tokens.displayName }}</p>
             <p>{{ tokens.description }}</p>
@@ -118,7 +140,7 @@ const icons = [
           </div>
         </section>
 
-        <section id="colors" class="foundation">
+        <section v-else-if="location.page === 'colors'" id="colors" class="foundation">
           <p class="eyebrow">01 / FOUNDATIONS</p>
           <h2>Color with purpose.</h2>
           <p class="section-copy">
@@ -133,7 +155,7 @@ const icons = [
           </div>
         </section>
 
-        <section id="typography" class="foundation">
+        <section v-else-if="location.page === 'typography'" id="typography" class="foundation">
           <p class="eyebrow">02 / FOUNDATIONS</p>
           <h2>A voice, not just a font.</h2>
           <div class="type-specimen">
@@ -155,7 +177,7 @@ const icons = [
           </p>
         </section>
 
-        <section id="icons" class="foundation">
+        <section v-else-if="location.page === 'icons'" id="icons" class="foundation">
           <p class="eyebrow">03 / FOUNDATIONS</p>
           <h2>Small signals. Clear meaning.</h2>
           <p class="section-copy">
@@ -170,71 +192,11 @@ const icons = [
           </div>
         </section>
 
-        <section id="components" class="foundation">
-          <p class="eyebrow">04 / LIVE LIBRARY</p>
-          <h2>Built to be tried.</h2>
-          <p class="section-copy">
-            Every exported component, with realistic states and compact usage.
-            All actions are local demonstrations.
-          </p>
-
-          <div class="gallery-controls">
-            <MagicSearchBar
-              v-model="query"
-              label="Search components"
-              placeholder="Try button, navigation, or feedback"
-              submit-label="Find"
-            />
-            <div class="group-filters" role="group" aria-label="Component category">
-              <MagicButton
-                v-for="category in ['All', 'Atoms', 'Molecules', 'Organisms']"
-                :key="category"
-                :label="category"
-                :variant="group === category ? 'filled' : 'text'"
-                :aria-pressed="group === category"
-                size="sm"
-                @click="group = category"
-              />
-            </div>
-            <p role="status" class="result-count">
-              {{ filtered.length }} of {{ catalog.length }} components
-            </p>
-          </div>
-
-          <div v-if="!filtered.length" class="empty-state">
-            <h3>No matching components</h3>
-            <p>Try a shorter name or choose another category.</p>
-            <MagicButton label="Clear filters" @click="query = ''; group = 'All'" />
-          </div>
-
-          <article
-            v-for="entry in filtered"
-            :id="entry.name"
-            :key="entry.name"
-            class="gallery-entry"
-          >
-            <header class="entry-header">
-              <div>
-                <p class="eyebrow">{{ entry.group }}</p>
-                <h3><a :href="`#${entry.name}`">{{ entry.name }}</a></h3>
-                <p>{{ entry.description }}</p>
-              </div>
-              <span class="example-count">{{ entry.examples.length }} examples</span>
-            </header>
-            <div class="examples-grid">
-              <GalleryExample
-                v-for="sample in entry.examples"
-                :key="sample.title"
-                :entry="entry"
-                :sample="sample"
-              />
-            </div>
-          </article>
-        </section>
+        <ComponentsView v-else :component-id="location.componentId" />
 
         <footer class="footer">
           Magic / Vue + Vuetify · Standalone showcase · No backend connections
-          <a href="#overview">Back to top ↑</a>
+          <a :href="showcaseHref('overview')">Overview ↑</a>
         </footer>
       </main>
     </div>

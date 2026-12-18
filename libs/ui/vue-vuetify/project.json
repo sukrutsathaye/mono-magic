@@ -69,6 +69,13 @@
         "cwd": "libs/ui/vue-vuetify",
         "command": "vite build --config showcase/vite.config.mts"
       }
+    },
+    "typecheck-showcase": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "libs/ui/vue-vuetify",
+        "command": "vue-tsc --noEmit -p showcase/tsconfig.json"
+      }
     }
   }
 }

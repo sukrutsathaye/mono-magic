@@ -157,10 +157,13 @@ pnpm nx test-storybook vue-vuetify
 ## Standalone themed showcase
 
 The showcase is separate from Storybook/Widgetbook and stays out of the public library API.
-It contains overview, colors, typography, iconography and a searchable live gallery.
+It contains overview, colors, typography, iconography and a searchable components grid with a page per component.
 The eleven themes remain selectable throughout.
 
 ```bash
 pnpm exec nx run vue-vuetify:showcase
 pnpm exec nx run vue-vuetify:build-showcase
+pnpm exec nx run vue-vuetify:typecheck-showcase
 ```
+
+The showcase builds its component catalog from every component `*.stories.ts` file with Storybook portable stories (`composeStories`), so each story is a live example on its component's page (`#/components/<id>`) with a "Show code" snippet. A new story appears in the showcase without any extra code. `showcase/stories.spec.ts` (run by `nx test vue-vuetify`) fails when a story file is missing from the catalog or an example fails to render.
