@@ -242,9 +242,15 @@ export function restoreShadowSnapshot(cwd, branch, remote = 'origin') {
  * @param {'precompact' | 'stop' | 'restore' | 'cleanup'} [options.mode='stop'] - Checkpoint mode.
  * @param {string} [options.cwd=process.cwd()] - Repository working directory.
  * @param {string} [options.remote='origin'] - Remote name.
+ * @param {Record<string, string | undefined>} [options.env=process.env] - Environment; `MM_CHECKPOINT_WIP=off`
+ *   disables checkpoints (set by CI agents such as the `@claude` workflow, which must not push `wip/*` refs).
  * @returns {object} Structured execution report.
  */
-export function runCheckpoint({ mode = 'stop', cwd = process.cwd(), remote = 'origin' } = {}) {
+export function runCheckpoint({ mode = 'stop', cwd = process.cwd(), remote = 'origin', env = process.env } = {}) {
+  if (env.MM_CHECKPOINT_WIP === 'off') {
+    return { skipped: true, reason: 'Disabled by MM_CHECKPOINT_WIP=off', branch: '' };
+  }
+
   const branchRes = tryGit(['rev-parse', '--abbrev-ref', 'HEAD'], { cwd });
   const branch = branchRes.ok ? branchRes.stdout : '';
 
