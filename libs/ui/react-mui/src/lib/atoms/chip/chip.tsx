@@ -176,7 +176,7 @@ export function MagicChip({
   };
 
   const commitAddChip = (rawValue: string) => {
-    const trimmed = rawValue.replace(/,+$/g, '').trim();
+    const trimmed = rawValue.replace(/(?<!,),+$/, '').trim();
     if (!trimmed || disabled) {
       setInputValue('');
       return;
