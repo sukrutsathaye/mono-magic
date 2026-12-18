@@ -84,6 +84,14 @@ This repository is a polyglot monorepo powered by **Nx** (`v24.0.6`), **pnpm** (
 - **`data-access-provider`** ([.gemini/skills/data-access-provider/SKILL.md](.gemini/skills/data-access-provider/SKILL.md)): Blueprint for designing hybrid `proto-contracts` + `ts-interfaces`/`py-interfaces` contracts and provider implementations (`ts-firebase`, `ts-supabase`, `ts-nestjs-*`, `java-spring-boot-*`, Cloud SDKs).
 - **`roadmap-tracker`** ([.gemini/skills/roadmap-tracker/SKILL.md](.gemini/skills/roadmap-tracker/SKILL.md)): Workflow for picking up, verifying, and updating milestone checklists in [ROADMAP.md](ROADMAP.md) (plus links to [PORTFOLIO_IDEAS.md](PORTFOLIO_IDEAS.md) and `docs/projects/`).
 
+### Shared & Vendored Skills (`.agents/skills/`)
+Registered for every agent via `.agents/skills.json` and symlinked into `.claude/skills/` for Claude Code. Third-party skills are pinned (upstream repo, path, commit, license) in [.agents/skills/VENDORED.md](.agents/skills/VENDORED.md). Do not edit them in place.
+- **Nx** (`nx-workspace`, `nx-generate`, `nx-run-tasks`, `nx-plugins`, `nx-import`, `link-workspace-packages`, `monitor-ci`, `nx-cloud-*`): workspace exploration, generators, task running, CI.
+- **Data access**: `supabase`, `supabase-postgres-best-practices` (`ts-supabase`); `firebase-basics`, `firebase-auth-basics`, `firebase-firestore`, `firestore-rules-creation`, `firebase-security-rules-auditor` (`ts-firebase`).
+- **Expo / React Native**: `expo-overview`, `expo-router`, `expo-project-structure`, `expo-upgrade`, `expo-data-fetching`, `react-native-best-practices` (`sandbox-expo`, `rn-paper`).
+- **Flutter / Dart**: `flutter-apply-architecture-best-practices`, `flutter-add-widget-test`, `flutter-add-widget-preview`, `flutter-build-responsive-layout`, `flutter-fix-layout-issues`, `dart-run-static-analysis`, `dart-add-unit-test`, `dart-collect-coverage` (`fl-mat`).
+- **React / UI review**: `vercel-react-best-practices`, `vercel-composition-patterns` (`react-mui`, `showcase-portal`), `web-design-guidelines` (accessibility/UX audit of any web UI).
+
 ### Custom Gemini CLI Slash Commands (`.gemini/commands/`)
 - `/add-ui-component` ([.gemini/commands/add-ui-component.toml](.gemini/commands/add-ui-component.toml))
 - `/add-react-mui-component` ([.gemini/commands/add-react-mui-component.toml](.gemini/commands/add-react-mui-component.toml))

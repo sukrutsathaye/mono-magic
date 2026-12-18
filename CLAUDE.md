@@ -22,3 +22,7 @@
 
 
 <!-- nx configuration end-->
+
+<!-- Keep this import outside the nx-managed block above: `nx` regenerates that block. -->
+<!-- AGENTS.md holds the shared rules for every agent (Claude, Gemini, Codex). -->
+@AGENTS.md
