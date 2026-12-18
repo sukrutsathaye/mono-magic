@@ -113,7 +113,10 @@
       "options": {
         "cwd": "libs/ui/ng-mat",
         "command": "vite build --config showcase/vite.config.mts"
-      }
+      },
+      "outputs": [
+        "{workspaceRoot}/dist/showcase/ng-mat"
+      ]
     },
     "typecheck-showcase": {
       "executor": "nx:run-commands",
