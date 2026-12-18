@@ -2,7 +2,8 @@
 name: engineering-standards
 description: >-
   Enforces mono-magic's mandatory SOLID architecture, clean code, performance hygiene,
-  documentation gates, unit/E2E testing thresholds, and libs/<domain>/<lang>-<name>
+  secure coding (ReDoS-safe regexes, untrusted input), documentation gates,
+  unit/E2E testing thresholds, and libs/<domain>/<lang>-<name>
   naming & tagging conventions across TypeScript, Python, Dart, Java, Go, and Rust.
   Use before designing, scaffolding, implementing, or reviewing any library or application.
 ---
@@ -70,6 +71,21 @@ Use this skill as a **mandatory quality baseline** whenever creating, refactorin
   - Reuse singleton HTTP clients (`httpx.AsyncClient`), DB connection pools, and ML/NLP models (`spaCy`, `fastembed`) via FastAPI `lifespan` or DI singletons—never instantiate models per request.
   - Batch NLP/vector work (`nlp.pipe(texts, batch_size=32)`, vectorized `numpy` operations) and offload CPU-bound embedding/model inference with `asyncio.to_thread`.
 - **Accessibility (WCAG 2.1 AA)**: Every UI component must expose proper ARIA roles/labels, keyboard navigation, focus management, and Flutter `Semantics` labels, verified via `@storybook/addon-a11y`.
+
+---
+
+## 3a. Secure Coding (Enforced via ESLint `eslint-plugin-regexp` + CodeQL)
+
+Every string that crosses a public API, config, env var, file, HTTP body or CLI flag is **untrusted**, even inside a library or a generator. Tests prove behaviour, not safety, so these rules apply on top of them:
+
+- **No backtracking regexes on untrusted input (ReDoS)**: Never write a quantified group that can overlap with its neighbour or be retried from every start position, such as `/\/+$/`, `/^-+|-+$/g`, `/^\s*x\s*=\s*(.+)$/m` or `/(\d+) of (\d+)/`. Use one of these instead:
+  - A plain loop or `String` method for trimming (`trimEnd`, a `while (s.endsWith('/'))` loop, or `slice` with an index scan).
+  - A negative lookbehind that pins the run to its first character, such as `/(?<!\/)\/+$/`.
+  - `[ \t]*` instead of `\s*` in multiline (`m`) patterns, and `\S.*` instead of `.+` after optional whitespace.
+  - `URL`, `path.posix` and `URLSearchParams` instead of hand-rolled URL or path regexes.
+- **Validate at the boundary**: Parse external data with a schema (`zod`, Pydantic v2, proto) before use; reject or cap unbounded lengths.
+- **No injection sinks**: Never build shell commands, SQL, HTML or file paths by string concatenation of untrusted values. Use parameterised queries, `execFile` argument arrays, framework escaping and `path.resolve` with a root check.
+- **Gates**: `pnpm nx lint` fails on `regexp/no-super-linear-backtracking` and `regexp/no-super-linear-move`, and CI lints `tools/ci` scripts too. CodeQL runs on every PR to `dev`/`main` and on every push to `dev`. A CodeQL alert of **high** or above blocks the merge: fix it in the same PR, never dismiss it to get green.
 
 ---
 

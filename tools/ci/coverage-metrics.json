@@ -74,8 +74,8 @@
   "data-access-ts-reflective-api": {
     "lines": 94.6,
     "statements": 93.7,
-    "functions": 94.7,
-    "branches": 84.8
+    "functions": 94.8,
+    "branches": 84.9
   },
   "py-reflective-nlp": {
     "lines": 93.2,

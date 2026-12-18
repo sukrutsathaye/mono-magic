@@ -72,7 +72,7 @@ test('a student opens the practice card and takes every question read so far', a
   await page.getByRole('button', { name: 'Open the quiz launcher' }).click();
   await expect(launcher).toBeVisible();
   const label = await launcher.getByText(/Multiple-choice questions: \d+ of \d+/).innerText();
-  const [, chosen, available] = label.match(/(\d+) of (\d+)/) ?? [];
+  const [, chosen, available] = label.match(/(?<!\d)(\d+) of (\d+)/) ?? [];
   // Defaults to every question generated up to this paragraph (no cap of 10).
   expect(chosen).toBe(available);
   await launcher.getByRole('button', { name: /start mcq quiz/i }).click();

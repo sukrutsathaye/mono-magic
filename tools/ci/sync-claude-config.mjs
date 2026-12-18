@@ -34,8 +34,8 @@ const REPO_ROOT = path.resolve(import.meta.dirname, '../..');
  * @returns {{ description: string, prompt: string }} Parsed command fields.
  */
 export function parseGeminiCommandToml(raw, filename) {
-  const descMatch = raw.match(/^\s*description\s*=\s*"((?:[^"\\]|\\.)*)"\s*$/m);
-  const promptMatch = raw.match(/^\s*prompt\s*=\s*"""\r?\n?([\s\S]*?)"""\s*$/m);
+  const descMatch = raw.match(/^[ \t]*description[ \t]*=[ \t]*"((?:[^"\\]|\\.)*)"[ \t]*$/m);
+  const promptMatch = raw.match(/^[ \t]*prompt[ \t]*=[ \t]*"""\r?\n?([\s\S]*?)"""[ \t]*$/m);
   if (!descMatch || !promptMatch) {
     throw new Error(`Unable to parse description/prompt in ${filename}`);
   }
