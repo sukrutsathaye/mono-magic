@@ -17,6 +17,8 @@ allowBuilds:
   lmdb: false
   msgpackr-extract: false
   "@swc/core": false
+  "@firebase/util": false
+  protobufjs: false
 
 minimumReleaseAgeExclude:
   - svelte-eslint-parser@1.11.0
