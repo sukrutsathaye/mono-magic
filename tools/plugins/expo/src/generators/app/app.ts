@@ -45,7 +45,7 @@ interface NormalizedExpoAppOptions {
 function normalizeExpoAppOptions(
   options: ExpoAppGeneratorSchema
 ): NormalizedExpoAppOptions {
-  const rawDir = options.directory.trim().replace(/^\/+|\/+$/g, '');
+  const rawDir = trimSlashes(options.directory.trim());
   const baseSlug = normalizeProjectSlug(
     options.name ?? path.posix.basename(rawDir)
   );
@@ -284,3 +284,21 @@ export async function expoAppGenerator(
 export default expoAppGenerator;
 
 export { expoAppGenerator as appGenerator };
+
+/**
+ * Removes leading and trailing `/` from a string without a backtracking regex.
+ *
+ * @param value - The path to trim.
+ * @returns The value without surrounding slashes.
+ */
+function trimSlashes(value: string): string {
+  let start = 0;
+  let end = value.length;
+  while (start < end && value[start] === '/') {
+    start += 1;
+  }
+  while (end > start && value[end - 1] === '/') {
+    end -= 1;
+  }
+  return value.slice(start, end);
+}
