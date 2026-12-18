@@ -57,9 +57,9 @@ function readExcludedPaths() {
   const content = readFileSync(workspaceFile, 'utf8');
   const excluded = new Set();
   for (const line of content.split('\n')) {
-    const match = line.match(/^\s*-\s*["']?!([^"']+)["']?\s*$/);
+    const match = line.match(/^[ \t]*-[ \t]*["']?!([^"'\s]+)["']?[ \t]*$/);
     if (match) {
-      excluded.add(match[1].replace(/\/+$/, ''));
+      excluded.add(match[1].replace(/(?<!\/)\/+$/, ''));
     }
   }
   return excluded;
@@ -223,7 +223,7 @@ function runCommand(cmd, args) {
 
 function normalizeWidgetbookBaseHref(projectName) {
   const rawBasePath = (process.env['PAGES_BASE_PATH'] ?? '').trim();
-  const cleanPrefix = rawBasePath.replace(/^\/+|\/+$/g, '');
+  const cleanPrefix = rawBasePath.replace(/^\/+|(?<!\/)\/+$/g, '');
   return cleanPrefix ? `/${cleanPrefix}/${projectName}/` : `/${projectName}/`;
 }
 
