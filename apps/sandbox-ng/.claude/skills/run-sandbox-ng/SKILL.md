@@ -70,12 +70,12 @@ Production build goes to `dist/apps/sandbox-ng/browser`. Expect 4 tests passing.
 
 ## Gotchas
 
-- **Light mode looks unstyled, and that's the app, not the driver.** The ng-mat
-  theme mixin (`libs/ui/ng-mat/src/theme/_index.scss`) emits `--mat-sys-*`
-  tokens only under a palette class (`.azure-blue`, `.dark-theme`, …).
-  `app.ts` adds `.dark-theme` for dark mode but applies no class for light, so
-  the default view renders in serif fonts with bare buttons. Dark mode is fully
-  themed. Compare in dark mode, or expect this baseline.
+- **Theme = a palette class on `<html>`.** The ng-mat theme mixin
+  (`libs/ui/ng-mat/src/theme/_index.scss`) emits `--mat-sys-*` tokens only under
+  a palette class. `index.html` starts with `class="light-theme"` and the
+  toggle swaps it for `dark-theme`. If a page suddenly renders in serif with
+  bare buttons, check `eval document.documentElement.className`: no palette
+  class means no tokens.
 - **Back-to-back clicks can drop one.** Three immediate `click`s on
   "Primary Action" once gave `(2 taps)`. Assert each click with
   `wait-for text=(N taps)` (as above), not a single read at the end.
