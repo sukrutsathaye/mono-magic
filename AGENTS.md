@@ -67,3 +67,8 @@
 - Check [ROADMAP.md](ROADMAP.md), [PORTFOLIO_IDEAS.md](PORTFOLIO_IDEAS.md), and `docs/projects/` for the chronological phase timeline, flagship apps, and project blueprints.
 - See [.gemini/MCP.md](.gemini/MCP.md) for configured local MCP servers (`nx-mcp`, `playwright`, `context7`) and opt-in credentialed MCP instructions.
 - Repository-specific skills live in `.gemini/skills/`; shared and vendored third-party skills (Nx, Supabase, Firebase, Expo, Flutter/Dart, React, React Native) live in `.agents/skills/`, pinned to upstream commits in [`.agents/skills/VENDORED.md`](.agents/skills/VENDORED.md) (re-vendor, never edit in place). Every source in `.agents/skills.json` is discovered by Gemini/Antigravity/Codex and linked into `.claude/skills/` by `node tools/ci/sync-claude-config.mjs`; after adding, renaming or pausing a skill, rerun it. App run skills (`/run-showcase-portal`, `/run-sandbox-ng`, `/run-sandbox-expo`) live in `apps/<app>/.claude/skills/` and drive each app headlessly via `tools/scripts/web-driver.mjs`. Custom commands live in `.gemini/commands/` (mirrored to `.claude/commands/`), and specialist agent profiles live in `.gemini/agents/` (copied to `.claude/agents` with Claude-only model defaults).
+
+## Standalone UI showcases
+
+- Keep framework-specific showcase code out of production barrels, with Nx `showcase` and `build-showcase` targets, because previews must not increase the consumer API.
+- Angular reuses its story templates with explicit JIT registration; Flutter reuses its use cases with initial presets, because the real specimens preserve full component coverage without a Storybook/Widgetbook runtime.

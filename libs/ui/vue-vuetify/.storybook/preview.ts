@@ -1,10 +1,12 @@
 import '@mdi/font/css/materialdesignicons.css';
 import 'vuetify/styles';
 import './preview.css';
+import '../src/lib/styles/magic-theme.css';
 import { setup, type Preview } from '@storybook/vue3-vite';
 import { visAnnotations } from 'storybook-addon-vis';
 import {
   createMagicVuetify,
+  MAGIC_VUETIFY_THEME_TOKENS,
   resolveMagicVuetifyTheme,
 } from '../src/lib/vuetify';
 import DocumentationTemplate from './DocumentationTemplate.mdx';
@@ -22,22 +24,12 @@ const preview: Preview = {
   globalTypes: {
     theme: {
       name: 'Theme',
-      description: 'Material 3 palette applied via Vuetify theme provider',
+      description: 'Material 3 theme applied via Vuetify theme provider',
       toolbar: {
         icon: 'paintbrush',
-        items: [
-          { value: 'azure-blue', right: '💙', title: 'Azure Blue (Light)' },
-          { value: 'light-theme', right: '☀️', title: 'Violet / Orange (Light)' },
-          { value: 'dark-theme', right: '🌙', title: 'Green / Orange (Dark)' },
-          { value: 'rose-red', right: '🌹', title: 'Rose Red (Light)' },
-          { value: 'cyan-orange', right: '🟦', title: 'Cyan Orange (Dark)' },
-          { value: 'orange-red', right: '🟧', title: 'Orange Red (Light)' },
-          {
-            value: 'magenta-violet',
-            right: '💜',
-            title: 'Magenta Violet (Dark)',
-          },
-        ],
+        items: Object.entries(MAGIC_VUETIFY_THEME_TOKENS).map(
+          ([value, tokens]) => ({ value, title: tokens.displayName }),
+        ),
         dynamicTitle: true,
       },
     },

@@ -1,0 +1,14 @@
+/*
+ * Applies each Magic theme's typefaces. Vuetify emits the theme `variables`
+ * declared in `vuetify.ts` on `.v-theme--<name>`; import this file once next to
+ * `vuetify/styles`. The typefaces themselves must be loaded by the host app.
+ */
+.v-application {
+  font-family: var(--v-magic-font-body, Roboto, sans-serif);
+}
+
+.v-application :is(h1, h2, h3, h4, h5, h6),
+.v-application
+  :is(.text-h1, .text-h2, .text-h3, .text-h4, .text-h5, .text-h6, .v-card-title, .v-toolbar-title) {
+  font-family: var(--v-magic-font-display, var(--v-magic-font-body, Roboto, sans-serif));
+}

@@ -16,9 +16,10 @@
   @include tokens.semantic-tokens;
 }
 
-/// Emits the global stylesheet: Material core, every palette class
-/// (`light-theme`, `dark-theme`, `rose-red`, `cyan-orange`, `orange-red`,
-/// `azure-blue`, `magenta-violet`) and the intent/size/shape utilities.
+/// Emits the global stylesheet: Material core, one class per theme
+/// (`azure-blue`, `light-theme`, `dark-theme`, `rose-red`, `cyan-orange`, `orange-red`,
+/// `magenta-violet`, `emerald-forest`, `midnight-violet`, `nordic-slate`, `amber-copper`) and the intent/size/shape utilities.
+/// Each theme class also sets its typefaces, Material Icons family and corner radius.
 @mixin styles {
   @include mat.core();
 
@@ -28,6 +29,11 @@
       background: var(--mat-sys-surface);
       color: var(--mat-sys-on-surface);
     }
+  }
+
+  // `<mat-icon>` renders the Material Icons family the active theme chose.
+  .mat-icon.material-icons {
+    font-family: var(--magic-icon-font, 'Material Icons');
   }
 
   @include tokens.intent-classes;

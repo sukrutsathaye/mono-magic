@@ -55,18 +55,22 @@ Widget _wrapUseCase(WidgetBuilder builder) {
 
 void main() {
   group('MagicWidgetbookApp & Catalog Use Cases', () {
-    test('defines all 7 Material 3 themes and 4 viewports', () {
-      expect(magicWidgetbookThemes, hasLength(7));
+    test('defines all 11 Material 3 themes and 4 viewports', () {
+      expect(magicWidgetbookThemes, hasLength(11));
       expect(
         magicWidgetbookThemes.map((t) => t.name).toList(),
         <String>[
-          'Azure Blue (Light)',
-          'Violet / Orange (Light)',
-          'Green / Orange (Dark)',
-          'Rose Red (Light)',
-          'Cyan Orange (Dark)',
-          'Orange Red (Light)',
-          'Magenta Violet (Dark)',
+          'Azure (Light)',
+          'Iris (Light)',
+          'Terminal (Dark)',
+          'Rosewood (Light)',
+          'Deep Sea (Dark)',
+          'Terracotta (Light)',
+          'Nebula (Dark)',
+          'Emerald Forest (Light)',
+          'Midnight Violet (Dark)',
+          'Nordic Slate (Light)',
+          'Amber Copper (Dark)',
         ],
       );
       expect(magicWidgetbookViewports, hasLength(4));

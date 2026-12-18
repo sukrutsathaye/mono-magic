@@ -332,7 +332,7 @@ export function MagicChip({
   const buildChipSx = (isSelected: boolean) => ({
     height: metrics.height,
     fontSize: metrics.fontSize,
-    borderRadius: '8px',
+    borderRadius: `${Math.min(8, Number(theme.shape.borderRadius))}px`,
     fontWeight: 500,
     backgroundColor: isSelected ? intent.container : 'transparent',
     color: isSelected ? intent.onContainer : theme.palette.text.primary,
@@ -478,7 +478,7 @@ export function MagicChip({
                   fontSize: metrics.fontSize,
                   px: 1.5,
                   border: `1px solid ${intent.main}`,
-                  borderRadius: '8px',
+                  borderRadius: `${Math.min(8, Number(theme.shape.borderRadius))}px`,
                 }}
               />
             );
@@ -550,7 +550,7 @@ export function MagicChip({
             px: 1.5,
             minWidth: 120,
             border: `1px dashed ${theme.palette.divider}`,
-            borderRadius: '8px',
+            borderRadius: `${Math.min(8, Number(theme.shape.borderRadius))}px`,
           }}
         />
       ) : null}

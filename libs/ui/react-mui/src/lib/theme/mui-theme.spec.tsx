@@ -5,7 +5,9 @@ import { afterEach, describe, expect, it } from 'vitest';
 import {
   createMagicMuiTheme,
   MAGIC_MUI_THEMES,
+  MAGIC_ICON_STYLE_CLASS,
   MAGIC_PALETTE_DEFINITIONS,
+  MAGIC_PILL_RADIUS_THRESHOLD,
   MAGIC_SHAPE_RADIUS,
   MAGIC_SIZE_METRICS,
   magicMuiTheme,
@@ -40,11 +42,15 @@ describe('Material 3 Theme System (react-mui)', () => {
     'cyan-orange',
     'orange-red',
     'magenta-violet',
+    'emerald-forest',
+    'midnight-violet',
+    'nordic-slate',
+    'amber-copper',
   ];
 
-  it('defines all 7 Material 3 palettes with exact tokens and light/dark modes', () => {
-    expect(Object.keys(MAGIC_PALETTE_DEFINITIONS)).toHaveLength(7);
-    expect(Object.keys(MAGIC_MUI_THEMES)).toHaveLength(7);
+  it('defines all 11 Material 3 themes with exact tokens and light/dark modes', () => {
+    expect(Object.keys(MAGIC_PALETTE_DEFINITIONS)).toHaveLength(11);
+    expect(Object.keys(MAGIC_MUI_THEMES)).toHaveLength(11);
 
     for (const name of allPalettes) {
       const def = MAGIC_PALETTE_DEFINITIONS[name];
@@ -76,9 +82,14 @@ describe('Material 3 Theme System (react-mui)', () => {
         def.surfaceContainerHighest,
       );
       expect(theme.palette.magic.onContainer.neutral).toBe(def.onSurface);
-      expect(theme.typography.fontFamily).toBe(
-        'Roboto, "Open Sans", sans-serif',
+      expect(theme.typography.fontFamily).toBe(def.typography.body);
+      expect(theme.typography.h1.fontFamily).toBe(def.typography.display);
+      expect(theme.typography.h6.fontFamily).toBe(def.typography.display);
+      expect(theme.shape.borderRadius).toBe(def.radius);
+      expect(theme.components?.MuiIcon?.defaultProps?.baseClassName).toBe(
+        MAGIC_ICON_STYLE_CLASS[def.iconStyle],
       );
+      expect(def.description.length).toBeGreaterThan(0);
     }
 
     expect(magicMuiTheme).toBe(MAGIC_MUI_THEMES['azure-blue']);
@@ -105,9 +116,9 @@ describe('Material 3 Theme System (react-mui)', () => {
       onContainer: '#2d1600',
     });
     expect(resolveMagicIntentColors(lightTheme, 'neutral')).toEqual({
-      main: '#44474e',
-      contrastText: '#faf9fd',
-      container: '#e3e2e6',
+      main: '#434750',
+      contrastText: '#faf9fe',
+      container: '#e3e2e7',
       onContainer: '#1a1b1f',
     });
 
@@ -133,10 +144,10 @@ describe('Material 3 Theme System (react-mui)', () => {
 
     // Default intent resolves to primary
     expect(resolveMagicIntentColors(darkTheme)).toEqual({
-      main: '#02e600',
-      contrastText: '#013a00',
-      container: '#015300',
-      onContainer: '#78ff6c',
+      main: '#57df8d',
+      contrastText: '#00391c',
+      container: '#00522b',
+      onContainer: '#75fca7',
     });
   });
 
@@ -180,6 +191,32 @@ describe('Material 3 Theme System (react-mui)', () => {
     });
   });
 
+  it('gives each theme its own typefaces, icon style and control shape', () => {
+    const terminal = MAGIC_PALETTE_DEFINITIONS['dark-theme'];
+    expect(terminal.iconStyle).toBe('sharp');
+    expect(terminal.radius).toBe(4);
+    expect(terminal.typography.display).toContain('Space Grotesk');
+    expect(terminal.typography.body).toContain('Inter');
+
+    const rosewood = MAGIC_PALETTE_DEFINITIONS['rose-red'];
+    expect(rosewood.iconStyle).toBe('outlined');
+    expect(rosewood.typography.display).toContain('Fraunces');
+
+    const buttonRadius = (name: MagicPaletteName) =>
+      (
+        MAGIC_MUI_THEMES[name].components?.MuiButton?.styleOverrides?.root as {
+          borderRadius: number;
+        }
+      ).borderRadius;
+
+    // Soft themes keep pill buttons; crisp themes follow the theme radius.
+    expect(MAGIC_PILL_RADIUS_THRESHOLD).toBe(12);
+    expect(buttonRadius('azure-blue')).toBe(999);
+    expect(buttonRadius('dark-theme')).toBe(4);
+    expect(buttonRadius('midnight-violet')).toBe(2);
+    expect(buttonRadius('nordic-slate')).toBe(6);
+  });
+
   it('renders MagicMuiThemeProvider with default azure-blue, named palettes, custom theme, and optional CssBaseline', () => {
     const { rerender } = render(
       <MagicMuiThemeProvider>
@@ -189,8 +226,8 @@ describe('Material 3 Theme System (react-mui)', () => {
 
     const inspector = screen.getByTestId('theme-inspector');
     expect(inspector.getAttribute('data-mode')).toBe('light');
-    expect(inspector.getAttribute('data-primary')).toBe('#005cbb');
-    expect(inspector.getAttribute('data-tertiary')).toBe('#343dff');
+    expect(inspector.getAttribute('data-primary')).toBe('#055ac2');
+    expect(inspector.getAttribute('data-tertiary')).toBe('#8b5000');
 
     rerender(
       <MagicMuiThemeProvider palette="magenta-violet" withCssBaseline={false}>
@@ -198,8 +235,8 @@ describe('Material 3 Theme System (react-mui)', () => {
       </MagicMuiThemeProvider>,
     );
     expect(inspector.getAttribute('data-mode')).toBe('dark');
-    expect(inspector.getAttribute('data-primary')).toBe('#ffabf3');
-    expect(inspector.getAttribute('data-surface')).toBe('#161215');
+    expect(inspector.getAttribute('data-primary')).toBe('#fface9');
+    expect(inspector.getAttribute('data-surface')).toBe('#181216');
 
     const customTheme = createMagicMuiTheme('rose-red');
     rerender(
@@ -208,6 +245,6 @@ describe('Material 3 Theme System (react-mui)', () => {
       </MagicMuiThemeProvider>,
     );
     expect(inspector.getAttribute('data-mode')).toBe('light');
-    expect(inspector.getAttribute('data-primary')).toBe('#ba005c');
+    expect(inspector.getAttribute('data-primary')).toBe('#b5185e');
   });
 });

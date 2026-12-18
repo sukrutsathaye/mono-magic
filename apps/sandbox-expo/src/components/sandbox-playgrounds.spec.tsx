@@ -59,11 +59,11 @@ describe('sandbox-expo playgrounds', () => {
 
     expect(getByText(/Current: azure-blue \(Light\)/i)).toBeTruthy();
 
-    fireEvent.click(getByText(/Green \/ Orange \(Dark\)/i));
+    fireEvent.click(getByText(/Terminal \(Dark\)/i));
     expect(getByText(/Current: dark-theme \(Dark\)/i)).toBeTruthy();
 
     // Clicking the active chip again keeps the current palette intact
-    fireEvent.click(getByText(/Green \/ Orange \(Dark\)/i));
+    fireEvent.click(getByText(/Terminal \(Dark\)/i));
     expect(getByText(/Current: dark-theme \(Dark\)/i)).toBeTruthy();
   });
 });

@@ -173,7 +173,7 @@ export function MagicCard({
           maxWidth: '100%',
           overflow: 'hidden',
           backgroundColor: surfaceColor,
-          borderRadius: 3,
+          borderRadius: 2,
           ...(appearance === 'outlined'
             ? { borderColor: outlineColor }
             : { boxShadow: theme.shadows[2] }),

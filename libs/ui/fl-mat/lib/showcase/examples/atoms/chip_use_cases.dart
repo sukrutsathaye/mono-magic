@@ -1,0 +1,331 @@
+/// Showcase 3.25 use cases for [MagicChip].
+library;
+
+import 'package:fl_mat/fl_mat.dart';
+import 'package:flutter/material.dart';
+
+import '../../models.dart';
+
+import '../../helpers.dart';
+
+/// Builds the [ShowcaseEntry] catalog entry for [MagicChip].
+ShowcaseEntry buildChipComponent() {
+  return ShowcaseEntry(
+    name: 'MagicChip',
+    isInitiallyExpanded: false,
+    useCases: <ShowcaseExample>[
+      ShowcaseExample(
+        name: 'Interactive Playground',
+        builder: (context) {
+          final variant = ChipVariant.selectable;
+          final color = colorIntentKnob(context);
+          final size = atomicSizeKnob(context);
+          final orientation = ChipOrientation.horizontal;
+          final removable = showcaseInitialBool(false);
+          final editable = showcaseInitialBool(true);
+          final multiple = showcaseInitialBool(true);
+          final disabled = showcaseInitialBool(false);
+
+          var items = const <ChipItem>[
+            ChipItem(
+              id: 'm3',
+              label: 'Material 3',
+              leadingIconName: 'palette',
+              selected: true,
+            ),
+            ChipItem(
+              id: 'flutter',
+              label: 'Flutter 3.50',
+              leadingIconName: 'bolt',
+            ),
+            ChipItem(
+              id: 'atomic',
+              label: 'Atomic Design',
+              leadingIconName: 'layers',
+            ),
+          ];
+
+          return Center(
+            child: SizedBox(
+              width: 380,
+              child: StatefulBuilder(
+                builder: (context, setState) {
+                  return MagicChip(
+                    chips: items,
+                    label: variant == ChipVariant.input ? 'Add Tag' : null,
+                    variant: variant,
+                    color: color,
+                    size: size,
+                    orientation: orientation,
+                    removable: removable,
+                    editable: editable,
+                    multiple: multiple,
+                    disabled: disabled,
+                    onSelectionChanged: (chip, selected) {
+                      setState(() {
+                        items = <ChipItem>[
+                          for (final item in items)
+                            if (item.id == chip.id)
+                              item.copyWith(selected: selected)
+                            else if (!multiple && selected)
+                              item.copyWith(selected: false)
+                            else
+                              item,
+                        ];
+                      });
+                    },
+                    onChipAdded: (chip) {
+                      setState(() {
+                        items = <ChipItem>[...items, chip];
+                      });
+                    },
+                    onChipRemoved: (chip) {
+                      setState(() {
+                        items = items
+                            .where((item) => item.label != chip.label)
+                            .toList(growable: false);
+                      });
+                    },
+                    onChipEdited: (chip, nextLabel) {
+                      setState(() {
+                        items = <ChipItem>[
+                          for (final item in items)
+                            if (item.label == chip.label)
+                              item.copyWith(label: nextLabel)
+                            else
+                              item,
+                        ];
+                      });
+                    },
+                    onChipReordered: (reordered) {
+                      setState(() => items = reordered);
+                    },
+                  );
+                },
+              ),
+            ),
+          );
+        },
+      ),
+      ShowcaseExample(
+        name: 'Basic & Selectable Variants',
+        builder: (context) {
+          final size = atomicSizeKnob(context);
+          final disabled = showcaseInitialBool(false);
+
+          var selectableItems = const <ChipItem>[
+            ChipItem(id: 'dart', label: 'Dart 3', selected: true),
+            ChipItem(id: 'ts', label: 'TypeScript'),
+            ChipItem(id: 'nx', label: 'Nx Monorepo', selected: true),
+          ];
+
+          return Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
+              child: StatefulBuilder(
+                builder: (context, setState) {
+                  return Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      MagicChip(
+                        variant: ChipVariant.basic,
+                        color: ColorIntent.primary,
+                        size: size,
+                        disabled: disabled,
+                        chips: const <ChipItem>[
+                          ChipItem(
+                            label: 'Verified',
+                            leadingIconName: 'verified',
+                          ),
+                          ChipItem(
+                            label: 'Stable',
+                            leadingIconName: 'check_circle',
+                          ),
+                          ChipItem(label: 'Removable', removable: true),
+                        ],
+                      ),
+                      const SizedBox(height: 20),
+                      MagicChip(
+                        variant: ChipVariant.selectable,
+                        multiple: true,
+                        color: ColorIntent.secondary,
+                        size: size,
+                        disabled: disabled,
+                        chips: selectableItems,
+                        onSelectionChanged: (chip, selected) {
+                          setState(() {
+                            selectableItems = <ChipItem>[
+                              for (final item in selectableItems)
+                                item.id == chip.id
+                                    ? item.copyWith(selected: selected)
+                                    : item,
+                            ];
+                          });
+                        },
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ),
+          );
+        },
+      ),
+      ShowcaseExample(
+        name: 'Input & Draggable Variants',
+        builder: (context) {
+          final color = colorIntentKnob(context);
+          final size = atomicSizeKnob(context);
+          final disabled = showcaseInitialBool(false);
+
+          var inputChips = const <ChipItem>[
+            ChipItem(id: 'ui', label: 'UI Kit'),
+            ChipItem(id: 'm3', label: 'M3 Tokens'),
+          ];
+          var draggableChips = const <ChipItem>[
+            ChipItem(id: 'first', label: 'First'),
+            ChipItem(id: 'second', label: 'Second'),
+            ChipItem(id: 'third', label: 'Third'),
+          ];
+
+          return Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
+              child: SizedBox(
+                width: 380,
+                child: StatefulBuilder(
+                  builder: (context, setState) {
+                    return Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        MagicChip(
+                          variant: ChipVariant.input,
+                          label: 'Skills',
+                          color: color,
+                          size: size,
+                          disabled: disabled,
+                          removable: true,
+                          editable: true,
+                          chips: inputChips,
+                          onChipAdded: (chip) => setState(
+                            () => inputChips = <ChipItem>[...inputChips, chip],
+                          ),
+                          onChipRemoved: (chip) => setState(
+                            () => inputChips = inputChips
+                                .where((c) => c.label != chip.label)
+                                .toList(growable: false),
+                          ),
+                          onChipEdited: (chip, next) => setState(
+                            () => inputChips = <ChipItem>[
+                              for (final item in inputChips)
+                                item.label == chip.label
+                                    ? item.copyWith(label: next)
+                                    : item,
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 24),
+                        MagicChip(
+                          variant: ChipVariant.draggable,
+                          color: ColorIntent.tertiary,
+                          size: size,
+                          disabled: disabled,
+                          chips: draggableChips,
+                          onChipReordered: (next) =>
+                              setState(() => draggableChips = next),
+                        ),
+                      ],
+                    );
+                  },
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+      ShowcaseExample(
+        name: 'Sizes & Color Intents',
+        builder: (_) => const Center(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.all(16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: <Widget>[
+                    MagicChip(size: AtomicSize.sm, label: 'SM'),
+                    MagicChip(size: AtomicSize.md, label: 'MD'),
+                    MagicChip(size: AtomicSize.lg, label: 'LG'),
+                  ],
+                ),
+                SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: <Widget>[
+                    MagicChip(color: ColorIntent.primary, label: 'Primary'),
+                    MagicChip(color: ColorIntent.tertiary, label: 'Tertiary'),
+                    MagicChip(color: ColorIntent.success, label: 'Success'),
+                    MagicChip(color: ColorIntent.error, label: 'Error'),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      ShowcaseExample(
+        name: 'Disabled & Loading States',
+        builder: (_) => const Center(
+          child: MagicChip(
+            variant: ChipVariant.selectable,
+            disabled: true,
+            chips: <ChipItem>[
+              ChipItem(id: 'd1', label: 'Disabled Selected', selected: true),
+              ChipItem(id: 'd2', label: 'Disabled Default'),
+            ],
+          ),
+        ),
+      ),
+      ShowcaseExample(
+        name: 'Error & Edge Cases',
+        builder: (_) => const Center(
+          child: MagicChip(
+            variant: ChipVariant.basic,
+            color: ColorIntent.error,
+            chips: <ChipItem>[
+              ChipItem(
+                id: 'err1',
+                label: 'Validation failed: invalid tag identifier',
+              ),
+              ChipItem(id: 'err2', label: 'Locked', disabled: true),
+            ],
+          ),
+        ),
+      ),
+      ShowcaseExample(
+        name: 'Dark Theme Preview',
+        builder: (_) => Center(
+          child: darkThemePreview(
+            const MagicChip(
+              variant: ChipVariant.selectable,
+              chips: <ChipItem>[
+                ChipItem(
+                  id: 'dk1',
+                  label: 'Flutter',
+                  leadingIconName: 'code',
+                  selected: true,
+                ),
+                ChipItem(id: 'dk2', label: 'Material 3'),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ],
+  );
+}

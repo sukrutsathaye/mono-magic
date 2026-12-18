@@ -8,6 +8,8 @@ const DARK_PALETTES = new Set([
   'dark-theme',
   'cyan-orange',
   'magenta-violet',
+  'midnight-violet',
+  'amber-copper',
 ]);
 
 const KNOWN_PALETTES = new Set([
@@ -18,9 +20,29 @@ const KNOWN_PALETTES = new Set([
   'cyan-orange',
   'orange-red',
   'magenta-violet',
+  'emerald-forest',
+  'midnight-violet',
+  'nordic-slate',
+  'amber-copper',
 ]);
 
+const ensureThemeFonts = (): void => {
+  if (typeof document === 'undefined') {
+    return;
+  }
+  const id = 'magic-theme-fonts';
+  if (!document.getElementById(id)) {
+    const link = document.createElement('link');
+    link.id = id;
+    link.rel = 'stylesheet';
+    link.href =
+      'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,100..900&family=Inter:wght@100..900&family=Plus+Jakarta+Sans:wght@200..800&family=Roboto:wght@100..900&family=Space+Grotesk:wght@300..700&display=swap';
+    document.head.appendChild(link);
+  }
+};
+
 const withMagicSvelteTheme: Decorator = (storyFn, context) => {
+  ensureThemeFonts();
   const rawTheme = context.globals['theme'];
   const isDark = typeof rawTheme === 'string' && DARK_PALETTES.has(rawTheme);
   const palette =
@@ -52,21 +74,21 @@ const preview: Preview = {
   globalTypes: {
     theme: {
       name: 'Theme',
-      description: 'Material 3 palette & dark mode applied to Svelte stories',
+      description: 'Material 3 theme & dark mode applied to Svelte stories',
       toolbar: {
         icon: 'paintbrush',
         items: [
-          { value: 'azure-blue', right: '💙', title: 'Azure Blue (Light)' },
-          { value: 'light-theme', right: '☀️', title: 'Violet / Orange (Light)' },
-          { value: 'dark-theme', right: '🌙', title: 'Green / Orange (Dark)' },
-          { value: 'rose-red', right: '🌹', title: 'Rose Red (Light)' },
-          { value: 'cyan-orange', right: '🟦', title: 'Cyan Orange (Dark)' },
-          { value: 'orange-red', right: '🟧', title: 'Orange Red (Light)' },
-          {
-            value: 'magenta-violet',
-            right: '💜',
-            title: 'Magenta Violet (Dark)',
-          },
+          { value: 'azure-blue', right: '💙', title: 'Azure (Light)' },
+          { value: 'light-theme', right: '🪻', title: 'Iris (Light)' },
+          { value: 'dark-theme', right: '🖥️', title: 'Terminal (Dark)' },
+          { value: 'rose-red', right: '🌹', title: 'Rosewood (Light)' },
+          { value: 'cyan-orange', right: '🌊', title: 'Deep Sea (Dark)' },
+          { value: 'orange-red', right: '🏺', title: 'Terracotta (Light)' },
+          { value: 'magenta-violet', right: '🌌', title: 'Nebula (Dark)' },
+          { value: 'emerald-forest', right: '🌲', title: 'Emerald Forest (Light)' },
+          { value: 'midnight-violet', right: '🔮', title: 'Midnight Violet (Dark)' },
+          { value: 'nordic-slate', right: '🧊', title: 'Nordic Slate (Light)' },
+          { value: 'amber-copper', right: '☕', title: 'Amber Copper (Dark)' },
         ],
         dynamicTitle: true,
       },

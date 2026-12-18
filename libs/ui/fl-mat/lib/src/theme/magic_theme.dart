@@ -1,76 +1,210 @@
 /// Material 3 theme palettes, semantic color tokens, size metrics, and shape
-/// helpers for `fl_mat`, aligned with the 7 `ng-mat` M3 palettes.
+/// helpers for `fl_mat`, aligned with the 11 cross-library Mono-Magic themes.
 library;
 
 import 'package:flutter/material.dart';
 
 import '../interfaces/atomic_interfaces.dart';
 
-/// Named Material 3 palettes matching the cross-library Mono-Magic design system.
+/// Material Icons family a theme prefers for its iconography.
+enum MagicIconStyle {
+  /// Solid glyphs (`Icons.home`).
+  filled,
+
+  /// Outlined glyphs (`Icons.home_outlined`).
+  outlined,
+
+  /// Rounded glyphs (`Icons.home_rounded`).
+  rounded,
+
+  /// Sharp glyphs (`Icons.home_sharp`).
+  sharp,
+}
+
+/// Named Material 3 themes matching the cross-library Mono-Magic design system.
+///
+/// Each theme owns its color roles, typefaces, icon style, and base corner
+/// radius. Typefaces other than the platform default must be bundled by the
+/// host application (for example through `pubspec.yaml` fonts); Flutter falls
+/// back to the platform font when a family is not registered.
 enum MagicPaletteName {
-  /// Default Azure Blue light palette.
+  /// Azure: The dependable default for everyday product UI: clear-sky blue with a warm amber accent.
   azureBlue(
     id: 'azure-blue',
-    displayName: 'Azure Blue (Light)',
+    displayName: 'Azure (Light)',
+    description:
+        'The dependable default for everyday product UI: clear-sky blue with a warm amber accent.',
     brightness: Brightness.light,
+    bodyFontFamily: 'Roboto',
+    displayFontFamily: 'Roboto',
+    iconStyle: MagicIconStyle.filled,
+    radius: 12,
   ),
 
-  /// Violet primary / Orange tertiary light palette.
+  /// Iris: Friendly and creative: iris violet with an apricot accent for consumer and onboarding flows.
   lightTheme(
     id: 'light-theme',
-    displayName: 'Violet / Orange (Light)',
+    displayName: 'Iris (Light)',
+    description:
+        'Friendly and creative: iris violet with an apricot accent for consumer and onboarding flows.',
     brightness: Brightness.light,
+    bodyFontFamily: 'Plus Jakarta Sans',
+    displayFontFamily: 'Plus Jakarta Sans',
+    iconStyle: MagicIconStyle.rounded,
+    radius: 16,
   ),
 
-  /// Green primary / Orange tertiary dark palette.
+  /// Terminal: A focused dark workspace for developer and operations tools: phosphor green with terminal amber.
   darkTheme(
     id: 'dark-theme',
-    displayName: 'Green / Orange (Dark)',
+    displayName: 'Terminal (Dark)',
+    description:
+        'A focused dark workspace for developer and operations tools: phosphor green with terminal amber.',
     brightness: Brightness.dark,
+    bodyFontFamily: 'Inter',
+    displayFontFamily: 'Space Grotesk',
+    iconStyle: MagicIconStyle.sharp,
+    radius: 4,
   ),
 
-  /// Rose primary / Red tertiary light palette.
+  /// Rosewood: Editorial and expressive: deep rose with a brick accent for lifestyle, beauty and publishing.
   roseRed(
     id: 'rose-red',
-    displayName: 'Rose Red (Light)',
+    displayName: 'Rosewood (Light)',
+    description:
+        'Editorial and expressive: deep rose with a brick accent for lifestyle, beauty and publishing.',
     brightness: Brightness.light,
+    bodyFontFamily: 'Inter',
+    displayFontFamily: 'Fraunces',
+    iconStyle: MagicIconStyle.outlined,
+    radius: 20,
   ),
 
-  /// Cyan primary / Orange tertiary dark palette.
+  /// Deep Sea: High-contrast dark for dashboards and analytics: luminous cyan balanced by a complementary orange.
   cyanOrange(
     id: 'cyan-orange',
-    displayName: 'Cyan Orange (Dark)',
+    displayName: 'Deep Sea (Dark)',
+    description:
+        'High-contrast dark for dashboards and analytics: luminous cyan balanced by a complementary orange.',
     brightness: Brightness.dark,
+    bodyFontFamily: 'Inter',
+    displayFontFamily: 'Inter',
+    iconStyle: MagicIconStyle.outlined,
+    radius: 8,
   ),
 
-  /// Orange primary / Red tertiary light palette.
+  /// Terracotta: Warm and welcoming: burnt orange on cream surfaces for food, hospitality and commerce.
   orangeRed(
     id: 'orange-red',
-    displayName: 'Orange Red (Light)',
+    displayName: 'Terracotta (Light)',
+    description:
+        'Warm and welcoming: burnt orange on cream surfaces for food, hospitality and commerce.',
     brightness: Brightness.light,
+    bodyFontFamily: 'Plus Jakarta Sans',
+    displayFontFamily: 'Fraunces',
+    iconStyle: MagicIconStyle.rounded,
+    radius: 16,
   ),
 
-  /// Magenta primary / Violet tertiary dark palette.
+  /// Nebula: Vivid night mode for media and entertainment: glowing magenta with a violet accent.
   magentaViolet(
     id: 'magenta-violet',
-    displayName: 'Magenta Violet (Dark)',
+    displayName: 'Nebula (Dark)',
+    description:
+        'Vivid night mode for media and entertainment: glowing magenta with a violet accent.',
     brightness: Brightness.dark,
+    bodyFontFamily: 'Plus Jakarta Sans',
+    displayFontFamily: 'Space Grotesk',
+    iconStyle: MagicIconStyle.rounded,
+    radius: 20,
+  ),
+
+  /// Emerald Forest: Calm and grounded: pine green, sage and clay on warm paper for wellbeing, finance and sustainability.
+  emeraldForest(
+    id: 'emerald-forest',
+    displayName: 'Emerald Forest (Light)',
+    description:
+        'Calm and grounded: pine green, sage and clay on warm paper for wellbeing, finance and sustainability.',
+    brightness: Brightness.light,
+    bodyFontFamily: 'Inter',
+    displayFontFamily: 'Fraunces',
+    iconStyle: MagicIconStyle.outlined,
+    radius: 12,
+  ),
+
+  /// Midnight Violet: Obsidian canvas with electric violet and neon teal for bold, technical, cyberpunk-leaning products.
+  midnightViolet(
+    id: 'midnight-violet',
+    displayName: 'Midnight Violet (Dark)',
+    description:
+        'Obsidian canvas with electric violet and neon teal for bold, technical, cyberpunk-leaning products.',
+    brightness: Brightness.dark,
+    bodyFontFamily: 'Space Grotesk',
+    displayFontFamily: 'Space Grotesk',
+    iconStyle: MagicIconStyle.sharp,
+    radius: 2,
+  ),
+
+  /// Nordic Slate: Understated enterprise neutral: cool slate with ice-blue highlights for dense back-office screens.
+  nordicSlate(
+    id: 'nordic-slate',
+    displayName: 'Nordic Slate (Light)',
+    description:
+        'Understated enterprise neutral: cool slate with ice-blue highlights for dense back-office screens.',
+    brightness: Brightness.light,
+    bodyFontFamily: 'Inter',
+    displayFontFamily: 'Inter',
+    iconStyle: MagicIconStyle.outlined,
+    radius: 6,
+  ),
+
+  /// Amber Copper: Espresso-dark surfaces with rich amber and copper for premium, crafted, late-evening experiences.
+  amberCopper(
+    id: 'amber-copper',
+    displayName: 'Amber Copper (Dark)',
+    description:
+        'Espresso-dark surfaces with rich amber and copper for premium, crafted, late-evening experiences.',
+    brightness: Brightness.dark,
+    bodyFontFamily: 'Roboto',
+    displayFontFamily: 'Fraunces',
+    iconStyle: MagicIconStyle.filled,
+    radius: 12,
   );
 
   const MagicPaletteName({
     required this.id,
     required this.displayName,
+    required this.description,
     required this.brightness,
+    required this.bodyFontFamily,
+    required this.displayFontFamily,
+    required this.iconStyle,
+    required this.radius,
   });
 
-  /// Kebab-case palette identifier matching `ng-mat` / Storybook theme globals.
+  /// Kebab-case theme identifier matching `ng-mat` / Storybook theme globals.
   final String id;
 
-  /// Human-readable palette title displayed in Widgetbook theme selectors.
+  /// Human-readable theme title displayed in Widgetbook theme selectors.
   final String displayName;
 
-  /// Whether this palette renders in light or dark mode.
+  /// What the theme is designed for.
+  final String description;
+
+  /// Whether this theme renders in light or dark mode.
   final Brightness brightness;
+
+  /// Font family for body copy, labels, and controls.
+  final String bodyFontFamily;
+
+  /// Font family for display, headline, and large title text.
+  final String displayFontFamily;
+
+  /// Material Icons style this theme prefers.
+  final MagicIconStyle iconStyle;
+
+  /// Base corner radius in logical pixels for surfaces and controls.
+  final double radius;
 }
 
 /// Custom Material 3 [ThemeExtension] carrying semantic `success`, `warning`,
@@ -379,116 +513,279 @@ abstract final class MagicTheme {
   static const Color _darkErrorContainer = Color(0xFF93000A);
   static const Color _darkOnErrorContainer = Color(0xFFFFDAD6);
 
-  /// Default Azure Blue (Light) Material 3 theme.
+  /// Azure (Light) Material 3 theme.
   static ThemeData get azureBlue => _buildTheme(
-    seedColor: const Color(0xFF005CBB),
-    brightness: Brightness.light,
-    primary: const Color(0xFF005CBB),
-    primaryContainer: const Color(0xFFD7E3FF),
-    secondary: const Color(0xFF565E71),
-    secondaryContainer: const Color(0xFFDAE2F9),
-    tertiary: const Color(0xFF343DFF),
-    tertiaryContainer: const Color(0xFFE0E0FF),
-    surface: const Color(0xFFFAF9FD),
-    surfaceContainerHighest: const Color(0xFFE3E2E6),
+    palette: MagicPaletteName.azureBlue,
+    seedColor: const Color(0xFF0B5CC4),
+    primary: const Color(0xFF055AC2),
+    onPrimary: const Color(0xFFFFFFFF),
+    primaryContainer: const Color(0xFFD8E2FF),
+    onPrimaryContainer: const Color(0xFF004395),
+    secondary: const Color(0xFF575E71),
+    onSecondary: const Color(0xFFFFFFFF),
+    secondaryContainer: const Color(0xFFDBE2F9),
+    onSecondaryContainer: const Color(0xFF3F4759),
+    tertiary: const Color(0xFF8B5000),
+    onTertiary: const Color(0xFFFFFFFF),
+    tertiaryContainer: const Color(0xFFFFDCBE),
+    onTertiaryContainer: const Color(0xFF6A3C00),
+    surface: const Color(0xFFFAF9FE),
+    surfaceContainer: const Color(0xFFEEEDF3),
+    surfaceContainerHighest: const Color(0xFFE3E2E7),
     onSurface: const Color(0xFF1A1B1F),
-    outline: const Color(0xFF74777F),
+    onSurfaceVariant: const Color(0xFF434750),
+    outline: const Color(0xFF747781),
+    outlineVariant: const Color(0xFFC4C6D1),
   );
 
-  /// Violet / Orange (Light) Material 3 theme.
+  /// Iris (Light) Material 3 theme.
   static ThemeData get lightTheme => _buildTheme(
-    seedColor: const Color(0xFF7D00FA),
-    brightness: Brightness.light,
-    primary: const Color(0xFF7D00FA),
-    primaryContainer: const Color(0xFFECDCFF),
-    secondary: const Color(0xFF645B70),
-    secondaryContainer: const Color(0xFFEADEF7),
-    tertiary: const Color(0xFF964900),
-    tertiaryContainer: const Color(0xFFFFDCC7),
-    surface: const Color(0xFFFEF8FC),
-    surfaceContainerHighest: const Color(0xFFE6E1E6),
-    onSurface: const Color(0xFF1D1B1E),
-    outline: const Color(0xFF7B757F),
+    palette: MagicPaletteName.lightTheme,
+    seedColor: const Color(0xFF6A3FD6),
+    primary: const Color(0xFF693ED5),
+    onPrimary: const Color(0xFFFFFFFF),
+    primaryContainer: const Color(0xFFE8DDFF),
+    onPrimaryContainer: const Color(0xFF511CBD),
+    secondary: const Color(0xFF615B71),
+    onSecondary: const Color(0xFFFFFFFF),
+    secondaryContainer: const Color(0xFFE8DEF8),
+    onSecondaryContainer: const Color(0xFF494458),
+    tertiary: const Color(0xFFA43C25),
+    onTertiary: const Color(0xFFFFFFFF),
+    tertiaryContainer: const Color(0xFFFFDAD2),
+    onTertiaryContainer: const Color(0xFF842510),
+    surface: const Color(0xFFFDF7FF),
+    surfaceContainer: const Color(0xFFF2ECF4),
+    surfaceContainerHighest: const Color(0xFFE6E1E9),
+    onSurface: const Color(0xFF1C1B20),
+    onSurfaceVariant: const Color(0xFF494551),
+    outline: const Color(0xFF7A7582),
+    outlineVariant: const Color(0xFFCAC4D2),
   );
 
-  /// Green / Orange (Dark) Material 3 theme.
+  /// Terminal (Dark) Material 3 theme.
   static ThemeData get darkTheme => _buildTheme(
-    seedColor: const Color(0xFF026E00),
-    brightness: Brightness.dark,
-    primary: const Color(0xFF02E600),
-    primaryContainer: const Color(0xFF015300),
-    secondary: const Color(0xFFBBCBB2),
-    secondaryContainer: const Color(0xFF3C4B37),
-    tertiary: const Color(0xFFFFB787),
-    tertiaryContainer: const Color(0xFF723600),
-    surface: const Color(0xFF121410),
-    surfaceContainerHighest: const Color(0xFF333531),
-    onSurface: const Color(0xFFE2E3DC),
-    outline: const Color(0xFF8D9387),
+    palette: MagicPaletteName.darkTheme,
+    seedColor: const Color(0xFF2FBF71),
+    primary: const Color(0xFF57DF8D),
+    onPrimary: const Color(0xFF00391C),
+    primaryContainer: const Color(0xFF00522B),
+    onPrimaryContainer: const Color(0xFF75FCA7),
+    secondary: const Color(0xFFB6CCB8),
+    onSecondary: const Color(0xFF223527),
+    secondaryContainer: const Color(0xFF384B3C),
+    onSecondaryContainer: const Color(0xFFD2E8D4),
+    tertiary: const Color(0xFFF7BD4F),
+    onTertiary: const Color(0xFF422C00),
+    tertiaryContainer: const Color(0xFF5F4100),
+    onTertiaryContainer: const Color(0xFFFFDEAA),
+    surface: const Color(0xFF101411),
+    surfaceContainer: const Color(0xFF1D211D),
+    surfaceContainerHighest: const Color(0xFF323632),
+    onSurface: const Color(0xFFE0E3DD),
+    onSurfaceVariant: const Color(0xFFBFC9BE),
+    outline: const Color(0xFF8A9389),
+    outlineVariant: const Color(0xFF404941),
   );
 
-  /// Rose Red (Light) Material 3 theme.
+  /// Rosewood (Light) Material 3 theme.
   static ThemeData get roseRed => _buildTheme(
-    seedColor: const Color(0xFFBA005C),
-    brightness: Brightness.light,
-    primary: const Color(0xFFBA005C),
+    palette: MagicPaletteName.roseRed,
+    seedColor: const Color(0xFFB0125B),
+    primary: const Color(0xFFB5185E),
+    onPrimary: const Color(0xFFFFFFFF),
     primaryContainer: const Color(0xFFFFD9E1),
-    secondary: const Color(0xFF74565D),
+    onPrimaryContainer: const Color(0xFF8E0047),
+    secondary: const Color(0xFF74565E),
+    onSecondary: const Color(0xFFFFFFFF),
     secondaryContainer: const Color(0xFFFFD9E1),
-    tertiary: const Color(0xFFC00100),
+    onSecondaryContainer: const Color(0xFF5B3F46),
+    tertiary: const Color(0xFFA33C2B),
+    onTertiary: const Color(0xFFFFFFFF),
     tertiaryContainer: const Color(0xFFFFDAD4),
+    onTertiaryContainer: const Color(0xFF832516),
     surface: const Color(0xFFFFF8F8),
-    surfaceContainerHighest: const Color(0xFFECE0E1),
-    onSurface: const Color(0xFF201A1B),
-    outline: const Color(0xFF847376),
+    surfaceContainer: const Color(0xFFFBEAEC),
+    surfaceContainerHighest: const Color(0xFFEFDFE1),
+    onSurface: const Color(0xFF22191B),
+    onSurfaceVariant: const Color(0xFF544246),
+    outline: const Color(0xFF867276),
+    outlineVariant: const Color(0xFFD9C0C5),
   );
 
-  /// Cyan Orange (Dark) Material 3 theme.
+  /// Deep Sea (Dark) Material 3 theme.
   static ThemeData get cyanOrange => _buildTheme(
-    seedColor: const Color(0xFF006A6A),
-    brightness: Brightness.dark,
-    primary: const Color(0xFF00DDDD),
-    primaryContainer: const Color(0xFF004F4F),
-    secondary: const Color(0xFFB0CCCB),
-    secondaryContainer: const Color(0xFF324B4B),
-    tertiary: const Color(0xFFFFB787),
+    palette: MagicPaletteName.cyanOrange,
+    seedColor: const Color(0xFF00B8D4),
+    primary: const Color(0xFF49D7F4),
+    onPrimary: const Color(0xFF00363F),
+    primaryContainer: const Color(0xFF004E5B),
+    onPrimaryContainer: const Color(0xFFA8EDFF),
+    secondary: const Color(0xFFB2CBD2),
+    onSecondary: const Color(0xFF1C3439),
+    secondaryContainer: const Color(0xFF334A50),
+    onSecondaryContainer: const Color(0xFFCEE7EE),
+    tertiary: const Color(0xFFFFB786),
+    onTertiary: const Color(0xFF502400),
     tertiaryContainer: const Color(0xFF723600),
-    surface: const Color(0xFF101414),
-    surfaceContainerHighest: const Color(0xFF313635),
-    onSurface: const Color(0xFFE0E3E2),
-    outline: const Color(0xFF889392),
+    onTertiaryContainer: const Color(0xFFFFDCC6),
+    surface: const Color(0xFF0F1416),
+    surfaceContainer: const Color(0xFF1B2122),
+    surfaceContainerHighest: const Color(0xFF303637),
+    onSurface: const Color(0xFFDEE3E5),
+    onSurfaceVariant: const Color(0xFFBCC9CD),
+    outline: const Color(0xFF869397),
+    outlineVariant: const Color(0xFF3D494C),
   );
 
-  /// Orange Red (Light) Material 3 theme.
+  /// Terracotta (Light) Material 3 theme.
   static ThemeData get orangeRed => _buildTheme(
-    seedColor: const Color(0xFF964900),
-    brightness: Brightness.light,
-    primary: const Color(0xFF964900),
-    primaryContainer: const Color(0xFFFFDCC7),
-    secondary: const Color(0xFF755846),
-    secondaryContainer: const Color(0xFFFFDCC7),
-    tertiary: const Color(0xFFC00100),
-    tertiaryContainer: const Color(0xFFFFDAD4),
-    surface: const Color(0xFFFFF8F5),
-    surfaceContainerHighest: const Color(0xFFECE0DA),
-    onSurface: const Color(0xFF201A17),
-    outline: const Color(0xFF84746A),
+    palette: MagicPaletteName.orangeRed,
+    seedColor: const Color(0xFFA04A12),
+    primary: const Color(0xFF9A460D),
+    onPrimary: const Color(0xFFFFFFFF),
+    primaryContainer: const Color(0xFFFFDBCA),
+    onPrimaryContainer: const Color(0xFF783200),
+    secondary: const Color(0xFF765848),
+    onSecondary: const Color(0xFFFFFFFF),
+    secondaryContainer: const Color(0xFFFFDBCA),
+    onSecondaryContainer: const Color(0xFF5C4032),
+    tertiary: const Color(0xFFAE2F32),
+    onTertiary: const Color(0xFFFFFFFF),
+    tertiaryContainer: const Color(0xFFFFDAD7),
+    onTertiaryContainer: const Color(0xFF8C151D),
+    surface: const Color(0xFFFFF8F6),
+    surfaceContainer: const Color(0xFFFFEAE0),
+    surfaceContainerHighest: const Color(0xFFF4DED4),
+    onSurface: const Color(0xFF241913),
+    onSurfaceVariant: const Color(0xFF574238),
+    outline: const Color(0xFF8B7266),
+    outlineVariant: const Color(0xFFDFC0B2),
   );
 
-  /// Magenta Violet (Dark) Material 3 theme.
+  /// Nebula (Dark) Material 3 theme.
   static ThemeData get magentaViolet => _buildTheme(
-    seedColor: const Color(0xFFA900A9),
-    brightness: Brightness.dark,
-    primary: const Color(0xFFFFABF3),
-    primaryContainer: const Color(0xFF810081),
-    secondary: const Color(0xFFDABFD2),
-    secondaryContainer: const Color(0xFF554151),
-    tertiary: const Color(0xFFD5BAFF),
-    tertiaryContainer: const Color(0xFF5F00C0),
-    surface: const Color(0xFF161215),
-    surfaceContainerHighest: const Color(0xFF383337),
-    onSurface: const Color(0xFFE9E0E4),
-    outline: const Color(0xFF9A8D95),
+    palette: MagicPaletteName.magentaViolet,
+    seedColor: const Color(0xFFE85CD0),
+    primary: const Color(0xFFFFACE9),
+    onPrimary: const Color(0xFF5D0054),
+    primaryContainer: const Color(0xFF840077),
+    onPrimaryContainer: const Color(0xFFFFD7F1),
+    secondary: const Color(0xFFDCBED0),
+    onSecondary: const Color(0xFF3E2A38),
+    secondaryContainer: const Color(0xFF56404F),
+    onSecondaryContainer: const Color(0xFFF9DAED),
+    tertiary: const Color(0xFFCEBDFF),
+    onTertiary: const Color(0xFF390094),
+    tertiaryContainer: const Color(0xFF5028AE),
+    onTertiaryContainer: const Color(0xFFE8DDFF),
+    surface: const Color(0xFF181216),
+    surfaceContainer: const Color(0xFF241E22),
+    surfaceContainerHighest: const Color(0xFF3A3337),
+    onSurface: const Color(0xFFECDFE5),
+    onSurfaceVariant: const Color(0xFFD4C1CC),
+    outline: const Color(0xFF9D8C96),
+    outlineVariant: const Color(0xFF50434B),
+  );
+
+  /// Emerald Forest (Light) Material 3 theme.
+  static ThemeData get emeraldForest => _buildTheme(
+    palette: MagicPaletteName.emeraldForest,
+    seedColor: const Color(0xFF1F6B4A),
+    primary: const Color(0xFF136C48),
+    onPrimary: const Color(0xFFFFFFFF),
+    primaryContainer: const Color(0xFFA2F4C7),
+    onPrimaryContainer: const Color(0xFF005234),
+    secondary: const Color(0xFF4D6356),
+    onSecondary: const Color(0xFFFFFFFF),
+    secondaryContainer: const Color(0xFFD0E8D7),
+    onSecondaryContainer: const Color(0xFF364B3F),
+    tertiary: const Color(0xFF835424),
+    onTertiary: const Color(0xFFFFFFFF),
+    tertiaryContainer: const Color(0xFFFFDCC0),
+    onTertiaryContainer: const Color(0xFF683D0E),
+    surface: const Color(0xFFFFF8EF),
+    surfaceContainer: const Color(0xFFF5EDDF),
+    surfaceContainerHighest: const Color(0xFFE9E2D4),
+    onSurface: const Color(0xFF1E1B13),
+    onSurfaceVariant: const Color(0xFF4C4635),
+    outline: const Color(0xFF7E7763),
+    outlineVariant: const Color(0xFFCFC6AF),
+  );
+
+  /// Midnight Violet (Dark) Material 3 theme.
+  static ThemeData get midnightViolet => _buildTheme(
+    palette: MagicPaletteName.midnightViolet,
+    seedColor: const Color(0xFF8B5CF6),
+    primary: const Color(0xFFD0BCFF),
+    onPrimary: const Color(0xFF3C0091),
+    primaryContainer: const Color(0xFF5516BE),
+    onPrimaryContainer: const Color(0xFFE9DDFF),
+    secondary: const Color(0xFFCCC2DB),
+    onSecondary: const Color(0xFF332D41),
+    secondaryContainer: const Color(0xFF4A4458),
+    onSecondaryContainer: const Color(0xFFE8DEF8),
+    tertiary: const Color(0xFF3CDDC7),
+    onTertiary: const Color(0xFF003731),
+    tertiaryContainer: const Color(0xFF005047),
+    onTertiaryContainer: const Color(0xFF62FAE3),
+    surface: const Color(0xFF131316),
+    surfaceContainer: const Color(0xFF1F1F23),
+    surfaceContainerHighest: const Color(0xFF343438),
+    onSurface: const Color(0xFFE4E1E6),
+    onSurfaceVariant: const Color(0xFFC6C5D0),
+    outline: const Color(0xFF90909A),
+    outlineVariant: const Color(0xFF45464F),
+  );
+
+  /// Nordic Slate (Light) Material 3 theme.
+  static ThemeData get nordicSlate => _buildTheme(
+    palette: MagicPaletteName.nordicSlate,
+    seedColor: const Color(0xFF3F5873),
+    primary: const Color(0xFF4B6078),
+    onPrimary: const Color(0xFFFFFFFF),
+    primaryContainer: const Color(0xFFD0E4FF),
+    onPrimaryContainer: const Color(0xFF33485F),
+    secondary: const Color(0xFF526070),
+    onSecondary: const Color(0xFFFFFFFF),
+    secondaryContainer: const Color(0xFFD6E4F7),
+    onSecondaryContainer: const Color(0xFF3B4857),
+    tertiary: const Color(0xFF00658E),
+    onTertiary: const Color(0xFFFFFFFF),
+    tertiaryContainer: const Color(0xFFC6E7FF),
+    onTertiaryContainer: const Color(0xFF004C6C),
+    surface: const Color(0xFFFAF9FB),
+    surfaceContainer: const Color(0xFFEFEDF0),
+    surfaceContainerHighest: const Color(0xFFE3E2E4),
+    onSurface: const Color(0xFF1B1C1D),
+    onSurfaceVariant: const Color(0xFF43474D),
+    outline: const Color(0xFF73777E),
+    outlineVariant: const Color(0xFFC3C6CD),
+  );
+
+  /// Amber Copper (Dark) Material 3 theme.
+  static ThemeData get amberCopper => _buildTheme(
+    palette: MagicPaletteName.amberCopper,
+    seedColor: const Color(0xFFF5B041),
+    primary: const Color(0xFFFFB94C),
+    onPrimary: const Color(0xFF442B00),
+    primaryContainer: const Color(0xFF624000),
+    onPrimaryContainer: const Color(0xFFFFDDB2),
+    secondary: const Color(0xFFDDC2A1),
+    onSecondary: const Color(0xFF3E2E16),
+    secondaryContainer: const Color(0xFF56442A),
+    onSecondaryContainer: const Color(0xFFFADEBC),
+    tertiary: const Color(0xFFFFB596),
+    onTertiary: const Color(0xFF581E00),
+    tertiaryContainer: const Color(0xFF753313),
+    onTertiaryContainer: const Color(0xFFFFDBCD),
+    surface: const Color(0xFF1B110A),
+    surfaceContainer: const Color(0xFF281E15),
+    surfaceContainerHighest: const Color(0xFF3E3229),
+    onSurface: const Color(0xFFF3DFD1),
+    onSurfaceVariant: const Color(0xFFDCC2AE),
+    outline: const Color(0xFFA48C7A),
+    outlineVariant: const Color(0xFF564334),
   );
 
   /// Returns the [ThemeData] corresponding to [palette].
@@ -500,9 +797,13 @@ abstract final class MagicTheme {
     MagicPaletteName.cyanOrange => cyanOrange,
     MagicPaletteName.orangeRed => orangeRed,
     MagicPaletteName.magentaViolet => magentaViolet,
+    MagicPaletteName.emeraldForest => emeraldForest,
+    MagicPaletteName.midnightViolet => midnightViolet,
+    MagicPaletteName.nordicSlate => nordicSlate,
+    MagicPaletteName.amberCopper => amberCopper,
   };
 
-  /// Ordered map of all 7 Material 3 themes keyed by [MagicPaletteName].
+  /// Ordered map of every Material 3 theme keyed by [MagicPaletteName].
   static Map<MagicPaletteName, ThemeData> get allThemes =>
       <MagicPaletteName, ThemeData>{
         for (final palette in MagicPaletteName.values)
@@ -618,20 +919,33 @@ abstract final class MagicTheme {
     ButtonShape.pill => const BorderRadius.all(Radius.circular(999)),
   };
 
+  /// Themes whose radius is at least this value keep Material's stadium buttons.
+  static const double pillRadiusThreshold = 12;
+
   static ThemeData _buildTheme({
+    required MagicPaletteName palette,
     required Color seedColor,
-    required Brightness brightness,
     required Color primary,
+    required Color onPrimary,
     required Color primaryContainer,
+    required Color onPrimaryContainer,
     required Color secondary,
+    required Color onSecondary,
     required Color secondaryContainer,
+    required Color onSecondaryContainer,
     required Color tertiary,
+    required Color onTertiary,
     required Color tertiaryContainer,
+    required Color onTertiaryContainer,
     required Color surface,
+    required Color surfaceContainer,
     required Color surfaceContainerHighest,
     required Color onSurface,
+    required Color onSurfaceVariant,
     required Color outline,
+    required Color outlineVariant,
   }) {
+    final brightness = palette.brightness;
     final isDark = brightness == Brightness.dark;
     final baseScheme = ColorScheme.fromSeed(
       seedColor: seedColor,
@@ -640,28 +954,73 @@ abstract final class MagicTheme {
 
     final colorScheme = baseScheme.copyWith(
       primary: primary,
+      onPrimary: onPrimary,
       primaryContainer: primaryContainer,
+      onPrimaryContainer: onPrimaryContainer,
       secondary: secondary,
+      onSecondary: onSecondary,
       secondaryContainer: secondaryContainer,
+      onSecondaryContainer: onSecondaryContainer,
       tertiary: tertiary,
+      onTertiary: onTertiary,
       tertiaryContainer: tertiaryContainer,
+      onTertiaryContainer: onTertiaryContainer,
       surface: surface,
+      surfaceContainer: surfaceContainer,
       surfaceContainerHighest: surfaceContainerHighest,
       onSurface: onSurface,
+      onSurfaceVariant: onSurfaceVariant,
       outline: outline,
+      outlineVariant: outlineVariant,
       error: isDark ? _darkError : _lightError,
       onError: isDark ? _darkOnError : _lightOnError,
       errorContainer: isDark ? _darkErrorContainer : _lightErrorContainer,
       onErrorContainer: isDark ? _darkOnErrorContainer : _lightOnErrorContainer,
     );
 
-    return ThemeData(
+    final radius = palette.radius;
+    final surfaceShape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(radius),
+    );
+    // Crisp themes square off buttons; soft themes keep the Material stadium.
+    final ButtonStyle? buttonStyle = radius < pillRadiusThreshold
+        ? ButtonStyle(
+            shape: WidgetStatePropertyAll<OutlinedBorder>(surfaceShape),
+          )
+        : null;
+
+    final base = ThemeData(
       useMaterial3: true,
       colorScheme: colorScheme,
       scaffoldBackgroundColor: colorScheme.surface,
+      fontFamily: palette.bodyFontFamily,
+      cardTheme: CardThemeData(shape: surfaceShape),
+      dialogTheme: DialogThemeData(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(radius * 7 / 3),
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(style: buttonStyle),
+      elevatedButtonTheme: ElevatedButtonThemeData(style: buttonStyle),
+      outlinedButtonTheme: OutlinedButtonThemeData(style: buttonStyle),
+      textButtonTheme: TextButtonThemeData(style: buttonStyle),
       extensions: <ThemeExtension<dynamic>>[
         MagicSemanticColors.forColorScheme(colorScheme),
       ],
+    );
+
+    final display = palette.displayFontFamily;
+    final text = base.textTheme;
+    return base.copyWith(
+      textTheme: text.copyWith(
+        displayLarge: text.displayLarge?.copyWith(fontFamily: display),
+        displayMedium: text.displayMedium?.copyWith(fontFamily: display),
+        displaySmall: text.displaySmall?.copyWith(fontFamily: display),
+        headlineLarge: text.headlineLarge?.copyWith(fontFamily: display),
+        headlineMedium: text.headlineMedium?.copyWith(fontFamily: display),
+        headlineSmall: text.headlineSmall?.copyWith(fontFamily: display),
+        titleLarge: text.titleLarge?.copyWith(fontFamily: display),
+      ),
     );
   }
 }
