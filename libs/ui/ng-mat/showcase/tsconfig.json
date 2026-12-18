@@ -13,7 +13,8 @@
   },
   "files": [],
   "include": [
-    "*.ts"
+    "*.ts",
+    "../src/lib/**/*.stories.ts"
   ],
   "references": []
 }
