@@ -60,8 +60,8 @@
 | `api-reflective-learning` | app | `apps/api-reflective-learning` | `scope:app` `type:app` `lang:py` `framework:fastapi` | `apps/api-reflective-learning/pyproject.toml` | emulator-down, emulator-reset, emulator-status, emulator-up, lint, openapi, seed, serve, space-context, test, test-integration, typecheck |
 | `reflective-learning-web` | app | `apps/reflective-learning-web` | `scope:app` `type:app` `lang:ts` `framework:angular` `ds:material` | `apps/reflective-learning-web/package.json` | build, build-pages, lint, serve, serve-static, test, test-ci, typecheck |
 | `reflective-learning-web-e2e` | app | `apps/reflective-learning-web-e2e` | — | `apps/reflective-learning-web-e2e/package.json` | e2e, e2e-ci, e2e-ci--merge-reports, e2e-ci--src/journeys.spec.ts, lint, typecheck |
-| `sandbox-expo` | app | `apps/sandbox-expo` | `scope:app` `type:app` `lang:ts` `framework:expo` `ds:paper` | `apps/sandbox-expo/package.json` | build, eas-build, eas-build-post-install, eas-build-pre-install, export, install, lint, prebuild, run-android, run-ios, serve, start, submit, test, test-ci, typecheck |
-| `sandbox-ng` | app | `apps/sandbox-ng` | `scope:app` `type:app` `lang:ts` `framework:angular` `ds:material` | `apps/sandbox-ng/package.json` | build, lint, serve, serve-static, test, test-ci, typecheck |
+| `sandbox-expo` | app | `apps/sandbox-expo` | `scope:app` `type:app` `lang:ts` `framework:expo` `ds:paper` | `apps/sandbox-expo/package.json` | build, build-pages, eas-build, eas-build-post-install, eas-build-pre-install, export, install, lint, prebuild, run-android, run-ios, serve, start, submit, test, test-ci, typecheck |
+| `sandbox-ng` | app | `apps/sandbox-ng` | `scope:app` `type:app` `lang:ts` `framework:angular` `ds:material` | `apps/sandbox-ng/package.json` | build, build-pages, lint, serve, serve-static, test, test-ci, typecheck |
 | `showcase-portal` | app | `apps/showcase-portal` | `scope:app` `type:app` `lang:ts` `framework:react` `ds:material` | `apps/showcase-portal/package.json` | assemble-pages, build, discover-pages, lint, preview-pages, serve, test, test-ci, typecheck |
 | `mono-magic` | root | `.` | — | `pyproject.toml` | — |
 
