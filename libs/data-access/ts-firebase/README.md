@@ -74,6 +74,7 @@ Ports come from `docker/firebase.json` and `docker/docker-compose.yml`. See [`do
 | `firebase-realtime.provider` | `FirebaseRealtimeProvider` | `class` | `IRealtimeProvider` over the Realtime Database (`publish`, `subscribe`, `presence`) |
 | `firebase-query-mapper` | `FirestoreQueryPlan<T>`, `buildFirestoreQueryPlan`, `applyQueryPlanToFirestore` | `interface` / `function` | Translates a vendor-agnostic `QuerySpec<T>` into Firestore `where` / `orderBy` / `limit` constraints |
 | `firebase-error` | `normalizeFirebaseError` | `function` | Maps `auth/*`, `firestore/*` and `storage/*` codes to a canonical `DataAccessError` |
+| `firebase-sdk-client` | `createFirebaseSdkServices`, `FirebaseSdkServicesOptions`, `FirebaseEmulatorHosts`, `parseEmulatorHost`, `createSdkAuthClient`, `createSdkFirestoreClient`, `createSdkStorageClient`, `createSdkRealtimeClient` | `function` / `interface` | Binds the official modular Firebase JS SDK (`firebase`, optional peer dependency) to `FirebaseServicesLike`, optionally pointed at the Local Emulator Suite. Realtime channels are append-only RTDB lists; Firestore `offset` is emulated by over-fetching |
 | `firebase-memory-client` | `createInMemoryFirebaseServices` | `function` | Dependency-free in-memory `FirebaseServicesLike` for unit tests and Storybook |
 | `firebase-types` | `FirebaseServicesLike`, `FirebaseAuthClientLike`, `FirestoreClientLike`, `FirebaseStorageClientLike`, `FirebaseRealtimeClientLike`, `FirestoreWhereOp`, and the `*SnapshotLike` / `*RefLike` / `*UserLike` shapes | `interface` / `type` | Structural client contracts the providers depend on (DIP seam for the Web or Admin SDK) |
 
@@ -117,7 +118,24 @@ if (!session.ok && session.error.code === 'UNAUTHORIZED') {
 }
 ```
 
-### 3. Contract Compliance in Tests
+### 3. Real Firebase SDK (or the Emulator Suite)
+
+```ts
+import { initializeApp } from 'firebase/app';
+import { createFirebaseSdkServices, FirebaseAuthProvider } from '@mono-magic/data-access-ts-firebase';
+
+const app = initializeApp({ projectId: 'demo-mono-magic', apiKey: 'demo-api-key' });
+const services = createFirebaseSdkServices(app, {
+  emulators: { auth: '127.0.0.1:9099', firestore: '127.0.0.1:8080', storage: '127.0.0.1:9199', database: '127.0.0.1:9000' },
+  // Server code passes firebase-admin's verifier; on the client only the signed-in user's own token verifies.
+  // verifyIdToken: (token) => getAdminAuth().verifyIdToken(token),
+});
+const auth = new FirebaseAuthProvider(services);
+```
+
+`pnpm nx test-integration data-access-ts-firebase` runs the shared contract suites through this binding against the emulators.
+
+### 4. Contract Compliance in Tests
 
 ```ts
 import { runDataRepositoryContractTests, type ContractTestEntity } from '@mono-magic/data-access-ts-interfaces/testing';
@@ -147,5 +165,5 @@ pnpm nx emulator-down data-access-ts-firebase
 
 | Project | Runner | Lines | Statements | Functions | Branches | Threshold | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `data-access-ts-firebase` | Vitest V8 + Contract Compliance Suite | **91.9%** | **91.7%** | **98.9%** | **81.9%** | `>= 80%` | Passing |
+| `data-access-ts-firebase` | Vitest V8 + Contract Compliance Suite | **93.7%** | **93.7%** | **99.3%** | **82.9%** | `>= 80%` | Passing |
 <!-- COVERAGE_TABLE_END -->

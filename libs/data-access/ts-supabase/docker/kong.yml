@@ -16,13 +16,24 @@ services:
         strip_path: true
         paths:
           - /rest/v1/
-  - name: realtime-v1
-    url: http://realtime:4000/socket/
+  # Realtime picks the tenant from the first label of the Host it is reached on,
+  # so it is addressed as `realtime-dev.*` to match the tenant SEED_SELF_HOST creates.
+  - name: realtime-v1-ws
+    url: http://realtime-dev.supabase-realtime:4000/socket
+    protocol: ws
     routes:
-      - name: realtime-v1-all
+      - name: realtime-v1-ws
         strip_path: true
         paths:
           - /realtime/v1/
+  - name: realtime-v1-rest
+    url: http://realtime-dev.supabase-realtime:4000/api
+    protocol: http
+    routes:
+      - name: realtime-v1-rest
+        strip_path: true
+        paths:
+          - /realtime/v1/api
   - name: storage-v1
     url: http://storage:5000/
     routes:

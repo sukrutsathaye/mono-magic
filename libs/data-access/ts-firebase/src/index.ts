@@ -6,3 +6,4 @@ export * from './lib/firebase-firestore.repository.js';
 export * from './lib/firebase-storage.provider.js';
 export * from './lib/firebase-realtime.provider.js';
 export * from './lib/firebase-memory-client.js';
+export * from './lib/firebase-sdk-client.js';

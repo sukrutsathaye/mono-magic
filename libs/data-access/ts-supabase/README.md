@@ -37,7 +37,9 @@ open http://localhost:54323        # macOS (use xdg-open on Linux)
 export SUPABASE_URL="http://127.0.0.1:54321"
 export SUPABASE_ANON_KEY="<anon key from docker/README.md>"
 
-# 4. Run the live integration suite against the stack
+# 4. Run the live integration suite against the stack: our providers on the real
+#    @supabase/supabase-js client go through the shared run*ContractTests suites
+#    (repository, auth, storage) plus a cross-client Realtime broadcast test
 pnpm nx test-integration data-access-ts-supabase
 
 # 5. Stop the containers and remove their volumes
@@ -144,5 +146,5 @@ pnpm nx emulator-down data-access-ts-supabase
 
 | Project | Runner | Lines | Statements | Functions | Branches | Threshold | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `data-access-ts-supabase` | Vitest V8 + Contract Compliance Suite | **95.1%** | **95.0%** | **99.0%** | **81.5%** | `>= 80%` | Passing |
+| `data-access-ts-supabase` | Vitest V8 + Contract Compliance Suite | **95.1%** | **95.0%** | **99.0%** | **82.0%** | `>= 80%` | Passing |
 <!-- COVERAGE_TABLE_END -->

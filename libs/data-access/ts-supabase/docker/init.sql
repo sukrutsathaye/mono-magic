@@ -2,6 +2,8 @@
 CREATE SCHEMA IF NOT EXISTS auth;
 CREATE SCHEMA IF NOT EXISTS storage;
 CREATE SCHEMA IF NOT EXISTS _realtime;
+-- Realtime runs its per-tenant migrations into `realtime` (the supabase/postgres image ships it).
+CREATE SCHEMA IF NOT EXISTS realtime;
 
 DO $$
 BEGIN
