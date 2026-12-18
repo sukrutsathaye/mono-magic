@@ -163,4 +163,7 @@ pnpm nx test-storybook svelte-tw
 ```bash
 pnpm exec nx run svelte-tw:showcase
 pnpm exec nx run svelte-tw:build-showcase
+pnpm exec nx run svelte-tw:test-showcase
 ```
+
+The showcase builds its component catalog from every component `*.stories.ts` file with Storybook portable stories (`composeStories`), so each story is a live example on its component's page (`#/components/<id>`) with a "Show code" snippet. A new story appears in the showcase without any extra code. `showcase/stories.spec.ts` (run by `nx test svelte-tw`) fails when a story file is missing from the catalog or an example fails to render.
