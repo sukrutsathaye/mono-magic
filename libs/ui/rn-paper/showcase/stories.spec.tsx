@@ -1,8 +1,9 @@
 import { readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { render } from '@testing-library/react';
+import { fireEvent, render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { MagicPaperProvider } from '../src';
+import { App } from './App';
 import { buildSnippet, compareStoryKeys, entryId, formatProp, SHOWCASE_ENTRIES, SHOWCASE_EXAMPLE_COUNT, storyLabel } from './stories';
 import { parseShowcaseHash, showcaseHref } from './navigation';
 
@@ -72,5 +73,29 @@ describe('showcase helpers', () => {
     expect(parseShowcaseHash('#/nowhere')).toEqual({ page: 'overview' });
     expect(showcaseHref('overview')).toBe('#/overview');
     expect(showcaseHref('components', 'button')).toBe('#/components/button');
+  });
+
+  it('applies theme onSurface color to card and icon labels in dark mode', () => {
+    window.location.hash = '#/icons';
+    const view = render(<App />);
+    fireEvent.click(view.getByRole('button', { name: 'Deep Sea (Dark)' }));
+    const iconMatches = view.getAllByText('auto_awesome');
+    expect(iconMatches.length).toBeGreaterThanOrEqual(2);
+    for (const element of iconMatches) {
+      expect(element.style.color).not.toBe('');
+      expect(element.style.color).not.toBe('rgb(0, 0, 0)');
+    }
+    fireEvent.click(view.getByRole('button', { name: 'Typography' }));
+    fireEvent(window, new Event('hashchange'));
+    const specimen = view.getByText('Design with clarity');
+    expect(specimen.style.color).not.toBe('');
+    expect(specimen.style.color).not.toBe('rgb(0, 0, 0)');
+    fireEvent.click(view.getByRole('button', { name: 'Overview' }));
+    fireEvent(window, new Event('hashchange'));
+    const statLabel = view.getByText('Live examples');
+    expect(statLabel.style.color).not.toBe('');
+    expect(statLabel.style.color).not.toBe('rgb(0, 0, 0)');
+    view.unmount();
+    window.location.hash = '';
   });
 });

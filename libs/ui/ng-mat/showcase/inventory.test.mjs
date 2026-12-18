@@ -18,3 +18,7 @@ test('dialog and study-reader overlays start closed in a multi-example gallery',
  assert.ok(source.includes("if (render && args['open'] === true) args['open'] = false"));
  assert.ok(source.includes("['defaultLauncherOpen','quizPromptOpen']"));
 });
+test('showcase tsconfig includes story files so Vite dev mode compiles TypeScript stories', () => {
+ const tsconfig = JSON.parse(readFileSync(new URL('./tsconfig.json', import.meta.url), 'utf8'));
+ assert.ok(Array.isArray(tsconfig.include) && tsconfig.include.includes('../src/lib/**/*.stories.ts'));
+});

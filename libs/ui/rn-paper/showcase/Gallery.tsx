@@ -23,6 +23,7 @@ export function matchesEntry(entry: ShowcaseEntry, query: string): boolean {
 /** The components grid, grouped by Atomic Design tier, with search. */
 export function ComponentsGrid({ open }: { open: (id: string) => void }) {
   const [query, setQuery] = useState('');
+  const { colors } = useMagicPaperColors();
   const visible = useMemo(() => SHOWCASE_ENTRIES.filter((entry) => matchesEntry(entry, query)), [query]);
   return (
     <>
@@ -35,7 +36,7 @@ export function ComponentsGrid({ open }: { open: (id: string) => void }) {
         <MagicTextInput type="search" ariaLabel="Search components" placeholder="Search components or examples" value={query} onChange={setQuery} />
         <Caption>{visible.length} of {SHOWCASE_ENTRIES.length} components</Caption>
       </View>
-      {visible.length === 0 ? <Card><Text>No matching components. Try “button”, “field”, or “table”.</Text></Card> : null}
+      {visible.length === 0 ? <Card><Text style={{ color: colors.onSurface }}>No matching components. Try “button”, “field”, or “table”.</Text></Card> : null}
       {TIER_ORDER.map((tier) => {
         const items = visible.filter((entry) => entry.tier === tier);
         if (items.length === 0) return null;

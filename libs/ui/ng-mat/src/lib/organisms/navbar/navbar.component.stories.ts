@@ -48,7 +48,9 @@ const meta: Meta<MagicNavbarComponent> = {
     loading: false,
     navigated: fn(),
     searchChange: fn(),
-    themeModeChange: fn(),
+    themeModeChange: Object.assign(fn(), {
+      subscribe: () => ({ unsubscribe: () => undefined }),
+    }),
     notificationClick: fn(),
     userMenuSelect: fn(),
   },
