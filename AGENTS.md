@@ -71,4 +71,4 @@
 ## Standalone UI showcases
 
 - Keep framework-specific showcase code out of production barrels, with Nx `showcase` and `build-showcase` targets, because previews must not increase the consumer API.
-- Angular reuses its story templates with explicit JIT registration; Flutter reuses its use cases with initial presets, because the real specimens preserve full component coverage without a Storybook/Widgetbook runtime.
+- Every showcase renders its library's own stories, never a hand-written subset: React, React Native, Vue and Svelte build `showcase/stories.ts` from the story files with Storybook portable stories (`composeStories`); Angular reuses its story templates with explicit JIT registration; Flutter reuses its use cases with initial presets. Each component gets a hash-routed page (`#/components/<id>`) with every example and its code, because the real specimens preserve full component coverage and work under the GitHub Pages sub-path. `node tools/ci/showcase-parity.mjs` (CI plan job) fails when a library lacks stories for a core contract or its catalog stops loading every story file, and CI builds affected showcases.
