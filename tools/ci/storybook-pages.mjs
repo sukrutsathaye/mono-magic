@@ -754,6 +754,10 @@ function buildWebAppCard(site) {
     secondaryLabel: 'README',
     status: 'passing',
     metrics: [],
+    actions: [
+      { label: 'Open app', href: `./${site.name}/` },
+      { label: 'README', href: `${repoUrl}/blob/dev/${root}/README.md`, variant: 'text' },
+    ],
   };
 }
 
@@ -783,6 +787,29 @@ function buildPortalManifest(outDir, sites, libraryCards, projectMap) {
     }
 
     const unitReportHref = site.coverage?.unit?.reportPath ?? '#/coverage';
+    const actions = [
+      {
+        label: type === 'widgetbook' ? 'View Widgetbook' : 'View Storybook',
+        href: `./${site.name}/`,
+      },
+      ...(site.hasShowcase
+        ? [{ label: 'View Showcase', href: `./${site.name}/showcase/` }]
+        : []),
+      {
+        label: site.coverage?.unit?.reportPath ? 'Unit test report' : 'Coverage',
+        href: unitReportHref,
+        variant: 'text',
+      },
+      ...(site.coverage?.storybook?.reportPath
+        ? [
+            {
+              label: 'Story test report',
+              href: site.coverage.storybook.reportPath,
+              variant: 'text',
+            },
+          ]
+        : []),
+    ];
 
     return {
       id: site.name,
@@ -798,10 +825,12 @@ function buildPortalManifest(outDir, sites, libraryCards, projectMap) {
       secondaryLabel: site.coverage?.unit?.reportPath ? 'Unit Coverage' : 'Coverage',
       status: unitLines === null || unitLines >= 80 ? 'passing' : 'warning',
       metrics,
+      actions,
     };
   });
 
   const coverage = [];
+  const libraries = [];
   const seenProjects = new Set();
 
   for (const [name, info] of projectMap.entries()) {
