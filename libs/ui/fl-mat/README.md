@@ -244,3 +244,16 @@ To verify test line coverage locally:
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `fl-mat` | Flutter Test (`flutter test --coverage`) | **92.9%** | **92.9%** | **92.9%** | **92.9%** | `>= 80%` | Passing |
 <!-- COVERAGE_TABLE_END -->
+
+## Standalone themed showcase
+
+The showcase is separate from Storybook/Widgetbook and stays out of the public library API.
+It contains overview, colors, typography, iconography and a searchable live gallery.
+The eleven themes remain selectable throughout.
+
+```bash
+pnpm exec nx run fl-mat:showcase
+pnpm exec nx run fl-mat:build-showcase
+```
+
+Flutter requires the SDK version in `pubspec.yaml`. Typeface families are declared by the theme; host apps must bundle non-default fonts. Icon style is theme metadata; native `IconData` is selected explicitly. The gallery reuses all 233 Widgetbook use cases with initial presets and no Widgetbook runtime. Select a named example to render it at a time.
