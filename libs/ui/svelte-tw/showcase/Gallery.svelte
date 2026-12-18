@@ -66,7 +66,7 @@
 <div class="panel space-y-4">
   <UI.MagicSearchBar id="gallery-search" ariaLabel="Search all components" placeholder="Search names, states or use cases…" bind:query />
   <div class="flex flex-wrap gap-2" role="group" aria-label="Component tier">
-    {#each ['All', 'Atoms', 'Molecules', 'Organisms'] as group}
+    {#each ['All', 'Atoms', 'Molecules', 'Organisms'] as group (group)}
       <UI.MagicButton label={group} size="sm" variant={tier === group ? 'filled' : 'outlined'} aria-pressed={tier === group} onclick={() => tier = group} />
     {/each}
   </div>
@@ -95,7 +95,7 @@
   <div class="flex gap-12 p-3"><UI.MagicBadge content={8}><span>Inbox</span></UI.MagicBadge><UI.MagicBadge color="success" description="Service online"><span>Workspace</span></UI.MagicBadge></div>
 {/snippet}
 {#snippet button()}
-  <div class="flex flex-wrap gap-3">{#each ['filled', 'tonal', 'outlined', 'elevated', 'text'] as const as variant}<UI.MagicButton {variant} label={variant} onclick={() => feedback = `${variant} action selected`} />{/each}<UI.MagicButton label="Saving" loading /><UI.MagicButton label="Unavailable" disabled /></div>
+  <div class="flex flex-wrap gap-3">{#each ['filled', 'tonal', 'outlined', 'elevated', 'text'] as const as variant (variant)}<UI.MagicButton {variant} label={variant} onclick={() => feedback = `${variant} action selected`} />{/each}<UI.MagicButton label="Saving" loading /><UI.MagicButton label="Unavailable" disabled /></div>
 {/snippet}
 {#snippet buttonToggle()}
   <UI.MagicButtonToggle ariaLabel="Workspace view" {options} value="design" />

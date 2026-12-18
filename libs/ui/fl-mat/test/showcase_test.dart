@@ -48,7 +48,7 @@ void main() {
     expect(showcaseCatalog.length, expected.length);
   });
   for (final entry in showcaseCatalog) {
-    for (final example in entry.useCases)
+    for (final example in entry.useCases) {
       testWidgets('${entry.name} ${example.name} renders', (tester) async {
         await tester.binding.setSurfaceSize(const Size(1280, 900));
         addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -68,5 +68,6 @@ void main() {
         expect(tester.takeException(), isNull);
         await tester.pumpWidget(const SizedBox());
       });
+    }
   }
 }
