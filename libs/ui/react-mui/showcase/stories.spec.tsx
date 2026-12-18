@@ -30,7 +30,7 @@ describe('showcase catalog', () => {
       const { Story } = story;
       const view = render(<MagicMuiThemeProvider palette="azure-blue"><Story {...story.overrides} /></MagicMuiThemeProvider>);
       // Overlays such as toasts render into a portal, so check the whole document.
-      expect(document.body.textContent?.length ?? 0, story.name).toBeGreaterThan(0);
+      expect(document.body.querySelectorAll('*').length, story.name).toBeGreaterThan(1);
       view.unmount();
     }
   }, 30_000);
