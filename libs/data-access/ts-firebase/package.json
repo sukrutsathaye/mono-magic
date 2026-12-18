@@ -16,5 +16,13 @@
   "dependencies": {
     "@mono-magic/data-access-ts-interfaces": "workspace:*",
     "@mono-magic/utils-ts-core": "workspace:*"
+  },
+  "peerDependencies": {
+    "firebase": "^13.5.1"
+  },
+  "peerDependenciesMeta": {
+    "firebase": {
+      "optional": true
+    }
   }
 }
