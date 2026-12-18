@@ -3,7 +3,10 @@
  * Synchronizes Claude Code configuration from `.gemini/` single-source-of-truth files.
  *
  * Keeps Gemini CLI / Antigravity and Claude Code 100% aligned:
- * 1. Verifies/creates the `.claude/skills -> ../.gemini/skills` symlink, and generates
+ * 1. Generates `.claude/skills/<name>` as one relative symlink per skill found in every
+ *    source listed in `.agents/skills.json` (`.gemini/skills`, `.agents/skills`,
+ *    `node_modules/storybook-addon-vis/skills`, ...), so Claude Code sees exactly the skills
+ *    Gemini CLI / Antigravity / Codex see. Name clashes across sources are an error. Then generates
  *    `.claude/agents/<name>.md` as byte-for-byte copies of `.gemini/agents/<name>.md` plus a
  *    Claude-only `model:` default from `agentModels` in `tools/ci/claude-command-map.json`
  *    (Gemini CLI reads the same frontmatter, so the field cannot live in `.gemini/agents/`).
@@ -200,8 +203,135 @@ function syncAgents(rootDir, checkOnly, drifts) {
   }
 }
 
-function ensureSymlink(linkPath, expectedTarget, checkOnly, drifts) {
-  const relLink = path.relative(REPO_ROOT, linkPath);
+/** Skill sources used when `.agents/skills.json` is absent. */
+const DEFAULT_SKILL_SOURCES = ['.gemini/skills'];
+
+/**
+ * Reads the skill source directories registered in `.agents/skills.json`.
+ *
+ * @param {string} rootDir - Repository root directory.
+ * @returns {string[]} Repo-relative source directories, in registration order.
+ */
+export function loadSkillSources(rootDir) {
+  const manifestPath = path.join(rootDir, '.agents/skills.json');
+  if (!fs.existsSync(manifestPath)) {
+    return DEFAULT_SKILL_SOURCES;
+  }
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  const entries = Array.isArray(manifest.entries) ? manifest.entries : [];
+  return entries.map((entry, i) => {
+    if (typeof entry?.path !== 'string' || entry.path.length === 0) {
+      throw new Error(`.agents/skills.json entries[${i}] has no "path"`);
+    }
+    const normalized = path.posix.normalize(entry.path.replace(/\\/g, '/'));
+    if (path.posix.isAbsolute(normalized) || normalized.startsWith('..')) {
+      throw new Error(`.agents/skills.json entries[${i}].path must stay inside the repo: ${entry.path}`);
+    }
+    return normalized;
+  });
+}
+
+/**
+ * Maps every skill name to its repo-relative directory across all sources.
+ * A source under `node_modules/` that is not installed is reported in `optional`
+ * instead of failing, so the check also works before `pnpm install`.
+ *
+ * @param {string} rootDir - Repository root directory.
+ * @returns {{ skills: Map<string, string>, optional: string[] }} Skills and skipped sources.
+ */
+export function collectSkills(rootDir) {
+  const skills = new Map();
+  const optional = [];
+  const errors = [];
+  for (const source of loadSkillSources(rootDir)) {
+    const sourceDir = path.join(rootDir, source);
+    if (!fs.existsSync(sourceDir)) {
+      if (source.split('/').includes('node_modules')) {
+        optional.push(source);
+        continue;
+      }
+      errors.push(`skill source ${source} does not exist`);
+      continue;
+    }
+    for (const name of fs.readdirSync(sourceDir).sort()) {
+      const skillDir = path.posix.join(source, name);
+      if (!fs.existsSync(path.join(rootDir, skillDir, 'SKILL.md'))) {
+        continue;
+      }
+      if (skills.has(name)) {
+        errors.push(`skill "${name}" exists in both ${skills.get(name)} and ${skillDir}`);
+        continue;
+      }
+      skills.set(name, skillDir);
+    }
+  }
+  if (errors.length > 0) {
+    throw new Error(`Invalid skill sources:\n  - ${errors.join('\n  - ')}`);
+  }
+  return { skills, optional };
+}
+
+/**
+ * Keeps `.claude/skills/` as exactly one relative symlink per registered skill.
+ *
+ * @param {string} rootDir - Repository root directory.
+ * @param {boolean} checkOnly - Report drift instead of writing.
+ * @param {string[]} drifts - Drift messages, appended in place.
+ * @returns {number} Number of expected skill links.
+ */
+function syncSkills(rootDir, checkOnly, drifts) {
+  const { skills, optional } = collectSkills(rootDir);
+  const skillsDir = path.join(rootDir, '.claude/skills');
+
+  let isLegacyLink = false;
+  try {
+    isLegacyLink = fs.lstatSync(skillsDir).isSymbolicLink();
+  } catch {
+    // Missing directory: created below.
+  }
+  if (isLegacyLink) {
+    if (checkOnly) {
+      drifts.push('.claude/skills is a single symlink; expected one symlink per skill');
+      return skills.size;
+    }
+    fs.unlinkSync(skillsDir);
+  }
+  if (!checkOnly) {
+    fs.mkdirSync(skillsDir, { recursive: true });
+  }
+
+  for (const [name, skillDir] of skills) {
+    const target = path.relative(skillsDir, path.join(rootDir, skillDir)).split(path.sep).join('/');
+    ensureSymlink(path.join(skillsDir, name), target, checkOnly, drifts, rootDir);
+  }
+
+  if (!fs.existsSync(skillsDir)) {
+    return skills.size;
+  }
+  for (const entry of fs.readdirSync(skillsDir)) {
+    if (skills.has(entry)) {
+      continue;
+    }
+    const entryPath = path.join(skillsDir, entry);
+    if (!fs.lstatSync(entryPath).isSymbolicLink()) {
+      drifts.push(`.claude/skills/${entry} is not a symlink; author skills in a registered source instead`);
+      continue;
+    }
+    const resolved = path.relative(rootDir, path.resolve(skillsDir, fs.readlinkSync(entryPath)));
+    if (optional.some((source) => resolved.split(path.sep).join('/').startsWith(`${source}/`))) {
+      continue;
+    }
+    if (checkOnly) {
+      drifts.push(`Stale skill link: .claude/skills/${entry}`);
+    } else {
+      fs.unlinkSync(entryPath);
+    }
+  }
+  return skills.size;
+}
+
+function ensureSymlink(linkPath, expectedTarget, checkOnly, drifts, rootDir = REPO_ROOT) {
+  const relLink = path.relative(rootDir, linkPath);
   let currentTarget = null;
   try {
     const stat = fs.lstatSync(linkPath);
@@ -248,13 +378,13 @@ function syncFile(targetPath, expectedContent, checkOnly, drifts) {
  * @param {object} [options] - Sync options.
  * @param {boolean} [options.checkOnly=false] - If true, report drift without writing.
  * @param {string} [options.rootDir=REPO_ROOT] - Repository root directory.
- * @returns {{ ok: boolean, drifts: string[], commandCount: number, mirroredCount: number, manualOnlyCount: number }} Sync result.
+ * @returns {{ ok: boolean, drifts: string[], commandCount: number, mirroredCount: number, manualOnlyCount: number, skillCount: number }} Sync result.
  */
 export function syncClaudeConfig({ checkOnly = false, rootDir = REPO_ROOT } = {}) {
   const drifts = [];
 
-  // 1. Verify / create the skills symlink and generate specialist agent copies
-  ensureSymlink(path.join(rootDir, '.claude/skills'), '../.gemini/skills', checkOnly, drifts);
+  // 1. Generate per-skill symlinks and specialist agent copies
+  const skillCount = syncSkills(rootDir, checkOnly, drifts);
   syncAgents(rootDir, checkOnly, drifts);
 
   // 2. Convert .gemini/commands/*.toml -> .claude/commands/*.md
@@ -308,6 +438,7 @@ export function syncClaudeConfig({ checkOnly = false, rootDir = REPO_ROOT } = {}
     commandCount: tomlFiles.length,
     mirroredCount: expectedMdFiles.size,
     manualOnlyCount: commandMap.manualOnly.size,
+    skillCount,
   };
 }
 
@@ -323,7 +454,7 @@ if (isMain) {
     console.error('Run: node tools/ci/sync-claude-config.mjs');
     process.exit(1);
   }
-  const summary = `${result.mirroredCount} of ${result.commandCount} commands mirrored, ${result.manualOnlyCount} manual-only; skills symlink; agent copies; .mcp.json`;
+  const summary = `${result.mirroredCount} of ${result.commandCount} commands mirrored, ${result.manualOnlyCount} manual-only; ${result.skillCount} skill links; agent copies; .mcp.json`;
   console.log(
     checkOnly
       ? `[sync-claude-config] Claude Code config is in sync (${summary}).`
