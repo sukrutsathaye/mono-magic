@@ -158,6 +158,7 @@ function findShowcaseProjects() {
           outputDir,
           hasCiConfig,
           hasCompodoc,
+          hasShowcase: Boolean(projectJson?.targets?.['build-showcase']),
         });
       }
     } else if (relDir && !isNodeExcluded && isPagesWebApp(absDir)) {
@@ -171,6 +172,7 @@ function findShowcaseProjects() {
         outputDir: posix.join('dist', relDir, 'browser'),
         hasCiConfig: false,
         hasCompodoc: false,
+        hasShowcase: false,
       });
     } else if (hasWidgetbook) {
       const { projectJson, name, packageName, tags } = resolveProjectIdentity(
@@ -188,6 +190,7 @@ function findShowcaseProjects() {
           outputDir: posix.join(relDir, 'build/web'),
           hasCiConfig: Boolean(buildTarget?.configurations?.ci),
           hasCompodoc: false,
+          hasShowcase: Boolean(projectJson?.targets?.['build-showcase']),
         });
       }
     }
