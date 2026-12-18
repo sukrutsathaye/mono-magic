@@ -86,6 +86,15 @@
         "staticFilePath": "dist/apps/sandbox-ng/browser",
         "spa": true
       }
+    },
+    "build-pages": {
+      "command": "node apps/sandbox-ng/scripts/build-pages.mjs",
+      "outputs": [
+        "{workspaceRoot}/dist/apps/sandbox-ng"
+      ],
+      "metadata": {
+        "description": "Build for the GitHub Pages portal's Apps tab under $PAGES_BASE_PATH/sandbox-ng/ (see scripts/build-pages.mjs)."
+      }
     }
   }
 }
