@@ -4,7 +4,7 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { MAGIC_PALETTE_DEFINITIONS, MagicCard, MagicChip } from "../src";
 import { useShowcaseTheme } from "./theme-context";
-import { useShowcaseNavigation } from "./navigation";
+import { showcaseHref, useShowcaseNavigation } from "./navigation";
 import { ShowcaseShell } from "./ShowcaseShell";
 import { Caption, PageHeader, Section } from "./primitives";
 
@@ -84,7 +84,7 @@ function TypographyContent() {
       <Section title="Inline and content styles">
         <MagicCard appearance="outlined">
           <Stack spacing={2}>
-            <Typography variant="body1">Read the <Link href="/components" onClick={(event) => { event.preventDefault(); navigate("/components"); }}>component guidelines</Link> before adding a new pattern.</Typography>
+            <Typography variant="body1">Read the <Link href={showcaseHref("/components")} onClick={(event) => { event.preventDefault(); navigate("/components"); }}>component guidelines</Link> before adding a new pattern.</Typography>
             <Box component="code" sx={{ display: "block", p: 2, borderRadius: 2, bgcolor: "action.hover" }}>createMagicMuiTheme(&quot;azure-blue&quot;)</Box>
             <Box component="blockquote" sx={{ m: 0, pl: 2, borderLeft: 4, borderColor: "primary.main" }}><Typography variant="body1">Consistency makes complex products feel understandable.</Typography></Box>
             <Box component="ul" sx={{ m: 0, pl: 3 }}><li>Use semantic variants.</li><li>Keep line lengths comfortable.</li><li>Preserve clear content hierarchy.</li></Box>

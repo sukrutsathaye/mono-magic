@@ -1,5 +1,5 @@
 import type { MouseEvent, ReactNode } from "react";
-import { useShowcaseNavigation, type ShowcaseRoute } from "./navigation";
+import { showcaseHref, useShowcaseNavigation, type ShowcaseRoute } from "./navigation";
 import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
@@ -97,7 +97,7 @@ function ShellContent({ children }: { children: ReactNode }) {
               return (
                 <MagicButton
                   key={item.to}
-                  href={item.to}
+                  href={showcaseHref(item.to)}
                   onClick={go(item.to)}
                   label={item.label}
                   leadingIcon={item.icon}
