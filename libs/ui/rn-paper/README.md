@@ -235,3 +235,5 @@ The eleven themes remain selectable throughout.
 pnpm exec nx run rn-paper:showcase
 pnpm exec nx run rn-paper:build-showcase
 ```
+
+The showcase builds its component catalog from every `*.stories.tsx` file with Storybook portable stories (`composeStories`), so each story is a live example on its component's page (`#/components/<id>`) with a "Show code" snippet. A new story appears in the showcase without any extra code. `showcase/stories.spec.tsx` (run by `nx test rn-paper`) fails when a story file is missing from the catalog or an example fails to render.
