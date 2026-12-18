@@ -7,6 +7,7 @@ const showcaseRoot = resolve(libraryRoot, 'showcase');
 
 export default defineConfig({
   root: showcaseRoot,
+  base: './',
   plugins: [react()],
   server: {
     port: 4301,

@@ -158,6 +158,7 @@ function findShowcaseProjects() {
           outputDir,
           hasCiConfig,
           hasCompodoc,
+          hasShowcase: Boolean(projectJson?.targets?.['build-showcase']),
         });
       }
     } else if (relDir && !isNodeExcluded && isPagesWebApp(absDir)) {
@@ -171,6 +172,7 @@ function findShowcaseProjects() {
         outputDir: posix.join('dist', relDir, 'browser'),
         hasCiConfig: false,
         hasCompodoc: false,
+        hasShowcase: false,
       });
     } else if (hasWidgetbook) {
       const { projectJson, name, packageName, tags } = resolveProjectIdentity(
@@ -188,6 +190,7 @@ function findShowcaseProjects() {
           outputDir: posix.join(relDir, 'build/web'),
           hasCiConfig: Boolean(buildTarget?.configurations?.ci),
           hasCompodoc: false,
+          hasShowcase: Boolean(projectJson?.targets?.['build-showcase']),
         });
       }
     }
@@ -469,6 +472,10 @@ function buildProject(projectName, outDir, options = {}) {
   mkdirSync(destDir, { recursive: true });
   cpSync(builtAbsDir, destDir, { recursive: true });
 
+  if (project.hasShowcase) {
+    stageDesignShowcase(project, destDir);
+  }
+
   const coverage =
     project.type === 'webapp'
       ? { unit: null, storybook: null }
@@ -483,6 +490,7 @@ function buildProject(projectName, outDir, options = {}) {
         packageName: project.packageName,
         root: project.root,
         tags: project.tags,
+        hasShowcase: Boolean(project.hasShowcase),
         coverage,
       },
       null,
@@ -490,6 +498,30 @@ function buildProject(projectName, outDir, options = {}) {
     ),
   );
   console.log(`Staged ${project.name} (${project.type}) -> ${destDir}`);
+}
+
+/**
+ * Builds a UI library's standalone design-system showcase (`build-showcase`, which
+ * emits to `dist/showcase/<name>`) and stages it under `<destDir>/showcase/`.
+ * Vite showcases use relative asset paths; Flutter needs an absolute base href.
+ *
+ * @param {{ name: string, type: string }} project - Discovered showcase project.
+ * @param {string} destDir - The project's staged Pages directory.
+ */
+function stageDesignShowcase(project, destDir) {
+  const args =
+    project.type === 'widgetbook'
+      ? [`--args=--base-href=${normalizeWidgetbookBaseHref(project.name)}showcase/`]
+      : [];
+  runCommand('pnpm', ['exec', 'nx', 'run', `${project.name}:build-showcase`, ...args]);
+  const builtShowcase = join(WORKSPACE_ROOT, 'dist/showcase', project.name);
+  if (!existsSync(join(builtShowcase, 'index.html'))) {
+    console.error(`Expected built design showcase at "${builtShowcase}/index.html".`);
+    process.exit(1);
+  }
+  const showcaseDest = join(destDir, 'showcase');
+  rmSync(showcaseDest, { recursive: true, force: true });
+  cpSync(builtShowcase, showcaseDest, { recursive: true });
 }
 
 function summarizeSite(projectDir, type, tags = []) {
@@ -722,6 +754,10 @@ function buildWebAppCard(site) {
     secondaryLabel: 'README',
     status: 'passing',
     metrics: [],
+    actions: [
+      { label: 'Open app', href: `./${site.name}/` },
+      { label: 'README', href: `${repoUrl}/blob/dev/${root}/README.md`, variant: 'text' },
+    ],
   };
 }
 
@@ -751,6 +787,29 @@ function buildPortalManifest(outDir, sites, libraryCards, projectMap) {
     }
 
     const unitReportHref = site.coverage?.unit?.reportPath ?? '#/coverage';
+    const actions = [
+      {
+        label: type === 'widgetbook' ? 'View Widgetbook' : 'View Storybook',
+        href: `./${site.name}/`,
+      },
+      ...(site.hasShowcase
+        ? [{ label: 'View Showcase', href: `./${site.name}/showcase/` }]
+        : []),
+      {
+        label: site.coverage?.unit?.reportPath ? 'Unit test report' : 'Coverage',
+        href: unitReportHref,
+        variant: 'text',
+      },
+      ...(site.coverage?.storybook?.reportPath
+        ? [
+            {
+              label: 'Story test report',
+              href: site.coverage.storybook.reportPath,
+              variant: 'text',
+            },
+          ]
+        : []),
+    ];
 
     return {
       id: site.name,
@@ -766,10 +825,12 @@ function buildPortalManifest(outDir, sites, libraryCards, projectMap) {
       secondaryLabel: site.coverage?.unit?.reportPath ? 'Unit Coverage' : 'Coverage',
       status: unitLines === null || unitLines >= 80 ? 'passing' : 'warning',
       metrics,
+      actions,
     };
   });
 
   const coverage = [];
+  const libraries = [];
   const seenProjects = new Set();
 
   for (const [name, info] of projectMap.entries()) {
@@ -823,6 +884,8 @@ function buildPortalManifest(outDir, sites, libraryCards, projectMap) {
       lines: fallback?.lines ?? card?.metrics?.lines ?? 0,
     };
     const htmlPath = join(outDir, 'coverage', lib.name, 'index.html');
+    const reportHref = existsSync(htmlPath) ? `./coverage/${lib.name}/index.html` : undefined;
+    libraries.push(buildLibraryCard(lib, lang, summary, reportHref));
     coverage.push({
       project: lib.name,
       domain: lib.domain,
@@ -841,7 +904,33 @@ function buildPortalManifest(outDir, sites, libraryCards, projectMap) {
     generatedAt: new Date().toISOString(),
     commitSha: process.env['GITHUB_SHA'] ?? undefined,
     showcases,
+    libraries,
     coverage,
+  };
+}
+
+/**
+ * Portal card for a non-UI library (data-access, utils, interfaces): coverage
+ * metrics plus a button per available test report.
+ */
+function buildLibraryCard(lib, lang, summary, reportHref) {
+  const threshold = lib.domain === 'utils' ? 90 : 80;
+  return {
+    id: lib.name,
+    title: lib.name,
+    packageName: lib.packageName,
+    category: lib.domain,
+    framework: lang,
+    description: `${lib.packageName} · ${resolveLibraryRunner(lang)}`,
+    tags: lib.tags,
+    status: summary.lines >= threshold ? 'passing' : 'warning',
+    metrics: [
+      { label: 'Lines', value: summary.lines, threshold },
+      { label: 'Branches', value: summary.branches, threshold },
+    ],
+    actions: reportHref
+      ? [{ label: 'Unit test report', href: reportHref }]
+      : [{ label: 'Coverage table', href: '#/coverage', variant: 'text' }],
   };
 }
 
@@ -902,6 +991,7 @@ function assemblePages(outDir, onlyLibs = null) {
         type: metadata?.type,
         root: metadata?.root,
         summary: summarizeSite(dir, metadata?.type, metadata?.tags),
+        hasShowcase: existsSync(join(dir, 'showcase', 'index.html')),
         coverage,
       };
     })

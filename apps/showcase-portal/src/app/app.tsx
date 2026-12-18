@@ -1,20 +1,26 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Box, Button, Container, CssBaseline, Stack, Typography } from '@mui/material';
 import type { MagicNavItem, MagicThemeMode } from '@mono-magic/atomic-design-interfaces';
-import {
-  MagicMuiThemeProvider,
-  MagicNavbar,
-  MagicShowcaseCatalog,
-} from '@mono-magic/react-mui';
+import { MagicMuiThemeProvider, MagicNavbar } from '@mono-magic/react-mui';
 import { CoverageExplorer } from './coverage-explorer';
+import { PortalCardGrid } from './portal-card-grid';
 import { DEFAULT_PORTAL_MANIFEST, type PortalManifest } from './portal-types';
 
-type PortalView = 'showcases' | 'coverage' | 'graph';
+/** Portal brand shown in the navbar, page title and footer. */
+export const PORTAL_TITLE = 'The Magic Atlas';
 
-function resolveViewFromHash(hash: string): PortalView {
-  if (hash.startsWith('#/coverage')) return 'coverage';
-  if (hash.startsWith('#/graph')) return 'graph';
-  return 'showcases';
+type PortalView = 'showcases' | 'libraries' | 'apps' | 'coverage' | 'graph';
+
+const VIEWS: readonly PortalView[] = ['showcases', 'libraries', 'apps', 'coverage', 'graph'];
+
+/**
+ * Maps a location hash such as `#/apps` to a portal view (UI libraries by default).
+ *
+ * @param hash - `window.location.hash`.
+ * @returns The view to show.
+ */
+export function resolveViewFromHash(hash: string): PortalView {
+  return VIEWS.find((view) => hash.startsWith(`#/${view}`)) ?? 'showcases';
 }
 
 const THEME_STORAGE_KEY = 'mono-magic-portal-theme';
@@ -42,9 +48,9 @@ function resolvePalette(mode: MagicThemeMode): 'azure-blue' | 'dark-theme' {
 }
 
 /**
- * Root `apps/showcase-portal` application composing `@mono-magic/react-mui`
- * organisms (`MagicNavbar`, `MagicShowcaseCatalog`, `MagicDataTable`) with
- * persisted Light / Dark / System Material 3 theme switching.
+ * Root `apps/showcase-portal` application ("The Magic Atlas"): UI library, library
+ * and app cards with per-card actions, the coverage explorer and the Nx graph,
+ * on `@mono-magic/react-mui` with persisted Light / Dark / System theming.
  */
 export function App({
   initialManifest,
@@ -98,14 +104,42 @@ export function App({
     }
   };
 
+  const uiLibraries = useMemo(
+    () => manifest.showcases.filter((card) => card.category !== 'app'),
+    [manifest.showcases],
+  );
+  const apps = useMemo(
+    () => manifest.showcases.filter((card) => card.category === 'app'),
+    [manifest.showcases],
+  );
+  const libraries = manifest.libraries ?? [];
+
+  useEffect(() => {
+    document.title = `${PORTAL_TITLE} · mono-magic`;
+  }, []);
+
   const navItems = useMemo<readonly MagicNavItem[]>(
     () => [
       {
         id: 'showcases',
-        label: 'Showcases',
+        label: 'UI Libraries',
         href: '#/showcases',
-        badgeCount: manifest.showcases.length,
+        badgeCount: uiLibraries.length,
         active: activeView === 'showcases',
+      },
+      {
+        id: 'libraries',
+        label: 'Libraries',
+        href: '#/libraries',
+        badgeCount: libraries.length,
+        active: activeView === 'libraries',
+      },
+      {
+        id: 'apps',
+        label: 'Apps',
+        href: '#/apps',
+        badgeCount: apps.length,
+        active: activeView === 'apps',
       },
       {
         id: 'coverage',
@@ -121,7 +155,7 @@ export function App({
         active: activeView === 'graph',
       },
     ],
-    [activeView, manifest.showcases.length, manifest.coverage.length]
+    [activeView, uiLibraries.length, libraries.length, apps.length, manifest.coverage.length]
   );
 
   const palette = resolvePalette(themeMode);
@@ -141,17 +175,14 @@ export function App({
         data-theme-mode={themeMode}
       >
         <MagicNavbar
-          brandTitle="mono-magic Portal"
+          brandTitle={PORTAL_TITLE}
           items={navItems}
           sticky
           elevated
           themeMode={themeMode}
           onThemeModeChange={handleThemeChange}
           onNavigate={(item) => {
-            const nextView: PortalView =
-              item.id === 'coverage' || item.id === 'graph'
-                ? item.id
-                : 'showcases';
+            const nextView: PortalView = VIEWS.find((view) => view === item.id) ?? 'showcases';
             setActiveView(nextView);
             window.location.hash = `#/${nextView}`;
           }}
@@ -159,12 +190,30 @@ export function App({
 
         <Container maxWidth="lg" sx={{ py: 4, flex: 1 }}>
           {activeView === 'showcases' && (
-            <MagicShowcaseCatalog
-              title="Polyglot UI Showcases"
-              subtitle="Interactive Storybooks, Flutter Widgetbook, and live coverage metrics built with @mono-magic/react-mui."
-              items={manifest.showcases}
-              searchable
-              columns={3}
+            <PortalCardGrid
+              testId="ui-libraries-view"
+              title="UI Libraries"
+              subtitle="One design system, six frameworks: browse each library's Storybook, its design-system showcase and its test reports."
+              cards={uiLibraries}
+              emptyText="No UI library showcases are deployed yet."
+            />
+          )}
+          {activeView === 'libraries' && (
+            <PortalCardGrid
+              testId="libraries-view"
+              title="Libraries"
+              subtitle="Data-access providers, utilities and contracts across TypeScript, Python, Go and Rust, with their test reports."
+              cards={libraries}
+              emptyText="No library reports are available yet."
+            />
+          )}
+          {activeView === 'apps' && (
+            <PortalCardGrid
+              testId="apps-view"
+              title="Apps"
+              subtitle="Live apps and playgrounds built from the shared libraries."
+              cards={apps}
+              emptyText="No apps are deployed yet."
             />
           )}
           {activeView === 'coverage' && (
@@ -229,7 +278,7 @@ export function App({
           }}
         >
           <Typography variant="caption" color="text.secondary">
-            mono-magic Showcase Portal · Manifest: {manifest.generatedAt}
+            {PORTAL_TITLE} · mono-magic · Manifest: {manifest.generatedAt}
           </Typography>
         </Box>
       </Box>

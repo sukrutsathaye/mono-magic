@@ -53,7 +53,7 @@
     "build-showcase": {
       "executor": "nx:run-commands",
       "outputs": [
-        "{projectRoot}/dist/showcase"
+        "{workspaceRoot}/dist/showcase/rn-paper"
       ],
       "options": {
         "cwd": "libs/ui/rn-paper",

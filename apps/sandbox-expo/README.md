@@ -29,7 +29,10 @@ pnpm nx lint sandbox-expo
 pnpm nx typecheck sandbox-expo
 pnpm nx test sandbox-expo -- --coverage
 pnpm nx export sandbox-expo
+pnpm nx build-pages sandbox-expo   # web export under $PAGES_BASE_PATH/sandbox-expo for GitHub Pages
 ```
+
+`build-pages` sets `EXPO_PAGES_BASE_URL`, which `app.config.js` maps to `experiments.baseUrl`. The portal deploys the result to its **Apps** tab.
 
 <!-- COVERAGE_TABLE_START -->
 ## Test & Coverage Summary

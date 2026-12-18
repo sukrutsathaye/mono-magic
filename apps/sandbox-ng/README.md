@@ -21,4 +21,7 @@ pnpm nx serve sandbox-ng
 pnpm nx build sandbox-ng
 pnpm nx test sandbox-ng
 pnpm nx lint sandbox-ng
+pnpm nx build-pages sandbox-ng   # GitHub Pages build under $PAGES_BASE_PATH/sandbox-ng/
 ```
+
+The Pages build is deployed to the portal's **Apps** tab by `tools/ci/storybook-pages.mjs`.

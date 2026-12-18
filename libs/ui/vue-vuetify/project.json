@@ -63,7 +63,7 @@
     "build-showcase": {
       "executor": "nx:run-commands",
       "outputs": [
-        "{projectRoot}/dist/showcase"
+        "{workspaceRoot}/dist/showcase/vue-vuetify"
       ],
       "options": {
         "cwd": "libs/ui/vue-vuetify",
