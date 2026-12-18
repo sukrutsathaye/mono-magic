@@ -5,6 +5,7 @@ import {
   buildReportPlan,
   decodeXmlEntities,
   escapeHtml,
+  isUntouchedCoverage,
   langFromTags,
   parseCargoTestOutput,
   parseGoTestJson,
@@ -250,12 +251,21 @@ describe('renderReportHtml', () => {
     });
     assert.ok(html.includes('Integration test report'));
     assert.ok(html.includes('failing'));
-    assert.ok(html.includes('No coverage data was collected'));
+    assert.ok(html.includes('coverage is not measured here'));
     assert.ok(!html.includes('Line-by-line coverage'));
     assert.ok(html.includes('<details open>'));
   });
 
   it('escapeHtml covers quotes and ampersands', () => {
     assert.equal(escapeHtml(`a&b"c'd`), 'a&amp;b&quot;c&#39;d');
+  });
+});
+
+describe('isUntouchedCoverage', () => {
+  it('flags runs where no source line executed', () => {
+    assert.equal(isUntouchedCoverage({ summary: { lines: 0 }, files: [{ lines: 0 }] }), true);
+    assert.equal(isUntouchedCoverage({ summary: { lines: 0 }, files: [{ lines: 12 }] }), false);
+    assert.equal(isUntouchedCoverage({ summary: { lines: 40 }, files: [] }), false);
+    assert.equal(isUntouchedCoverage(null), false);
   });
 });
