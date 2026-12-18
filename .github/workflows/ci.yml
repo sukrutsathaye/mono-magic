@@ -47,7 +47,7 @@ jobs:
           node tools/ci/sync-readmes-and-coverage.mjs --check
           node tools/ci/sync-claude-config.mjs --check
           pnpm exec eslint --max-warnings=0 --no-error-on-unmatched-pattern tools/ci tools/scripts apps/*/scripts
-          node --test tools/ci/checkpoint-wip.spec.mjs tools/ci/sync-claude-config.spec.mjs tools/ci/sync-readmes-and-coverage.spec.mjs apps/reflective-learning-web/scripts/build-pages.spec.mjs apps/sandbox-ng/scripts/build-pages.spec.mjs apps/sandbox-expo/scripts/build-pages.spec.mjs
+          node --test tools/ci/checkpoint-wip.spec.mjs tools/ci/test-reports.spec.mjs tools/ci/sync-claude-config.spec.mjs tools/ci/sync-readmes-and-coverage.spec.mjs apps/reflective-learning-web/scripts/build-pages.spec.mjs apps/sandbox-ng/scripts/build-pages.spec.mjs apps/sandbox-expo/scripts/build-pages.spec.mjs
       - name: Verify PR base branch & Conventional Commit title
         if: github.event_name == 'pull_request'
         env:

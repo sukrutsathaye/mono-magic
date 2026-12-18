@@ -61,7 +61,7 @@ If a visual comparison fails, use the `review-image-snapshot-failures` skill (re
 
 ## 3. Building & Assembling the GitHub Pages Showcase & Coverage Portal
 
-`tools/ci/storybook-pages.mjs` discovers all Storybooks (`react-mui`, `ng-mat`, `rn-paper`, `vue-vuetify`, `svelte-tw`), Flutter Widgetbooks (`fl-mat`), and non-UI library coverage suites (`utils/*`, `data-access/*`, `atomic-design-interfaces`) and assembles them into `dist/storybook-pages`:
+`tools/ci/storybook-pages.mjs` discovers all Storybooks (`react-mui`, `ng-mat`, `rn-paper`, `vue-vuetify`, `svelte-tw`), Flutter Widgetbooks (`fl-mat`), and every non-UI library with a `test` target (discovered from the Nx graph by `tools/ci/test-reports.mjs`) and assembles them into `dist/storybook-pages`:
 
 ```bash
 # 1. Discover showcase & coverage projects
@@ -76,8 +76,11 @@ node tools/ci/storybook-pages.mjs build vue-vuetify --with-coverage --with-story
 node tools/ci/storybook-pages.mjs build svelte-tw --with-coverage --with-storybook-coverage
 node tools/ci/storybook-pages.mjs build fl-mat --with-coverage
 
-# 3. Build non-UI library coverage reports into dist/storybook-pages/coverage/<project>
-node tools/ci/storybook-pages.mjs build-coverage
+# 3. Build non-UI library test reports into dist/storybook-pages/reports/<project>/<unit|integration>/
+#    (same page for TS/Python/Go/Rust: test counts, per-file coverage, every test case,
+#    plus the runner's native line-by-line HTML under coverage/)
+node tools/ci/test-reports.mjs run-lang ts        # or py | go | rust
+node tools/ci/test-reports.mjs run data-access-ts-supabase --kind integration  # emulator stack must be up
 
 # 4. Assemble the landing portal (dist/storybook-pages/index.html & .nojekyll)
 node tools/ci/storybook-pages.mjs assemble
@@ -91,4 +94,4 @@ Deployed GitHub Pages URLs:
 - Flutter Material 3 Widgetbook: `https://sukrutsathaye.github.io/mono-magic/fl-mat/`
 - Vue Vuetify Storybook: `https://sukrutsathaye.github.io/mono-magic/vue-vuetify/`
 - Svelte Tailwind Storybook: `https://sukrutsathaye.github.io/mono-magic/svelte-tw/`
-- Non-UI Library Coverage Reports: `https://sukrutsathaye.github.io/mono-magic/coverage/<project>/`
+- Non-UI Library Test Reports: `https://sukrutsathaye.github.io/mono-magic/reports/<project>/unit/` (and `/integration/` for emulator-backed providers)

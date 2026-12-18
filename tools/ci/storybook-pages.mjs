@@ -23,6 +23,12 @@ import {
 } from 'node:fs';
 import { join, posix, resolve } from 'node:path';
 import { collectProjectCoverage } from './coverage-parsers.mjs';
+import {
+  REPORT_RUNNERS,
+  buildReportPlan,
+  discoverReportProjects,
+  readReportMeta,
+} from './test-reports.mjs';
 
 const WORKSPACE_ROOT = process.cwd();
 const DEFAULT_OUT_DIR = resolve(WORKSPACE_ROOT, 'dist/storybook-pages');
@@ -542,198 +548,6 @@ function summarizeSite(projectDir, type, tags = []) {
   return 'Storybook';
 }
 
-const NON_SHOWCASE_LIBRARIES = [
-  {
-    name: 'atomic-design-interfaces',
-    packageName: '@mono-magic/atomic-design-interfaces',
-    root: 'libs/ui/atomic-design-interfaces',
-    domain: 'ui',
-    tags: ['scope:ui', 'type:interfaces', 'lang:ts'],
-  },
-  {
-    name: 'proto-contracts',
-    packageName: 'proto-contracts (buf)',
-    root: 'libs/data-access/proto-contracts',
-    domain: 'data-access',
-    tags: ['scope:data-access', 'type:interfaces', 'lang:proto'],
-  },
-  {
-    name: 'data-access-ts-interfaces',
-    packageName: '@mono-magic/data-access-ts-interfaces',
-    root: 'libs/data-access/ts-interfaces',
-    domain: 'data-access',
-    tags: ['scope:data-access', 'type:interfaces', 'lang:ts'],
-  },
-  {
-    name: 'py-data-access-interfaces',
-    packageName: 'py-data-access-interfaces',
-    root: 'libs/data-access/py-interfaces',
-    domain: 'data-access',
-    tags: ['scope:data-access', 'type:interfaces', 'lang:py'],
-  },
-  {
-    name: 'data-access-ts-firebase',
-    packageName: '@mono-magic/data-access-ts-firebase',
-    root: 'libs/data-access/ts-firebase',
-    domain: 'data-access',
-    tags: ['scope:data-access', 'type:data-access', 'lang:ts'],
-  },
-  {
-    name: 'data-access-ts-supabase',
-    packageName: '@mono-magic/data-access-ts-supabase',
-    root: 'libs/data-access/ts-supabase',
-    domain: 'data-access',
-    tags: ['scope:data-access', 'type:data-access', 'lang:ts'],
-  },
-  {
-    name: 'data-access-ts-reflective-api',
-    packageName: '@mono-magic/data-access-ts-reflective-api',
-    root: 'libs/data-access/ts-reflective-api',
-    domain: 'data-access',
-    tags: ['scope:data-access', 'type:data-access', 'lang:ts'],
-  },
-  {
-    name: 'py-data-access-supabase',
-    packageName: 'py-data-access-supabase',
-    root: 'libs/data-access/py-supabase',
-    domain: 'data-access',
-    tags: ['scope:data-access', 'type:data-access', 'lang:py'],
-  },
-  {
-    name: 'py-reflective-nlp',
-    packageName: 'py-reflective-nlp',
-    root: 'libs/data-access/py-reflective-nlp',
-    domain: 'data-access',
-    tags: ['scope:data-access', 'type:data-access', 'lang:py'],
-  },
-  {
-    name: 'utils-ts-core',
-    packageName: '@mono-magic/utils-ts-core',
-    root: 'libs/utils/ts-core',
-    domain: 'utils',
-    tags: ['scope:utils', 'type:util', 'lang:ts'],
-  },
-  {
-    name: 'utils-ts-formatters',
-    packageName: '@mono-magic/utils-ts-formatters',
-    root: 'libs/utils/ts-formatters',
-    domain: 'utils',
-    tags: ['scope:utils', 'type:util', 'lang:ts'],
-  },
-  {
-    name: 'py-utils-common',
-    packageName: 'py-utils-common',
-    root: 'libs/utils/py-common',
-    domain: 'utils',
-    tags: ['scope:utils', 'type:util', 'lang:py'],
-  },
-  {
-    name: 'py-utils-nlp',
-    packageName: 'py-utils-nlp',
-    root: 'libs/utils/py-nlp',
-    domain: 'utils',
-    tags: ['scope:utils', 'type:util', 'lang:py'],
-  },
-  {
-    name: 'rs-utils-pose-math',
-    packageName: 'rs-pose-math',
-    root: 'libs/utils/rs-pose-math',
-    domain: 'utils',
-    tags: ['scope:utils', 'type:util', 'lang:rust'],
-  },
-  {
-    name: 'rs-utils-design-tokens',
-    packageName: 'rs-design-tokens',
-    root: 'libs/utils/rs-design-tokens',
-    domain: 'utils',
-    tags: ['scope:utils', 'type:util', 'lang:rust'],
-  },
-  {
-    name: 'go-utils-core',
-    packageName: 'monomagic/go-core',
-    root: 'libs/utils/go-core',
-    domain: 'utils',
-    tags: ['scope:utils', 'type:util', 'lang:go'],
-  },
-];
-
-function resolveLibraryLang(lib) {
-  const langTag = (lib.tags ?? []).find((t) => t.startsWith('lang:'));
-  return langTag ? langTag.slice('lang:'.length) : 'ts';
-}
-
-function resolveLibraryRunner(lang) {
-  switch (lang) {
-    case 'py':
-      return 'pytest-cov';
-    case 'rust':
-      return 'cargo-llvm-cov';
-    case 'go':
-      return 'go test -cover';
-    case 'proto':
-      return 'buf lint';
-    default:
-      return 'Vitest V8';
-  }
-}
-
-function buildNonShowcaseCoverage(outDir, onlyLibs = null) {
-  const storedMetrics =
-    readJsonIfExists(join(WORKSPACE_ROOT, 'tools/ci/coverage-metrics.json')) ??
-    {};
-  const covRootDir = join(outDir, 'coverage');
-  mkdirSync(covRootDir, { recursive: true });
-
-  for (const lib of NON_SHOWCASE_LIBRARIES) {
-    const destDir = join(covRootDir, lib.name);
-    if (
-      onlyLibs &&
-      !onlyLibs.has(lib.name) &&
-      existsSync(join(destDir, 'coverage-metadata.json'))
-    ) {
-      continue;
-    }
-    rmSync(destDir, { recursive: true, force: true });
-    mkdirSync(destDir, { recursive: true });
-
-    const vitestCovDir = resolve(
-      WORKSPACE_ROOT,
-      lib.root,
-      'test-output/vitest/coverage',
-    );
-    const vitestSummary = readJsonIfExists(
-      join(vitestCovDir, 'coverage-summary.json'),
-    );
-
-    let metrics = storedMetrics[lib.name] ?? {
-      lines: 90,
-      statements: 90,
-      functions: 90,
-      branches: 90,
-    };
-
-    if (vitestSummary?.total) {
-      cpSync(vitestCovDir, destDir, { recursive: true });
-      metrics = {
-        lines: Number((vitestSummary.total.lines?.pct ?? 0).toFixed(1)),
-        statements: Number(
-          (vitestSummary.total.statements?.pct ?? 0).toFixed(1),
-        ),
-        functions: Number((vitestSummary.total.functions?.pct ?? 0).toFixed(1)),
-        branches: Number((vitestSummary.total.branches?.pct ?? 0).toFixed(1)),
-      };
-    }
-
-    writeFileSync(
-      join(destDir, 'coverage-metadata.json'),
-      JSON.stringify({ ...lib, metrics }, null, 2),
-    );
-  }
-  console.log(
-    `Staged ${NON_SHOWCASE_LIBRARIES.length} non-UI library coverage metadata files in ${covRootDir}`,
-  );
-}
-
 /** Portal card for a deployed web app: opens the live app, links its README. */
 function buildWebAppCard(site) {
   const root = site.root ?? `apps/${site.name}`;
@@ -761,7 +575,7 @@ function buildWebAppCard(site) {
   };
 }
 
-function buildPortalManifest(outDir, sites, libraryCards, projectMap) {
+function buildPortalManifest(outDir, sites, reportProjects, projectMap) {
   const metricsManifest =
     readJsonIfExists(join(WORKSPACE_ROOT, 'tools/ci/coverage-metrics.json')) ?? {};
 
@@ -829,6 +643,15 @@ function buildPortalManifest(outDir, sites, libraryCards, projectMap) {
     };
   });
 
+  // Web apps whose deploy config is missing (e.g. no hosted API URL yet) still
+  // get an Apps card, pointing at their README instead of a live build.
+  const deployed = new Set(sites.map((site) => site.name));
+  for (const [name, info] of projectMap.entries()) {
+    if (info.type === 'webapp' && !deployed.has(name)) {
+      showcases.push(buildPendingAppCard(info));
+    }
+  }
+
   const coverage = [];
   const libraries = [];
   const seenProjects = new Set();
@@ -862,39 +685,31 @@ function buildPortalManifest(outDir, sites, libraryCards, projectMap) {
     });
   }
 
-  for (const lib of NON_SHOWCASE_LIBRARIES) {
+  const reportsDir = join(outDir, 'reports');
+  for (const lib of reportProjects) {
     if (seenProjects.has(lib.name)) continue;
     seenProjects.add(lib.name);
-    const lang = resolveLibraryLang(lib);
-    const kind =
-      lang === 'py'
-        ? 'pytest'
-        : lang === 'go'
-          ? 'go'
-          : lang === 'rust'
-            ? 'rust'
-            : 'vitest';
-    const disk = collectProjectCoverage(join(WORKSPACE_ROOT, lib.root), kind, lib.root);
+    const unit = readReportMeta(reportsDir, lib.name, 'unit');
+    const integration = readReportMeta(reportsDir, lib.name, 'integration');
     const fallback = metricsManifest[lib.name];
-    const card = libraryCards.find((c) => c.name === lib.name);
-    const summary = disk?.summary ?? {
-      statements: fallback?.statements ?? card?.metrics?.statements ?? 0,
-      branches: fallback?.branches ?? card?.metrics?.branches ?? 0,
-      functions: fallback?.functions ?? card?.metrics?.functions ?? 0,
-      lines: fallback?.lines ?? card?.metrics?.lines ?? 0,
+    const summary = unit?.coverage ?? {
+      statements: fallback?.statements ?? 0,
+      branches: fallback?.branches ?? 0,
+      functions: fallback?.functions ?? 0,
+      lines: fallback?.lines ?? 0,
     };
-    const htmlPath = join(outDir, 'coverage', lib.name, 'index.html');
-    const reportHref = existsSync(htmlPath) ? `./coverage/${lib.name}/index.html` : undefined;
-    libraries.push(buildLibraryCard(lib, lang, summary, reportHref));
+    const unitHref = unit ? `./reports/${lib.name}/unit/` : undefined;
+    const integrationHref = integration ? `./reports/${lib.name}/integration/` : undefined;
+    libraries.push(buildLibraryCard(lib, summary, { unit, unitHref, integration, integrationHref }));
     coverage.push({
       project: lib.name,
       domain: lib.domain,
-      lang,
-      runner: resolveLibraryRunner(lang),
-      threshold: lib.domain === 'utils' ? 90 : 80,
-      reportHref: existsSync(htmlPath) ? `./coverage/${lib.name}/index.html` : undefined,
+      lang: lib.lang,
+      runner: REPORT_RUNNERS[lib.lang] ?? lib.lang,
+      threshold: lib.threshold,
+      reportHref: unitHref,
       summary,
-      files: disk?.files ?? [],
+      files: [],
     });
   }
 
@@ -910,27 +725,73 @@ function buildPortalManifest(outDir, sites, libraryCards, projectMap) {
 }
 
 /**
- * Portal card for a non-UI library (data-access, utils, interfaces): coverage
- * metrics plus a button per available test report.
+ * Apps-tab card for a web app that is not deployed yet: links its README and
+ * says why it is not live.
+ *
+ * @param {{ name: string, type: string, packageName?: string, root?: string, tags?: string[] }} info
  */
-function buildLibraryCard(lib, lang, summary, reportHref) {
-  const threshold = lib.domain === 'utils' ? 90 : 80;
+function buildPendingAppCard(info) {
+  const card = buildWebAppCard({
+    name: info.name,
+    packageName: info.packageName ?? info.name,
+    root: info.root,
+    tags: info.tags ?? [],
+    summary: isShowcaseReady(info)
+      ? 'Not built in this deploy (run it locally from the README)'
+      : 'Not deployed yet: needs a hosted API (run it locally from the README)',
+  });
+  const readme = card.secondaryHref;
+  return {
+    ...card,
+    status: 'pending',
+    primaryHref: readme,
+    primaryLabel: 'README',
+    actions: [{ label: 'README', href: readme }],
+  };
+}
+
+/**
+ * Portal card for a non-UI library (data-access, utils, features, interfaces):
+ * coverage metrics plus one button per published test report.
+ *
+ * @param {{ name: string, packageName?: string, domain: string, lang: string, tags: string[], threshold: number }} lib
+ * @param {{ lines: number, branches: number }} summary
+ * @param {{ unit?: any, unitHref?: string, integration?: any, integrationHref?: string }} reports
+ */
+function buildLibraryCard(lib, summary, reports) {
+  const { threshold } = lib;
+  const failing = [reports.unit, reports.integration].some(
+    (r) => r && (r.exitCode !== 0 || r.tests?.failed > 0),
+  );
+  const metrics = [{ label: 'Lines', value: summary.lines, threshold }];
+  if (reports.unit?.branchesTracked !== false) {
+    metrics.push({ label: 'Branches', value: summary.branches, threshold });
+  }
+  // Skipped tests (e.g. integration specs without an emulator) don't count against the pass rate.
+  const ran = (reports.unit?.tests?.total ?? 0) - (reports.unit?.tests?.skipped ?? 0);
+  if (ran > 0) {
+    const value = Math.round((reports.unit.tests.passed / ran) * 1000) / 10;
+    metrics.push({ label: 'Tests passing', value, threshold: 100 });
+  }
+  const actions = [];
+  if (reports.unitHref) actions.push({ label: 'Unit test report', href: reports.unitHref });
+  if (reports.integrationHref) {
+    actions.push({ label: 'Integration test report', href: reports.integrationHref });
+  }
+  if (actions.length === 0) {
+    actions.push({ label: 'Coverage table', href: '#/coverage', variant: 'text' });
+  }
   return {
     id: lib.name,
     title: lib.name,
-    packageName: lib.packageName,
+    packageName: lib.packageName ?? lib.name,
     category: lib.domain,
-    framework: lang,
-    description: `${lib.packageName} · ${resolveLibraryRunner(lang)}`,
+    framework: lib.lang,
+    description: `${lib.packageName ?? lib.name} · ${REPORT_RUNNERS[lib.lang] ?? lib.lang}`,
     tags: lib.tags,
-    status: summary.lines >= threshold ? 'passing' : 'warning',
-    metrics: [
-      { label: 'Lines', value: summary.lines, threshold },
-      { label: 'Branches', value: summary.branches, threshold },
-    ],
-    actions: reportHref
-      ? [{ label: 'Unit test report', href: reportHref }]
-      : [{ label: 'Coverage table', href: '#/coverage', variant: 'text' }],
+    status: failing ? 'failing' : summary.lines >= threshold ? 'passing' : 'warning',
+    metrics,
+    actions,
   };
 }
 
@@ -949,11 +810,12 @@ function exportNxGraphSite(outDir) {
   ]);
 }
 
-function assemblePages(outDir, onlyLibs = null) {
+function assemblePages(outDir) {
   mkdirSync(outDir, { recursive: true });
 
-  // Ensure non-showcase coverage cards are staged (preserving cached untouched libs when onlyLibs is set)
-  buildNonShowcaseCoverage(outDir, onlyLibs);
+  // Library reports live in `<outDir>/reports/` (built by tools/ci/test-reports.mjs);
+  // the legacy `coverage/<lib>` folders from older deploys are dropped.
+  rmSync(join(outDir, 'coverage'), { recursive: true, force: true });
 
   // Export interactive Nx workspace project graph into `<outDir>/graph/`
   exportNxGraphSite(outDir);
@@ -967,6 +829,7 @@ function assemblePages(outDir, onlyLibs = null) {
       (entry) =>
         entry.isDirectory() &&
         entry.name !== 'coverage' &&
+        entry.name !== 'reports' &&
         entry.name !== 'assets' &&
         entry.name !== 'graph' &&
         existsSync(join(outDir, entry.name, 'index.html')),
@@ -997,15 +860,7 @@ function assemblePages(outDir, onlyLibs = null) {
     })
     .sort((a, b) => a.name.localeCompare(b.name));
 
-  const covRootDir = join(outDir, 'coverage');
-  const libraryCards = existsSync(covRootDir)
-    ? readdirSync(covRootDir, { withFileTypes: true })
-        .filter((e) => e.isDirectory())
-        .map((e) =>
-          readJsonIfExists(join(covRootDir, e.name, 'coverage-metadata.json')),
-        )
-        .filter(Boolean)
-    : [];
+  const reportProjects = discoverReportProjects();
 
   // Build and copy the React 19 + @mono-magic/react-mui showcase portal SPA
   const portalDistDir = join(WORKSPACE_ROOT, 'dist/apps/showcase-portal');
@@ -1021,7 +876,7 @@ function assemblePages(outDir, onlyLibs = null) {
   }
   cpSync(portalDistDir, outDir, { recursive: true, force: true });
 
-  const manifest = buildPortalManifest(outDir, sites, libraryCards, projectMap);
+  const manifest = buildPortalManifest(outDir, sites, reportProjects, projectMap);
   writeFileSync(
     join(outDir, 'portal-manifest.json'),
     `${JSON.stringify(manifest, null, 2)}
@@ -1042,18 +897,9 @@ function parseOutDir(args) {
   return val ? resolve(WORKSPACE_ROOT, val) : DEFAULT_OUT_DIR;
 }
 
-function parseOnlyLibs(args) {
-  const val = getFlagValue(args, '--only');
-  if (!val) return null;
-  const list = val
-    .split(',')
-    .map((s) => s.trim())
-    .filter(Boolean);
-  return list.length > 0 ? new Set(list) : null;
-}
-
 function discoverAffectedPlan(args) {
   const allShowcases = findBuildableShowcases();
+  const reportProjects = discoverReportProjects();
   const forceFull = args.includes('--full');
   const base = getFlagValue(args, '--base') ?? process.env['NX_BASE'] ?? null;
   const head = getFlagValue(args, '--head') ?? process.env['NX_HEAD'] ?? 'HEAD';
@@ -1076,6 +922,7 @@ function discoverAffectedPlan(args) {
     (f) =>
       f === 'tools/ci/storybook-pages.mjs' ||
       f === 'tools/ci/coverage-parsers.mjs' ||
+      f === 'tools/ci/test-reports.mjs' ||
       f.startsWith('apps/showcase-portal/') ||
       f === '.github/workflows/storybook-gh-pages.yml',
   );
@@ -1101,7 +948,8 @@ function discoverAffectedPlan(args) {
       return {
         fullRebuild: true,
         matrix: allShowcases.map(({ name, type }) => ({ name, type })),
-        coverageLibs: NON_SHOWCASE_LIBRARIES.map((l) => l.name),
+        coverageLibs: reportProjects.map((l) => l.name),
+        reports: buildReportPlan(reportProjects, null),
         hasChanges: true,
       };
     }
@@ -1110,17 +958,17 @@ function discoverAffectedPlan(args) {
   const showcases = isFull
     ? allShowcases
     : allShowcases.filter((p) => affectedSet.has(p.name));
-  const coverageLibs =
-    isFull || metricsFileChanged
-      ? NON_SHOWCASE_LIBRARIES.map((l) => l.name)
-      : NON_SHOWCASE_LIBRARIES.filter((l) => affectedSet.has(l.name)).map(
-          (l) => l.name,
-        );
+  const reportsAll = isFull || metricsFileChanged;
+  const reports = buildReportPlan(reportProjects, reportsAll ? null : affectedSet);
+  const coverageLibs = (
+    reportsAll ? reportProjects : reportProjects.filter((l) => affectedSet.has(l.name))
+  ).map((l) => l.name);
 
   return {
     fullRebuild: isFull,
     matrix: showcases.map(({ name, type }) => ({ name, type })),
     coverageLibs,
+    reports,
     hasChanges:
       isFull ||
       showcases.length > 0 ||
@@ -1151,7 +999,7 @@ switch (command) {
     break;
   }
   case 'discover-coverage': {
-    console.log(JSON.stringify(NON_SHOWCASE_LIBRARIES, null, 2));
+    console.log(JSON.stringify(discoverReportProjects(), null, 2));
     break;
   }
   case 'build': {
@@ -1168,17 +1016,13 @@ switch (command) {
     });
     break;
   }
-  case 'build-coverage': {
-    buildNonShowcaseCoverage(parseOutDir(rest), parseOnlyLibs(rest));
-    break;
-  }
   case 'assemble': {
-    assemblePages(parseOutDir(rest), parseOnlyLibs(rest));
+    assemblePages(parseOutDir(rest));
     break;
   }
   default: {
     console.error(
-      'Usage: storybook-pages.mjs <discover [--names | --matrix | --affected] | discover-coverage | build <project> [--with-coverage] [--with-storybook-coverage] | build-coverage | assemble> [--out <dir>] [--only <libs>]',
+      'Usage: storybook-pages.mjs <discover [--names | --matrix | --affected] | discover-coverage | build <project> [--with-coverage] [--with-storybook-coverage] | assemble> [--out <dir>]',
     );
     process.exit(1);
   }
