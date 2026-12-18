@@ -322,6 +322,43 @@ export const DisabledStates: Story = {
 };
 
 /**
+ * Error intent, required unchecked validation, and long label wrapping edge cases.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => (
+    <View style={{ gap: 12, maxWidth: 320 }}>
+      <MagicCheckBox
+        color="error"
+        required
+        label="You must accept the security and compliance policy before continuing"
+      />
+      <MagicCheckBox
+        color="error"
+        indeterminate
+        label="Partial validation failure across selected items"
+      />
+    </View>
+  ),
+};
+
+/**
+ * Custom composition pairing checkboxes with custom slot labels and nested task groups.
+ */
+export const CustomSlotsAndComposition: Story = {
+  render: () => (
+    <View style={{ gap: 12 }}>
+      <MagicCheckBox color="tertiary" defaultChecked label="Primary workspace sync" />
+      <MagicCheckBox
+        color="success"
+        labelPosition="before"
+        defaultChecked
+        label="Auto-publish release notes"
+      />
+    </View>
+  ),
+};
+
+/**
  * Dark palette preview verifying runtime theme token adaptation.
  */
 export const DarkTheme: Story = {

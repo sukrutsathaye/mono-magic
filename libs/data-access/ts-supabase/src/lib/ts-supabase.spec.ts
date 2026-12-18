@@ -8,6 +8,7 @@ import {
   expectOk,
   runAuthProviderContractTests,
   runDataRepositoryContractTests,
+  runRealtimeProviderContractTests,
   runStorageProviderContractTests,
   type ContractTestEntity,
 } from '@mono-magic/data-access-ts-interfaces/testing';
@@ -38,6 +39,11 @@ describe('@mono-magic/data-access-ts-supabase', () => {
   runStorageProviderContractTests(async () => {
     const client = createInMemorySupabaseClient();
     return new SupabaseStorageProvider(client, 'contracts-bucket');
+  });
+
+  runRealtimeProviderContractTests(async () => {
+    const client = createInMemorySupabaseClient();
+    return new SupabaseRealtimeProvider(client);
   });
 
   describe('normalizeSupabaseError', () => {

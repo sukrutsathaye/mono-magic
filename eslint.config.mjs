@@ -1,4 +1,5 @@
 import nx from "@nx/eslint-plugin";
+import regexp from "eslint-plugin-regexp";
 
 export default [
     ...nx.configs["flat/base"],
@@ -11,8 +12,20 @@ export default [
         "**/vitest.config.*.timestamp*",
         "**/test-output/**",
         "**/coverage/**",
-        "**/generated/**"
+        "**/generated/**",
+        "**/test-output"
       ]
+    },
+    {
+        // Secure coding: block regexes that can backtrack super-linearly (ReDoS),
+        // the same class CodeQL reports as js/polynomial-redos.
+        files: ["**/*.ts", "**/*.tsx", "**/*.js", "**/*.jsx", "**/*.mjs", "**/*.cjs"],
+        plugins: { regexp },
+        rules: {
+            "regexp/no-super-linear-backtracking": "error",
+            "regexp/no-super-linear-move": "error",
+            "regexp/no-misleading-capturing-group": "error",
+        },
     },
     {
         files: [

@@ -101,6 +101,91 @@ export const MultiRaised: Story = {
 };
 
 /**
+ * Size scale comparison (`sm`, `md`, `lg`) across outlined and raised appearances.
+ */
+export const SizesAndColors: Story = {
+  render: () => (
+    <View style={{ gap: 16 }}>
+      <MagicAccordion
+        size="sm"
+        appearance="outlined"
+        items={SAMPLE_ITEMS.slice(0, 2)}
+        defaultExpandedIds={['tokens']}
+      />
+      <MagicAccordion
+        size="lg"
+        appearance="raised"
+        items={SAMPLE_ITEMS.slice(0, 2)}
+        defaultExpandedIds={['a11y']}
+      />
+    </View>
+  ),
+};
+
+/**
+ * Disabled panels preventing expansion interaction.
+ */
+export const DisabledAndLoading: Story = {
+  render: () => (
+    <MagicAccordion
+      items={SAMPLE_ITEMS.map((item) => ({ ...item, disabled: true }))}
+    />
+  ),
+};
+
+/**
+ * Edge cases: empty items list and long multi-line title/content overflow.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => (
+    <View style={{ gap: 16, maxWidth: 360 }}>
+      <MagicAccordion items={[]} />
+      <MagicAccordion
+        items={[
+          {
+            id: 'long',
+            title:
+              'Very Long Accordion Section Header Describing Multi-Region Failover Policies',
+            summary: 'Overflow and wrapping verification summary',
+            icon: 'error',
+            content:
+              'Detailed diagnostic output explaining why validation failed across secondary build nodes and how to remediate the error.',
+            expanded: true,
+          },
+        ]}
+      />
+    </View>
+  ),
+};
+
+/**
+ * Rich composition with leading icons, summaries, and multi-expand panels.
+ */
+export const CustomSlotsAndComposition: Story = {
+  args: {
+    multiple: true,
+    appearance: 'raised',
+    items: [
+      {
+        id: 'c1',
+        title: 'Build Pipeline',
+        summary: '3 stages configured',
+        icon: 'build',
+        content: 'Lint, unit tests, and visual snapshots run automatically.',
+        expanded: true,
+      },
+      {
+        id: 'c2',
+        title: 'Security Audit',
+        summary: 'Zero critical findings',
+        icon: 'shield',
+        content: 'Dependency graph verified against advisory database.',
+      },
+    ],
+  },
+};
+
+/**
  * Accordion rendered inside a dark Material 3 palette.
  */
 export const DarkTheme: Story = {

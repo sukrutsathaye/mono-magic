@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import type {
     AtomicSize,
     TextInputAtomProps,
@@ -8,9 +9,15 @@
 
   /**
    * Svelte 5 + Tailwind CSS v4 props for `MagicTextInput`, extending {@link TextInputAtomProps}
-   * with native HTML `<input>` attributes, `$bindable()` value, and string value callbacks.
+   * with native `HTMLDivElement` attributes, `<input>` attributes, `$bindable()` value,
+   * and string value callbacks.
    */
-  export interface MagicTextInputProps extends TextInputAtomProps {
+  export interface MagicTextInputProps
+    extends TextInputAtomProps,
+      Omit<
+        HTMLAttributes<HTMLDivElement>,
+        'id' | 'color' | 'placeholder' | 'oninput' | 'onchange'
+      > {
     /** Native HTML `<input>` type (`text`, `email`, `password`, `search`, `tel`, `url`, `number`). */
     type?: TextInputType;
     /** Form field `name` submitted with native HTML forms. */
@@ -31,6 +38,7 @@
     id,
     testId = 'magic-text-input',
     ariaLabel,
+    class: classProp,
     disabled = false,
     label,
     value = $bindable(''),
@@ -48,6 +56,7 @@
     maxLength,
     oninput,
     onchange,
+    ...restProps
   }: MagicTextInputProps = $props();
 
   const sizeClasses = $derived(getAtomicSizeClasses(size as AtomicSize));
@@ -73,7 +82,12 @@
   data-testid={testId}
   data-variant={variant}
   data-invalid={hasError ? 'true' : undefined}
-  class={cn('flex w-full flex-col gap-1', disabled && 'opacity-60')}
+  class={cn(
+    'flex w-full flex-col gap-1',
+    disabled && 'opacity-60',
+    classProp as string | undefined,
+  )}
+  {...restProps}
 >
   <label
     for={inputId}

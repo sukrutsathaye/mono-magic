@@ -246,6 +246,100 @@ export const AlternativeLabels: Story = {
 };
 
 /**
+ * Size tokens (`sm`, `md`, `lg`) and semantic color intents for steppers.
+ */
+export const SizesAndColors: Story = {
+  render: () => (
+    <View style={{ gap: 16 }}>
+      <MagicStepper
+        size="sm"
+        color="primary"
+        defaultActiveStep={1}
+        steps={[
+          { id: '1', label: 'Plan', completed: true },
+          { id: '2', label: 'Build' },
+          { id: '3', label: 'Ship' },
+        ]}
+      />
+      <MagicStepper
+        size="lg"
+        color="success"
+        defaultActiveStep={2}
+        steps={[
+          { id: '1', label: 'Plan', completed: true },
+          { id: '2', label: 'Build', completed: true },
+          { id: '3', label: 'Ship' },
+        ]}
+      />
+    </View>
+  ),
+};
+
+/**
+ * Disabled stepper preventing step activation while pipeline runs.
+ */
+export const DisabledAndLoading: Story = {
+  render: () => (
+    <MagicStepper
+      activeStep={1}
+      steps={[
+        { id: '1', label: 'Queued', completed: true, disabled: true },
+        { id: '2', label: 'Running...', disabled: true },
+        { id: '3', label: 'Deploy', disabled: true },
+      ]}
+    />
+  ),
+};
+
+/**
+ * Edge cases: empty steps array and step-level validation error message.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => (
+    <View style={{ gap: 16 }}>
+      <MagicStepper steps={[]} />
+      <MagicStepper
+        activeStep={1}
+        color="error"
+        steps={[
+          { id: '1', label: 'Credentials', completed: true },
+          {
+            id: '2',
+            label: 'Verification Failed',
+            error: true,
+            errorMessage: 'API token expired — regenerate before retrying',
+          },
+          { id: '3', label: 'Complete', disabled: true },
+        ]}
+      />
+    </View>
+  ),
+};
+
+/**
+ * Custom step content renderer paired with optional and completed steps.
+ */
+export const CustomSlotsAndComposition: Story = {
+  render: () => (
+    <MagicStepper
+      activeStep={1}
+      color="tertiary"
+      steps={[
+        { id: 's1', label: 'Source', completed: true },
+        { id: 's2', label: 'Transform', description: 'Apply M3 tokens', optional: true },
+        { id: 's3', label: 'Publish' },
+      ]}
+      renderStepContent={(step) => (
+        <View style={{ padding: 12, borderRadius: 8, backgroundColor: '#eef2ff' }}>
+          <Text style={{ fontWeight: '600' }}>{step.label}</Text>
+          <Text>{step.description ?? 'Ready to proceed.'}</Text>
+        </View>
+      )}
+    />
+  ),
+};
+
+/**
  * Stepper rendered inside a dark Material 3 palette.
  */
 export const DarkTheme: Story = {

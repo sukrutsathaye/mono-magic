@@ -6,6 +6,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { StepItem } from '@mono-magic/atomic-design-interfaces';
 import { MagicButton } from '../../atoms/button/button';
+import { MagicMuiThemeProvider } from '../../theme/mui-theme';
 import { MagicStepper } from './stepper';
 
 const BASE_STEPS: readonly StepItem[] = [
@@ -291,3 +292,97 @@ export const AlternativeLabelAndError: Story = {
     ],
   },
 };
+
+/**
+ * Default horizontal linear stepper wired to Storybook Controls.
+ */
+export const Default: Story = {};
+
+/**
+ * Horizontal, alternative-label, and vertical orientation variants.
+ */
+export const Variants: Story = {
+  render: () => (
+    <Stack spacing={3} sx={{ maxWidth: 640 }}>
+      <MagicStepper steps={BASE_STEPS} activeStep={1} orientation="horizontal" />
+      <MagicStepper steps={BASE_STEPS} activeStep={1} orientation="horizontal" alternativeLabel />
+      <MagicStepper steps={BASE_STEPS.slice(0, 2)} activeStep={0} orientation="vertical" />
+    </Stack>
+  ),
+};
+
+/**
+ * Combined atomic sizes (`xs`..`xl`) across semantic palette color intents.
+ */
+export const SizesAndColors: Story = {
+  render: () => (
+    <Stack spacing={2} sx={{ maxWidth: 640 }}>
+      <MagicStepper size="xs" color="primary" steps={BASE_STEPS} activeStep={1} />
+      <MagicStepper size="sm" color="secondary" steps={BASE_STEPS} activeStep={1} />
+      <MagicStepper size="md" color="tertiary" steps={BASE_STEPS} activeStep={1} />
+      <MagicStepper size="lg" color="success" steps={BASE_STEPS} activeStep={1} />
+      <MagicStepper size="xl" color="error" steps={BASE_STEPS} activeStep={1} />
+    </Stack>
+  ),
+};
+
+/**
+ * Disabled stepper preventing navigation across steps.
+ */
+export const DisabledAndLoading: Story = {
+  args: {
+    disabled: true,
+    activeStep: 1,
+  },
+};
+
+/**
+ * Error step validation state and empty steps edge case.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => (
+    <Stack spacing={2} sx={{ maxWidth: 640 }}>
+      <MagicStepper
+        activeStep={1}
+        steps={[
+          { id: '1', label: 'Build', completed: true },
+          { id: '2', label: 'Test', error: true, errorMessage: '2 failing checks' },
+          { id: '3', label: 'Release', disabled: true },
+        ]}
+      />
+      <MagicStepper steps={[]} />
+    </Stack>
+  ),
+};
+
+/**
+ * Stepper composed with custom `renderStepContent` panel content.
+ */
+export const CustomSlotsAndComposition: Story = {
+  args: {
+    orientation: 'vertical',
+    linear: false,
+    activeStep: 0,
+    renderStepContent: (step) => (
+      <Typography variant="body2" color="text.secondary">
+        Custom panel slot for <strong>{step.label}</strong>: {step.description}
+      </Typography>
+    ),
+  },
+};
+
+/**
+ * Dark theme contrast verification using `cyan-orange` dark palette.
+ */
+export const DarkTheme: Story = {
+  globals: { theme: 'cyan-orange' },
+  parameters: { backgrounds: { default: 'dark' } },
+  render: (args) => (
+    <MagicMuiThemeProvider palette="cyan-orange">
+      <Box sx={{ bgcolor: 'background.default', color: 'text.primary', p: 2, borderRadius: 1, maxWidth: 680 }}>
+        <MagicStepper {...args} activeStep={1} />
+      </Box>
+    </MagicMuiThemeProvider>
+  ),
+};
+

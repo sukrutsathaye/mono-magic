@@ -28,18 +28,18 @@ function extractTomlSection(content: string, header: string): string {
 
 function parsePyprojectName(content: string): string | null {
   const section = extractTomlSection(content, 'project');
-  const match = /^\s*name\s*=\s*["']([^"']+)["']/m.exec(section);
+  const match = /^[ \t]*name[ \t]*=[ \t]*["']([^"']+)["']/m.exec(section);
   return match ? match[1] : null;
 }
 
 function parseCargoName(content: string): string | null {
   const section = extractTomlSection(content, 'package');
-  const match = /^\s*name\s*=\s*["']([^"']+)["']/m.exec(section);
+  const match = /^[ \t]*name[ \t]*=[ \t]*["']([^"']+)["']/m.exec(section);
   return match ? match[1] : null;
 }
 
 function parseGoModulePath(content: string): string | null {
-  const match = /^\s*module\s+(\S+)/m.exec(content);
+  const match = /^[ \t]*module[ \t]+(\S+)/m.exec(content);
   return match ? match[1] : null;
 }
 

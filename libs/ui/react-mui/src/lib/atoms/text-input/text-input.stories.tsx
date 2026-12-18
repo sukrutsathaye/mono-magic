@@ -1,7 +1,9 @@
+import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import { MagicFormField } from '../../molecules/form-field/form-field';
+import { MagicMuiThemeProvider } from '../../theme/mui-theme';
 import { MagicTextInput } from './text-input';
 
 /**
@@ -20,6 +22,7 @@ import { MagicTextInput } from './text-input';
 const meta: Meta<typeof MagicTextInput> = {
   title: 'Atoms/TextInput',
   component: MagicTextInput,
+  tags: ['autodocs', 'snapshot'],
   args: {
     type: 'text',
     placeholder: 'Type something...',
@@ -292,3 +295,108 @@ export const Uncontrolled: Story = {
     await expect(input).toHaveValue('Updated value');
   },
 };
+
+/**
+ * Outlined, filled, and standalone bare input variants.
+ */
+export const Variants: Story = {
+  render: () => (
+    <Stack spacing={2} sx={{ maxWidth: 360 }}>
+      <MagicFormField label="Outlined" appearance="outlined" subscriptSizing="dynamic">
+        <MagicTextInput defaultValue="Outlined value" />
+      </MagicFormField>
+      <MagicFormField label="Filled" appearance="filled" subscriptSizing="dynamic">
+        <MagicTextInput defaultValue="Filled value" />
+      </MagicFormField>
+      <MagicTextInput ariaLabel="Bare standalone" placeholder="Bare standalone input" />
+    </Stack>
+  ),
+};
+
+/**
+ * Combined atomic sizes (`xs`..`xl`) across text input fields.
+ */
+export const SizesAndColors: Story = {
+  render: () => (
+    <Stack spacing={1.5} sx={{ maxWidth: 360 }}>
+      {(['xs', 'sm', 'md', 'lg', 'xl'] as const).map((size) => (
+        <MagicFormField key={size} label={`Size ${size.toUpperCase()}`} subscriptSizing="dynamic">
+          <MagicTextInput size={size} defaultValue={`${size.toUpperCase()} value`} />
+        </MagicFormField>
+      ))}
+    </Stack>
+  ),
+};
+
+/**
+ * Disabled and read-only text input states.
+ */
+export const DisabledAndLoading: Story = {
+  render: () => (
+    <Stack spacing={1.5} sx={{ maxWidth: 360 }}>
+      <MagicFormField label="Disabled input" subscriptSizing="dynamic">
+        <MagicTextInput disabled defaultValue="Cannot edit" />
+      </MagicFormField>
+      <MagicFormField label="Read-only input" subscriptSizing="dynamic">
+        <MagicTextInput readOnly defaultValue="Read-only token" />
+      </MagicFormField>
+    </Stack>
+  ),
+};
+
+/**
+ * Validation error state, empty required input, and long overflow text.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => (
+    <Stack spacing={1.5} sx={{ maxWidth: 360 }}>
+      <MagicFormField label="API Key" errorText="API key must be at least 16 characters.">
+        <MagicTextInput invalid required defaultValue="short" />
+      </MagicFormField>
+      <MagicFormField label="Long text overflow" subscriptSizing="dynamic">
+        <MagicTextInput defaultValue="https://example.mono-magic.dev/very/long/path/segment/verifying/horizontal/input/scroll" />
+      </MagicFormField>
+    </Stack>
+  ),
+};
+
+/**
+ * Composed text input inside `MagicFormField` with leading prefix and trailing suffix slots.
+ */
+export const CustomSlotsAndComposition: Story = {
+  render: () => (
+    <Stack spacing={1.5} sx={{ maxWidth: 360 }}>
+      <MagicFormField
+        label="Workspace handle"
+        prefix="alternate_email"
+        suffix="verified"
+        hint="Lowercase letters and hyphens only."
+      >
+        <MagicTextInput defaultValue="mono-magic" />
+      </MagicFormField>
+    </Stack>
+  ),
+};
+
+/**
+ * Dark theme contrast verification using `cyan-orange` dark palette.
+ */
+export const DarkTheme: Story = {
+  globals: { theme: 'cyan-orange' },
+  parameters: { backgrounds: { default: 'dark' } },
+  render: () => (
+    <MagicMuiThemeProvider palette="cyan-orange">
+      <Box sx={{ bgcolor: 'background.default', color: 'text.primary', p: 2, borderRadius: 1, maxWidth: 380 }}>
+        <Stack spacing={2}>
+          <MagicFormField label="Outlined Dark" appearance="outlined" subscriptSizing="dynamic">
+            <MagicTextInput defaultValue="Dark surface value" />
+          </MagicFormField>
+          <MagicFormField label="Filled Dark" appearance="filled" subscriptSizing="dynamic">
+            <MagicTextInput defaultValue="Filled dark value" />
+          </MagicFormField>
+        </Stack>
+      </Box>
+    </MagicMuiThemeProvider>
+  ),
+};
+

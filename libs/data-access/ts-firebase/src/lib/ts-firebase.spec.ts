@@ -8,6 +8,7 @@ import {
   expectOk,
   runAuthProviderContractTests,
   runDataRepositoryContractTests,
+  runRealtimeProviderContractTests,
   runStorageProviderContractTests,
   type ContractTestEntity,
 } from '@mono-magic/data-access-ts-interfaces/testing';
@@ -39,6 +40,11 @@ describe('@mono-magic/data-access-ts-firebase', () => {
   runStorageProviderContractTests(async () => {
     const services = createInMemoryFirebaseServices();
     return new FirebaseStorageProvider(services);
+  });
+
+  runRealtimeProviderContractTests(async () => {
+    const services = createInMemoryFirebaseServices();
+    return new FirebaseRealtimeProvider(services);
   });
 
   describe('normalizeFirebaseError', () => {

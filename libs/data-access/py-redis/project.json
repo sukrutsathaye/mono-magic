@@ -1,0 +1,26 @@
+{
+  "name": "py-data-access-redis",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/data-access/py-redis/src",
+  "tags": [
+    "scope:data-access",
+    "type:data-access",
+    "lang:py",
+    "provider:redis"
+  ],
+  "targets": {
+    "lint": {
+      "cache": true,
+      "command": "uv run --package py-data-access-redis ruff check --config libs/data-access/py-redis/pyproject.toml libs/data-access/py-redis && uv run --package py-data-access-redis ruff format --check --config libs/data-access/py-redis/pyproject.toml libs/data-access/py-redis"
+    },
+    "typecheck": {
+      "cache": true,
+      "command": "uv run --package py-data-access-redis pyright --project libs/data-access/py-redis/pyproject.toml"
+    },
+    "test": {
+      "cache": true,
+      "command": "COVERAGE_FILE=libs/data-access/py-redis/.coverage uv run --package py-data-access-redis pytest -c libs/data-access/py-redis/pyproject.toml libs/data-access/py-redis/tests --cov=libs/data-access/py-redis/src --cov-report=term-missing --cov-report=json:libs/data-access/py-redis/coverage.json --cov-fail-under=80"
+    }
+  }
+}

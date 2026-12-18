@@ -174,3 +174,100 @@ export const SingleProjectedChip: Story = {
   }),
   args: { chips: [] },
 };
+
+/**
+ * All four chip variants (`basic`, `selectable`, `input`, `draggable`).
+ */
+export const Variants: Story = {
+  render: () => ({
+    props: {
+      basicChips: [{ id: '1', label: 'Basic Chip' }],
+      selectChips: [{ id: '2', label: 'Selected', selected: true }, { id: '3', label: 'Unselected', selected: false }],
+      inputChips: [{ id: '4', label: 'Input Tag' }],
+    },
+    template: `
+      <div style="display: flex; flex-direction: column; gap: 16px;">
+        <magic-chip variant="basic" [chips]="basicChips" />
+        <magic-chip variant="selectable" [chips]="selectChips" />
+        <magic-chip variant="input" [removable]="true" [chips]="inputChips" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Combined atomic sizes (`xs`..`xl`) across semantic palette color intents.
+ */
+export const SizesAndColors: Story = {
+  render: () => ({
+    template: `
+      <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
+        <magic-chip size="xs" color="primary" variant="selectable" [chips]="[{ id: '1', label: 'XS Primary', selected: true }]" />
+        <magic-chip size="sm" color="secondary" variant="selectable" [chips]="[{ id: '2', label: 'SM Secondary', selected: true }]" />
+        <magic-chip size="md" color="tertiary" variant="selectable" [chips]="[{ id: '3', label: 'MD Tertiary', selected: true }]" />
+        <magic-chip size="lg" color="success" variant="selectable" [chips]="[{ id: '4', label: 'LG Success', selected: true }]" />
+        <magic-chip size="xl" color="error" variant="selectable" [chips]="[{ id: '5', label: 'XL Error', selected: true }]" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Disabled chip set preventing removal or selection changes.
+ */
+export const DisabledAndLoading: Story = {
+  args: {
+    disabled: true,
+    removable: true,
+    chips: [
+      { id: 'd1', label: 'Locked Tag' },
+      { id: 'd2', label: 'Read-only Chip', selected: true },
+    ],
+  },
+};
+
+/**
+ * Edge cases: error intent chip, long wrapping chip label, and empty chip list.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => ({
+    template: `
+      <div style="display: flex; flex-direction: column; gap: 12px; max-width: 320px;">
+        <magic-chip color="error" [removable]="true" [chips]="[{ id: 'e1', label: 'Invalid tag format', leadingIcon: 'error' }, { id: 'e2', label: 'Very long chip label verifying wrapping' }]" />
+        <magic-chip [chips]="[]" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Chips composed with leading icons and projected content.
+ */
+export const CustomSlotsAndComposition: Story = {
+  args: {
+    variant: 'basic',
+    removable: true,
+    color: 'tertiary',
+    chips: [
+      { id: 'v', label: 'Verified', leadingIcon: 'verified' },
+      { id: 's', label: 'Featured', leadingIcon: 'star' },
+    ],
+  },
+};
+
+/**
+ * Dark theme contrast verification using `dark-theme` palette.
+ */
+export const DarkTheme: Story = {
+  globals: { theme: 'dark-theme' },
+  parameters: { backgrounds: { default: 'dark' } },
+  args: {
+    variant: 'selectable',
+    multiple: true,
+    chips: [
+      { id: 'd1', label: 'Dark Primary', selected: true, leadingIcon: 'palette' },
+      { id: 'd2', label: 'Unselected', selected: false },
+    ],
+  },
+};
+

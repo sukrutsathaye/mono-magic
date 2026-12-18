@@ -27,6 +27,16 @@ impl Landmark {
 
     /// Returns `true` if the landmark has finite coordinates, a finite confidence
     /// score, and `confidence >= min_confidence`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use rs_pose_math::{Landmark, Vec3};
+    ///
+    /// let lm = Landmark::new(0, Vec3::new(1.0, 2.0, 0.0), 0.85);
+    /// assert!(lm.is_valid(0.5));
+    /// assert!(!lm.is_valid(0.9));
+    /// ```
     #[inline]
     pub fn is_valid(&self, min_confidence: f64) -> bool {
         min_confidence.is_finite()
@@ -56,6 +66,16 @@ impl PoseFrame {
     }
 
     /// Looks up the first landmark matching `id`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use rs_pose_math::{Landmark, PoseFrame, Vec3};
+    ///
+    /// let frame = PoseFrame::new(0.0, vec![Landmark::new(11, Vec3::zero(), 0.9)]);
+    /// assert_eq!(frame.landmark_by_id(11).map(|lm| lm.id), Some(11));
+    /// assert!(frame.landmark_by_id(99).is_none());
+    /// ```
     #[inline]
     pub fn landmark_by_id(&self, id: u32) -> Option<&Landmark> {
         self.landmarks.iter().find(|lm| lm.id == id)
@@ -67,6 +87,23 @@ impl PoseFrame {
 ///
 /// The input `frame` is not mutated. If `min_confidence` is non-finite (`NaN` or
 /// infinite), an empty landmark list is returned.
+///
+/// # Examples
+///
+/// ```
+/// use rs_pose_math::{filter_by_confidence, Landmark, PoseFrame, Vec3};
+///
+/// let frame = PoseFrame::new(
+///     1.0,
+///     vec![
+///         Landmark::new(0, Vec3::new(0.0, 1.0, 0.0), 0.9),
+///         Landmark::new(1, Vec3::new(1.0, 0.0, 0.0), 0.2),
+///     ],
+/// );
+/// let filtered = filter_by_confidence(&frame, 0.5);
+/// assert_eq!(filtered.landmarks.len(), 1);
+/// assert_eq!(filtered.landmarks[0].id, 0);
+/// ```
 pub fn filter_by_confidence(frame: &PoseFrame, min_confidence: f64) -> PoseFrame {
     let landmarks = if min_confidence.is_finite() {
         frame

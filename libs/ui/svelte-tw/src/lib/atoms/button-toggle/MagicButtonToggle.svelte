@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { ToggleGroup } from 'bits-ui';
   import type {
     AtomicSize,
@@ -14,9 +15,12 @@
 
   /**
    * Svelte 5 / Bits UI + Tailwind CSS v4 props for `MagicButtonToggle`, extending
-   * {@link ButtonToggleAtomProps} with reactive `$bindable()` selection and change callback.
+   * {@link ButtonToggleAtomProps} with native `HTMLDivElement` attributes, reactive
+   * `$bindable()` selection, and change callback.
    */
-  export interface MagicButtonToggleProps extends ButtonToggleAtomProps<string> {
+  export interface MagicButtonToggleProps
+    extends ButtonToggleAtomProps<string>,
+      Omit<HTMLAttributes<HTMLDivElement>, 'id' | 'color' | 'onchange'> {
     /** Invoked when single or multi-select toggle state changes via user interaction. */
     onchange?: (value: string | readonly string[] | undefined) => void;
   }
@@ -25,6 +29,7 @@
     id,
     testId = 'magic-button-toggle',
     ariaLabel,
+    class: classProp,
     disabled = false,
     options = [],
     value = $bindable<string | readonly string[] | undefined>(undefined),
@@ -38,6 +43,7 @@
     name,
     required = false,
     onchange,
+    ...restProps
   }: MagicButtonToggleProps = $props();
 
   const colorClasses = $derived(getColorIntentClasses(color as ColorIntent));
@@ -120,7 +126,8 @@
   data-appearance={appearance}
   data-selection-mode={selectionMode}
   data-orientation={vertical ? 'vertical' : 'horizontal'}
-  class="inline-flex flex-col"
+  class={cn('inline-flex flex-col', classProp as string | undefined)}
+  {...restProps}
 >
   {#if name}
     <input

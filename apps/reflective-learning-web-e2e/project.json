@@ -1,0 +1,11 @@
+{
+  "name": "reflective-learning-web-e2e",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "sourceRoot": "apps/reflective-learning-web-e2e/src",
+  "implicitDependencies": [
+    "reflective-learning-web"
+  ],
+  "// targets": "to see all targets run: nx show project reflective-learning-web-e2e --web",
+  "targets": {}
+}

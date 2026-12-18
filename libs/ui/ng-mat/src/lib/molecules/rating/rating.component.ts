@@ -2,10 +2,14 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  inject,
   input,
+  model,
   output,
   signal,
 } from '@angular/core';
+import { NgControl } from '@angular/forms';
+import type { FormValueControl } from '@angular/forms/signals';
 import { MatIcon } from '@angular/material/icon';
 import type {
   AtomicSize,
@@ -14,6 +18,10 @@ import type {
   RatingPrecision,
 } from '@mono-magic/atomic-design-interfaces';
 import type { SignalProps } from '../../core/signal-props';
+import {
+  bindMagicValueAccessor,
+  type MagicCvaTarget,
+} from '../../forms/magic-cva';
 
 export type { RatingPrecision };
 
@@ -24,6 +32,9 @@ export type { RatingPrecision };
  * uncontrolled (`defaultValue`) state, `readOnly` / `disabled` modes, custom
  * `max` count, custom `icon` / `emptyIcon` glyphs, numeric value display, and
  * review count summary.
+ *
+ * Supports Signal Forms (`FormValueControl`) and Reactive / Template-driven
+ * Forms (`NgControl` CVA bridge via `MagicValueAccessor`).
  *
  * @see https://www.w3.org/WAI/ARIA/apg/patterns/slider/
  */
@@ -38,19 +49,29 @@ export type { RatingPrecision };
     '[class]': 'hostClasses()',
   },
 })
-export class MagicRatingComponent implements SignalProps<RatingMoleculeProps> {
+export class MagicRatingComponent
+  implements
+    SignalProps<RatingMoleculeProps>,
+    FormValueControl<number | undefined>,
+    MagicCvaTarget<number | undefined>
+{
+  private readonly ngControl = inject(NgControl, {
+    self: true,
+    optional: true,
+  });
+
   /** Id applied to the inner rating group container (removed from host). */
   readonly id = input<string>();
   /** Rendered as `data-testid` on the inner rating container (`-star-<n>`, `-value`, `-count` on parts). */
   readonly testId = input<string>();
   /** Accessible name applied to the rating control (`aria-label`). */
   readonly ariaLabel = input<string>();
-  /** Controlled numeric rating value (between `0` and `max`). */
-  readonly value = input<number>();
+  /** Numeric rating value (between `0` and `max`). Two-way bindable (`FormValueControl` / CVA). */
+  readonly value = model<number | undefined>(undefined);
   /** Initial uncontrolled numeric rating value (defaults to `0`). */
   readonly defaultValue = input<number>(0);
   /** Maximum number of rating icons displayed (defaults to `5`). */
-  readonly max = input<number>(5);
+  readonly max = input<number | undefined>(5);
   /** Rating increment precision (`0.5` or `1`, defaults to `1`). */
   readonly precision = input<RatingPrecision>(1);
   /** Whether the rating is display-only and ignores user input. */
@@ -71,11 +92,24 @@ export class MagicRatingComponent implements SignalProps<RatingMoleculeProps> {
   readonly size = input<AtomicSize>('md');
   /** Optional visible or accessible label describing what is being rated. */
   readonly label = input<string>();
+  /** Native form field name (`FormValueControl`). */
+  readonly name = input<string>('');
+  /** Signal Forms invalid state. */
+  readonly invalid = input(false);
+  /** Signal Forms touched state. */
+  readonly touched = input(false);
+  /** Signal Forms dirty state. */
+  readonly dirty = input(false);
 
-  /** Emits the updated numeric rating value when the user selects a rating. */
-  readonly valueChange = output<number>();
+  /** Emits when focus leaves the rating control (`FormValueControl.touch`). */
+  readonly touch = output<void>();
 
-  private readonly uncontrolledValue = signal<number | undefined>(undefined);
+  /** @internal */
+  readonly formDisabled = signal(false);
+
+  /** Effective disabled state combining `disabled` input and form disabled state. */
+  readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
+
   protected readonly hoverValue = signal<number | null>(null);
 
   protected readonly resolvedMax = computed(() =>
@@ -86,9 +120,9 @@ export class MagicRatingComponent implements SignalProps<RatingMoleculeProps> {
   readonly currentValue = computed(() => {
     const controlled = this.value();
     const raw =
-      controlled !== undefined
+      controlled !== undefined && controlled !== null
         ? controlled
-        : (this.uncontrolledValue() ?? this.defaultValue());
+        : this.defaultValue();
     return this.clampAndSnap(raw);
   });
 
@@ -107,7 +141,7 @@ export class MagicRatingComponent implements SignalProps<RatingMoleculeProps> {
   );
 
   protected readonly isInteractive = computed(
-    () => !this.readOnly() && !this.disabled(),
+    () => !this.readOnly() && !this.isDisabled(),
   );
 
   protected readonly hostClasses = computed(() =>
@@ -116,11 +150,15 @@ export class MagicRatingComponent implements SignalProps<RatingMoleculeProps> {
       `magic-size-${this.size()}`,
       `magic-color-${this.color()}`,
       this.readOnly() ? 'magic-rating--readonly' : '',
-      this.disabled() ? 'magic-rating--disabled' : '',
+      this.isDisabled() ? 'magic-rating--disabled' : '',
     ]
       .filter(Boolean)
       .join(' '),
   );
+
+  constructor() {
+    bindMagicValueAccessor(this, this.ngControl);
+  }
 
   protected iconForStar(starIndex: number): string {
     const val = this.displayValue();
@@ -147,6 +185,10 @@ export class MagicRatingComponent implements SignalProps<RatingMoleculeProps> {
 
   protected onMouseLeave(): void {
     this.hoverValue.set(null);
+  }
+
+  protected onBlur(): void {
+    this.touch.emit();
   }
 
   protected onStarClick(event: MouseEvent, starIndex: number): void {
@@ -200,11 +242,8 @@ export class MagicRatingComponent implements SignalProps<RatingMoleculeProps> {
   private commitValue(raw: number): void {
     const next = this.clampAndSnap(raw);
     const prev = this.currentValue();
-    if (this.value() === undefined) {
-      this.uncontrolledValue.set(next);
-    }
     if (next !== prev) {
-      this.valueChange.emit(next);
+      this.value.set(next);
     }
   }
 

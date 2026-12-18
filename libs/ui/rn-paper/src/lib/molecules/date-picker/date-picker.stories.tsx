@@ -200,6 +200,44 @@ export const StatesAndTimeSelection: Story = {
 };
 
 /**
+ * Size tokens (`sm`, `md`, `lg`) and semantic color intents for date pickers.
+ */
+export const SizesAndColors: Story = {
+  render: () => (
+    <View style={{ maxWidth: 380, width: '100%', gap: 12 }}>
+      <MagicDatePicker size="sm" color="primary" label="SM Primary" defaultValue="2026-05-01" />
+      <MagicDatePicker size="md" color="tertiary" label="MD Tertiary" defaultValue="2026-06-15" />
+      <MagicDatePicker size="lg" color="success" label="LG Success" defaultValue="2026-07-20" />
+    </View>
+  ),
+};
+
+/**
+ * Composition combining filled range picker and bounded clearable single date picker.
+ */
+export const CustomSlotsAndComposition: Story = {
+  render: () => (
+    <View style={{ maxWidth: 400, width: '100%', gap: 14 }}>
+      <MagicDatePicker
+        label="Maintenance Window"
+        mode="range"
+        appearance="filled"
+        color="secondary"
+        clearable
+        defaultRangeValue={{ start: '2026-10-01', end: '2026-10-07' }}
+      />
+      <MagicDatePicker
+        label="Scheduled Publish"
+        enableTime
+        clearable
+        color="tertiary"
+        defaultValue="2026-10-02T09:00"
+      />
+    </View>
+  ),
+};
+
+/**
  * Date pickers rendered inside a dark Material 3 palette.
  */
 export const DarkTheme: Story = {

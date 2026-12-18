@@ -11,6 +11,7 @@ import '../widgetbook_helpers.dart';
 WidgetbookComponent buildCheckBoxComponent() {
   return WidgetbookComponent(
     name: 'MagicCheckBox',
+    isInitiallyExpanded: false,
     useCases: <WidgetbookUseCase>[
       WidgetbookUseCase(
         name: 'Interactive Playground',
@@ -170,6 +171,83 @@ WidgetbookComponent buildCheckBoxComponent() {
             ),
           );
         },
+      ),
+      WidgetbookUseCase(
+        name: 'Disabled & Loading States',
+        builder: (_) => Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              MagicCheckBox(
+                label: 'Disabled Unchecked',
+                checked: false,
+                disabled: true,
+                onChanged: (_) {},
+              ),
+              MagicCheckBox(
+                label: 'Disabled Checked',
+                checked: true,
+                disabled: true,
+                onChanged: (_) {},
+              ),
+              MagicCheckBox(
+                label: 'Disabled Indeterminate',
+                indeterminate: true,
+                disabled: true,
+                onChanged: (_) {},
+              ),
+            ],
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Error & Edge Cases',
+        builder: (_) => Center(
+          child: MagicCheckBox(
+            label: 'Accept required security & compliance policy',
+            color: ColorIntent.error,
+            requiredField: true,
+            checked: false,
+            onChanged: (_) {},
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Custom Slots & Icons',
+        builder: (_) => Center(
+          child: MagicCheckBox(
+            label: 'Label placed before indicator',
+            labelPosition: CheckBoxLabelPosition.before,
+            color: ColorIntent.tertiary,
+            checked: true,
+            onChanged: (_) {},
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Dark Theme Preview',
+        builder: (_) => Center(
+          child: darkThemePreview(
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                MagicCheckBox(
+                  label: 'Dark Primary Checked',
+                  checked: true,
+                  onChanged: (_) {},
+                ),
+                MagicCheckBox(
+                  label: 'Dark Tertiary Indeterminate',
+                  color: ColorIntent.tertiary,
+                  indeterminate: true,
+                  onChanged: (_) {},
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     ],
   );

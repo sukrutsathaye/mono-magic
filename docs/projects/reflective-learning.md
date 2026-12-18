@@ -96,7 +96,7 @@ Verified against `Topics/Black Hole/`:
 
 ## 3. Target Architecture in `mono-magic`
 
-Following `mono-magic`'s strict 4-domain `libs/` layout and `libs/<domain>/<lang>-<name>` naming standard ([GEMINI.md](../../GEMINI.md), [ROADMAP.md](../../ROADMAP.md), and [engineering-standards](../../.gemini/skills/engineering-standards/SKILL.md)):
+Following `mono-magic`'s strict 4-domain `libs/` layout and `libs/<domain>/<lang>-<name>` naming standard ([AGENTS.md](../../AGENTS.md), [ROADMAP.md](../../ROADMAP.md), and [engineering-standards](../../.gemini/skills/engineering-standards/SKILL.md)):
 
 ```text
 mono-magic/
@@ -129,7 +129,7 @@ mono-magic/
    - In Nx and `mono-magic`'s root `pyproject.toml` (`members = ["apps/api-*", "libs/*/py-*"]`, matching `apps/api-pose-coach` in `ROADMAP.md`), **`apps/` contains deployable runtime entrypoints** (web apps, mobile apps, and backend microservices), whereas **`libs/` contains reusable libraries** imported by apps.
    - `apps/api-reflective-learning` stays a **thin deployable shell** (FastAPI bootstrap, `uvicorn`, `lifespan` dependency wiring, HTTP/SSE routes, Docker/env config) that is never imported by other packages, while all reusable domain logic lives in `libs/`.
 2. **What Moves to `libs/utils/py-nlp` vs `libs/data-access/py-reflective-nlp`**:
-   - Per `GEMINI.md` and `eslint.config.mjs` (`scope:utils`, `type:util`), `libs/utils/py-nlp` must remain **pure, stateless, framework-agnostic, and vendor-agnostic** (zero HTTP calls, zero DB/SDK state, zero domain contracts, `>=90%` pytest coverage):
+   - Per `AGENTS.md` and `eslint.config.mjs` (`scope:utils`, `type:util`), `libs/utils/py-nlp` must remain **pure, stateless, framework-agnostic, and vendor-agnostic** (zero HTTP calls, zero DB/SDK state, zero domain contracts, `>=90%` pytest coverage):
      - **Move to `libs/utils/py-nlp`**: `clean_text()` / regex citation stripping, sentence/paragraph segmentation (`sentences_per_paragraph()`), `plural_to_singular()` / `singular_to_plural()`, pure algorithmic keyword extractors (`yake` / `TextRank` / `TF-IDF` on raw strings), `mask_keyword_in_sentence()` blanking, and `cosine_similarity(v1, v2)` vector math.
      - **Keep OUT of `libs/utils` → put in `libs/data-access/py-reflective-nlp`**: `ContentSourceProvider` implementations (`WikipediaApiSource` performing external HTTP I/O, `MarkdownTextSource`, `DocumentBookSource` for PDF/EPUB), LLM SDK clients (OpenAI/Gemini/Ollama credentials & rate limits), embedding/spaCy model singletons (`lifespan` state), and async SQLModel repositories.
 

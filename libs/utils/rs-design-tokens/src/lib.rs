@@ -1,5 +1,23 @@
 //! Color space conversions (`sRGB <-> HSL`, `sRGB <-> OKLCH`), WCAG 2.1 contrast
 //! ratio evaluation, and deterministic CSS, TypeScript, and Flutter/Dart design token emission.
+//!
+//! # Examples
+//!
+//! ```
+//! use rs_design_tokens::{emit_css, evaluate_contrast, Srgb, TokenSet, WcagLevel};
+//!
+//! let fg = Srgb::from_hex("#111111").unwrap();
+//! let bg = Srgb::from_hex("#ffffff").unwrap();
+//!
+//! let report = evaluate_contrast(fg, bg);
+//! assert_eq!(report.level, WcagLevel::Aaa);
+//!
+//! let tokens = TokenSet::new("mono-magic")
+//!     .with_color("foreground", fg)
+//!     .with_color("background", bg)
+//!     .with_spacing("md", 16.0);
+//! assert!(emit_css(&tokens).contains("--color-foreground: #111111;"));
+//! ```
 
 pub mod cli;
 pub mod color;

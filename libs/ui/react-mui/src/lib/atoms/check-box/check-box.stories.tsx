@@ -1,8 +1,10 @@
 import { useState } from 'react';
+import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, within } from 'storybook/test';
+import { MagicMuiThemeProvider } from '../../theme/mui-theme';
 import { MagicCheckBox } from './check-box';
 
 /**
@@ -342,3 +344,98 @@ export const CustomChildren: Story = {
     ).toBeInTheDocument();
   },
 };
+
+/**
+ * Checked, unchecked, indeterminate, and before/after label position variants.
+ */
+export const Variants: Story = {
+  render: () => (
+    <Stack spacing={1.5}>
+      <MagicCheckBox label="Unchecked" />
+      <MagicCheckBox label="Checked" defaultChecked />
+      <MagicCheckBox label="Indeterminate" indeterminate />
+      <MagicCheckBox label="Label Before" labelPosition="before" defaultChecked />
+    </Stack>
+  ),
+};
+
+/**
+ * Combined atomic sizes (`xs`..`xl`) across semantic palette color intents.
+ */
+export const SizesAndColors: Story = {
+  render: () => (
+    <Stack direction="row" spacing={2} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
+      <MagicCheckBox size="xs" color="primary" defaultChecked label="XS Primary" />
+      <MagicCheckBox size="sm" color="secondary" defaultChecked label="SM Secondary" />
+      <MagicCheckBox size="md" color="tertiary" defaultChecked label="MD Tertiary" />
+      <MagicCheckBox size="lg" color="success" defaultChecked label="LG Success" />
+      <MagicCheckBox size="xl" color="warning" defaultChecked label="XL Warning" />
+      <MagicCheckBox size="md" color="error" defaultChecked label="MD Error" />
+      <MagicCheckBox size="md" color="neutral" defaultChecked label="MD Neutral" />
+    </Stack>
+  ),
+};
+
+/**
+ * Disabled and `disabledInteractive` checkbox states.
+ */
+export const DisabledAndLoading: Story = {
+  render: () => (
+    <Stack spacing={1.5}>
+      <MagicCheckBox disabled label="Disabled Unchecked" />
+      <MagicCheckBox disabled defaultChecked label="Disabled Checked" />
+      <MagicCheckBox disabled disabledInteractive label="Disabled Interactive" />
+    </Stack>
+  ),
+};
+
+/**
+ * Required validation, error intent, and long wrapping label edge cases.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => (
+    <Stack spacing={1.5} sx={{ maxWidth: 320 }}>
+      <MagicCheckBox required color="error" label="Required field with error intent" />
+      <MagicCheckBox
+        defaultChecked
+        label="An exceptionally long legal consent checkbox label that wraps cleanly across multiple lines without overlapping the control"
+      />
+    </Stack>
+  ),
+};
+
+/**
+ * Custom projected JSX children slot inside `MagicCheckBox`.
+ */
+export const CustomSlotsAndComposition: Story = {
+  render: () => (
+    <MagicCheckBox defaultChecked color="tertiary">
+      <Typography component="span" sx={{ fontWeight: 700 }}>
+        Enable weekly digest
+      </Typography>
+      <Typography component="span" variant="caption" sx={{ ml: 1, color: 'text.secondary' }}>
+        (Recommended)
+      </Typography>
+    </MagicCheckBox>
+  ),
+};
+
+/**
+ * Dark theme contrast verification using `cyan-orange` dark palette.
+ */
+export const DarkTheme: Story = {
+  globals: { theme: 'cyan-orange' },
+  parameters: { backgrounds: { default: 'dark' } },
+  render: () => (
+    <MagicMuiThemeProvider palette="cyan-orange">
+      <Box sx={{ bgcolor: 'background.default', color: 'text.primary', p: 2, borderRadius: 1 }}>
+        <Stack spacing={1.5}>
+          <MagicCheckBox defaultChecked color="primary" label="Checked Primary" />
+          <MagicCheckBox indeterminate color="secondary" label="Indeterminate Secondary" />
+          <MagicCheckBox disabled label="Disabled Option" />
+        </Stack>
+      </Box>
+    </MagicMuiThemeProvider>
+  ),
+};
+

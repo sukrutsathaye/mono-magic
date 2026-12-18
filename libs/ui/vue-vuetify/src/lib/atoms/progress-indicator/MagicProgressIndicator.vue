@@ -13,6 +13,8 @@ import { mapColorIntentToVuetify } from '../../theme';
  */
 export type MagicProgressIndicatorProps = ProgressIndicatorAtomProps;
 
+defineOptions({ inheritAttrs: false });
+
 const props = withDefaults(defineProps<MagicProgressIndicatorProps>(), {
   type: 'bar',
   mode: 'determinate',
@@ -81,6 +83,7 @@ const accessibleLabel = computed(() => props.ariaLabel ?? 'Progress indicator');
     :size="spinnerDiameter"
     :width="spinnerWidth"
     :class="{ 'opacity-50': disabled }"
+    v-bind="$attrs"
   />
 
   <v-progress-linear
@@ -102,5 +105,6 @@ const accessibleLabel = computed(() => props.ariaLabel ?? 'Progress indicator');
     :height="barHeight"
     rounded
     :class="{ 'opacity-50': disabled }"
+    v-bind="$attrs"
   />
 </template>

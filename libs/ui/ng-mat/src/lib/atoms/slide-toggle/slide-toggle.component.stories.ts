@@ -150,3 +150,87 @@ export const ContentProjection: Story = {
     `,
   }),
 };
+
+/**
+ * Thumb icon visible vs. hidden and before/after label placement variants.
+ */
+export const Variants: Story = {
+  render: () => ({
+    template: `
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        <magic-slide-toggle label="With M3 thumb icon" [checked]="true" />
+        <magic-slide-toggle label="Thumb icon hidden" [checked]="true" [hideIcon]="true" />
+        <magic-slide-toggle label="Label before track" labelPosition="before" [checked]="true" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Combined atomic sizes (`xs`..`xl`) across semantic palette color intents.
+ */
+export const SizesAndColors: Story = {
+  render: () => ({
+    template: `
+      <div style="display: flex; gap: 16px; flex-wrap: wrap; align-items: center;">
+        <magic-slide-toggle size="xs" color="primary" [checked]="true" label="XS Primary" />
+        <magic-slide-toggle size="sm" color="secondary" [checked]="true" label="SM Secondary" />
+        <magic-slide-toggle size="md" color="tertiary" [checked]="true" label="MD Tertiary" />
+        <magic-slide-toggle size="lg" color="success" [checked]="true" label="LG Success" />
+        <magic-slide-toggle size="xl" color="error" [checked]="true" label="XL Error" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Disabled and `disabledInteractive` slide toggle states.
+ */
+export const DisabledAndLoading: Story = {
+  render: () => ({
+    template: `
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        <magic-slide-toggle [disabled]="true" [checked]="true" label="Disabled On" />
+        <magic-slide-toggle [disabled]="true" [checked]="false" label="Disabled Off" />
+        <magic-slide-toggle [disabled]="true" [disabledInteractive]="true" label="Disabled Interactive" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Required validation, error intent, and long wrapping label edge cases.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => ({
+    template: `
+      <div style="display: flex; flex-direction: column; gap: 12px; max-width: 320px;">
+        <magic-slide-toggle [required]="true" color="error" [checked]="true" label="Danger mode enabled" />
+        <magic-slide-toggle label="Long slide toggle preference description verifying multi-line wrapping" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Custom projected HTML label inside `<magic-slide-toggle>`.
+ */
+export const CustomSlotsAndComposition: Story = {
+  render: () => ({
+    template: `
+      <magic-slide-toggle color="tertiary" [checked]="true">
+        <strong>Auto-save drafts</strong>&nbsp;<span style="opacity: 0.7">(Every 30s)</span>
+      </magic-slide-toggle>
+    `,
+  }),
+};
+
+/**
+ * Dark theme contrast verification using `dark-theme` palette.
+ */
+export const DarkTheme: Story = {
+  globals: { theme: 'dark-theme' },
+  parameters: { backgrounds: { default: 'dark' } },
+  args: { checked: true, label: 'Dark theme switch' },
+};
+

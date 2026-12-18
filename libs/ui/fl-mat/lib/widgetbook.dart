@@ -33,9 +33,12 @@ import 'widgetbook/molecules/select_use_cases.dart';
 import 'widgetbook/molecules/stepper_use_cases.dart';
 import 'widgetbook/molecules/tabs_use_cases.dart';
 import 'widgetbook/molecules/toast_use_cases.dart';
+import 'widgetbook/organisms/auth_form_use_cases.dart';
 import 'widgetbook/organisms/data_table_use_cases.dart';
 import 'widgetbook/organisms/navbar_use_cases.dart';
+import 'widgetbook/organisms/notification_feed_use_cases.dart';
 import 'widgetbook/organisms/showcase_catalog_use_cases.dart';
+import 'widgetbook/organisms/sidebar_use_cases.dart';
 import 'widgetbook/widgetbook_helpers.dart';
 
 /// Launches the `fl_mat` Widgetbook 3.25 catalog application.
@@ -100,9 +103,12 @@ class MagicWidgetbookApp extends StatelessWidget {
         WidgetbookCategory(
           name: 'Organisms',
           children: <WidgetbookNode>[
+            buildMagicAuthFormComponent(),
             buildMagicDataTableComponent(),
             buildMagicNavbarComponent(),
+            buildMagicNotificationFeedComponent(),
             buildMagicShowcaseCatalogComponent(),
+            buildMagicSidebarComponent(),
           ],
         ),
       ],

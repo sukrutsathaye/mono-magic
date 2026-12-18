@@ -39,6 +39,12 @@ import {
   useMagicPaperColors,
 } from '../../theme/paper-theme';
 
+/**
+ * Props for the React Native Paper `MagicButton` atom.
+ *
+ * Extends the `ButtonAtomProps` contract from `@mono-magic/atomic-design-interfaces` with
+ * React Native callbacks and uncontrolled-mode defaults.
+ */
 export interface MagicButtonProps
   extends Omit<ButtonAtomProps, 'label' | 'leadingIcon' | 'trailingIcon'> {
   /** Visible text label. Optional when `children` is supplied or for icon-only kinds. */

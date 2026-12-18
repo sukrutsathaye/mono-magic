@@ -2,6 +2,9 @@ name: CI
 
 on:
   pull_request:
+    # `edited` re-runs governance checks when a PR title or base changes;
+    # re-running an old run replays its original payload (stale title).
+    types: [opened, synchronize, reopened, edited]
     branches:
       - main
       - dev
@@ -33,15 +36,34 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: nrwl/nx-set-shas@v4
+      - uses: nrwl/nx-set-shas@v5
       - uses: ./.github/actions/setup-pnpm
       - name: Classify affected projects by toolchain
         id: affected
         run: node tools/ci/plan-affected.mjs --github-output
-      - name: Verify REPO_INDEX.md & README coverage sync
+      - name: Verify REPO_INDEX.md, README coverage & Claude parity sync
         run: |
           node tools/ci/generate-repo-index.mjs --check
           node tools/ci/sync-readmes-and-coverage.mjs --check
+          node tools/ci/sync-claude-config.mjs --check
+          pnpm exec eslint --max-warnings=0 --no-error-on-unmatched-pattern tools/ci tools/scripts apps/*/scripts
+          node --test tools/ci/checkpoint-wip.spec.mjs tools/ci/sync-claude-config.spec.mjs tools/ci/sync-readmes-and-coverage.spec.mjs apps/reflective-learning-web/scripts/build-pages.spec.mjs
+      - name: Verify PR base branch & Conventional Commit title
+        if: github.event_name == 'pull_request'
+        env:
+          PR_BASE: ${{ github.base_ref }}
+          PR_HEAD: ${{ github.head_ref }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          if [ "$PR_BASE" = "main" ] && [ "$PR_HEAD" != "dev" ]; then
+            echo "::error::Feature PRs must target 'dev' (only 'dev' may merge into 'main'). Found: $PR_HEAD -> $PR_BASE"
+            exit 1
+          fi
+          pattern='^(feat|fix|refactor|test|docs|perf|style|build|ci|chore|release)(\([a-z0-9,._/-]+\))?!?: .{3,120}$'
+          if [[ ! "$PR_TITLE" =~ $pattern ]]; then
+            echo "::error::PR title must follow Conventional Commits (<type>(<scope>): <summary>). Received: $PR_TITLE"
+            exit 1
+          fi
 
   ci-ts:
     name: CI · TypeScript / JS
@@ -71,11 +93,20 @@ jobs:
     needs: plan
     if: needs.plan.outputs.python != ''
     runs-on: ubuntu-latest
+    env:
+      # Real Hugging Face model used by py-reflective-nlp's grading tests.
+      FASTEMBED_CACHE_PATH: /home/runner/.cache/fastembed
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-pnpm
-      - uses: astral-sh/setup-uv@v5
+      - uses: astral-sh/setup-uv@v7
       - run: uv sync --all-packages
+      - name: Cache Hugging Face embedding models
+        uses: actions/cache@v6
+        with:
+          path: ${{ env.FASTEMBED_CACHE_PATH }}
+          key: fastembed-${{ hashFiles('libs/data-access/py-reflective-nlp/src/py_reflective_nlp/embeddings.py') }}
+          restore-keys: fastembed-
       - name: Run affected Python targets
         run: pnpm nx run-many -t lint typecheck test -p "${{ needs.plan.outputs.python }}"
 
@@ -101,7 +132,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-pnpm
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         with:
           go-version: '1.24.3'
       - name: Run affected Go targets

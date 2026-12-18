@@ -172,3 +172,93 @@ export const VariantsShapesAndSizes: Story = {
     `,
   }),
 };
+
+/**
+ * Default pagination wired to Storybook Controls.
+ */
+export const Default: Story = {};
+
+/**
+ * Text, outlined, and filled pagination variants across rounded and circular shapes.
+ */
+export const Variants: Story = {
+  render: () => ({
+    template: `
+      <div style="display: grid; gap: 16px;">
+        <magic-pagination [totalItems]="80" [defaultPage]="2" variant="text" shape="circular" />
+        <magic-pagination [totalItems]="80" [defaultPage]="3" variant="outlined" shape="rounded" />
+        <magic-pagination [totalItems]="80" [defaultPage]="4" variant="filled" shape="circular" [showFirstLast]="true" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Combined atomic sizes (`xs`..`xl`) across semantic palette color intents.
+ */
+export const SizesAndColors: Story = {
+  render: () => ({
+    template: `
+      <div style="display: grid; gap: 12px;">
+        <magic-pagination [totalItems]="60" size="xs" color="primary" variant="filled" />
+        <magic-pagination [totalItems]="60" size="sm" color="secondary" variant="filled" />
+        <magic-pagination [totalItems]="60" size="md" color="tertiary" variant="filled" />
+        <magic-pagination [totalItems]="60" size="lg" color="success" variant="filled" />
+        <magic-pagination [totalItems]="60" size="xl" color="error" variant="filled" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Disabled pagination bar state.
+ */
+export const DisabledAndLoading: Story = {
+  args: {
+    disabled: true,
+    totalItems: 100,
+    showFirstLast: true,
+    showPageSizeSelector: true,
+  },
+};
+
+/**
+ * Edge cases: empty dataset (`totalItems=0`), single-page dataset, and large dataset.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => ({
+    template: `
+      <div style="display: grid; gap: 14px;">
+        <magic-pagination [totalItems]="0" [pageSize]="10" [showTotalCount]="true" />
+        <magic-pagination [totalItems]="5" [pageSize]="10" [showTotalCount]="true" />
+        <magic-pagination [totalItems]="10000" [pageSize]="25" [defaultPage]="200" color="error" [showFirstLast]="true" [showTotalCount]="true" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Full-featured pagination composed with first/last controls, page-size selector, and range summary.
+ */
+export const CustomSlotsAndComposition: Story = {
+  args: {
+    totalItems: 250,
+    pageSize: 25,
+    pageSizeOptions: [10, 25, 50, 100],
+    showFirstLast: true,
+    showPageSizeSelector: true,
+    showTotalCount: true,
+    variant: 'filled',
+    color: 'tertiary',
+  },
+};
+
+/**
+ * Dark theme contrast verification using `dark-theme` palette.
+ */
+export const DarkTheme: Story = {
+  globals: { theme: 'dark-theme' },
+  parameters: { backgrounds: { default: 'dark' } },
+  args: { variant: 'filled' },
+};
+

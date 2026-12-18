@@ -3,7 +3,7 @@
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/data-access/py-reflective-nlp/src",
-  "tags": ["scope:data-access", "type:data-access", "lang:py"],
+  "tags": ["scope:data-access", "type:data-access", "lang:py", "provider:reflective-nlp"],
   "targets": {
     "lint": {
       "cache": true,

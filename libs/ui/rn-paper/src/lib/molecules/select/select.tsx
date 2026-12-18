@@ -34,6 +34,14 @@ export type {
   SelectOptionGroup,
 } from '@mono-magic/atomic-design-interfaces';
 
+/**
+ * Props for the React Native Paper `MagicSelect` molecule.
+ *
+ * Extends the `SelectMoleculeProps` contract from `@mono-magic/atomic-design-interfaces` with
+ * React Native callbacks.
+ *
+ * @typeParam T - Option value type.
+ */
 export interface MagicSelectProps<T = string | number>
   extends SelectMoleculeProps<T> {
   /** Initial selected value used in uncontrolled mode (`value` is omitted). */
@@ -44,6 +52,10 @@ export interface MagicSelectProps<T = string | number>
   onOpenChange?: (opened: boolean) => void;
   /** Comparator used to match option values to the selected value(s). */
   compareWith?: (o1: T, o2: T) => boolean;
+  /** Render the select listbox panel inline within parent layout flow instead of an absolute overlay (suppresses backdrop). */
+  inline?: boolean;
+  /** Keep the select listbox panel and backdrop mounted locally without viewport-fixed portaling. */
+  disablePortal?: boolean;
   /** Style override applied to the outer form-field wrapper. */
   style?: StyleProp<ViewStyle>;
   /** React 19 ref forwarded to the outer wrapper `View`. */
@@ -88,6 +100,15 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
     zIndex: 85,
   },
+  backdropLocal: {
+    position: 'absolute',
+    top: -1000,
+    right: -1000,
+    bottom: -1000,
+    left: -1000,
+    backgroundColor: 'transparent',
+    zIndex: 85,
+  },
   panel: {
     position: 'absolute',
     left: 0,
@@ -95,6 +116,25 @@ const styles = StyleSheet.create({
     marginTop: 2,
     paddingVertical: 6,
     zIndex: 95,
+    ...Platform.select({
+      web: {
+        boxShadow:
+          '0 4px 12px 2px rgba(0, 0, 0, 0.16), 0 2px 4px 0 rgba(0, 0, 0, 0.22)',
+      },
+      default: {
+        elevation: 4,
+        shadowColor: '#000000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.22,
+        shadowRadius: 6,
+      },
+    }),
+  },
+  panelInline: {
+    position: 'relative',
+    marginTop: 4,
+    paddingVertical: 6,
+    zIndex: 1,
     ...Platform.select({
       web: {
         boxShadow:
@@ -302,6 +342,8 @@ export function MagicSelect<T = string | number>({
   compareWith = defaultCompareWith,
   onChange,
   onOpenChange,
+  inline = false,
+  disablePortal = false,
   style,
   ref,
 }: MagicSelectProps<T>) {
@@ -560,7 +602,11 @@ export function MagicSelect<T = string | number>({
       ? ({
           role: 'listbox',
           'aria-multiselectable': multiple ? true : undefined,
-          dataSet: panelClass ? { panelClass } : undefined,
+          dataSet: {
+            ...(panelClass ? { panelClass } : {}),
+            inline: String(inline),
+            disablePortal: String(disablePortal),
+          },
         } as Record<string, unknown>)
       : {};
 
@@ -596,20 +642,24 @@ export function MagicSelect<T = string | number>({
 
       {open ? (
         <>
-          <Pressable
-            testID={testId ? `${testId}-backdrop` : 'magic-select-backdrop'}
-            accessibilityLabel="Close options"
-            onPress={() => handleOpenChange(false)}
-            style={styles.backdrop}
-          />
+          {!inline ? (
+            <Pressable
+              testID={testId ? `${testId}-backdrop` : 'magic-select-backdrop'}
+              accessibilityLabel="Close options"
+              onPress={() => handleOpenChange(false)}
+              style={disablePortal ? styles.backdropLocal : styles.backdrop}
+            />
+          ) : null}
           <View
             nativeID={listboxId}
             testID={testId ? `${testId}-panel` : 'magic-select-panel'}
             accessibilityLabel={ariaLabel ?? label ?? placeholder}
             style={[
-              styles.panel,
+              inline ? styles.panelInline : styles.panel,
               {
-                top: MAGIC_PAPER_SIZE_METRICS[size].height + 16,
+                ...(inline
+                  ? {}
+                  : { top: MAGIC_PAPER_SIZE_METRICS[size].height + 16 }),
                 borderRadius: theme.roundness,
                 backgroundColor: colors.elevation.level2,
                 borderWidth: 1,

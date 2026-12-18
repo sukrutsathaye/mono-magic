@@ -13,7 +13,6 @@ export default defineConfig(() => ({
     coverage: {
       provider: 'v8' as const,
       reporter: ['text', 'html', 'lcov', 'json-summary'],
-      reporters: ['text', 'html', 'lcov', 'json-summary'],
       reportsDirectory: './test-output/vitest/coverage',
       thresholds: {
         lines: 90,

@@ -1,4 +1,11 @@
-import { useId, useMemo, useState, type ReactNode, type Ref } from 'react';
+import {
+  useId,
+  useMemo,
+  useState,
+  type HTMLAttributes,
+  type ReactNode,
+  type Ref,
+} from 'react';
 import FormControl from '@mui/material/FormControl';
 import FormHelperText from '@mui/material/FormHelperText';
 import InputLabel from '@mui/material/InputLabel';
@@ -8,6 +15,14 @@ import {
   MagicFormFieldContext,
   type MagicFormFieldContextValue,
 } from '../../core/form-field-context';
+
+/**
+ * Slot-level HTML prop overrides for {@link MagicFormField}.
+ */
+export interface MagicFormFieldSlotProps {
+  /** Additional native attributes applied to the root `FormControl` `<div>` element. */
+  root?: Omit<HTMLAttributes<HTMLDivElement>, 'color'>;
+}
 
 /**
  * Props for {@link MagicFormField}, extending {@link FormFieldMoleculeProps}
@@ -34,6 +49,8 @@ export interface MagicFormFieldProps extends FormFieldMoleculeProps {
   disabled?: boolean;
   /** Optional MUI `sx` overrides applied to the outer `FormControl`. */
   sx?: SxProps<Theme>;
+  /** Optional slot-level attribute overrides forwarded to the root `FormControl` element. */
+  slotProps?: MagicFormFieldSlotProps;
   /** Optional CSS class name applied to the outer `FormControl`. */
   className?: string;
   /** React 19 ref forwarded directly to the underlying `FormControl` `<div>` element. */
@@ -65,6 +82,7 @@ export function MagicFormField({
   disabled,
   children,
   sx,
+  slotProps,
   className,
   ref,
 }: MagicFormFieldProps) {
@@ -131,6 +149,7 @@ export function MagicFormField({
 
   return (
     <FormControl
+      {...slotProps?.root}
       ref={ref}
       id={id}
       data-testid={testId}

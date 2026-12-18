@@ -1,5 +1,10 @@
 import { useCallback, useRef, useState } from 'react';
 
+/**
+ * Options for `useControllableState`.
+ *
+ * @typeParam T - State value type.
+ */
 export interface UseControllableStateOptions<T> {
   /** Controlled value. When defined (`!== undefined`), the caller owns state updates. */
   value?: T;

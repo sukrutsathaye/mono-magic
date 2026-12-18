@@ -14,6 +14,8 @@ export interface MagicToolTipProps extends ToolTipAtomProps {
   modelValue?: boolean;
 }
 
+defineOptions({ inheritAttrs: false });
+
 const props = withDefaults(defineProps<MagicToolTipProps>(), {
   label: 'Hover me',
   position: 'above',
@@ -93,6 +95,7 @@ const openOnHover = computed(() => props.touchGestures !== 'off');
     :data-touch-gestures="touchGestures"
     :data-disabled="disabled ? 'true' : undefined"
     class="d-inline-flex align-center"
+    v-bind="$attrs"
   >
     <v-tooltip
       v-model="isOpen"

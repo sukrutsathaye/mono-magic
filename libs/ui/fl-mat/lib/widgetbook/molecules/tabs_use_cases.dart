@@ -11,6 +11,7 @@ import '../widgetbook_helpers.dart';
 WidgetbookComponent buildMagicTabsComponent() {
   return WidgetbookComponent(
     name: 'MagicTabs',
+    isInitiallyExpanded: false,
     useCases: <WidgetbookUseCase>[
       WidgetbookUseCase(
         name: 'Interactive Playground',
@@ -119,6 +120,85 @@ WidgetbookComponent buildMagicTabsComponent() {
                   content: 'View usage invoices and subscription tiers.',
                 ),
               ],
+            ),
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Sizes & Color Intents',
+        builder: (_) => const Center(
+          child: SizedBox(
+            width: 520,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                MagicTabs(
+                  size: AtomicSize.sm,
+                  color: ColorIntent.primary,
+                  items: <TabItem>[
+                    TabItem(id: 'a', label: 'SM Tab 1', content: 'Compact content.'),
+                    TabItem(id: 'b', label: 'SM Tab 2', content: 'Second panel.'),
+                  ],
+                ),
+                SizedBox(height: 16),
+                MagicTabs(
+                  size: AtomicSize.lg,
+                  color: ColorIntent.tertiary,
+                  variant: TabsVariant.secondary,
+                  items: <TabItem>[
+                    TabItem(id: 'a', label: 'LG Tab 1', content: 'Spacious content.'),
+                    TabItem(id: 'b', label: 'LG Tab 2', content: 'Second panel.'),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Disabled & Loading States',
+        builder: (_) => const Center(
+          child: SizedBox(
+            width: 520,
+            child: MagicTabs(
+              items: <TabItem>[
+                TabItem(id: 'a', label: 'Locked Overview', disabled: true, content: 'Locked.'),
+                TabItem(id: 'b', label: 'Locked Settings', disabled: true, content: 'Locked.'),
+              ],
+            ),
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Error & Edge Cases',
+        builder: (_) => const Center(
+          child: SizedBox(
+            width: 440,
+            child: MagicTabs(
+              scrollable: true,
+              color: ColorIntent.error,
+              items: <TabItem>[
+                TabItem(id: '1', label: 'Incidents', badgeContent: 9, content: 'Active error alerts.'),
+                TabItem(id: '2', label: 'Diagnostics', content: 'Stack traces.'),
+                TabItem(id: '3', label: 'Performance', content: 'Latency metrics.'),
+                TabItem(id: '4', label: 'Compliance', content: 'Audit trails.'),
+              ],
+            ),
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Dark Theme Preview',
+        builder: (_) => Center(
+          child: darkThemePreview(
+            const SizedBox(
+              width: 520,
+              child: MagicTabs(
+                items: <TabItem>[
+                  TabItem(id: 'o', label: 'Overview', iconName: 'dashboard', content: 'Dark mode overview panel.'),
+                  TabItem(id: 'a', label: 'Alerts', iconName: 'notifications', badgeContent: 3, content: 'Dark mode alerts panel.'),
+                ],
+              ),
             ),
           ),
         ),

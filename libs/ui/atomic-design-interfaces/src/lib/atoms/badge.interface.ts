@@ -4,6 +4,7 @@ import type {
   ColorIntent,
 } from '../common/atomic.interface.js';
 
+/** Placement of a badge relative to its host element (Angular Material `matBadgePosition` superset). */
 export type BadgePosition =
   | 'above after'
   | 'above before'
@@ -14,6 +15,16 @@ export type BadgePosition =
   | 'before'
   | 'after';
 
+/**
+ * Contract for the **Badge** atom: a small status or count indicator anchored to a host element.
+ *
+ * Implementations must expose the content to assistive tech via `description` (WCAG 2.1 SC 1.1.1).
+ *
+ * @example
+ * ```ts
+ * const props: BadgeAtomProps = { content: 3, color: 'error', position: 'above after' };
+ * ```
+ */
 export interface BadgeAtomProps extends BaseAtomProps {
   /** Text or number displayed inside the badge. */
   content?: string | number;

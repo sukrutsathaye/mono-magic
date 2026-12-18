@@ -1,6 +1,9 @@
+import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, within } from 'storybook/test';
+import { MagicMuiThemeProvider } from '../../theme/mui-theme';
 import { MagicSearchBar } from './search-bar';
 
 /**
@@ -14,6 +17,7 @@ import { MagicSearchBar } from './search-bar';
 const meta: Meta<typeof MagicSearchBar> = {
   title: 'Molecules/SearchBar',
   component: MagicSearchBar,
+  tags: ['autodocs', 'snapshot'],
   args: {
     label: 'Search components',
     placeholder: 'Type an atom or molecule...',
@@ -198,3 +202,94 @@ export const ButtonVariants: Story = {
     </Stack>
   ),
 };
+
+/**
+ * Submit button emphasis variants (`filled`, `tonal`, `outlined`, `elevated`).
+ */
+export const Variants: Story = {
+  render: () => (
+    <Stack spacing={1.5} sx={{ maxWidth: 520 }}>
+      <MagicSearchBar label="Filled Submit" buttonVariant="filled" />
+      <MagicSearchBar label="Tonal Submit" buttonVariant="tonal" />
+      <MagicSearchBar label="Outlined Submit" buttonVariant="outlined" />
+    </Stack>
+  ),
+};
+
+/**
+ * Combined atomic sizes (`xs`..`xl`) across semantic button color intents.
+ */
+export const SizesAndColors: Story = {
+  render: () => (
+    <Stack spacing={1.5} sx={{ maxWidth: 520 }}>
+      <MagicSearchBar size="xs" buttonColor="primary" label="XS Primary" />
+      <MagicSearchBar size="sm" buttonColor="secondary" label="SM Secondary" />
+      <MagicSearchBar size="md" buttonColor="tertiary" label="MD Tertiary" />
+      <MagicSearchBar size="lg" buttonColor="success" label="LG Success" />
+      <MagicSearchBar size="xl" buttonColor="error" label="XL Error" />
+    </Stack>
+  ),
+};
+
+/**
+ * Disabled and async loading search bar states.
+ */
+export const DisabledAndLoading: Story = {
+  render: () => (
+    <Stack spacing={1.5} sx={{ maxWidth: 520 }}>
+      <MagicSearchBar disabled defaultQuery="Locked query" label="Disabled Search" />
+      <MagicSearchBar loading defaultQuery="Indexing..." label="Loading Search" />
+    </Stack>
+  ),
+};
+
+/**
+ * Edge cases: empty query, error-colored submit action, and long search query overflow.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => (
+    <Stack spacing={1.5} sx={{ maxWidth: 420 }}>
+      <MagicSearchBar
+        label="Error Intent Search"
+        buttonColor="error"
+        defaultQuery="very-long-search-query-testing-horizontal-input-overflow-inside-narrow-container"
+      />
+    </Stack>
+  ),
+};
+
+/**
+ * Search bar composed with custom label, placeholder, and submit CTA inside a header panel.
+ */
+export const CustomSlotsAndComposition: Story = {
+  render: () => (
+    <Stack spacing={1} sx={{ maxWidth: 520 }}>
+      <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
+        Workspace Component Explorer
+      </Typography>
+      <MagicSearchBar
+        label="Filter packages"
+        placeholder="e.g. react-mui, ng-mat, fl-mat..."
+        submitLabel="Filter"
+        buttonVariant="tonal"
+        buttonColor="tertiary"
+      />
+    </Stack>
+  ),
+};
+
+/**
+ * Dark theme contrast verification using `cyan-orange` dark palette.
+ */
+export const DarkTheme: Story = {
+  globals: { theme: 'cyan-orange' },
+  parameters: { backgrounds: { default: 'dark' } },
+  render: (args) => (
+    <MagicMuiThemeProvider palette="cyan-orange">
+      <Box sx={{ bgcolor: 'background.default', color: 'text.primary', p: 2, borderRadius: 1, maxWidth: 540 }}>
+        <MagicSearchBar {...args} defaultQuery="Material 3" />
+      </Box>
+    </MagicMuiThemeProvider>
+  ),
+};
+

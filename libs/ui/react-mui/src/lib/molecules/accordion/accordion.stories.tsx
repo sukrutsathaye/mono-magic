@@ -1,7 +1,10 @@
+import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { AccordionItem } from '@mono-magic/atomic-design-interfaces';
+import { MagicMuiThemeProvider } from '../../theme/mui-theme';
 import { MagicAccordion } from './accordion';
 
 const DEFAULT_ITEMS: readonly AccordionItem[] = [
@@ -136,3 +139,104 @@ export const Sizes: Story = {
     </Stack>
   ),
 };
+
+/**
+ * Outlined vs. raised accordion appearance variants.
+ */
+export const Variants: Story = {
+  render: () => (
+    <Stack spacing={2.5} sx={{ maxWidth: 620 }}>
+      <MagicAccordion appearance="outlined" items={DEFAULT_ITEMS.slice(0, 2)} defaultExpandedIds={['tokens']} />
+      <MagicAccordion appearance="raised" multiple items={DEFAULT_ITEMS.slice(0, 2)} defaultExpandedIds={['tokens', 'a11y']} />
+    </Stack>
+  ),
+};
+
+/**
+ * Atomic size scale (`xs`..`xl`) comparison across accordion panels.
+ */
+export const SizesAndColors: Story = {
+  render: () => (
+    <Stack spacing={2} sx={{ maxWidth: 620 }}>
+      {(['xs', 'sm', 'md', 'lg', 'xl'] as const).map((size) => (
+        <MagicAccordion
+          key={size}
+          size={size}
+          items={[{ id: size, title: `Accordion Size ${size.toUpperCase()}`, content: `Density preset ${size}.` }]}
+          defaultExpandedIds={[size]}
+        />
+      ))}
+    </Stack>
+  ),
+};
+
+/**
+ * Disabled accordion items preventing expansion interaction.
+ */
+export const DisabledAndLoading: Story = {
+  args: {
+    items: [
+      { id: 'locked-1', title: 'Locked Section', summary: 'Requires admin role', content: 'Hidden', icon: 'lock', disabled: true },
+      { id: 'locked-2', title: 'Archived Policy', content: 'Unavailable', icon: 'archive', disabled: true },
+    ],
+  },
+};
+
+/**
+ * Edge cases: empty item list and long wrapping title/content overflow.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => (
+    <Stack spacing={2} sx={{ maxWidth: 420 }}>
+      <MagicAccordion items={[]} />
+      <MagicAccordion
+        items={[
+          {
+            id: 'long',
+            title: 'An exceptionally long accordion header title verifying wrapping and icon alignment across narrow containers',
+            summary: 'Error diagnostic details',
+            icon: 'error',
+            content: 'Detailed stack trace or validation summary text that wraps cleanly inside the expanded region.',
+            expanded: true,
+          },
+        ]}
+      />
+    </Stack>
+  ),
+};
+
+/**
+ * Custom panel body rendering via `renderItemContent` slot callback.
+ */
+export const CustomSlotsAndComposition: Story = {
+  args: {
+    items: DEFAULT_ITEMS.slice(0, 2),
+    defaultExpandedIds: ['tokens'],
+    renderItemContent: (item) => (
+      <Stack spacing={1}>
+        <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
+          Custom Slot — {item.title}
+        </Typography>
+        <Typography variant="body2" color="text.secondary">
+          {item.content}
+        </Typography>
+      </Stack>
+    ),
+  },
+};
+
+/**
+ * Dark theme contrast verification using `cyan-orange` dark palette.
+ */
+export const DarkTheme: Story = {
+  globals: { theme: 'cyan-orange' },
+  parameters: { backgrounds: { default: 'dark' } },
+  render: (args) => (
+    <MagicMuiThemeProvider palette="cyan-orange">
+      <Box sx={{ bgcolor: 'background.default', color: 'text.primary', p: 2, borderRadius: 1, maxWidth: 640 }}>
+        <MagicAccordion {...args} appearance="raised" defaultExpandedIds={['tokens']} />
+      </Box>
+    </MagicMuiThemeProvider>
+  ),
+};
+

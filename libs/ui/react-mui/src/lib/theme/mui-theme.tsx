@@ -197,6 +197,7 @@ export type MagicPaletteName =
   | 'orange-red'
   | 'magenta-violet';
 
+/** Seed colors for one named Material 3 palette (light or dark), converted into an MUI `Theme` by the palette factory. */
 export interface MagicPaletteDefinition {
   id: MagicPaletteName;
   displayName: string;
@@ -426,6 +427,7 @@ const SEMANTIC_TOKENS = {
   },
 } as const;
 
+/** Pixel metrics that one `AtomicSize` maps to, shared by every react-mui atom for consistent density. */
 export interface MagicSizeMetric {
   /** Component control height in px. */
   height: number;
@@ -643,6 +645,7 @@ export const MAGIC_MUI_THEMES: Record<MagicPaletteName, Theme> = {
  */
 export const magicMuiTheme: Theme = MAGIC_MUI_THEMES['azure-blue'];
 
+/** Material 3 color role quartet (`main` / `contrastText` / `container` / `onContainer`) resolved for one `ColorIntent`. */
 export interface MagicResolvedIntentColors {
   main: string;
   contrastText: string;
@@ -673,6 +676,7 @@ export function resolveMagicIntentColors(
   };
 }
 
+/** Props for `MagicMuiThemeProvider`. */
 export interface MagicMuiThemeProviderProps {
   /** Named Material 3 palette to apply when `theme` is not explicitly provided. */
   palette?: MagicPaletteName;

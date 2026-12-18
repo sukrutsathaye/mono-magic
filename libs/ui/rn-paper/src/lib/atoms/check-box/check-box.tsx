@@ -24,6 +24,12 @@ import {
 
 export type { CheckBoxTask };
 
+/**
+ * Props for the React Native Paper `MagicCheckBox` atom.
+ *
+ * Extends the `CheckBoxAtomProps` contract from `@mono-magic/atomic-design-interfaces` with
+ * React Native callbacks and uncontrolled-mode defaults.
+ */
 export interface MagicCheckBoxProps extends CheckBoxAtomProps {
   /** Initial checked state when rendered in uncontrolled mode. */
   defaultChecked?: boolean;

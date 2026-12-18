@@ -16,6 +16,12 @@ import {
 } from '../../theme/paper-theme';
 import { MagicFormField } from '../form-field/form-field';
 
+/**
+ * Props for the React Native Paper `MagicSearchBar` molecule.
+ *
+ * Extends the `SearchBarMoleculeProps` contract from `@mono-magic/atomic-design-interfaces` with
+ * React Native callbacks.
+ */
 export interface MagicSearchBarProps extends SearchBarMoleculeProps {
   /** Initial query used in uncontrolled mode (`query` is omitted). */
   defaultQuery?: string;

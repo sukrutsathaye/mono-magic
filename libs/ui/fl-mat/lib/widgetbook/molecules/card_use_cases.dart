@@ -5,10 +5,13 @@ import 'package:fl_mat/fl_mat.dart';
 import 'package:flutter/material.dart';
 import 'package:widgetbook/widgetbook.dart';
 
+import '../widgetbook_helpers.dart';
+
 /// Builds the [WidgetbookComponent] catalog entry for [MagicCard].
 WidgetbookComponent buildMagicCardComponent() {
   return WidgetbookComponent(
     name: 'MagicCard',
+    isInitiallyExpanded: false,
     useCases: <WidgetbookUseCase>[
       WidgetbookUseCase(
         name: 'Interactive Playground',
@@ -113,6 +116,68 @@ WidgetbookComponent buildMagicCardComponent() {
             ),
           );
         },
+      ),
+      WidgetbookUseCase(
+        name: 'Sizes & Color Intents',
+        builder: (_) => const Center(
+          child: Wrap(
+            spacing: 16,
+            runSpacing: 16,
+            children: <Widget>[
+              MagicCard(
+                title: 'Compact Outlined',
+                content: 'Small width card.',
+                appearance: CardAppearance.outlined,
+                width: 240,
+              ),
+              MagicCard(
+                title: 'Spacious Raised',
+                content: 'Wide raised card surface.',
+                appearance: CardAppearance.raised,
+                width: 360,
+              ),
+            ],
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Disabled & Loading States',
+        builder: (_) => const Center(
+          child: MagicCard(
+            title: 'Syncing Workspace',
+            subtitle: 'Actions paused while deploying',
+            content: 'Card controls are disabled during pipeline execution.',
+            appearance: CardAppearance.outlined,
+            disabled: true,
+            width: 360,
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Error & Edge Cases',
+        builder: (_) => const Center(
+          child: MagicCard(
+            title: 'Critical Build Pipeline Failure Across Polyglot Targets',
+            subtitle: 'Immediate remediation required',
+            content: 'Visual regression and typecheck assertions failed.',
+            appearance: CardAppearance.raised,
+            width: 320,
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Dark Theme Preview',
+        builder: (_) => Center(
+          child: darkThemePreview(
+            const MagicCard(
+              title: 'Dark Material 3 Card',
+              subtitle: 'Adaptive surface elevation',
+              content: 'Renders cleanly on dark background tokens.',
+              appearance: CardAppearance.raised,
+              width: 340,
+            ),
+          ),
+        ),
       ),
     ],
   );

@@ -1,7 +1,9 @@
+import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import { MagicIcon } from '../../core/icon';
+import { MagicMuiThemeProvider } from '../../theme/mui-theme';
 import { MagicButton } from '../button/button';
 import { MagicToolTip } from './tool-tip';
 
@@ -171,3 +173,114 @@ export const WithIconTrigger: Story = {
     </MagicToolTip>
   ),
 };
+
+/**
+ * Placement variants (`above`, `below`, `left`, `right`) around button triggers.
+ */
+export const Variants: Story = {
+  render: () => (
+    <Stack direction="row" spacing={2} useFlexGap sx={{ p: 3, flexWrap: 'wrap' }}>
+      <MagicToolTip position="above" message="Above tooltip">
+        <MagicButton variant="filled" label="Above" />
+      </MagicToolTip>
+      <MagicToolTip position="below" message="Below tooltip">
+        <MagicButton variant="tonal" label="Below" />
+      </MagicToolTip>
+      <MagicToolTip position="left" message="Left tooltip">
+        <MagicButton variant="outlined" label="Left" />
+      </MagicToolTip>
+      <MagicToolTip position="right" message="Right tooltip">
+        <MagicButton variant="elevated" label="Right" />
+      </MagicToolTip>
+    </Stack>
+  ),
+};
+
+/**
+ * Tooltips paired with triggers across atomic sizes and semantic color intents.
+ */
+export const SizesAndColors: Story = {
+  render: () => (
+    <Stack direction="row" spacing={2} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap', p: 2 }}>
+      <MagicToolTip message="Primary XS">
+        <MagicButton size="xs" color="primary" label="XS Primary" />
+      </MagicToolTip>
+      <MagicToolTip message="Secondary SM">
+        <MagicButton size="sm" color="secondary" label="SM Secondary" />
+      </MagicToolTip>
+      <MagicToolTip message="Tertiary MD">
+        <MagicButton size="md" color="tertiary" label="MD Tertiary" />
+      </MagicToolTip>
+      <MagicToolTip message="Success LG">
+        <MagicButton size="lg" color="success" label="LG Success" />
+      </MagicToolTip>
+      <MagicToolTip message="Error XL">
+        <MagicButton size="xl" color="error" label="XL Error" />
+      </MagicToolTip>
+    </Stack>
+  ),
+};
+
+/**
+ * Disabled tooltip and delayed tooltip trigger states.
+ */
+export const DisabledAndLoading: Story = {
+  render: () => (
+    <Stack direction="row" spacing={2} useFlexGap sx={{ p: 2 }}>
+      <MagicToolTip disabled message="Suppressed tooltip" label="Disabled Tooltip" />
+      <MagicToolTip showDelay={500} message="Delayed 500ms">
+        <MagicButton variant="outlined" loading loadingLabel="Loading..." label="Loading" />
+      </MagicToolTip>
+    </Stack>
+  ),
+};
+
+/**
+ * Edge cases: empty message and long multi-sentence tooltip text.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => (
+    <Stack direction="row" spacing={2} useFlexGap sx={{ p: 2 }}>
+      <MagicToolTip message="">
+        <MagicButton variant="outlined" label="Empty Message" />
+      </MagicToolTip>
+      <MagicToolTip message="An extended warning tooltip explaining why this destructive action requires administrator approval before proceeding.">
+        <MagicButton variant="filled" color="error" label="Long Warning Tooltip" />
+      </MagicToolTip>
+    </Stack>
+  ),
+};
+
+/**
+ * Icon button and custom composite trigger wrapped in `MagicToolTip`.
+ */
+export const CustomSlotsAndComposition: Story = {
+  render: () => (
+    <Stack direction="row" spacing={2} useFlexGap sx={{ alignItems: 'center', p: 2 }}>
+      <MagicToolTip message="Keyboard shortcuts (?)" position="right">
+        <MagicButton kind="icon" variant="tonal" leadingIcon={<MagicIcon icon="keyboard" />} ariaLabel="Shortcuts" />
+      </MagicToolTip>
+      <MagicToolTip message="Sync workspace status" position="below">
+        <MagicButton variant="filled" leadingIcon="sync" label="Sync" />
+      </MagicToolTip>
+    </Stack>
+  ),
+};
+
+/**
+ * Dark theme contrast verification using `cyan-orange` dark palette.
+ */
+export const DarkTheme: Story = {
+  globals: { theme: 'cyan-orange' },
+  parameters: { backgrounds: { default: 'dark' } },
+  render: () => (
+    <MagicMuiThemeProvider palette="cyan-orange">
+      <Box sx={{ bgcolor: 'background.default', color: 'text.primary', p: 2, borderRadius: 1 }}>
+        <MagicToolTip message="Dark theme tooltip" position="above">
+          <MagicButton variant="tonal" color="primary" label="Hover in Dark Theme" />
+        </MagicToolTip>
+      </Box>
+    </MagicMuiThemeProvider>
+  ),
+};
+

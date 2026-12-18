@@ -265,6 +265,50 @@ export const SizesAndColors: Story = {
 };
 
 /**
+ * Error intent, required selection, and long segment labels edge cases.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => (
+    <View style={{ gap: 16 }}>
+      <MagicButtonToggle
+        ariaLabel="Required severity"
+        color="error"
+        required
+        options={[
+          { value: 'low', label: 'Low Priority' },
+          { value: 'high', label: 'Critical Outage Escalation' },
+        ]}
+      />
+      <MagicButtonToggle
+        ariaLabel="Single option fallback"
+        defaultValue="only"
+        options={[{ value: 'only', label: 'Only Option' }]}
+      />
+    </View>
+  ),
+};
+
+/**
+ * Custom icon-led and rich option combinations in single and multiple modes.
+ */
+export const CustomSlotsAndComposition: Story = {
+  render: () => (
+    <View style={{ gap: 16 }}>
+      <MagicButtonToggle
+        ariaLabel="Media layout"
+        defaultValue="grid"
+        color="tertiary"
+        options={[
+          { value: 'list', label: 'List', icon: 'view_list' },
+          { value: 'grid', label: 'Grid', icon: 'grid_view' },
+          { value: 'table', label: 'Table', icon: 'table_chart' },
+        ]}
+      />
+    </View>
+  ),
+};
+
+/**
  * Dynamic Material 3 dark theme verification for `MagicButtonToggle`.
  */
 export const DarkTheme: Story = {

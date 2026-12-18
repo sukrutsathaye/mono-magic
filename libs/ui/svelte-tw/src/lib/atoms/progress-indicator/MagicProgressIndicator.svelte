@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { Progress } from 'bits-ui';
   import type {
     AtomicSize,
@@ -8,15 +9,19 @@
   import { cn } from '../../theme';
 
   /**
-   * Svelte 5 / Bits UI + Tailwind CSS v4 props for `MagicProgressIndicator`, implementing
-   * {@link ProgressIndicatorAtomProps} across linear bar (`Progress.Root`) and SVG circular spinner modes.
+   * Svelte 5 / Bits UI + Tailwind CSS v4 props for `MagicProgressIndicator`, extending
+   * {@link ProgressIndicatorAtomProps} with native `HTMLDivElement` attributes across
+   * linear bar (`Progress.Root`) and SVG circular spinner modes.
    */
-  export type MagicProgressIndicatorProps = ProgressIndicatorAtomProps;
+  export interface MagicProgressIndicatorProps
+    extends ProgressIndicatorAtomProps,
+      Omit<HTMLAttributes<HTMLDivElement>, 'id' | 'color'> {}
 
   let {
     id,
     testId = 'magic-progress-indicator',
     ariaLabel,
+    class: classProp,
     disabled = false,
     type = 'bar',
     mode = 'determinate',
@@ -26,6 +31,7 @@
     strokeWidth,
     color = 'primary',
     size = 'md',
+    ...restProps
   }: MagicProgressIndicatorProps = $props();
 
   const BAR_HEIGHT_CLASSES: Readonly<Record<AtomicSize, string>> = {
@@ -105,9 +111,11 @@
     class={cn(
       'inline-flex items-center justify-center',
       disabled && 'opacity-50',
+      classProp as string | undefined,
     )}
     style:width={`${resolvedDiameter}px`}
     style:height={`${resolvedDiameter}px`}
+    {...restProps}
   >
     <svg
       width={resolvedDiameter}
@@ -155,7 +163,9 @@
       BAR_HEIGHT_CLASSES[size as AtomicSize],
       BAR_TRACK_CLASSES[color as ColorIntent],
       disabled && 'opacity-50',
+      classProp as string | undefined,
     )}
+    {...restProps}
   >
     {#if mode === 'buffer'}
       <div

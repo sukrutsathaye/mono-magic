@@ -146,3 +146,86 @@ export const Sizes: Story = {
     `,
   }),
 };
+
+/**
+ * Submit button emphasis variants (`filled`, `tonal`, `outlined`).
+ */
+export const Variants: Story = {
+  render: () => ({
+    template: `
+      <div style="display: grid; gap: 12px; max-width: 520px;">
+        <magic-search-bar label="Filled Submit" buttonVariant="filled" />
+        <magic-search-bar label="Tonal Submit" buttonVariant="tonal" />
+        <magic-search-bar label="Outlined Submit" buttonVariant="outlined" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Combined atomic sizes (`xs`..`xl`) across semantic button color intents.
+ */
+export const SizesAndColors: Story = {
+  render: () => ({
+    template: `
+      <div style="display: grid; gap: 12px; max-width: 520px;">
+        <magic-search-bar size="xs" buttonColor="primary" label="XS Primary" />
+        <magic-search-bar size="sm" buttonColor="secondary" label="SM Secondary" />
+        <magic-search-bar size="md" buttonColor="tertiary" label="MD Tertiary" />
+        <magic-search-bar size="lg" buttonColor="success" label="LG Success" />
+        <magic-search-bar size="xl" buttonColor="error" label="XL Error" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Disabled and async loading search bar states.
+ */
+export const DisabledAndLoading: Story = {
+  render: () => ({
+    template: `
+      <div style="display: grid; gap: 12px; max-width: 520px;">
+        <magic-search-bar [disabled]="true" query="Locked query" label="Disabled Search" />
+        <magic-search-bar [loading]="true" query="Indexing..." label="Loading Search" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Edge cases: error-colored submit action and long query overflow.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => ({
+    template: `
+      <div style="max-width: 420px;">
+        <magic-search-bar label="Error Intent Search" buttonColor="error" query="very-long-search-query-verifying-horizontal-input-overflow" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Search bar composed with custom label, placeholder, and tonal CTA inside a header block.
+ */
+export const CustomSlotsAndComposition: Story = {
+  render: () => ({
+    template: `
+      <div style="display: grid; gap: 8px; max-width: 520px;">
+        <strong style="font-size: 14px;">Workspace Component Explorer</strong>
+        <magic-search-bar label="Filter packages" placeholder="e.g. react-mui, ng-mat, fl-mat..." submitLabel="Filter" buttonVariant="tonal" buttonColor="tertiary" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Dark theme contrast verification using `dark-theme` palette.
+ */
+export const DarkTheme: Story = {
+  globals: { theme: 'dark-theme' },
+  parameters: { backgrounds: { default: 'dark' } },
+  args: { query: 'Material 3' },
+};
+

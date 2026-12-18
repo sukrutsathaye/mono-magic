@@ -77,7 +77,7 @@ export function formatUncoveredRanges(lineNumbers) {
  */
 export function normalizeRelativeFile(rawPath, projectRoot = '') {
   const normalized = rawPath.replace(/\\/g, '/');
-  const rootNorm = projectRoot.replace(/\\/g, '/').replace(/\/+$/, '');
+  const rootNorm = projectRoot.replace(/\\/g, '/').replace(/(?<!\/)\/+$/, '');
   if (rootNorm) {
     const idx = normalized.indexOf(`${rootNorm}/`);
     if (idx !== -1) {

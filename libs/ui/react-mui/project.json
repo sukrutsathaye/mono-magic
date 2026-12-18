@@ -4,7 +4,7 @@
   "root": "libs/ui/react-mui",
   "sourceRoot": "libs/ui/react-mui/src",
   "projectType": "library",
-  "tags": ["scope:ui", "framework:react", "ds:material"],
+  "tags": ["scope:ui", "type:ui", "framework:react", "ds:material", "lang:ts"],
   "targets": {
     "test": {
       "executor": "nx:run-commands",

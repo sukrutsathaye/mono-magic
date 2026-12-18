@@ -190,3 +190,95 @@ export const ReadOnlyDisabledCustomAndSizes: Story = {
     `,
   }),
 };
+
+/**
+ * Default star rating wired to Storybook Controls.
+ */
+export const Default: Story = {};
+
+/**
+ * Full-star (`precision=1`), half-star (`precision=0.5`), and heart icon variants.
+ */
+export const Variants: Story = {
+  render: () => ({
+    template: `
+      <div style="display: grid; gap: 12px;">
+        <magic-rating label="Full Stars" [defaultValue]="4" [precision]="1" [showValue]="true" />
+        <magic-rating label="Half Stars" [defaultValue]="3.5" [precision]="0.5" color="primary" [showValue]="true" />
+        <magic-rating label="Hearts" [defaultValue]="4" icon="favorite" emptyIcon="favorite_border" color="error" [showValue]="true" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Combined atomic sizes (`xs`..`xl`) across semantic palette color intents.
+ */
+export const SizesAndColors: Story = {
+  render: () => ({
+    template: `
+      <div style="display: grid; gap: 12px;">
+        <magic-rating size="xs" color="primary" label="XS Primary" [defaultValue]="4" />
+        <magic-rating size="sm" color="secondary" label="SM Secondary" [defaultValue]="4" />
+        <magic-rating size="md" color="tertiary" label="MD Tertiary" [defaultValue]="4" />
+        <magic-rating size="lg" color="success" label="LG Success" [defaultValue]="4" />
+        <magic-rating size="xl" color="error" label="XL Error" [defaultValue]="4" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Read-only and disabled rating states.
+ */
+export const DisabledAndLoading: Story = {
+  render: () => ({
+    template: `
+      <div style="display: grid; gap: 12px;">
+        <magic-rating label="Read-Only Rating" [defaultValue]="4.5" [precision]="0.5" [readOnly]="true" [showValue]="true" [reviewCount]="312" />
+        <magic-rating label="Disabled Rating" [defaultValue]="2" [disabled]="true" [showValue]="true" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Edge cases: zero rating, low error score, and extended `max=10` scale.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => ({
+    template: `
+      <div style="display: grid; gap: 12px;">
+        <magic-rating label="Unrated (0)" [defaultValue]="0" [showValue]="true" [reviewCount]="0" color="neutral" />
+        <magic-rating label="Critical Low Score" [defaultValue]="1" color="error" [showValue]="true" [reviewCount]="19" />
+        <magic-rating label="10-Point Scale" [defaultValue]="9" [max]="10" color="tertiary" [showValue]="true" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Rating composed with custom sentiment icons, numeric value badge, and review count.
+ */
+export const CustomSlotsAndComposition: Story = {
+  args: {
+    label: 'Code Quality Sentiment',
+    defaultValue: 4.5,
+    precision: 0.5,
+    icon: 'thumb_up',
+    emptyIcon: 'thumb_up_off_alt',
+    color: 'success',
+    showValue: true,
+    reviewCount: 84,
+  },
+};
+
+/**
+ * Dark theme contrast verification using `dark-theme` palette.
+ */
+export const DarkTheme: Story = {
+  globals: { theme: 'dark-theme' },
+  parameters: { backgrounds: { default: 'dark' } },
+  args: { defaultValue: 4.5, precision: 0.5 },
+};
+

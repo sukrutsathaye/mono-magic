@@ -3,7 +3,7 @@
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/ui/rn-paper/src",
   "projectType": "library",
-  "tags": ["scope:ui", "framework:expo", "ds:paper"],
+  "tags": ["scope:ui", "type:ui", "framework:expo", "ds:paper", "lang:ts"],
   "targets": {
     "test": {
       "executor": "nx:run-commands",

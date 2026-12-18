@@ -18,7 +18,12 @@ from py_utils_nlp.segmentation import (
     split_paragraphs,
     split_sentences,
 )
-from py_utils_nlp.similarity import SimilarityMatch, cosine_similarity, top_k_similar
+from py_utils_nlp.similarity import (
+    SimilarityMatch,
+    cosine_similarity,
+    mmr_select,
+    top_k_similar,
+)
 
 __all__ = [
     "DEFAULT_STOPWORDS",
@@ -30,6 +35,7 @@ __all__ = [
     "extract_keywords_tfidf",
     "extract_keywords_yake",
     "mask_keyword_in_sentence",
+    "mmr_select",
     "plural_to_singular",
     "sentences_per_paragraph",
     "singular_to_plural",

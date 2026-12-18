@@ -46,7 +46,7 @@ Follow [roadmap-tracker](../roadmap-tracker/SKILL.md):
 
 ### Step 4 — Sync `AGENTS.md` & `GEMINI.md` (When Governance or Tooling Changes)
 Whenever adding or updating workspace skills (`.gemini/skills/`), specialist agents (`.gemini/agents/`), slash commands (`.gemini/commands/`), or architectural conventions:
-- Update the catalog in [GEMINI.md](../../../GEMINI.md) Section 3 and [AGENTS.md](../../../AGENTS.md).
+- Update [AGENTS.md](../../../AGENTS.md) when a shared rule changes or a new skill/agent becomes mandatory. Do **not** add skill, command or agent catalogs to `AGENTS.md` or `GEMINI.md`: agents discover them on demand, and catalogs in always-loaded files cost tokens on every turn. `GEMINI.md` holds only Gemini CLI / Antigravity specifics.
 - Re-run `node tools/ci/generate-repo-index.mjs` so Section 4 of `REPO_INDEX.md` matches.
 
 ---

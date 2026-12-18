@@ -19,6 +19,16 @@ SUBCOMMANDS:
 
 /// Parses CLI arguments (excluding `argv[0]`) and returns formatted stdout on success
 /// or a human-readable error message on failure.
+///
+/// # Examples
+///
+/// ```
+/// use rs_design_tokens::cli::run_cli;
+///
+/// let out = run_cli(["contrast", "--fg", "#000000", "--bg", "#ffffff"]).unwrap();
+/// assert!(out.contains("Contrast Ratio: 21.00:1"));
+/// assert!(out.contains("WCAG Level: AAA"));
+/// ```
 pub fn run_cli<I, S>(args: I) -> Result<String, String>
 where
     I: IntoIterator<Item = S>,

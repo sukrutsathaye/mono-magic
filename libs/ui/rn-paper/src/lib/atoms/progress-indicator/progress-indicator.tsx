@@ -15,6 +15,12 @@ import {
   useMagicPaperColors,
 } from '../../theme/paper-theme';
 
+/**
+ * Props for the React Native Paper `MagicProgressIndicator` atom.
+ *
+ * Extends the `ProgressIndicatorAtomProps` contract from `@mono-magic/atomic-design-interfaces` with
+ * React Native callbacks and uncontrolled-mode defaults.
+ */
 export interface MagicProgressIndicatorProps
   extends ProgressIndicatorAtomProps {
   /** Optional callback fired when progress reaches 100% in determinate mode. */

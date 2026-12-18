@@ -5,6 +5,7 @@ import Typography from '@mui/material/Typography';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, screen, userEvent, waitFor, within } from 'storybook/test';
 import { MagicButton } from '../../atoms/button/button';
+import { MagicMuiThemeProvider } from '../../theme/mui-theme';
 import { MagicDialog } from './dialog';
 
 function StatefulDialogDemo(args: React.ComponentProps<typeof MagicDialog>) {
@@ -225,3 +226,109 @@ export const NonDismissible: Story = {
     ],
   },
 };
+
+/**
+ * Scrollable vs. compact confirmation dialog variants.
+ */
+export const Variants: Story = {
+  args: {
+    size: 'sm',
+    title: 'Compact Confirmation',
+    subtitle: 'Small inline dialog variant',
+    content: 'Apply Material 3 token updates across all connected libraries?',
+    actions: [
+      { id: 'no', label: 'Not Now', variant: 'text', color: 'neutral' },
+      { id: 'yes', label: 'Apply', variant: 'tonal', color: 'secondary' },
+    ],
+  },
+};
+
+/**
+ * Large dialog size with semantic action button color intents.
+ */
+export const SizesAndColors: Story = {
+  args: {
+    size: 'lg',
+    title: 'Large Multi-Action Dialog',
+    subtitle: 'Showcasing semantic action colors',
+    content: 'Choose the target environment for the upcoming release.',
+    actions: [
+      { id: 'cancel', label: 'Cancel', variant: 'text', color: 'neutral' },
+      { id: 'stage', label: 'Stage', variant: 'tonal', color: 'tertiary' },
+      { id: 'prod', label: 'Deploy', variant: 'filled', color: 'success' },
+    ],
+  },
+};
+
+/**
+ * Dialog with disabled actions and non-dismissible state during async work.
+ */
+export const DisabledAndLoading: Story = {
+  args: {
+    dismissible: false,
+    showCloseButton: false,
+    title: 'Publishing Package...',
+    subtitle: 'Please wait while artifacts are signed',
+    content: 'Closing is temporarily disabled until publication completes.',
+    actions: [
+      { id: 'cancel', label: 'Cancel', variant: 'text', disabled: true },
+      { id: 'busy', label: 'Publishing...', variant: 'filled', disabled: true },
+    ],
+  },
+};
+
+/**
+ * Destructive error confirmation dialog with long wrapping title and warning text.
+ */
+export const ErrorAndEdgeCases: Story = {
+  args: {
+    title: 'Delete Workspace Permanently — Irreversible Action',
+    subtitle: 'All visual baselines and history will be lost',
+    content:
+      'Deleting this repository removes all branches, Storybook snapshots, and release tags immediately. Type confirmation is required in production environments.',
+    actions: [
+      { id: 'keep', label: 'Keep Workspace', variant: 'outlined', color: 'neutral' },
+      { id: 'delete', label: 'Delete Forever', variant: 'filled', color: 'error', icon: 'delete' },
+    ],
+  },
+};
+
+/**
+ * Dialog composed with custom `headerSlot`, projected children, and `footerSlot`.
+ */
+export const CustomSlotsAndComposition: Story = {
+  args: {
+    headerSlot: (
+      <Typography variant="overline" color="primary">
+        CUSTOM HEADER SLOT
+      </Typography>
+    ),
+    footerSlot: (
+      <Typography variant="caption" color="text.secondary">
+        Custom footer metadata • Press Esc to close
+      </Typography>
+    ),
+    content: undefined,
+    children: (
+      <Typography variant="body2">
+        Custom projected JSX body inside <strong>MagicDialog</strong>.
+      </Typography>
+    ),
+  },
+};
+
+/**
+ * Dark theme contrast verification using `cyan-orange` dark palette.
+ */
+export const DarkTheme: Story = {
+  globals: { theme: 'cyan-orange' },
+  parameters: { backgrounds: { default: 'dark' } },
+  render: (args) => (
+    <MagicMuiThemeProvider palette="cyan-orange">
+      <Box sx={{ bgcolor: 'background.default', color: 'text.primary', p: 2, borderRadius: 1 }}>
+        <StatefulDialogDemo {...args} />
+      </Box>
+    </MagicMuiThemeProvider>
+  ),
+};
+

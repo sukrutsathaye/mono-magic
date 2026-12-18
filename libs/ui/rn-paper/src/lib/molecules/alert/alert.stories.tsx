@@ -198,6 +198,79 @@ export const Variants: Story = {
 };
 
 /**
+ * Size scale comparison (`xs` through `xl`) across alert severities.
+ */
+export const SizesAndColors: Story = {
+  render: () => (
+    <View style={{ gap: 10, maxWidth: 560 }}>
+      <MagicAlert size="xs" severity="info" message="XS info alert" />
+      <MagicAlert size="sm" severity="success" message="SM success alert" />
+      <MagicAlert size="md" severity="warning" message="MD warning alert" />
+      <MagicAlert size="lg" severity="error" message="LG error alert" />
+      <MagicAlert size="xl" severity="info" variant="filled" message="XL filled info alert" />
+    </View>
+  ),
+};
+
+/**
+ * Non-dismissible persistent status banner without interactive controls.
+ */
+export const DisabledAndLoading: Story = {
+  render: () => (
+    <View style={{ gap: 12, maxWidth: 560 }}>
+      <MagicAlert
+        severity="info"
+        variant="outlined"
+        title="Syncing Workspace"
+        message="Background indexing is in progress. Dismissal is disabled until complete."
+        dismissible={false}
+      />
+    </View>
+  ),
+};
+
+/**
+ * Error severity and long multi-line message overflow without icon or title.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => (
+    <View style={{ gap: 12, maxWidth: 360 }}>
+      <MagicAlert
+        severity="error"
+        variant="filled"
+        title="Fatal Validation Failure"
+        message="Multiple required fields failed schema validation and the deployment artifact could not be signed."
+        actionLabel="View Logs"
+      />
+      <MagicAlert
+        severity="warning"
+        hideIcon
+        message="Icon-less compact message without a title."
+      />
+    </View>
+  ),
+};
+
+/**
+ * Custom icon override, inline action button, and dismissible controls.
+ */
+export const CustomSlotsAndComposition: Story = {
+  render: () => (
+    <View style={{ maxWidth: 560 }}>
+      <MagicAlert
+        severity="success"
+        variant="standard"
+        icon="rocket_launch"
+        title="Release Ready"
+        message="All 31 polyglot components passed visual regression checks."
+        actionLabel="Publish"
+        dismissible
+      />
+    </View>
+  ),
+};
+
+/**
  * Alerts rendered inside a dark Material 3 palette.
  */
 export const DarkTheme: Story = {

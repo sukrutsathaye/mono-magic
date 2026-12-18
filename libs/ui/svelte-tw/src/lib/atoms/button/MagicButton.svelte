@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
+  import type { HTMLButtonAttributes } from 'svelte/elements';
   import { Button as BitsButton } from 'bits-ui';
   import type {
     AtomicSize,
@@ -18,9 +19,15 @@
 
   /**
    * Svelte 5 / Bits UI + Tailwind CSS v4 props for `MagicButton`, extending
-   * {@link ButtonAtomProps} with native click callback and default `Snippet` slot.
+   * {@link ButtonAtomProps} with native `HTMLButtonAttributes`, click callback,
+   * and default `Snippet` slot.
    */
-  export interface MagicButtonProps extends ButtonAtomProps {
+  export interface MagicButtonProps
+    extends ButtonAtomProps,
+      Omit<
+        HTMLButtonAttributes,
+        'id' | 'type' | 'disabled' | 'color' | 'onclick' | 'children'
+      > {
     /** Native HTML button `type` attribute (`button`, `submit`, or `reset`). */
     type?: ButtonType;
     /** Click handler invoked when the button is neither `disabled` nor `loading`. */
@@ -33,6 +40,7 @@
     id,
     testId = 'magic-button',
     ariaLabel,
+    class: classProp,
     disabled = false,
     label,
     variant = 'filled',
@@ -49,6 +57,7 @@
     type = 'button',
     onclick,
     children,
+    ...restProps
   }: MagicButtonProps = $props();
 
   const SHAPE_CLASSES: Readonly<Record<ButtonShape, string>> = {
@@ -123,7 +132,9 @@
     fullWidth && 'w-full',
     isBlocked && 'opacity-50 cursor-not-allowed',
     !disableRipple && !isBlocked && 'active:scale-[0.98]',
+    classProp as string | undefined,
   )}
+  {...restProps}
 >
   {#if loading}
     <span

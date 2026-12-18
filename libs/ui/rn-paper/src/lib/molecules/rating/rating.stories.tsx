@@ -159,6 +159,53 @@ export const StatesAndSizes: Story = {
 };
 
 /**
+ * All 5 size tokens (`xs`..`xl`) and semantic color intents for ratings.
+ */
+export const SizesAndColors: Story = {
+  render: () => (
+    <View style={{ gap: 10 }}>
+      <MagicRating size="xs" color="primary" defaultValue={5} label="XS Primary" />
+      <MagicRating size="sm" color="secondary" defaultValue={4} label="SM Secondary" />
+      <MagicRating size="md" color="tertiary" defaultValue={3.5} precision={0.5} label="MD Tertiary" />
+      <MagicRating size="lg" color="success" defaultValue={5} label="LG Success" />
+      <MagicRating size="xl" color="warning" defaultValue={4} label="XL Warning" />
+    </View>
+  ),
+};
+
+/**
+ * Edge cases: unrated (0 stars), critical low rating (`error`), and 0 review count.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => (
+    <View style={{ gap: 12 }}>
+      <MagicRating label="Unrated Item" value={0} showValue reviewCount={0} color="neutral" />
+      <MagicRating label="Low Score Alert" value={1} showValue reviewCount={14} color="error" readOnly />
+    </View>
+  ),
+};
+
+/**
+ * Compact rating summary composition with decimal readout and review count.
+ */
+export const CustomSlotsAndComposition: Story = {
+  render: () => (
+    <View style={{ gap: 8 }}>
+      <MagicRating
+        label="Verified Workspace Score"
+        value={4.5}
+        precision={0.5}
+        showValue
+        reviewCount={1024}
+        color="warning"
+        size="lg"
+        readOnly
+      />
+    </View>
+  ),
+};
+
+/**
  * Rating controls rendered inside a dark Material 3 palette.
  */
 export const DarkTheme: Story = {

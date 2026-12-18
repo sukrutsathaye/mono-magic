@@ -1,4 +1,4 @@
-import { useId, type Ref, type SyntheticEvent } from 'react';
+import { useId, type HTMLAttributes, type Ref, type SyntheticEvent } from 'react';
 import MuiRating from '@mui/material/Rating';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
@@ -10,6 +10,14 @@ import type {
 import { MagicIcon } from '../../core/icon';
 import { useControllableState } from '../../core/use-controllable-state';
 import { resolveMagicIntentColors } from '../../theme/mui-theme';
+
+/**
+ * Slot-level HTML prop overrides for {@link MagicRating}.
+ */
+export interface MagicRatingSlotProps {
+  /** Additional native attributes applied to the root container `Stack` `<div>` element. */
+  root?: Omit<HTMLAttributes<HTMLDivElement>, 'color' | 'onChange'>;
+}
 
 /**
  * Props for {@link MagicRating}, extending {@link RatingMoleculeProps}
@@ -24,6 +32,8 @@ export interface MagicRatingProps extends RatingMoleculeProps {
   onHoverChange?: (value: number) => void;
   /** Optional MUI `sx` overrides applied to the outer container `Stack`. */
   sx?: SxProps<Theme>;
+  /** Optional slot-level attribute overrides forwarded to the root container `Stack` element. */
+  slotProps?: MagicRatingSlotProps;
   /** Optional CSS class name applied to the outer container `Stack`. */
   className?: string;
   /** React 19 ref forwarded directly to the outer container `<div>` element. */
@@ -77,6 +87,7 @@ export function MagicRating({
   onChange,
   onHoverChange,
   sx,
+  slotProps,
   className,
   ref,
 }: MagicRatingProps) {
@@ -115,6 +126,7 @@ export function MagicRating({
 
   return (
     <Stack
+      {...slotProps?.root}
       ref={ref}
       id={id}
       direction="row"

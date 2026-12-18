@@ -1,4 +1,4 @@
-import type { ReactNode, Ref } from 'react';
+import type { HTMLAttributes, ReactNode, Ref } from 'react';
 import Avatar from '@mui/material/Avatar';
 import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
@@ -18,6 +18,14 @@ import type {
 } from '@mono-magic/atomic-design-interfaces';
 import { MagicButton } from '../../atoms/button/button';
 import { MagicIcon } from '../../core/icon';
+
+/**
+ * Slot-level HTML prop overrides for {@link MagicCard}.
+ */
+export interface MagicCardSlotProps {
+  /** Additional native attributes applied to the root `Card` `<div>` element. */
+  root?: Omit<HTMLAttributes<HTMLDivElement>, 'color'>;
+}
 
 /**
  * Props for {@link MagicCard}, extending {@link CardMoleculeProps}
@@ -42,6 +50,8 @@ export interface MagicCardProps extends CardMoleculeProps {
   children?: ReactNode;
   /** Optional MUI `sx` overrides applied to the root `Card`. */
   sx?: SxProps<Theme>;
+  /** Optional slot-level attribute overrides forwarded to the root `Card` element. */
+  slotProps?: MagicCardSlotProps;
   /** Optional CSS class name applied to the root `Card`. */
   className?: string;
   /** React 19 ref forwarded directly to the underlying `Card` `<div>` element. */
@@ -117,6 +127,7 @@ export function MagicCard({
   footerSlot,
   children,
   sx,
+  slotProps,
   className,
   ref,
 }: MagicCardProps) {
@@ -148,6 +159,7 @@ export function MagicCard({
 
   return (
     <Card
+      {...slotProps?.root}
       ref={ref}
       id={id}
       data-testid={testId}

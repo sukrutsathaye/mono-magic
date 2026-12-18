@@ -208,6 +208,50 @@ export const SizesAndColors: Story = {
 };
 
 /**
+ * Error intent, required unselected state, and long option label wrapping edge cases.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => (
+    <View style={{ gap: 16, maxWidth: 320 }}>
+      <MagicRadioButton
+        ariaLabel="Required error group"
+        color="error"
+        required
+        vertical
+        options={[
+          {
+            value: 'accept',
+            label: 'Acknowledge mandatory compliance and retention policy',
+          },
+          { value: 'decline', label: 'Decline and cancel request' },
+        ]}
+      />
+    </View>
+  ),
+};
+
+/**
+ * Custom composition comparing before/after label placements and mixed disabled options.
+ */
+export const CustomSlotsAndComposition: Story = {
+  render: () => (
+    <View style={{ gap: 16 }}>
+      <MagicRadioButton
+        ariaLabel="Billing cycle"
+        color="tertiary"
+        labelPosition="before"
+        defaultValue="pro"
+        options={[
+          { value: 'starter', label: 'Starter ($0)' },
+          { value: 'pro', label: 'Pro ($29)' },
+          { value: 'enterprise', label: 'Enterprise (Contact Sales)', disabled: true },
+        ]}
+      />
+    </View>
+  ),
+};
+
+/**
  * Dynamic Material 3 dark theme verification for `MagicRadioButton`.
  */
 export const DarkTheme: Story = {

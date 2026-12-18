@@ -1,5 +1,7 @@
 import { OverlayContainer } from '@angular/cdk/overlay';
+import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { vi } from 'vitest';
 import type {
   AtomicSize,
@@ -7,6 +9,20 @@ import type {
   DateRangeValue,
 } from '@mono-magic/atomic-design-interfaces';
 import { MagicDatePickerComponent } from './date-picker.component';
+
+@Component({
+  imports: [ReactiveFormsModule, MagicDatePickerComponent],
+  template: `
+    <magic-date-picker
+      testId="dp-form"
+      label="Appointment"
+      [formControl]="control"
+    />
+  `,
+})
+class ReactiveDatePickerHostComponent {
+  readonly control = new FormControl<string | null>('2026-08-15');
+}
 
 describe('MagicDatePickerComponent', () => {
   let fixture: ComponentFixture<MagicDatePickerComponent>;
@@ -109,7 +125,7 @@ describe('MagicDatePickerComponent', () => {
 
     it('updates single value via calendar selection, time input, and clear button', async () => {
       const valueSpy = vi.fn();
-      fixture.componentInstance.valueChange.subscribe(valueSpy);
+      fixture.componentInstance.value.subscribe(valueSpy);
 
       setInputs({
         defaultValue: '2026-06-15T14:30',
@@ -232,7 +248,7 @@ describe('MagicDatePickerComponent', () => {
     it('honors controlled value/rangeValue, readOnly, and disabled states', () => {
       const valueSpy = vi.fn();
       const rangeSpy = vi.fn();
-      fixture.componentInstance.valueChange.subscribe(valueSpy);
+      fixture.componentInstance.value.subscribe(valueSpy);
       fixture.componentInstance.rangeValueChange.subscribe(rangeSpy);
 
       const range: DateRangeValue = { start: '2026-07-01', end: '2026-07-07' };
@@ -246,14 +262,14 @@ describe('MagicDatePickerComponent', () => {
       fixture.componentInstance.clearValue();
       expect(valueSpy).not.toHaveBeenCalled();
 
-      // Clear when controlled (non-readonly)
+      // Clear when non-readonly updates the value model
       setInputs({ readOnly: false });
       const clearBtn = host().querySelector(
         '[data-testid="dp-clear"]',
       ) as HTMLButtonElement;
       clearBtn.click();
       expect(valueSpy).toHaveBeenCalledWith(null);
-      expect(fixture.componentInstance.currentValue()).toBe('2026-07-01');
+      expect(fixture.componentInstance.currentValue()).toBeNull();
 
       setInputs({ disabled: true, readOnly: false });
       expect(host().classList).toContain('magic-date-picker--disabled');
@@ -267,6 +283,40 @@ describe('MagicDatePickerComponent', () => {
       rangeClearBtn.click();
       expect(rangeSpy).toHaveBeenCalledWith(null);
       expect(fixture.componentInstance.currentRangeValue()).toEqual(range);
+    });
+  });
+
+  describe('forms integration', () => {
+    it('integrates with Reactive Forms (FormControl)', () => {
+      const hostFixture = TestBed.createComponent(
+        ReactiveDatePickerHostComponent,
+      );
+      hostFixture.detectChanges();
+
+      const el = hostFixture.nativeElement as HTMLElement;
+      const inputEl = el.querySelector(
+        '[data-testid="dp-form-input"]',
+      ) as HTMLInputElement;
+      expect(inputEl.value).toContain('2026');
+
+      const clearBtn = el.querySelector(
+        '[data-testid="dp-form-clear"]',
+      ) as HTMLButtonElement;
+      clearBtn.click();
+      hostFixture.detectChanges();
+      expect(hostFixture.componentInstance.control.value).toBeNull();
+
+      inputEl.dispatchEvent(new FocusEvent('blur'));
+      hostFixture.detectChanges();
+      expect(hostFixture.componentInstance.control.touched).toBe(true);
+
+      hostFixture.componentInstance.control.setValue('2026-09-20');
+      hostFixture.detectChanges();
+      expect(inputEl.value).toContain('2026');
+
+      hostFixture.componentInstance.control.disable();
+      hostFixture.detectChanges();
+      expect(inputEl.disabled).toBe(true);
     });
   });
 });

@@ -11,6 +11,7 @@ import '../widgetbook_helpers.dart';
 WidgetbookComponent buildTextInputComponent() {
   return WidgetbookComponent(
     name: 'MagicTextInput',
+    isInitiallyExpanded: false,
     useCases: <WidgetbookUseCase>[
       WidgetbookUseCase(
         name: 'Interactive Playground',
@@ -157,6 +158,104 @@ WidgetbookComponent buildTextInputComponent() {
             ),
           );
         },
+      ),
+      WidgetbookUseCase(
+        name: 'Sizes & Color Intents',
+        builder: (_) => const Center(
+          child: SizedBox(
+            width: 340,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                MagicTextInput(size: AtomicSize.xs, placeholder: 'XS Input'),
+                SizedBox(height: 8),
+                MagicTextInput(size: AtomicSize.sm, placeholder: 'SM Input'),
+                SizedBox(height: 8),
+                MagicTextInput(size: AtomicSize.md, placeholder: 'MD Input'),
+                SizedBox(height: 8),
+                MagicTextInput(size: AtomicSize.lg, placeholder: 'LG Input'),
+                SizedBox(height: 8),
+                MagicTextInput(size: AtomicSize.xl, placeholder: 'XL Input'),
+              ],
+            ),
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Disabled & Loading States',
+        builder: (_) => const Center(
+          child: SizedBox(
+            width: 340,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                MagicTextInput(disabled: true, value: 'Disabled value'),
+                SizedBox(height: 12),
+                MagicTextInput(readOnly: true, value: 'Read-only value'),
+              ],
+            ),
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Error & Edge Cases',
+        builder: (_) => const Center(
+          child: SizedBox(
+            width: 340,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                MagicTextInput(
+                  invalid: true,
+                  value: 'invalid-long-endpoint-value-exceeding-width',
+                ),
+                SizedBox(height: 12),
+                MagicTextInput(
+                  invalid: true,
+                  placeholder: 'Required field cannot be empty',
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Custom Slots & Icons',
+        builder: (_) => const Center(
+          child: SizedBox(
+            width: 340,
+            child: MagicFormField(
+              label: 'Work Email',
+              hint: 'Wrapped inside MagicFormField',
+              prefix: Icon(Icons.mail_outline),
+              child: MagicTextInput(
+                type: TextInputTypeKind.email,
+                placeholder: 'ada@mono-magic.dev',
+              ),
+            ),
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Dark Theme Preview',
+        builder: (_) => Center(
+          child: darkThemePreview(
+            const SizedBox(
+              width: 340,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  MagicTextInput(
+                    type: TextInputTypeKind.email,
+                    value: 'dark@mono-magic.dev',
+                  ),
+                  SizedBox(height: 12),
+                  MagicTextInput(invalid: true, value: 'invalid-token'),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     ],
   );

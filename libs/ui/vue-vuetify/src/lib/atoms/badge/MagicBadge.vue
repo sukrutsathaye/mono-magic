@@ -17,6 +17,8 @@ import {
  */
 export type MagicBadgeProps = BadgeAtomProps;
 
+defineOptions({ inheritAttrs: false });
+
 const props = withDefaults(defineProps<MagicBadgeProps>(), {
   content: undefined,
   color: 'primary',
@@ -65,6 +67,7 @@ const accessibleLabel = computed(
     :aria-disabled="disabled ? 'true' : undefined"
     class="magic-badge-wrapper d-inline-flex align-center"
     :class="{ 'opacity-50': disabled }"
+    v-bind="$attrs"
   >
     <v-badge
       :model-value="isVisible"

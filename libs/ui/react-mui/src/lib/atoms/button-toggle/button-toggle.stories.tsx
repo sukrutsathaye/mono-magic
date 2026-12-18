@@ -1,6 +1,8 @@
+import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, within } from 'storybook/test';
+import { MagicMuiThemeProvider } from '../../theme/mui-theme';
 import { MagicButtonToggle } from './button-toggle';
 
 /**
@@ -265,3 +267,157 @@ export const DisabledAndDisabledInteractive: Story = {
     await expect(args.onChange).not.toHaveBeenCalled();
   },
 };
+
+/**
+ * Standard M3 tonal pill vs. legacy filled appearance variants.
+ */
+export const Variants: Story = {
+  render: () => (
+    <Stack spacing={2}>
+      <MagicButtonToggle
+        appearance="standard"
+        defaultValue="day"
+        ariaLabel="Standard variant"
+        options={[
+          { value: 'day', label: 'Day' },
+          { value: 'week', label: 'Week' },
+          { value: 'month', label: 'Month' },
+        ]}
+      />
+      <MagicButtonToggle
+        appearance="legacy"
+        hideSelectionIndicator
+        defaultValue="week"
+        ariaLabel="Legacy variant"
+        options={[
+          { value: 'day', label: 'Day' },
+          { value: 'week', label: 'Week' },
+          { value: 'month', label: 'Month' },
+        ]}
+      />
+    </Stack>
+  ),
+};
+
+/**
+ * Combined atomic sizes (`xs`..`xl`) across semantic palette color intents.
+ */
+export const SizesAndColors: Story = {
+  render: () => (
+    <Stack spacing={1.5}>
+      <MagicButtonToggle
+        size="xs"
+        color="primary"
+        defaultValue="a"
+        ariaLabel="XS Primary"
+        options={[{ value: 'a', label: 'XS' }, { value: 'b', label: 'Primary' }]}
+      />
+      <MagicButtonToggle
+        size="sm"
+        color="secondary"
+        defaultValue="a"
+        ariaLabel="SM Secondary"
+        options={[{ value: 'a', label: 'SM' }, { value: 'b', label: 'Secondary' }]}
+      />
+      <MagicButtonToggle
+        size="md"
+        color="tertiary"
+        defaultValue="a"
+        ariaLabel="MD Tertiary"
+        options={[{ value: 'a', label: 'MD' }, { value: 'b', label: 'Tertiary' }]}
+      />
+      <MagicButtonToggle
+        size="lg"
+        color="success"
+        defaultValue="a"
+        ariaLabel="LG Success"
+        options={[{ value: 'a', label: 'LG' }, { value: 'b', label: 'Success' }]}
+      />
+      <MagicButtonToggle
+        size="xl"
+        color="error"
+        defaultValue="a"
+        ariaLabel="XL Error"
+        options={[{ value: 'a', label: 'XL' }, { value: 'b', label: 'Error' }]}
+      />
+    </Stack>
+  ),
+};
+
+/**
+ * Disabled and `disabledInteractive` states.
+ */
+export const DisabledAndLoading: Story = {
+  render: () => (
+    <Stack spacing={1.5}>
+      <MagicButtonToggle
+        disabled
+        defaultValue="a"
+        ariaLabel="Disabled group"
+        options={[{ value: 'a', label: 'Disabled A' }, { value: 'b', label: 'Disabled B' }]}
+      />
+      <MagicButtonToggle
+        disabled
+        disabledInteractive
+        defaultValue="a"
+        ariaLabel="Disabled interactive group"
+        options={[{ value: 'a', label: 'Interactive A' }, { value: 'b', label: 'Interactive B' }]}
+      />
+    </Stack>
+  ),
+};
+
+/**
+ * Edge cases: error color intent, empty options list, and long segment labels.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => (
+    <Stack spacing={2}>
+      <MagicButtonToggle
+        color="error"
+        required
+        ariaLabel="Error intent"
+        defaultValue="critical"
+        options={[
+          { value: 'critical', label: 'Critical Severity' },
+          { value: 'high', label: 'High Priority Alert' },
+        ]}
+      />
+      <MagicButtonToggle ariaLabel="Empty options" options={[]} />
+    </Stack>
+  ),
+};
+
+/**
+ * Icon-equipped segments in horizontal and vertical composition.
+ */
+export const CustomSlotsAndComposition: Story = {
+  render: () => (
+    <MagicButtonToggle
+      selectionMode="multiple"
+      defaultValue={['bold', 'italic']}
+      ariaLabel="Rich editor toolbar"
+      options={[
+        { value: 'bold', label: 'Bold', icon: 'format_bold' },
+        { value: 'italic', label: 'Italic', icon: 'format_italic' },
+        { value: 'underline', label: 'Underline', icon: 'format_underlined' },
+      ]}
+    />
+  ),
+};
+
+/**
+ * Dark theme contrast verification using `cyan-orange` dark palette.
+ */
+export const DarkTheme: Story = {
+  globals: { theme: 'cyan-orange' },
+  parameters: { backgrounds: { default: 'dark' } },
+  render: (args) => (
+    <MagicMuiThemeProvider palette="cyan-orange">
+      <Box sx={{ bgcolor: 'background.default', color: 'text.primary', p: 2, borderRadius: 1 }}>
+        <MagicButtonToggle {...args} defaultValue="center" />
+      </Box>
+    </MagicMuiThemeProvider>
+  ),
+};
+

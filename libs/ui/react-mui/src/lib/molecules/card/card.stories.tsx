@@ -5,6 +5,7 @@ import Typography from '@mui/material/Typography';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { ChipItem } from '@mono-magic/atomic-design-interfaces';
+import { MagicMuiThemeProvider } from '../../theme/mui-theme';
 import { MagicCard } from './card';
 
 /**
@@ -273,3 +274,114 @@ export const CustomSlots: Story = {
     </MagicCard>
   ),
 };
+
+/**
+ * Outlined vs. raised card surfaces and basic / actions / chips variants.
+ */
+export const Variants: Story = {
+  render: () => (
+    <Stack direction="row" spacing={2} useFlexGap sx={{ flexWrap: 'wrap' }}>
+      <MagicCard title="Outlined" subtitle="Standard border" content="Minimal surface." appearance="outlined" width="260px" />
+      <MagicCard title="Raised" subtitle="Elevated container" content="Elevated M3 surface." appearance="raised" width="260px" />
+    </Stack>
+  ),
+};
+
+/**
+ * Card media size presets and action color intents.
+ */
+export const SizesAndColors: Story = {
+  render: () => (
+    <Stack direction="row" spacing={2} useFlexGap sx={{ flexWrap: 'wrap' }}>
+      <MagicCard
+        title="Small Media"
+        imageSrc={SAMPLE_SVG_IMAGE}
+        imageSize="small"
+        variant="with-actions"
+        actions={[{ id: 'p', label: 'Primary', variant: 'filled', color: 'primary' }]}
+        width="260px"
+      />
+      <MagicCard
+        title="Medium Media"
+        imageSrc={SAMPLE_SVG_IMAGE}
+        imageSize="medium"
+        variant="with-actions"
+        actions={[{ id: 's', label: 'Secondary', variant: 'tonal', color: 'secondary' }]}
+        width="260px"
+      />
+    </Stack>
+  ),
+};
+
+/**
+ * Card with disabled action controls indicating a locked or loading workflow.
+ */
+export const DisabledAndLoading: Story = {
+  args: {
+    title: 'Deployment In Progress',
+    subtitle: 'Actions locked until verification finishes',
+    variant: 'with-actions',
+    actions: [
+      { id: 'cancel', label: 'Cancel', variant: 'text', disabled: true },
+      { id: 'deploy', label: 'Deploying...', variant: 'filled', disabled: true },
+    ],
+  },
+};
+
+/**
+ * Edge cases: empty minimal card and long wrapping title/content with error action.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => (
+    <Stack direction="row" spacing={2} useFlexGap sx={{ flexWrap: 'wrap' }}>
+      <MagicCard title="Empty Card" width="240px" />
+      <MagicCard
+        title="Critical Storage Quota Warning — Action Required Immediately"
+        subtitle="Workspace limit exceeded"
+        content="This card tests long wrapping headers, dense diagnostic body text, and destructive action styling inside a constrained container."
+        variant="with-actions"
+        actions={[{ id: 'purge', label: 'Purge Cache', variant: 'filled', color: 'error' }]}
+        width="280px"
+      />
+    </Stack>
+  ),
+};
+
+/**
+ * Full custom header, media, body, and footer slot composition.
+ */
+export const CustomSlotsAndComposition: Story = {
+  render: (args) => (
+    <MagicCard
+      {...args}
+      headerSlot={<Typography variant="overline" color="primary">COMPOSITE CARD</Typography>}
+      footerSlot={<Typography variant="caption" color="text.secondary">Footer slot metadata</Typography>}
+    >
+      <Typography variant="body2">Projected body content inside MagicCard.</Typography>
+    </MagicCard>
+  ),
+};
+
+/**
+ * Dark theme contrast verification using `cyan-orange` dark palette.
+ */
+export const DarkTheme: Story = {
+  globals: { theme: 'cyan-orange' },
+  parameters: { backgrounds: { default: 'dark' } },
+  render: (args) => (
+    <MagicMuiThemeProvider palette="cyan-orange">
+      <Box sx={{ bgcolor: 'background.default', color: 'text.primary', p: 2, borderRadius: 1 }}>
+        <MagicCard
+          {...args}
+          appearance="raised"
+          variant="with-actions"
+          actions={[
+            { id: 'cancel', label: 'Cancel', variant: 'text', color: 'neutral' },
+            { id: 'save', label: 'Save', variant: 'filled', color: 'primary' },
+          ]}
+        />
+      </Box>
+    </MagicMuiThemeProvider>
+  ),
+};
+

@@ -1,0 +1,69 @@
+<main
+  class="magic-auth-template__page"
+  [attr.id]="id() || null"
+  [attr.data-testid]="testId() || null"
+  [attr.aria-label]="ariaLabel() || brandTitle()"
+>
+  <section class="magic-auth-template__brand" aria-labelledby="magic-auth-template-brand">
+    <h1 id="magic-auth-template-brand" class="magic-auth-template__title">{{ brandTitle() }}</h1>
+    @if (tagline()) {
+      <p class="magic-auth-template__tagline">{{ tagline() }}</p>
+    }
+    @if (highlights().length > 0) {
+      <ul class="magic-auth-template__highlights">
+        @for (highlight of highlights(); track $index) {
+          <li>{{ highlight }}</li>
+        }
+      </ul>
+    }
+  </section>
+
+  <section class="magic-auth-template__panel">
+    @if (rolePickerVisible()) {
+      <div class="magic-auth-template__roles" role="group" aria-labelledby="magic-auth-template-role-label">
+        <span id="magic-auth-template-role-label" class="magic-auth-template__role-label">I am a</span>
+        <magic-button-toggle
+          testId="auth-template-role"
+          ariaLabel="Account role"
+          name="role"
+          [options]="roleOptions()"
+          [value]="currentRole()"
+          [color]="form().color ?? 'primary'"
+          [disabled]="formLocked()"
+          (changed)="handleRoleChange($event)"
+        />
+        @if (roleDescription()) {
+          <p class="magic-auth-template__role-description">{{ roleDescription() }}</p>
+        }
+      </div>
+    }
+    <magic-auth-form
+      testId="auth-template-form"
+      [mode]="currentMode()"
+      [availableModes]="form().availableModes ?? ['sign-in', 'sign-up', 'forgot-password']"
+      [title]="form().title"
+      [subtitle]="form().subtitle"
+      [logo]="form().logo"
+      [values]="form().values"
+      [errors]="form().errors"
+      [statusMessage]="form().statusMessage"
+      [statusSeverity]="form().statusSeverity ?? 'info'"
+      [oauthProviders]="form().oauthProviders ?? []"
+      [showRememberMe]="form().showRememberMe ?? true"
+      [showTermsCheckbox]="form().showTermsCheckbox ?? true"
+      [showPasswordToggle]="form().showPasswordToggle ?? true"
+      [submitLabel]="form().submitLabel"
+      [termsLabel]="form().termsLabel ?? 'I agree to the Terms of Service'"
+      [elevated]="form().elevated ?? true"
+      [color]="form().color ?? 'primary'"
+      [size]="form().size ?? 'md'"
+      [disabled]="form().disabled ?? false"
+      [loading]="form().loading ?? false"
+      [readOnly]="form().readOnly ?? false"
+      (modeChange)="handleModeChange($event)"
+      (formSubmitted)="handleSubmit($event)"
+      (oauthClick)="oauthClick.emit($event)"
+      (forgotPasswordClick)="forgotPasswordClick.emit()"
+    />
+  </section>
+</main>

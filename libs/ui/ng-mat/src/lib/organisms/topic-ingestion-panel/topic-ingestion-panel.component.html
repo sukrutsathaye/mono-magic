@@ -1,0 +1,177 @@
+<section
+  class="magic-topic-ingestion-panel__shell"
+  [attr.id]="id() || null"
+  [attr.data-testid]="testId() || null"
+>
+  <magic-card
+    [appearance]="elevated() ? 'raised' : 'outlined'"
+    [title]="title()"
+    [ariaLabel]="ariaLabel() || title() || 'Topic ingestion'"
+  >
+    <form
+      class="magic-topic-ingestion-panel__form"
+      [attr.aria-label]="ariaLabel() || title() || 'Topic ingestion'"
+      [attr.aria-busy]="loading() || jobActive() || null"
+      novalidate
+      (submit)="handleSubmit($event)"
+    >
+      @if (errors()?.form; as formError) {
+        <magic-alert testId="topic-ingestion-form-error" severity="error" [message]="formError" [size]="size()" />
+      }
+
+      <div class="magic-topic-ingestion-panel__row">
+        <magic-form-field
+          class="magic-topic-ingestion-panel__grow"
+          label="Topic title"
+          floatLabel="always"
+          [errorText]="errors()?.title"
+          [size]="size()"
+        >
+          <magic-text-input
+            testId="topic-ingestion-title"
+            name="title"
+            placeholder="Black Hole"
+            [required]="true"
+            [value]="currentValues().title"
+            [disabled]="locked()"
+            [size]="size()"
+            (valueChange)="updateField('title', $event)"
+          />
+        </magic-form-field>
+        <magic-select
+          class="magic-topic-ingestion-panel__source"
+          testId="topic-ingestion-source"
+          label="Source"
+          [options]="sourceOptions()"
+          [value]="currentValues().source"
+          [disabled]="locked()"
+          [size]="size()"
+          (valueChange)="updateSource($event)"
+        />
+      </div>
+
+      @if (usesQuery()) {
+        <magic-form-field
+          [label]="queryLabel()"
+          floatLabel="always"
+          [errorText]="errors()?.query"
+          [size]="size()"
+        >
+          <magic-text-input
+            testId="topic-ingestion-query"
+            name="query"
+            [type]="currentValues().source === 'wikipedia' ? 'text' : 'url'"
+            [placeholder]="currentValues().source === 'wikipedia' ? 'Black hole' : 'https://example.org/book.pdf'"
+            [required]="true"
+            [value]="currentValues().query ?? ''"
+            [disabled]="locked()"
+            [size]="size()"
+            (valueChange)="updateField('query', $event)"
+          />
+        </magic-form-field>
+      } @else {
+        <magic-form-field
+          class="magic-topic-ingestion-panel__field"
+          [label]="currentValues().source === 'markdown' ? 'Markdown content' : 'Text content'"
+          [errorText]="errors()?.content"
+          [hint]="(currentValues().content ?? '').length + ' characters'"
+          [size]="size()"
+        >
+          <textarea
+            matInput
+            class="magic-topic-ingestion-panel__textarea"
+            data-testid="topic-ingestion-content"
+            name="content"
+            rows="6"
+            [value]="currentValues().content ?? ''"
+            [disabled]="locked()"
+            (input)="updateContent($event)"
+          ></textarea>
+        </magic-form-field>
+      }
+
+      @if (showLlmToggle()) {
+        <div class="magic-topic-ingestion-panel__llm">
+          <magic-slide-toggle
+            testId="topic-ingestion-llm"
+            label="Use the LLM tier for questions"
+            [checked]="!!currentValues().useLlm && llmAvailable()"
+            [color]="color()"
+            [disabled]="locked() || !llmAvailable()"
+            (changed)="updateField('useLlm', $event)"
+          />
+          @if (!llmAvailable()) {
+            <span class="magic-topic-ingestion-panel__hint">LLM tier is not configured; deterministic generation is used.</span>
+          }
+        </div>
+      }
+
+      @if (progress(); as job) {
+        <div class="magic-topic-ingestion-panel__job" role="status" aria-live="polite">
+          <ol class="magic-topic-ingestion-panel__stages" aria-label="Ingestion stages">
+            @for (stage of stages(); track stage.id) {
+              <li
+                [class]="'magic-topic-ingestion-panel__stage magic-topic-ingestion-panel__stage--' + stage.state"
+                [attr.aria-current]="stage.state === 'current' ? 'step' : null"
+              >
+                <magic-chip
+                  size="xs"
+                  [label]="stage.label"
+                  [color]="stage.state === 'upcoming' ? 'neutral' : job.stage === 'ready' ? 'success' : color()"
+                />
+              </li>
+            }
+          </ol>
+          @if (job.stage === 'failed') {
+            <magic-alert
+              testId="topic-ingestion-failed"
+              severity="error"
+              title="Ingestion failed"
+              [message]="job.message || 'The job stopped before the topic was ready.'"
+              [size]="size()"
+            />
+          } @else {
+            <magic-progress-indicator
+              testId="topic-ingestion-progress"
+              type="bar"
+              mode="determinate"
+              size="sm"
+              [value]="job.percent"
+              [color]="job.stage === 'ready' ? 'success' : color()"
+              [ariaLabel]="stageLabel(job.stage) + ' ' + job.percent + '%'"
+            />
+            <p class="magic-topic-ingestion-panel__status">
+              {{ job.message || stageLabel(job.stage) }} · {{ job.percent }}%
+            </p>
+          }
+        </div>
+      }
+
+      <div class="magic-topic-ingestion-panel__actions">
+        @if (jobEnded()) {
+          <magic-button
+            testId="topic-ingestion-reset"
+            variant="outlined"
+            type="button"
+            [label]="resetLabel()"
+            [color]="color()"
+            [size]="size() === 'xl' ? 'lg' : size()"
+            [disabled]="disabled()"
+            (clicked)="handleReset()"
+          />
+        } @else {
+          <magic-button
+            testId="topic-ingestion-submit"
+            variant="filled"
+            type="submit"
+            [label]="submitLabel()"
+            [color]="color()"
+            [size]="size() === 'xl' ? 'lg' : size()"
+            [loading]="loading()"
+            [disabled]="!canSubmit()"
+          />
+        }
+      </div>
+    </form>
+  </magic-card>
+</section>

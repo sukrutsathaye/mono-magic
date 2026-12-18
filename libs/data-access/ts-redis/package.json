@@ -1,0 +1,29 @@
+{
+  "name": "@mono-magic/data-access-ts-redis",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./package.json": "./package.json"
+  },
+  "nx": {
+    "name": "data-access-ts-redis",
+    "tags": [
+      "scope:data-access",
+      "type:data-access",
+      "lang:ts",
+      "provider:redis"
+    ]
+  },
+  "dependencies": {
+    "@mono-magic/data-access-ts-interfaces": "workspace:*",
+    "@mono-magic/utils-ts-core": "workspace:*"
+  }
+}

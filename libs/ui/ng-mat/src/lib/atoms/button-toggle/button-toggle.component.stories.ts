@@ -124,3 +124,99 @@ export const Vertical: Story = {
 export const Disabled: Story = {
   args: { disabled: true },
 };
+
+/**
+ * Standard M3 vs. legacy appearance and vertical layout variants.
+ */
+export const Variants: Story = {
+  render: (args) => ({
+    props: args,
+    template: `
+      <div style="display: flex; flex-direction: column; gap: 16px;">
+        <magic-button-toggle appearance="standard" [options]="options" value="left" ariaLabel="Standard variant" />
+        <magic-button-toggle appearance="legacy" [hideSelectionIndicator]="true" [options]="options" value="center" ariaLabel="Legacy variant" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Combined atomic sizes (`xs`..`xl`) across semantic color intents.
+ */
+export const SizesAndColors: Story = {
+  render: (args) => ({
+    props: args,
+    template: `
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        <magic-button-toggle size="xs" color="primary" [options]="options" value="left" ariaLabel="XS Primary" />
+        <magic-button-toggle size="sm" color="secondary" [options]="options" value="left" ariaLabel="SM Secondary" />
+        <magic-button-toggle size="md" color="tertiary" [options]="options" value="left" ariaLabel="MD Tertiary" />
+        <magic-button-toggle size="lg" color="success" [options]="options" value="left" ariaLabel="LG Success" />
+        <magic-button-toggle size="xl" color="error" [options]="options" value="left" ariaLabel="XL Error" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Disabled and `disabledInteractive` button toggle states.
+ */
+export const DisabledAndLoading: Story = {
+  render: (args) => ({
+    props: args,
+    template: `
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        <magic-button-toggle [disabled]="true" [options]="options" value="left" ariaLabel="Disabled toggle" />
+        <magic-button-toggle [disabled]="true" [disabledInteractive]="true" [options]="options" value="left" ariaLabel="Disabled interactive toggle" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Edge cases: error color intent and empty options list.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => ({
+    props: {
+      errorOptions: [
+        { value: 'critical', label: 'Critical Severity' },
+        { value: 'high', label: 'High Priority' },
+      ],
+      emptyOptions: [],
+    },
+    template: `
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        <magic-button-toggle color="error" [options]="errorOptions" value="critical" ariaLabel="Error intent" />
+        <magic-button-toggle [options]="emptyOptions" ariaLabel="Empty options" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Multi-select icon-equipped toolbar composition.
+ */
+export const CustomSlotsAndComposition: Story = {
+  args: {
+    ariaLabel: 'Editor formatting',
+    selectionMode: 'multiple',
+    value: ['bold', 'italic'],
+    color: 'tertiary',
+    options: [
+      { value: 'bold', label: 'Bold', icon: 'format_bold' },
+      { value: 'italic', label: 'Italic', icon: 'format_italic' },
+      { value: 'underline', label: 'Underline', icon: 'format_underlined' },
+    ],
+  },
+};
+
+/**
+ * Dark theme contrast verification using `dark-theme` palette.
+ */
+export const DarkTheme: Story = {
+  globals: { theme: 'dark-theme' },
+  parameters: { backgrounds: { default: 'dark' } },
+  args: { value: 'center' },
+};
+

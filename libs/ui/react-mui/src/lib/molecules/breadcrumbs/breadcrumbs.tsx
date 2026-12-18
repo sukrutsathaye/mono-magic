@@ -1,4 +1,4 @@
-import type { MouseEvent, Ref } from 'react';
+import type { HTMLAttributes, MouseEvent, Ref } from 'react';
 import Box from '@mui/material/Box';
 import MuiBreadcrumbs from '@mui/material/Breadcrumbs';
 import Link from '@mui/material/Link';
@@ -13,6 +13,14 @@ import { MagicIcon } from '../../core/icon';
 import { resolveMagicIntentColors } from '../../theme/mui-theme';
 
 /**
+ * Slot-level HTML prop overrides for {@link MagicBreadcrumbs}.
+ */
+export interface MagicBreadcrumbsSlotProps {
+  /** Additional native attributes applied to the root `<nav>` element. */
+  root?: Omit<HTMLAttributes<HTMLElement>, 'color'>;
+}
+
+/**
  * Props for {@link MagicBreadcrumbs}, extending {@link BreadcrumbsMoleculeProps}
  * with React 19 / MUI v9 item selection callbacks and styling props.
  */
@@ -21,6 +29,8 @@ export interface MagicBreadcrumbsProps extends BreadcrumbsMoleculeProps {
   onItemClick?: (item: BreadcrumbItem, index: number) => void;
   /** Optional MUI `sx` overrides applied to the root `Breadcrumbs` `<nav>` element. */
   sx?: SxProps<Theme>;
+  /** Optional slot-level attribute overrides forwarded to the root `Breadcrumbs` element. */
+  slotProps?: MagicBreadcrumbsSlotProps;
   /** Optional CSS class name applied to the root `Breadcrumbs` `<nav>` element. */
   className?: string;
   /** React 19 ref forwarded directly to the root `<nav>` element. */
@@ -67,6 +77,7 @@ export function MagicBreadcrumbs({
   disabled = false,
   onItemClick,
   sx,
+  slotProps,
   className,
   ref,
 }: MagicBreadcrumbsProps) {
@@ -88,6 +99,7 @@ export function MagicBreadcrumbs({
 
   return (
     <MuiBreadcrumbs
+      {...slotProps?.root}
       ref={ref}
       id={id}
       data-testid={testId}

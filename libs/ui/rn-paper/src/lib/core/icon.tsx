@@ -10,10 +10,13 @@ import {
 } from 'react-native';
 import { useTheme, type ButtonProps, type MD3Theme } from 'react-native-paper';
 
+/** Icon source type accepted by React Native Paper components (`ButtonProps["icon"]`). */
 export type PaperIconSource = NonNullable<ButtonProps['icon']>;
 
+/** A Material Icon name or a custom React node. */
 export type MagicIconValue = string | ReactNode;
 
+/** Props for `MagicIcon`, the Material Icons renderer shared by every rn-paper atom. */
 export interface MagicIconProps {
   /** Material Icon name (snake_case or kebab-case) or custom ReactNode. */
   icon: MagicIconValue;

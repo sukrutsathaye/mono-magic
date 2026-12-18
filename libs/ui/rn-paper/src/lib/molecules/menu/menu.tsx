@@ -37,6 +37,12 @@ export type {
   MenuTriggerType,
 } from '@mono-magic/atomic-design-interfaces';
 
+/**
+ * Props for the React Native Paper `MagicMenu` molecule.
+ *
+ * Extends the `MenuMoleculeProps` contract from `@mono-magic/atomic-design-interfaces` with
+ * React Native callbacks.
+ */
 export interface MagicMenuProps extends MenuMoleculeProps {
   /** Visual variant applied when `triggerType === 'button'`. Defaults to `'tonal'`. */
   triggerVariant?: ButtonVariant;
@@ -52,6 +58,10 @@ export interface MagicMenuProps extends MenuMoleculeProps {
   onMenuOpen?: () => void;
   /** Emitted when the menu panel closes with the close reason (`'click' | 'keydown' | 'tab'`). */
   onMenuClose?: (reason: MenuCloseReason) => void;
+  /** Render the menu panel inline within parent layout flow instead of an absolute overlay (suppresses backdrop). */
+  inline?: boolean;
+  /** Keep the menu panel and backdrop mounted locally without viewport-fixed portaling. */
+  disablePortal?: boolean;
   /** Style override applied to the outer menu wrapper. */
   style?: StyleProp<ViewStyle>;
   /** React 19 ref forwarded to the outer menu wrapper `View`. */
@@ -84,12 +94,42 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
     zIndex: 90,
   },
+  backdropLocal: {
+    position: 'absolute',
+    top: -1000,
+    right: -1000,
+    bottom: -1000,
+    left: -1000,
+    backgroundColor: 'transparent',
+    zIndex: 90,
+  },
   panel: {
     position: 'absolute',
     minWidth: 200,
     maxWidth: 300,
     paddingVertical: 6,
     zIndex: 100,
+    ...Platform.select({
+      web: {
+        boxShadow:
+          '0 4px 12px 2px rgba(0, 0, 0, 0.16), 0 2px 4px 0 rgba(0, 0, 0, 0.22)',
+      },
+      default: {
+        elevation: 4,
+        shadowColor: '#000000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.22,
+        shadowRadius: 6,
+      },
+    }),
+  },
+  panelInline: {
+    position: 'relative',
+    marginTop: 4,
+    minWidth: 200,
+    maxWidth: 300,
+    paddingVertical: 6,
+    zIndex: 1,
     ...Platform.select({
       web: {
         boxShadow:
@@ -174,6 +214,8 @@ export function MagicMenu({
   onItemSelect,
   onMenuOpen,
   onMenuClose,
+  inline = false,
+  disablePortal = false,
   style,
   ref,
 }: MagicMenuProps) {
@@ -352,12 +394,12 @@ export function MagicMenu({
 
       {isOpen ? (
         <>
-          {hasBackdrop ? (
+          {hasBackdrop && !inline ? (
             <Pressable
               testID={testId ? `${testId}-backdrop` : 'magic-menu-backdrop'}
               accessibilityLabel="Close menu"
               onPress={() => handleClose('click')}
-              style={styles.backdrop}
+              style={disablePortal ? styles.backdropLocal : styles.backdrop}
             />
           ) : null}
 
@@ -366,16 +408,24 @@ export function MagicMenu({
             testID={testId ? `${testId}-panel` : 'magic-menu-panel'}
             accessibilityRole="menu"
             accessibilityLabel={ariaLabel ?? triggerLabel}
+            {...(Platform.OS === 'web'
+              ? ({
+                  dataSet: {
+                    inline: String(inline),
+                    disablePortal: String(disablePortal),
+                  },
+                } as Record<string, unknown>)
+              : {})}
             style={[
-              styles.panel,
+              inline ? styles.panelInline : styles.panel,
               {
                 borderRadius: theme.roundness,
                 backgroundColor: colors.elevation.level2,
                 borderWidth: 1,
                 borderColor: colors.outlineVariant ?? colors.outline,
               },
-              horizontalPositionStyle,
-              verticalPositionStyle,
+              !inline ? horizontalPositionStyle : undefined,
+              !inline ? verticalPositionStyle : undefined,
             ]}
           >
             {currentLevel ? (

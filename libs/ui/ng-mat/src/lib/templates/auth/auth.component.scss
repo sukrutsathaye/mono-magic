@@ -1,0 +1,76 @@
+:host {
+  display: block;
+  width: 100%;
+  min-height: 100%;
+}
+
+.magic-auth-template__page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 480px);
+  align-items: center;
+  gap: 48px;
+  min-height: 100%;
+  padding: 48px clamp(16px, 5vw, 72px);
+  box-sizing: border-box;
+}
+
+.magic-auth-template__brand {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.magic-auth-template__title {
+  margin: 0;
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--mat-sys-primary, #0061a4);
+}
+
+.magic-auth-template__tagline {
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 1.5;
+  color: var(--mat-sys-on-surface, #1d1b20);
+}
+
+.magic-auth-template__highlights {
+  margin: 8px 0 0;
+  padding-left: 20px;
+  line-height: 1.8;
+  color: var(--mat-sys-on-surface-variant, #49454f);
+}
+
+.magic-auth-template__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.magic-auth-template__roles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.magic-auth-template__role-label {
+  font-weight: 600;
+  color: var(--mat-sys-on-surface, #1d1b20);
+}
+
+.magic-auth-template__role-description {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--mat-sys-on-surface-variant, #49454f);
+}
+
+@media (max-width: 840px) {
+  .magic-auth-template__page {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding: 24px 16px;
+  }
+}

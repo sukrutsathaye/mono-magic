@@ -10,53 +10,74 @@ import (
 	"github.com/sukrutsathaye/mono-magic/libs/utils/go-core/telemetry"
 )
 
-func TestRingBufferBasicAndWrapAround(t *testing.T) {
+func TestRingBufferTableDriven(t *testing.T) {
 	t.Parallel()
 
-	rb := telemetry.NewRingBuffer[int](3)
-	if rb.Cap() != 3 || rb.Len() != 0 {
-		t.Fatalf("initial Cap/Len = (%d, %d), want (3, 0)", rb.Cap(), rb.Len())
+	tests := []struct {
+		name     string
+		capacity int
+		pushes   []int
+		wantCap  int
+		wantLen  int
+		wantSnap []int
+	}{
+		{
+			name:     "partial fill below capacity",
+			capacity: 3,
+			pushes:   []int{10, 20},
+			wantCap:  3,
+			wantLen:  2,
+			wantSnap: []int{10, 20},
+		},
+		{
+			name:     "wrap-around overwrites oldest elements",
+			capacity: 3,
+			pushes:   []int{10, 20, 30, 40, 50},
+			wantCap:  3,
+			wantLen:  3,
+			wantSnap: []int{30, 40, 50},
+		},
+		{
+			name:     "negative capacity clamps to zero and ignores pushes",
+			capacity: -5,
+			pushes:   []int{1, 2},
+			wantCap:  0,
+			wantLen:  0,
+			wantSnap: nil,
+		},
 	}
 
-	rb.Push(10)
-	rb.Push(20)
-	if got := rb.Snapshot(); !slices.Equal(got, []int{10, 20}) {
-		t.Fatalf("Snapshot() = %v, want [10 20]", got)
-	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
 
-	rb.Push(30)
-	rb.Push(40) // overwrites 10
-	rb.Push(50) // overwrites 20
-	if rb.Len() != 3 {
-		t.Fatalf("Len() = %d, want 3", rb.Len())
-	}
-	snap := rb.Snapshot()
-	if !slices.Equal(snap, []int{30, 40, 50}) {
-		t.Fatalf("Snapshot() = %v, want [30 40 50]", snap)
-	}
+			rb := telemetry.NewRingBuffer[int](tc.capacity)
+			if rb.Cap() != tc.wantCap {
+				t.Fatalf("Cap() = %d, want %d", rb.Cap(), tc.wantCap)
+			}
+			for _, v := range tc.pushes {
+				rb.Push(v)
+			}
+			if rb.Len() != tc.wantLen {
+				t.Fatalf("Len() = %d, want %d", rb.Len(), tc.wantLen)
+			}
+			snap := rb.Snapshot()
+			if !slices.Equal(snap, tc.wantSnap) {
+				t.Fatalf("Snapshot() = %v, want %v", snap, tc.wantSnap)
+			}
+			if len(snap) > 0 {
+				// Mutating returned snapshot must not affect buffer.
+				snap[0] = 999
+				if got := rb.Snapshot(); !slices.Equal(got, tc.wantSnap) {
+					t.Fatalf("buffer mutated via snapshot: %v", got)
+				}
+			}
 
-	// Mutating snapshot must not affect buffer.
-	snap[0] = 999
-	if got := rb.Snapshot(); !slices.Equal(got, []int{30, 40, 50}) {
-		t.Fatalf("buffer mutated via snapshot: %v", got)
-	}
-
-	rb.Reset()
-	if rb.Len() != 0 || len(rb.Snapshot()) != 0 {
-		t.Fatalf("expected empty buffer after Reset, Len=%d", rb.Len())
-	}
-}
-
-func TestRingBufferZeroCapacity(t *testing.T) {
-	t.Parallel()
-
-	rb := telemetry.NewRingBuffer[string](-5)
-	if rb.Cap() != 0 || rb.Len() != 0 {
-		t.Fatalf("Cap/Len = (%d, %d), want (0, 0)", rb.Cap(), rb.Len())
-	}
-	rb.Push("ignored")
-	if rb.Len() != 0 || len(rb.Snapshot()) != 0 {
-		t.Fatalf("expected no-op Push on zero-capacity RingBuffer")
+			rb.Reset()
+			if rb.Len() != 0 || len(rb.Snapshot()) != 0 {
+				t.Fatalf("expected empty buffer after Reset, Len=%d", rb.Len())
+			}
+		})
 	}
 }
 
@@ -92,65 +113,103 @@ func TestRingBufferConcurrentRace(t *testing.T) {
 	}
 }
 
-func TestSlidingWindowStatsAndEviction(t *testing.T) {
+func TestSlidingWindowTableDriven(t *testing.T) {
 	t.Parallel()
 
 	base := time.Date(2026, 11, 22, 12, 0, 0, 0, time.UTC)
-	sw := telemetry.NewSlidingWindow(10 * time.Second)
 
-	if empty := sw.Stats(base); empty != (telemetry.WindowStats{}) {
-		t.Fatalf("expected zero stats for empty window, got %+v", empty)
+	tests := []struct {
+		name      string
+		window    time.Duration
+		setup     func(sw *telemetry.SlidingWindow)
+		evalAt    time.Time
+		wantStats telemetry.WindowStats
+	}{
+		{
+			name:      "empty window returns zero stats",
+			window:    10 * time.Second,
+			setup:     func(_ *telemetry.SlidingWindow) {},
+			evalAt:    base,
+			wantStats: telemetry.WindowStats{},
+		},
+		{
+			name:   "evicts expired samples and computes sum/min/max/mean/P95",
+			window: 10 * time.Second,
+			setup: func(sw *telemetry.SlidingWindow) {
+				sw.Add(base.Add(-15*time.Second), 9999)
+				sw.Add(base.Add(-11*time.Second), -9999)
+				for i := 1; i <= 20; i++ {
+					sw.Add(base.Add(-time.Duration(20-i)*400*time.Millisecond), float64(i))
+				}
+			},
+			evalAt: base,
+			wantStats: telemetry.WindowStats{
+				Count: 20,
+				Sum:   210,
+				Min:   1,
+				Max:   20,
+				Mean:  10.5,
+				P95:   19,
+			},
+		},
+		{
+			name:   "advancing far into future evicts all samples",
+			window: 10 * time.Second,
+			setup: func(sw *telemetry.SlidingWindow) {
+				sw.Add(base, 10.0)
+			},
+			evalAt:    base.Add(time.Minute),
+			wantStats: telemetry.WindowStats{},
+		},
+		{
+			name:   "negative duration handles single sample",
+			window: -5 * time.Second,
+			setup: func(sw *telemetry.SlidingWindow) {
+				sw.Add(base, 42.5)
+			},
+			evalAt: base,
+			wantStats: telemetry.WindowStats{
+				Count: 1,
+				Sum:   42.5,
+				Min:   42.5,
+				Max:   42.5,
+				Mean:  42.5,
+				P95:   42.5,
+			},
+		},
 	}
 
-	// Add 20 values: 1..20, with two expired samples before base-10s.
-	sw.Add(base.Add(-15*time.Second), 9999)
-	sw.Add(base.Add(-11*time.Second), -9999)
-	for i := 1; i <= 20; i++ {
-		sw.Add(base.Add(-time.Duration(20-i)*400*time.Millisecond), float64(i))
-	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
 
-	stats := sw.Stats(base)
-	if stats.Count != 20 {
-		t.Fatalf("Count = %d, want 20", stats.Count)
-	}
-	if stats.Sum != 210 {
-		t.Errorf("Sum = %v, want 210", stats.Sum)
-	}
-	if stats.Min != 1 {
-		t.Errorf("Min = %v, want 1", stats.Min)
-	}
-	if stats.Max != 20 {
-		t.Errorf("Max = %v, want 20", stats.Max)
-	}
-	if math.Abs(stats.Mean-10.5) > 1e-9 {
-		t.Errorf("Mean = %v, want 10.5", stats.Mean)
-	}
-	// Nearest-rank P95 of 1..20: ceil(0.95*20) = 19 -> value 19.
-	if stats.P95 != 19 {
-		t.Errorf("P95 = %v, want 19", stats.P95)
-	}
+			sw := telemetry.NewSlidingWindow(tc.window)
+			tc.setup(sw)
+			got := sw.Stats(tc.evalAt)
+			if got.Count != tc.wantStats.Count {
+				t.Fatalf("Count = %d, want %d", got.Count, tc.wantStats.Count)
+			}
+			if got.Sum != tc.wantStats.Sum {
+				t.Errorf("Sum = %v, want %v", got.Sum, tc.wantStats.Sum)
+			}
+			if got.Min != tc.wantStats.Min {
+				t.Errorf("Min = %v, want %v", got.Min, tc.wantStats.Min)
+			}
+			if got.Max != tc.wantStats.Max {
+				t.Errorf("Max = %v, want %v", got.Max, tc.wantStats.Max)
+			}
+			if math.Abs(got.Mean-tc.wantStats.Mean) > 1e-9 {
+				t.Errorf("Mean = %v, want %v", got.Mean, tc.wantStats.Mean)
+			}
+			if got.P95 != tc.wantStats.P95 {
+				t.Errorf("P95 = %v, want %v", got.P95, tc.wantStats.P95)
+			}
 
-	// Advancing time far into the future evicts all samples.
-	later := sw.Stats(base.Add(time.Minute))
-	if later.Count != 0 {
-		t.Fatalf("expected all samples evicted, got Count=%d", later.Count)
-	}
-}
-
-func TestSlidingWindowNegativeDurationAndReset(t *testing.T) {
-	t.Parallel()
-
-	now := time.Now()
-	sw := telemetry.NewSlidingWindow(-5 * time.Second)
-	sw.Add(now, 42.5)
-	stats := sw.Stats(now)
-	if stats.Count != 1 || stats.P95 != 42.5 || stats.Mean != 42.5 {
-		t.Fatalf("unexpected stats for single sample: %+v", stats)
-	}
-
-	sw.Reset()
-	if after := sw.Stats(now); after.Count != 0 {
-		t.Fatalf("expected empty window after Reset, got %+v", after)
+			sw.Reset()
+			if after := sw.Stats(tc.evalAt); after.Count != 0 {
+				t.Fatalf("expected empty window after Reset, got %+v", after)
+			}
+		})
 	}
 }
 

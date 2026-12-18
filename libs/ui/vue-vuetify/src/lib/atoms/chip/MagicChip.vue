@@ -17,6 +17,8 @@ import {
  */
 export type MagicChipProps = ChipAtomProps;
 
+defineOptions({ inheritAttrs: false });
+
 const props = withDefaults(defineProps<MagicChipProps>(), {
   chips: undefined,
   label: undefined,
@@ -166,6 +168,7 @@ function handleDrop(targetIndex: number): void {
     :data-testid="testId"
     :aria-label="ariaLabel"
     class="magic-chip-container"
+    v-bind="$attrs"
   >
     <v-chip-group
       v-if="isSelectable"
@@ -251,6 +254,7 @@ function handleDrop(targetIndex: number): void {
     :closable="removable"
     :disabled="disabled"
     :ripple="!disableRipple"
+    v-bind="$attrs"
     @click="label ? emit('click', { label }) : undefined"
     @click:close="label ? emit('remove', { label }, 0) : undefined"
   >

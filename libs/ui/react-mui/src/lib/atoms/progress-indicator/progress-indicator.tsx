@@ -1,4 +1,4 @@
-import type { Ref } from 'react';
+import type { HTMLAttributes, Ref } from 'react';
 import Box from '@mui/material/Box';
 import CircularProgress from '@mui/material/CircularProgress';
 import LinearProgress from '@mui/material/LinearProgress';
@@ -17,9 +17,17 @@ import type {
 import { resolveMagicIntentColors } from '../../theme/mui-theme';
 
 /**
+ * Slot-level HTML prop overrides for {@link MagicProgressIndicator}.
+ */
+export interface MagicProgressIndicatorSlotProps {
+  /** Additional native attributes applied to the root wrapper `<div>` element. */
+  root?: Omit<HTMLAttributes<HTMLDivElement>, 'color' | 'onAnimationEnd'>;
+}
+
+/**
  * Props for {@link MagicProgressIndicator}, extending
  * {@link ProgressIndicatorAtomProps} with React 19 / MUI v9 ergonomics
- * (`onAnimationEnd`, `sx`, `className`, and direct `ref` prop).
+ * (`onAnimationEnd`, `sx`, `slotProps`, `className`, and direct `ref` prop).
  */
 export interface MagicProgressIndicatorProps
   extends ProgressIndicatorAtomProps {
@@ -27,6 +35,8 @@ export interface MagicProgressIndicatorProps
   onAnimationEnd?: () => void;
   /** Optional MUI `sx` overrides. */
   sx?: SxProps<Theme>;
+  /** Optional slot-level attribute overrides forwarded to the root wrapper element. */
+  slotProps?: MagicProgressIndicatorSlotProps;
   /** Optional CSS class name. */
   className?: string;
   /** React 19 ref forwarded directly to the root wrapper `<div>` element. */
@@ -116,6 +126,7 @@ export function MagicProgressIndicator({
   disabled = false,
   onAnimationEnd,
   sx,
+  slotProps,
   className,
   ref,
 }: MagicProgressIndicatorProps) {
@@ -131,6 +142,7 @@ export function MagicProgressIndicator({
 
   return (
     <Box
+      {...slotProps?.root}
       ref={ref}
       id={id}
       data-testid={testId}

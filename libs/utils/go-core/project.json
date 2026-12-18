@@ -9,7 +9,7 @@
       "executor": "nx:run-commands",
       "cache": true,
       "options": {
-        "command": "go vet ./...",
+        "command": "test -z \"$(gofmt -l .)\" && go vet ./...",
         "cwd": "libs/utils/go-core"
       }
     },

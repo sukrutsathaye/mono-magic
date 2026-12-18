@@ -18,11 +18,11 @@ setup((app) => {
 const preview: Preview = {
   tags: ['autodocs', 'snapshot'],
   beforeEach: visAnnotations.beforeEach,
+  initialGlobals: { theme: 'azure-blue' },
   globalTypes: {
     theme: {
       name: 'Theme',
       description: 'Material 3 palette applied via Vuetify theme provider',
-      defaultValue: 'azure-blue',
       toolbar: {
         icon: 'paintbrush',
         items: [

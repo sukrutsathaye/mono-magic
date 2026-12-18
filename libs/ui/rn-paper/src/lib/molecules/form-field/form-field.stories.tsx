@@ -233,6 +233,35 @@ export const Sizes: Story = {
 };
 
 /**
+ * Error validation overflow and long label/error message wrapping edge cases.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => (
+    <View style={{ gap: 16, maxWidth: 340, width: '100%' }}>
+      <MagicFormField
+        label="Workspace Deployment Endpoint URL"
+        required
+        appearance="outlined"
+        errorText="Endpoint must use HTTPS and resolve to a verified domain within your organization."
+      >
+        <MagicTextInput
+          invalid
+          defaultValue="http://invalid-local-endpoint.internal:9999/very/long/path"
+        />
+      </MagicFormField>
+      <MagicFormField
+        label="Empty Required Field"
+        required
+        appearance="filled"
+        errorText="This field is required"
+      >
+        <MagicTextInput invalid placeholder="Enter value..." />
+      </MagicFormField>
+    </View>
+  ),
+};
+
+/**
  * Outlined and filled form fields rendered against a dark Material 3 palette.
  */
 export const DarkTheme: Story = {

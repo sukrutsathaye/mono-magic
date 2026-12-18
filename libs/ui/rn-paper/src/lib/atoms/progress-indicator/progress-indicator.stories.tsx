@@ -216,6 +216,67 @@ export const Disabled: Story = {
 };
 
 /**
+ * Boundary values (0% empty, 100% complete) and error-state stalled progress bar.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => (
+    <View style={{ gap: 16, maxWidth: 420, width: '100%' }}>
+      <MagicProgressIndicator
+        type="bar"
+        mode="determinate"
+        value={0}
+        ariaLabel="Zero percent progress"
+      />
+      <MagicProgressIndicator
+        type="bar"
+        mode="determinate"
+        value={100}
+        color="success"
+        ariaLabel="Complete progress"
+      />
+      <MagicProgressIndicator
+        type="bar"
+        mode="determinate"
+        value={28}
+        color="error"
+        ariaLabel="Failed upload progress"
+      />
+    </View>
+  ),
+};
+
+/**
+ * Custom dimensions (`diameter`, `strokeWidth`) and combined bar + spinner composition.
+ */
+export const CustomSlotsAndComposition: Story = {
+  render: () => (
+    <View style={{ gap: 16, maxWidth: 420, width: '100%' }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+        <MagicProgressIndicator
+          type="spinner"
+          mode="determinate"
+          value={68}
+          diameter={44}
+          strokeWidth={5}
+          color="tertiary"
+          ariaLabel="Custom diameter spinner"
+        />
+        <View style={{ flex: 1 }}>
+          <MagicProgressIndicator
+            type="bar"
+            mode="buffer"
+            value={68}
+            bufferValue={90}
+            color="tertiary"
+            ariaLabel="Paired buffer bar"
+          />
+        </View>
+      </View>
+    </View>
+  ),
+};
+
+/**
  * Dark theme verification for `MagicProgressIndicator`.
  */
 export const DarkTheme: Story = {

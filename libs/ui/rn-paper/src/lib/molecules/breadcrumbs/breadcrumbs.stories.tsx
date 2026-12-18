@@ -146,6 +146,63 @@ export const DisabledAndSizes: Story = {
 };
 
 /**
+ * Size tokens (`xs`..`xl`) and semantic color intents for breadcrumbs.
+ */
+export const SizesAndColors: Story = {
+  render: () => (
+    <View style={{ gap: 10 }}>
+      <MagicBreadcrumbs size="xs" color="primary" items={FULL_TRAIL.slice(0, 3)} />
+      <MagicBreadcrumbs size="sm" color="secondary" items={FULL_TRAIL.slice(0, 3)} />
+      <MagicBreadcrumbs size="md" color="tertiary" items={FULL_TRAIL.slice(0, 3)} />
+      <MagicBreadcrumbs size="lg" color="success" items={FULL_TRAIL.slice(0, 3)} />
+      <MagicBreadcrumbs size="xl" color="error" items={FULL_TRAIL.slice(0, 3)} />
+    </View>
+  ),
+};
+
+/**
+ * Edge cases: empty trail, single root item, and long segment labels.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => (
+    <View style={{ gap: 12, maxWidth: 340 }}>
+      <MagicBreadcrumbs items={[]} />
+      <MagicBreadcrumbs
+        items={[{ id: 'root', label: 'Workspace Root Only', current: true }]}
+      />
+      <MagicBreadcrumbs
+        color="error"
+        items={[
+          { id: '1', label: 'Organizations' },
+          {
+            id: '2',
+            label: 'Very Long Nested Resource Directory Identifier',
+            current: true,
+          },
+        ]}
+      />
+    </View>
+  ),
+};
+
+/**
+ * Custom icon-led crumbs and custom separator glyphs.
+ */
+export const CustomSlotsAndComposition: Story = {
+  render: () => (
+    <MagicBreadcrumbs
+      separator="arrow_forward"
+      color="tertiary"
+      items={[
+        { id: 'home', label: 'Home', icon: 'home' },
+        { id: 'catalog', label: 'Catalog', icon: 'apps' },
+        { id: 'details', label: 'Breadcrumbs', icon: 'article', current: true },
+      ]}
+    />
+  ),
+};
+
+/**
  * Breadcrumbs rendered inside a dark Material 3 palette.
  */
 export const DarkTheme: Story = {

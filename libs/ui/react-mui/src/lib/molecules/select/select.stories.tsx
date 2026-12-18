@@ -1,3 +1,4 @@
+import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, screen, userEvent, within } from 'storybook/test';
@@ -5,6 +6,7 @@ import type {
   SelectOption,
   SelectOptionGroup,
 } from '@mono-magic/atomic-design-interfaces';
+import { MagicMuiThemeProvider } from '../../theme/mui-theme';
 import { MagicSelect } from './select';
 
 const FRAMEWORK_OPTIONS: readonly SelectOption<string>[] = [
@@ -238,3 +240,90 @@ export const Disabled: Story = {
     defaultValue: 'angular',
   },
 };
+
+/**
+ * Outlined vs. filled appearances and single vs. multiple selection variants.
+ */
+export const Variants: Story = {
+  render: () => (
+    <Stack spacing={2} sx={{ maxWidth: 360 }}>
+      <MagicSelect label="Outlined Single" appearance="outlined" options={FRAMEWORK_OPTIONS} defaultValue="react" subscriptSizing="dynamic" />
+      <MagicSelect label="Filled Single" appearance="filled" options={FRAMEWORK_OPTIONS} defaultValue="angular" subscriptSizing="dynamic" />
+      <MagicSelect label="Multiple Summary" multiple customTriggerSummary options={FRAMEWORK_OPTIONS} defaultValue={['angular', 'react']} subscriptSizing="dynamic" />
+    </Stack>
+  ),
+};
+
+/**
+ * Atomic size scale (`xs`..`xl`) comparison across select dropdowns.
+ */
+export const SizesAndColors: Story = {
+  render: () => (
+    <Stack spacing={1.5} sx={{ maxWidth: 360 }}>
+      {(['xs', 'sm', 'md', 'lg', 'xl'] as const).map((size) => (
+        <MagicSelect
+          key={size}
+          size={size}
+          label={`Size ${size.toUpperCase()}`}
+          options={FRAMEWORK_OPTIONS}
+          defaultValue="react"
+          subscriptSizing="dynamic"
+        />
+      ))}
+    </Stack>
+  ),
+};
+
+/**
+ * Disabled select control in outlined and filled appearances.
+ */
+export const DisabledAndLoading: Story = {
+  render: () => (
+    <Stack spacing={1.5} sx={{ maxWidth: 360 }}>
+      <MagicSelect disabled label="Disabled Outlined" options={FRAMEWORK_OPTIONS} defaultValue="angular" subscriptSizing="dynamic" />
+      <MagicSelect disabled appearance="filled" label="Disabled Filled" options={FRAMEWORK_OPTIONS} defaultValue="react" subscriptSizing="dynamic" />
+    </Stack>
+  ),
+};
+
+/**
+ * Validation error state and empty options edge case.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => (
+    <Stack spacing={1.5} sx={{ maxWidth: 360 }}>
+      <MagicSelect required label="Required Target" options={FRAMEWORK_OPTIONS} errorText="Selection is required before continuing." />
+      <MagicSelect label="No Options Available" options={[]} placeholder="Empty dataset" hint="0 matching options" />
+    </Stack>
+  ),
+};
+
+/**
+ * Grouped options (`optionGroups`) with custom summary trigger composition.
+ */
+export const CustomSlotsAndComposition: Story = {
+  args: {
+    label: 'Grouped Multi-Select',
+    options: [],
+    optionGroups: GROUPED_OPTIONS,
+    multiple: true,
+    customTriggerSummary: true,
+    defaultValue: ['ng-mat', 'react-mui'],
+  },
+};
+
+/**
+ * Dark theme contrast verification using `cyan-orange` dark palette.
+ */
+export const DarkTheme: Story = {
+  globals: { theme: 'cyan-orange' },
+  parameters: { backgrounds: { default: 'dark' } },
+  render: (args) => (
+    <MagicMuiThemeProvider palette="cyan-orange">
+      <Box sx={{ bgcolor: 'background.default', color: 'text.primary', p: 2, borderRadius: 1, maxWidth: 380 }}>
+        <MagicSelect {...args} defaultValue="react" />
+      </Box>
+    </MagicMuiThemeProvider>
+  ),
+};
+

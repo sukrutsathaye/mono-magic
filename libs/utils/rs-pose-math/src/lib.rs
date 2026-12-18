@@ -3,6 +3,35 @@
 //!
 //! This crate has zero external dependencies and is safe for native, FFI, and
 //! WebAssembly targets.
+//!
+//! # Examples
+//!
+//! ```
+//! use rs_pose_math::{
+//!     joint_angle_3d_deg, pose_cosine_similarity, Landmark, PoseFrame, PoseSmoother, Vec3,
+//! };
+//!
+//! let frame = PoseFrame::new(
+//!     0.0,
+//!     vec![
+//!         Landmark::new(0, Vec3::new(0.0, 1.0, 0.0), 0.98),
+//!         Landmark::new(1, Vec3::new(0.0, 0.0, 0.0), 0.99),
+//!         Landmark::new(2, Vec3::new(1.0, 0.0, 0.0), 0.97),
+//!     ],
+//! );
+//!
+//! let angle = joint_angle_3d_deg(
+//!     frame.landmarks[0].position,
+//!     frame.landmarks[1].position,
+//!     frame.landmarks[2].position,
+//! );
+//! assert_eq!(angle.map(f64::round), Some(90.0));
+//!
+//! let mut smoother = PoseSmoother::new(1.0, 0.01, 1.0).unwrap();
+//! let smoothed = smoother.smooth(&frame).unwrap();
+//! let sim = pose_cosine_similarity(&frame, &smoothed, 0.5).unwrap();
+//! assert!((sim - 1.0).abs() < 1e-12);
+//! ```
 
 pub mod angle;
 pub mod filter;

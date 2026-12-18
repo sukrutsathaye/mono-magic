@@ -265,6 +265,44 @@ export const CustomSlots: Story = {
 };
 
 /**
+ * Disabled and loading action states inside a raised card.
+ */
+export const DisabledAndLoading: Story = {
+  render: () => (
+    <MagicCard
+      appearance="outlined"
+      title="Syncing Workspace"
+      subtitle="Actions paused while deploying"
+      content="Changes are locked while the release pipeline completes."
+      actions={[
+        { id: 'cancel', label: 'Cancel', variant: 'text', disabled: true },
+        { id: 'deploy', label: 'Deploying...', variant: 'filled', disabled: true },
+      ]}
+    />
+  ),
+};
+
+/**
+ * Edge cases: minimal empty-content card and long overflowing title/content with destructive error action.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => (
+    <View style={{ gap: 16, maxWidth: 320 }}>
+      <MagicCard appearance="outlined" title="Minimal Card" />
+      <MagicCard
+        appearance="raised"
+        title="Critical Build Pipeline Failure Across Multiple Polyglot Targets"
+        subtitle="Immediate remediation required"
+        content="Visual regression and typecheck assertions failed on the staging branch. Review logs before retrying."
+        actions={[
+          { id: 'purge', label: 'Delete Artifact', variant: 'filled', color: 'error' },
+        ]}
+      />
+    </View>
+  ),
+};
+
+/**
  * Outlined and raised cards rendered inside a dark Material 3 palette.
  */
 export const DarkTheme: Story = {

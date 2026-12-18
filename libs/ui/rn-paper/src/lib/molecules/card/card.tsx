@@ -29,11 +29,21 @@ export type {
   ChipItem,
 } from '@mono-magic/atomic-design-interfaces';
 
+/**
+ * Props for the React Native Paper `MagicCard` molecule.
+ *
+ * Extends the `CardMoleculeProps` contract from `@mono-magic/atomic-design-interfaces` with
+ * React Native callbacks.
+ */
 export interface MagicCardProps extends CardMoleculeProps {
   /** Fired when a data-driven action button in `actions` is pressed. */
   onActionClick?: (action: CardActionItem) => void;
   /** Fired when a data-driven chip in `chips` is pressed. */
   onChipSelect?: (chip: ChipItem) => void;
+  /** Press handler fired when the card surface is activated. */
+  onPress?: () => void;
+  /** Ergonomic web alias fired alongside `onPress`. */
+  onClick?: () => void;
   /** Custom slot rendered inside the card header area above or alongside title/subtitle. */
   headerSlot?: ReactNode;
   /** Custom slot rendered inside the card media area alongside or replacing `imageSrc`. */
@@ -202,6 +212,8 @@ export function MagicCard({
   alignActions = 'start',
   onActionClick,
   onChipSelect,
+  onPress,
+  onClick,
   headerSlot,
   mediaSlot,
   footerSlot,
@@ -222,6 +234,12 @@ export function MagicCard({
   const imageHeight = IMAGE_SIZE_HEIGHT[imageSize];
   const isFullImage = imageSize === 'full';
   const parsedWidth = parseWidthDimension(width);
+  const isCardInteractive = Boolean(onPress || onClick);
+
+  const handleCardPress = useCallback(() => {
+    onPress?.();
+    onClick?.();
+  }, [onPress, onClick]);
 
   const handleActionPress = useCallback(
     (action: CardActionItem) => {
@@ -241,27 +259,23 @@ export function MagicCard({
     [onChipSelect]
   );
 
-  return (
-    <View
-      ref={ref}
-      nativeID={id}
-      testID={testId}
-      accessibilityLabel={ariaLabel}
-      style={[
-        styles.card,
-        {
-          borderRadius: theme.roundness * 1.5,
-          backgroundColor: isOutlined
-            ? colors.surface
-            : colors.elevation.level1,
-          borderWidth: isOutlined ? 1 : 0,
-          borderColor: isOutlined ? colors.outlineVariant ?? colors.outline : 'transparent',
-        },
-        !isOutlined ? styles.raisedShadow : undefined,
-        parsedWidth !== undefined ? { width: parsedWidth, maxWidth: '100%' } : undefined,
-        style,
-      ]}
-    >
+  const cardStyle: StyleProp<ViewStyle> = [
+    styles.card,
+    {
+      borderRadius: theme.roundness * 1.5,
+      backgroundColor: isOutlined
+        ? colors.surface
+        : colors.elevation.level1,
+      borderWidth: isOutlined ? 1 : 0,
+      borderColor: isOutlined ? colors.outlineVariant ?? colors.outline : 'transparent',
+    },
+    !isOutlined ? styles.raisedShadow : undefined,
+    parsedWidth !== undefined ? { width: parsedWidth, maxWidth: '100%' } : undefined,
+    style,
+  ];
+
+  const cardBody = (
+    <>
       {hasHeader ? (
         <View
           testID={testId ? `${testId}-header` : undefined}
@@ -444,6 +458,34 @@ export function MagicCard({
           {footerSlot}
         </View>
       ) : null}
+    </>
+  );
+
+  if (isCardInteractive) {
+    return (
+      <Pressable
+        ref={ref}
+        nativeID={id}
+        testID={testId}
+        accessibilityRole="button"
+        accessibilityLabel={ariaLabel}
+        onPress={handleCardPress}
+        style={cardStyle}
+      >
+        {cardBody}
+      </Pressable>
+    );
+  }
+
+  return (
+    <View
+      ref={ref}
+      nativeID={id}
+      testID={testId}
+      accessibilityLabel={ariaLabel}
+      style={cardStyle}
+    >
+      {cardBody}
     </View>
   );
 }

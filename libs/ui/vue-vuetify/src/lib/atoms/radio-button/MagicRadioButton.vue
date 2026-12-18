@@ -15,6 +15,8 @@ export interface MagicRadioButtonProps extends RadioButtonAtomProps<string> {
   modelValue?: string;
 }
 
+defineOptions({ inheritAttrs: false });
+
 const props = withDefaults(defineProps<MagicRadioButtonProps>(), {
   value: undefined,
   modelValue: undefined,
@@ -89,6 +91,7 @@ const accessibleLabel = computed(() => props.ariaLabel ?? props.name);
     :aria-label="accessibleLabel"
     :aria-disabled="ariaDisabled"
     :class="{ 'opacity-60': disabled && disabledInteractive }"
+    v-bind="$attrs"
   >
     <v-radio-group
       v-model="currentValue"

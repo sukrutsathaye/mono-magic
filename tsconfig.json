@@ -74,6 +74,24 @@
     },
     {
       "path": "./apps/showcase-portal"
+    },
+    {
+      "path": "./libs/data-access/ts-redis"
+    },
+    {
+      "path": "./libs/data-access/ts-nestjs"
+    },
+    {
+      "path": "./apps/api-gateway"
+    },
+    {
+      "path": "./libs/features/ts-reflective-learning"
+    },
+    {
+      "path": "./apps/reflective-learning-web-e2e"
+    },
+    {
+      "path": "./apps/reflective-learning-web"
     }
   ]
 }

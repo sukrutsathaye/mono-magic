@@ -11,6 +11,7 @@ import '../widgetbook_helpers.dart';
 WidgetbookComponent buildMagicListItemComponent() {
   return WidgetbookComponent(
     name: 'MagicListItem',
+    isInitiallyExpanded: false,
     useCases: <WidgetbookUseCase>[
       WidgetbookUseCase(
         name: 'Interactive Playground',
@@ -94,6 +95,99 @@ WidgetbookComponent buildMagicListItemComponent() {
                     disabled: true,
                   ),
                 ],
+              ),
+            ),
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Sizes & Color Intents',
+        builder: (_) => const Center(
+          child: SizedBox(
+            width: 440,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                MagicListItem(
+                  primaryText: 'SM Primary Row',
+                  size: AtomicSize.sm,
+                  color: ColorIntent.primary,
+                  appearance: MagicListItemAppearance.outlined,
+                ),
+                SizedBox(height: 8),
+                MagicListItem(
+                  primaryText: 'LG Tertiary Row',
+                  size: AtomicSize.lg,
+                  color: ColorIntent.tertiary,
+                  appearance: MagicListItemAppearance.filled,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Disabled & Loading States',
+        builder: (_) => const Center(
+          child: SizedBox(
+            width: 440,
+            child: MagicListItem(
+              primaryText: 'Locked Organization',
+              secondaryText: 'Read-only permissions applied',
+              leadingIcon: 'lock',
+              appearance: MagicListItemAppearance.outlined,
+              disabled: true,
+            ),
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Error & Edge Cases',
+        builder: (_) => const Center(
+          child: SizedBox(
+            width: 340,
+            child: MagicListItem(
+              overlineText: 'ALERT',
+              primaryText: 'Critical Deployment Rollback Triggered Across Primary Region',
+              secondaryText: 'Health check timed out after 3 consecutive retries.',
+              leadingIcon: 'error',
+              color: ColorIntent.error,
+              appearance: MagicListItemAppearance.outlined,
+            ),
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Custom Slots & Icons',
+        builder: (_) => const Center(
+          child: SizedBox(
+            width: 440,
+            child: MagicListItem(
+              overlineText: 'RELEASE MANAGER',
+              primaryText: 'Katherine Johnson',
+              secondaryText: 'Orbital Trajectory & Verification',
+              leadingAvatarText: 'KJ',
+              trailingText: 'Lead',
+              trailingIcon: 'chevron_right',
+              appearance: MagicListItemAppearance.outlined,
+              color: ColorIntent.tertiary,
+            ),
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Dark Theme Preview',
+        builder: (_) => Center(
+          child: darkThemePreview(
+            const SizedBox(
+              width: 440,
+              child: MagicListItem(
+                overlineText: 'ACTIVE',
+                primaryText: 'Production Cluster',
+                secondaryText: 'us-west-2 • Healthy',
+                leadingIcon: 'cloud_done',
+                trailingIcon: 'chevron_right',
+                appearance: MagicListItemAppearance.outlined,
               ),
             ),
           ),

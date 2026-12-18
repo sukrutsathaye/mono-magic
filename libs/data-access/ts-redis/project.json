@@ -1,0 +1,28 @@
+{
+  "name": "data-access-ts-redis",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/data-access/ts-redis/src",
+  "projectType": "library",
+  "tags": [
+    "scope:data-access",
+    "type:data-access",
+    "lang:ts",
+    "provider:redis"
+  ],
+  "targets": {
+    "emulator-up": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "libs/data-access/ts-redis/docker",
+        "command": "docker compose up -d"
+      }
+    },
+    "emulator-down": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "libs/data-access/ts-redis/docker",
+        "command": "docker compose down -v"
+      }
+    }
+  }
+}

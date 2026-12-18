@@ -11,6 +11,7 @@ import '../widgetbook_helpers.dart';
 WidgetbookComponent buildMagicAlertComponent() {
   return WidgetbookComponent(
     name: 'MagicAlert',
+    isInitiallyExpanded: false,
     useCases: <WidgetbookUseCase>[
       WidgetbookUseCase(
         name: 'Interactive Playground',
@@ -95,6 +96,111 @@ WidgetbookComponent buildMagicAlertComponent() {
                     ),
                     const SizedBox(height: 16),
                   ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Sizes & Color Intents',
+        builder: (_) => const Center(
+          child: SizedBox(
+            width: 520,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                MagicAlert(size: AtomicSize.sm, severity: AlertSeverity.info, message: 'SM Info Alert'),
+                SizedBox(height: 8),
+                MagicAlert(size: AtomicSize.md, severity: AlertSeverity.success, message: 'MD Success Alert'),
+                SizedBox(height: 8),
+                MagicAlert(size: AtomicSize.lg, severity: AlertSeverity.warning, message: 'LG Warning Alert'),
+              ],
+            ),
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Disabled & Loading States',
+        builder: (_) => const Center(
+          child: SizedBox(
+            width: 520,
+            child: MagicAlert(
+              severity: AlertSeverity.info,
+              variant: AlertVariant.outlined,
+              title: 'Syncing Workspace',
+              message: 'Controls are disabled while indexing completes.',
+              disabled: true,
+              dismissible: false,
+            ),
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Error & Edge Cases',
+        builder: (_) => Center(
+          child: SizedBox(
+            width: 360,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                MagicAlert(
+                  severity: AlertSeverity.error,
+                  variant: AlertVariant.filled,
+                  title: 'Fatal Validation Failure',
+                  message: 'Multiple required fields failed schema validation.',
+                  actionLabel: 'View Logs',
+                  onAction: () {},
+                ),
+                const SizedBox(height: 12),
+                const MagicAlert(
+                  severity: AlertSeverity.warning,
+                  hideIcon: true,
+                  message: 'Icon-less compact message without a title.',
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Custom Slots & Icons',
+        builder: (_) => Center(
+          child: SizedBox(
+            width: 520,
+            child: MagicAlert(
+              severity: AlertSeverity.success,
+              title: 'Release Ready',
+              message: 'All 31 polyglot components passed checks.',
+              actionLabel: 'Publish',
+              dismissible: true,
+              onAction: () {},
+              onDismiss: () {},
+            ),
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Dark Theme Preview',
+        builder: (_) => Center(
+          child: darkThemePreview(
+            const SizedBox(
+              width: 520,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  MagicAlert(
+                    severity: AlertSeverity.info,
+                    title: 'Dark Standard',
+                    message: 'Adapts container tokens for dark mode.',
+                  ),
+                  SizedBox(height: 12),
+                  MagicAlert(
+                    severity: AlertSeverity.warning,
+                    variant: AlertVariant.filled,
+                    title: 'Dark Filled',
+                    message: 'Maintains WCAG contrast on dark surfaces.',
+                  ),
                 ],
               ),
             ),

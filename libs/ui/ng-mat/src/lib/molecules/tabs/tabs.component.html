@@ -15,63 +15,23 @@
       (selectedIndexChange)="onHorizontalIndexChange($event)"
     >
       @for (item of items(); track item.id) {
-        <mat-tab [disabled]="item.disabled ?? false" [ariaLabel]="item.label">
-          <ng-template mat-tab-label>
-            <span
-              class="magic-tabs__label"
-              [attr.data-testid]="
-                testId() ? testId() + '-tab-' + item.id : null
-              "
-            >
-              @if (item.icon) {
-                <mat-icon class="magic-tabs__icon" aria-hidden="true">{{
-                  item.icon
-                }}</mat-icon>
-              }
-              <span class="magic-tabs__text">{{ item.label }}</span>
-              @if (item.badgeContent !== undefined) {
-                <magic-badge
-                  class="magic-tabs__badge"
-                  size="sm"
-                  [color]="color()"
-                  [content]="item.badgeContent"
-                >
-                  <span class="magic-tabs__badge-anchor" aria-hidden="true"></span>
-                </magic-badge>
-              }
-            </span>
-          </ng-template>
-
-          @if (lazy()) {
-            <ng-template matTabContent>
-              <div
-                class="magic-tabs__panel"
-                [attr.data-testid]="
-                  testId() ? testId() + '-panel-' + item.id : null
-                "
-              >
-                @if (customPanelFor(item.id); as tpl) {
-                  <ng-container *ngTemplateOutlet="tpl" />
-                } @else if (item.content) {
-                  <p class="magic-tabs__content-text">{{ item.content }}</p>
-                }
-              </div>
+        @if (lazy()) {
+          <mat-tab [disabled]="item.disabled ?? false" [ariaLabel]="item.label">
+            <ng-template mat-tab-label>
+              <ng-container *ngTemplateOutlet="tabLabel; context: { $implicit: item }" />
             </ng-template>
-          } @else {
-            <div
-              class="magic-tabs__panel"
-              [attr.data-testid]="
-                testId() ? testId() + '-panel-' + item.id : null
-              "
-            >
-              @if (customPanelFor(item.id); as tpl) {
-                <ng-container *ngTemplateOutlet="tpl" />
-              } @else if (item.content) {
-                <p class="magic-tabs__content-text">{{ item.content }}</p>
-              }
-            </div>
-          }
-        </mat-tab>
+            <ng-template matTabContent>
+              <ng-container *ngTemplateOutlet="tabPanel; context: { $implicit: item }" />
+            </ng-template>
+          </mat-tab>
+        } @else {
+          <mat-tab [disabled]="item.disabled ?? false" [ariaLabel]="item.label">
+            <ng-template mat-tab-label>
+              <ng-container *ngTemplateOutlet="tabLabel; context: { $implicit: item }" />
+            </ng-template>
+            <ng-container *ngTemplateOutlet="tabPanel; context: { $implicit: item }" />
+          </mat-tab>
+        }
       }
     </mat-tab-group>
   } @else {
@@ -147,3 +107,46 @@
     </div>
   }
 </div>
+
+<!-- Shared horizontal tab label and panel. Keeping `mat-tab` itself inside the
+   lazy/eager branch lets MatTab see its static `matTabContent` template. -->
+<ng-template #tabLabel let-item>
+  <span
+    class="magic-tabs__label"
+    [attr.data-testid]="
+      testId() ? testId() + '-tab-' + item.id : null
+    "
+  >
+    @if (item.icon) {
+      <mat-icon class="magic-tabs__icon" aria-hidden="true">{{
+        item.icon
+      }}</mat-icon>
+    }
+    <span class="magic-tabs__text">{{ item.label }}</span>
+    @if (item.badgeContent !== undefined) {
+      <magic-badge
+        class="magic-tabs__badge"
+        size="sm"
+        [color]="color()"
+        [content]="item.badgeContent"
+      >
+        <span class="magic-tabs__badge-anchor" aria-hidden="true"></span>
+      </magic-badge>
+    }
+  </span>
+</ng-template>
+
+<ng-template #tabPanel let-item>
+  <div
+    class="magic-tabs__panel"
+    [attr.data-testid]="
+      testId() ? testId() + '-panel-' + item.id : null
+    "
+  >
+    @if (customPanelFor(item.id); as tpl) {
+      <ng-container *ngTemplateOutlet="tpl" />
+    } @else if (item.content) {
+      <p class="magic-tabs__content-text">{{ item.content }}</p>
+    }
+  </div>
+</ng-template>

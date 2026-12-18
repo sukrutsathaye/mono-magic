@@ -204,3 +204,95 @@ export const Severities: Story = {
     };
   },
 };
+
+/**
+ * Standard, action-equipped, and compact non-dismissible toast variants.
+ */
+export const Variants: Story = {
+  render: () => ({
+    template: `
+      <div style="display: grid; gap: 12px; justify-items: start;">
+        <magic-toast [open]="true" severity="info" title="Info Toast" message="Standard inline notification." [duration]="null" />
+        <magic-toast [open]="true" severity="success" title="Action Toast" message="With Undo CTA." actionLabel="Undo" [duration]="null" />
+        <magic-toast [open]="true" severity="warning" message="Compact toast without title." [dismissible]="false" [duration]="null" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Semantic severity palette intents (`info`, `success`, `warning`, `error`).
+ */
+export const SizesAndColors: Story = {
+  render: () => ({
+    template: `
+      <div style="display: grid; gap: 12px; justify-items: start;">
+        <magic-toast [open]="true" severity="info" message="Info semantic intent" [duration]="null" />
+        <magic-toast [open]="true" severity="success" message="Success semantic intent" [duration]="null" />
+        <magic-toast [open]="true" severity="warning" message="Warning semantic intent" [duration]="null" />
+        <magic-toast [open]="true" severity="error" message="Error semantic intent" [duration]="null" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Persistent non-dismissible toast simulating an ongoing background task.
+ */
+export const DisabledAndLoading: Story = {
+  args: {
+    open: true,
+    duration: null,
+    dismissible: false,
+    severity: 'info',
+    title: 'Uploading Artifacts...',
+    message: 'Dismissal is disabled while upload is in progress.',
+    actionLabel: undefined,
+  },
+};
+
+/**
+ * Critical error toast with long diagnostic message and retry action.
+ */
+export const ErrorAndEdgeCases: Story = {
+  args: {
+    open: true,
+    duration: null,
+    severity: 'error',
+    title: 'Synchronization Failed — Network Timeout',
+    message: 'Unable to push visual regression snapshots to remote storage after 3 retries.',
+    actionLabel: 'Retry Now',
+  },
+};
+
+/**
+ * Composite toast pairing title, body message, action button, and close trigger.
+ */
+export const CustomSlotsAndComposition: Story = {
+  args: {
+    open: true,
+    duration: null,
+    severity: 'success',
+    title: 'Release v2.4.0 Published',
+    message: 'All Storybook showcases and coverage portals are live.',
+    actionLabel: 'Open Portal',
+    dismissible: true,
+  },
+};
+
+/**
+ * Dark theme contrast verification using `dark-theme` palette.
+ */
+export const DarkTheme: Story = {
+  globals: { theme: 'dark-theme' },
+  parameters: { backgrounds: { default: 'dark' } },
+  render: () => ({
+    template: `
+      <div style="display: grid; gap: 12px; justify-items: start;">
+        <magic-toast [open]="true" severity="info" title="Dark Info" message="Toast rendered on dark surface." [duration]="null" />
+        <magic-toast [open]="true" severity="error" title="Dark Error" message="High-contrast error toast." actionLabel="Retry" [duration]="null" />
+      </div>
+    `,
+  }),
+};
+

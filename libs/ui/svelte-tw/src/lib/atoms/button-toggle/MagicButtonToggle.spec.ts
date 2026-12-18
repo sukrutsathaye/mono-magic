@@ -98,4 +98,43 @@ describe('MagicButtonToggle', () => {
     await fireEvent.click(screen.getByTestId('magic-button-toggle-item-center'));
     expect(onchange).not.toHaveBeenCalled();
   });
+
+  it('synchronizes $bindable() value reactively in single and multiple selection modes', async () => {
+    let boundSingle: string | readonly string[] | undefined = 'left';
+    const singleProps = {
+      options: ALIGN_OPTIONS,
+      testId: 'bind-single-toggle',
+      get value() {
+        return boundSingle;
+      },
+      set value(next: string | readonly string[] | undefined) {
+        boundSingle = next;
+      },
+    };
+
+    const { unmount } = render(MagicButtonToggle, { props: singleProps });
+    await fireEvent.click(screen.getByTestId('bind-single-toggle-item-center'));
+    expect(boundSingle).toBe('center');
+    unmount();
+
+    let boundMultiple: string | readonly string[] | undefined = ['bold'];
+    const multipleProps = {
+      options: [
+        { value: 'bold', label: 'Bold' },
+        { value: 'italic', label: 'Italic' },
+      ],
+      selectionMode: 'multiple' as const,
+      testId: 'bind-multi-toggle',
+      get value() {
+        return boundMultiple;
+      },
+      set value(next: string | readonly string[] | undefined) {
+        boundMultiple = next;
+      },
+    };
+
+    render(MagicButtonToggle, { props: multipleProps });
+    await fireEvent.click(screen.getByTestId('bind-multi-toggle-item-italic'));
+    expect(boundMultiple).toEqual(['bold', 'italic']);
+  });
 });

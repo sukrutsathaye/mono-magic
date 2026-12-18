@@ -1,0 +1,56 @@
+{
+  "name": "api-reflective-learning",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "sourceRoot": "apps/api-reflective-learning/src",
+  "tags": [
+    "scope:app",
+    "type:app",
+    "lang:py",
+    "framework:fastapi"
+  ],
+  "targets": {
+    "lint": {
+      "cache": true,
+      "command": "uv run --package api-reflective-learning ruff check --config apps/api-reflective-learning/pyproject.toml apps/api-reflective-learning && uv run --package api-reflective-learning ruff format --check --config apps/api-reflective-learning/pyproject.toml apps/api-reflective-learning"
+    },
+    "typecheck": {
+      "cache": true,
+      "command": "uv run --package api-reflective-learning pyright --project apps/api-reflective-learning/pyproject.toml"
+    },
+    "test": {
+      "cache": true,
+      "command": "COVERAGE_FILE=apps/api-reflective-learning/.coverage uv run --package api-reflective-learning pytest -c apps/api-reflective-learning/pyproject.toml apps/api-reflective-learning/tests --cov=apps/api-reflective-learning/src --cov-report=term-missing --cov-report=json:apps/api-reflective-learning/coverage.json --cov-fail-under=80"
+    },
+    "serve": {
+      "command": "uv run --package api-reflective-learning uvicorn api_reflective_learning.main:app --reload --port 8000"
+    },
+    "test-integration": {
+      "command": "uv run --package api-reflective-learning pytest -c apps/api-reflective-learning/pyproject.toml apps/api-reflective-learning/tests -m integration -rs"
+    },
+    "seed": {
+      "command": "uv run --package api-reflective-learning python -m api_reflective_learning.seed"
+    },
+    "openapi": {
+      "command": "uv run --package api-reflective-learning python -m api_reflective_learning.openapi"
+    },
+    "emulator-up": {
+      "command": "pnpm exec supabase start --workdir apps/api-reflective-learning -x studio,imgproxy,mailpit,vector,logflare,supavisor,postgres-meta,storage-api,realtime,edge-runtime"
+    },
+    "emulator-down": {
+      "command": "pnpm exec supabase stop --workdir apps/api-reflective-learning"
+    },
+    "emulator-reset": {
+      "command": "pnpm exec supabase db reset --workdir apps/api-reflective-learning"
+    },
+    "emulator-status": {
+      "command": "pnpm exec supabase status --workdir apps/api-reflective-learning"
+    },
+    "space-context": {
+      "command": "apps/api-reflective-learning/deploy/build-space.sh",
+      "outputs": [
+        "{workspaceRoot}/dist/hf-space/api-reflective-learning"
+      ]
+    }
+  }
+}

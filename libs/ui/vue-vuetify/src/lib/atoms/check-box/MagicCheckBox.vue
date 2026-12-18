@@ -19,6 +19,8 @@ export interface MagicCheckBoxProps extends CheckBoxAtomProps {
   modelValue?: boolean;
 }
 
+defineOptions({ inheritAttrs: false });
+
 const props = withDefaults(defineProps<MagicCheckBoxProps>(), {
   label: undefined,
   checked: undefined,
@@ -227,6 +229,7 @@ const labelBeforeClass = computed(() =>
     :aria-label="ariaLabel ?? label"
     class="magic-checkbox-tree"
     :class="labelBeforeClass"
+    v-bind="$attrs"
   >
     <v-checkbox
       :model-value="allTasksChecked"
@@ -295,6 +298,7 @@ const labelBeforeClass = computed(() =>
     :ripple="!disableRipple"
     hide-details
     :class="[labelBeforeClass, { 'opacity-60': disabled && disabledInteractive }]"
+    v-bind="$attrs"
   />
 </template>
 

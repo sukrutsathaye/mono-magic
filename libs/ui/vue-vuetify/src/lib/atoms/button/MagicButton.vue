@@ -22,6 +22,8 @@ export interface MagicButtonProps extends ButtonAtomProps {
   type?: ButtonType;
 }
 
+defineOptions({ inheritAttrs: false });
+
 const props = withDefaults(defineProps<MagicButtonProps>(), {
   variant: 'filled',
   color: 'primary',
@@ -146,6 +148,7 @@ function handleClick(event: MouseEvent): void {
     :prepend-icon="prependIcon"
     :append-icon="appendIcon"
     :class="{ 'opacity-60': disabled && disabledInteractive }"
+    v-bind="$attrs"
     @click="handleClick"
   >
     <v-icon v-if="isIconOnly" :icon="soloIcon" />

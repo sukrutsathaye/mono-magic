@@ -29,6 +29,10 @@ describe('pyServiceGenerator', () => {
     );
     expect(mainPy).toContain('class AppState:');
     expect(mainPy).toContain('async def lifespan');
+
+    const pyproject = tree.read('apps/api-pose-coach/pyproject.toml', 'utf8');
+    expect(pyproject).toContain('"SIM", "RUF", "D"]');
+    expect(pyproject).toContain('convention = "google"');
   });
 
   it('normalizes api- prefix, custom port, description, tags, and formatting', async () => {

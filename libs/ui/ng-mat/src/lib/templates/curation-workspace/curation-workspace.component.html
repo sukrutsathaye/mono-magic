@@ -1,0 +1,103 @@
+<div class="magic-curation-workspace-template__page" [attr.id]="id() || null" [attr.data-testid]="testId() || null">
+  <header class="magic-curation-workspace-template__header">
+    <magic-button
+      testId="curation-back"
+      variant="text"
+      leadingIcon="arrow_back"
+      [label]="backLabel()"
+      (clicked)="back.emit()"
+    />
+    <h1 class="magic-curation-workspace-template__title">{{ topicTitle() }}</h1>
+    @if (subtitle()) {
+      <p class="magic-curation-workspace-template__subtitle">{{ subtitle() }}</p>
+    }
+  </header>
+
+  <main class="magic-curation-workspace-template__main" [attr.aria-label]="ariaLabel() || 'Curate ' + topicTitle()">
+    <magic-tabs
+      testId="curation-tabs"
+      ariaLabel="Curation sections"
+      [items]="tabItems()"
+      [activeTabId]="currentTab()"
+      (activeTabChange)="handleTabChange($event)"
+    >
+      <ng-template magicTabPanel="keywords">
+        <div class="magic-curation-workspace-template__panel">
+          <magic-keyword-curation-deck
+            testId="curation-keywords"
+            [topicTitle]="topicTitle()"
+            [keywords]="keywords()?.keywords ?? []"
+            [currentIndex]="keywords()?.currentIndex"
+            [defaultIndex]="keywords()?.defaultIndex"
+            [autoAdvance]="keywords()?.autoAdvance ?? true"
+            [showContext]="keywords()?.showContext ?? true"
+            [highlightInContext]="keywords()?.highlightInContext ?? true"
+            [approveLabel]="keywords()?.approveLabel ?? 'Approve'"
+            [rejectLabel]="keywords()?.rejectLabel ?? 'Reject'"
+            [completeMessage]="keywords()?.completeMessage ?? 'Every keyword has a decision. You can still revisit any card.'"
+            [emptyMessage]="keywords()?.emptyMessage ?? 'No keywords to review.'"
+            [elevated]="keywords()?.elevated ?? true"
+            [color]="keywords()?.color ?? 'primary'"
+            [size]="keywords()?.size ?? 'md'"
+            [disabled]="keywords()?.disabled ?? false"
+            [loading]="keywords()?.loading ?? false"
+            (decision)="keywordDecision.emit($event)"
+            (indexChange)="keywordIndexChange.emit($event)"
+            (finished)="keywordFinished.emit()"
+          />
+        </div>
+      </ng-template>
+      <ng-template magicTabPanel="questions">
+        <div class="magic-curation-workspace-template__panel">
+          <magic-question-curation-panel
+            testId="curation-questions"
+            [title]="questions()?.title"
+            [questions]="questions()?.questions ?? []"
+            [filter]="questions()?.filter"
+            [defaultFilter]="questions()?.defaultFilter ?? 'all'"
+            [searchable]="questions()?.searchable ?? true"
+            [searchQuery]="questions()?.searchQuery ?? ''"
+            [savingIds]="questions()?.savingIds ?? []"
+            [maxPromptLength]="questions()?.maxPromptLength ?? 1000"
+            [emptyMessage]="questions()?.emptyMessage ?? 'No questions have been generated yet.'"
+            [emptyFilterMessage]="questions()?.emptyFilterMessage ?? 'No questions match.'"
+            [elevated]="questions()?.elevated ?? false"
+            [color]="questions()?.color ?? 'primary'"
+            [size]="questions()?.size ?? 'md'"
+            [disabled]="questions()?.disabled ?? false"
+            [loading]="questions()?.loading ?? false"
+            (approvalChange)="questionApprovalChange.emit($event)"
+            (promptSave)="questionPromptSave.emit($event)"
+            (filterChange)="questionFilterChange.emit($event)"
+            (searchChange)="questionSearchChange.emit($event)"
+          />
+        </div>
+      </ng-template>
+      <ng-template magicTabPanel="ingestion">
+        <div class="magic-curation-workspace-template__panel">
+          <magic-topic-ingestion-panel
+            testId="curation-ingestion"
+            [title]="ingestion()?.title"
+            [values]="ingestion()?.values"
+            [defaultValues]="ingestion()?.defaultValues ?? {}"
+            [availableSources]="ingestion()?.availableSources ?? ['wikipedia', 'raw-text', 'markdown', 'pdf', 'epub']"
+            [showLlmToggle]="ingestion()?.showLlmToggle ?? true"
+            [llmAvailable]="ingestion()?.llmAvailable ?? false"
+            [progress]="ingestion()?.progress"
+            [errors]="ingestion()?.errors"
+            [submitLabel]="ingestion()?.submitLabel ?? 'Start ingestion'"
+            [resetLabel]="ingestion()?.resetLabel ?? 'Ingest another topic'"
+            [elevated]="ingestion()?.elevated ?? false"
+            [color]="ingestion()?.color ?? 'primary'"
+            [size]="ingestion()?.size ?? 'md'"
+            [disabled]="ingestion()?.disabled ?? false"
+            [loading]="ingestion()?.loading ?? false"
+            (valuesChange)="ingestionValuesChange.emit($event)"
+            (submitted)="ingestionSubmitted.emit($event)"
+            (resetRequested)="ingestionReset.emit()"
+          />
+        </div>
+      </ng-template>
+    </magic-tabs>
+  </main>
+</div>

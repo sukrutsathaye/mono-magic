@@ -180,3 +180,96 @@ export const Sizes: Story = {
     `,
   }),
 };
+
+/**
+ * Default outlined form field wired to Storybook Controls.
+ */
+export const Default: Story = {};
+
+/**
+ * Outlined vs. filled appearances and `floatLabel="always"` variants.
+ */
+export const Variants: Story = {
+  render: () => ({
+    template: `
+      <div style="display: grid; gap: 16px; max-width: 360px;">
+        <magic-form-field label="Outlined Field" appearance="outlined"><magic-text-input value="Outlined" /></magic-form-field>
+        <magic-form-field label="Filled Field" appearance="filled"><magic-text-input value="Filled" /></magic-form-field>
+        <magic-form-field label="Always Floating" floatLabel="always"><magic-text-input placeholder="Pinned label" /></magic-form-field>
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Atomic size scale (`xs`..`xl`) comparison across form fields.
+ */
+export const SizesAndColors: Story = {
+  render: () => ({
+    template: `
+      <div style="display: grid; gap: 12px; max-width: 360px;">
+        <magic-form-field size="xs" label="XS Field"><magic-text-input value="XS" /></magic-form-field>
+        <magic-form-field size="sm" label="SM Field"><magic-text-input value="SM" /></magic-form-field>
+        <magic-form-field size="md" label="MD Field"><magic-text-input value="MD" /></magic-form-field>
+        <magic-form-field size="lg" label="LG Field"><magic-text-input value="LG" /></magic-form-field>
+        <magic-form-field size="xl" label="XL Field"><magic-text-input value="XL" /></magic-form-field>
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Disabled form field state in outlined and filled appearances.
+ */
+export const DisabledAndLoading: Story = {
+  render: () => ({
+    template: `
+      <div style="display: grid; gap: 12px; max-width: 360px;">
+        <magic-form-field label="Disabled Outlined" hint="Locked"><magic-text-input [disabled]="true" value="Locked value" /></magic-form-field>
+        <magic-form-field label="Disabled Filled" appearance="filled"><magic-text-input [disabled]="true" value="Locked filled" /></magic-form-field>
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Validation error overriding hint text and long error copy wrapping.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => ({
+    template: `
+      <div style="max-width: 360px;">
+        <magic-form-field label="Repository URL" errorText="Enter a valid HTTPS Git repository URL including organization and repository name.">
+          <magic-text-input [invalid]="true" [required]="true" value="not-a-url" />
+        </magic-form-field>
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Custom `[magicPrefix]` and `[magicSuffix]` projected slots.
+ */
+export const CustomSlotsAndComposition: Story = {
+  render: (args) => ({
+    props: args,
+    template: `
+      <div style="max-width: 360px;">
+        <magic-form-field label="Monthly Limit" hint="USD billing cap">
+          <mat-icon magicPrefix>attach_money</mat-icon>
+          <magic-text-input type="number" value="500" />
+          <mat-icon magicSuffix>payments</mat-icon>
+        </magic-form-field>
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Dark theme contrast verification using `dark-theme` palette.
+ */
+export const DarkTheme: Story = {
+  globals: { theme: 'dark-theme' },
+  parameters: { backgrounds: { default: 'dark' } },
+};
+

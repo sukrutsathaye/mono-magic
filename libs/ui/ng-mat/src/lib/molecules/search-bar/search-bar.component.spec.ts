@@ -1,4 +1,6 @@
+import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { vi } from 'vitest';
 import type {
   AtomicSize,
@@ -6,6 +8,20 @@ import type {
   ColorIntent,
 } from '@mono-magic/atomic-design-interfaces';
 import { MagicSearchBarComponent } from './search-bar.component';
+
+@Component({
+  imports: [ReactiveFormsModule, MagicSearchBarComponent],
+  template: `
+    <magic-search-bar
+      testId="sb-form"
+      label="Filter"
+      [formControl]="control"
+    />
+  `,
+})
+class ReactiveSearchBarHostComponent {
+  readonly control = new FormControl<string>('initial', { nonNullable: true });
+}
 
 describe('MagicSearchBarComponent', () => {
   let fixture: ComponentFixture<MagicSearchBarComponent>;
@@ -114,4 +130,41 @@ describe('MagicSearchBarComponent', () => {
       );
     },
   );
+
+  describe('forms integration', () => {
+    it('integrates with Reactive Forms (FormControl)', () => {
+      const hostFixture = TestBed.createComponent(
+        ReactiveSearchBarHostComponent,
+      );
+      hostFixture.detectChanges();
+
+      const el = hostFixture.nativeElement as HTMLElement;
+      const inputEl = el.querySelector(
+        '[data-testid="sb-form-input"]',
+      ) as HTMLInputElement;
+      const submitEl = el.querySelector(
+        '[data-testid="sb-form-submit"]',
+      ) as HTMLButtonElement;
+
+      expect(inputEl.value).toBe('initial');
+
+      inputEl.value = 'materials';
+      inputEl.dispatchEvent(new Event('input'));
+      hostFixture.detectChanges();
+      expect(hostFixture.componentInstance.control.value).toBe('materials');
+
+      inputEl.dispatchEvent(new FocusEvent('blur'));
+      hostFixture.detectChanges();
+      expect(hostFixture.componentInstance.control.touched).toBe(true);
+
+      hostFixture.componentInstance.control.setValue('updated');
+      hostFixture.detectChanges();
+      expect(inputEl.value).toBe('updated');
+
+      hostFixture.componentInstance.control.disable();
+      hostFixture.detectChanges();
+      expect(inputEl.disabled).toBe(true);
+      expect(submitEl.disabled).toBe(true);
+    });
+  });
 });

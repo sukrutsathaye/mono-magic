@@ -196,3 +196,106 @@ export const ProjectedSlots: Story = {
     `,
   }),
 };
+
+/**
+ * Default raised card wired to Storybook Controls.
+ */
+export const Default: Story = {};
+
+/**
+ * Outlined vs. raised card appearance variants.
+ */
+export const Variants: Story = {
+  render: () => ({
+    template: `
+      <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+        <magic-card title="Outlined" subtitle="Standard border" content="Minimal surface." appearance="outlined" width="260px" />
+        <magic-card title="Raised" subtitle="Elevated container" content="Elevated M3 surface." appearance="raised" width="260px" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Card media size presets paired with semantic action button color intents.
+ */
+export const SizesAndColors: Story = {
+  render: () => ({
+    props: { sampleMedia: SAMPLE_MEDIA },
+    template: `
+      <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+        <magic-card title="Small Media" [imageSrc]="sampleMedia" imageSize="small" variant="with-actions" [actions]="[{ id: 'p', label: 'Primary', variant: 'filled', color: 'primary' }]" width="260px" />
+        <magic-card title="Medium Media" [imageSrc]="sampleMedia" imageSize="medium" variant="with-actions" [actions]="[{ id: 's', label: 'Secondary', variant: 'tonal', color: 'secondary' }]" width="260px" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Card with disabled action buttons representing an in-flight workflow.
+ */
+export const DisabledAndLoading: Story = {
+  args: {
+    title: 'Deployment In Progress',
+    subtitle: 'Actions locked until verification finishes',
+    variant: 'with-actions',
+    actions: [
+      { id: 'cancel', label: 'Cancel', variant: 'text', disabled: true },
+      { id: 'deploy', label: 'Deploying...', variant: 'filled', disabled: true },
+    ],
+  },
+};
+
+/**
+ * Edge cases: empty minimal card and long wrapping error card with destructive action.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => ({
+    template: `
+      <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+        <magic-card title="Empty Card" width="240px" />
+        <magic-card title="Critical Storage Quota Warning — Action Required Immediately" subtitle="Workspace limit exceeded" content="Dense diagnostic body text verifying clean wrapping and destructive action styling." variant="with-actions" [actions]="[{ id: 'purge', label: 'Purge Cache', variant: 'filled', color: 'error' }]" width="280px" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Projected header, body, actions, and footer slots inside `<magic-card>`.
+ */
+export const CustomSlotsAndComposition: Story = {
+  render: (args) => ({
+    props: args,
+    moduleMetadata: {
+      imports: [
+        MagicCardHeaderDirective,
+        MagicCardActionsDirective,
+        MagicCardFooterDirective,
+      ],
+    },
+    template: `
+      <magic-card width="380px" appearance="outlined">
+        <div magicCardHeader style="padding: 16px 16px 0; font-weight: 700;">Composite Card Header</div>
+        <p style="margin: 8px 0 0;">Projected body markup inside MagicCardComponent.</p>
+        <div magicCardFooter style="font-size: 0.75rem;">Projected footer metadata</div>
+      </magic-card>
+    `,
+  }),
+};
+
+/**
+ * Dark theme contrast verification using `dark-theme` palette.
+ */
+export const DarkTheme: Story = {
+  globals: { theme: 'dark-theme' },
+  parameters: { backgrounds: { default: 'dark' } },
+  args: {
+    appearance: 'raised',
+    variant: 'with-actions',
+    actions: [
+      { id: 'cancel', label: 'Cancel', variant: 'text', color: 'neutral' },
+      { id: 'save', label: 'Save', variant: 'filled', color: 'primary' },
+    ],
+  },
+};
+

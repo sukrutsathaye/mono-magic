@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLLabelAttributes } from 'svelte/elements';
   import { Switch } from 'bits-ui';
   import type {
     AtomicSize,
@@ -9,9 +10,12 @@
 
   /**
    * Svelte 5 / Bits UI + Tailwind CSS v4 props for `MagicSlideToggle`, extending
-   * {@link SlideToggleAtomProps} with `$bindable()` switch state and change callback.
+   * {@link SlideToggleAtomProps} with native `HTMLLabelAttributes`, `$bindable()`
+   * switch state, and change callback.
    */
-  export interface MagicSlideToggleProps extends SlideToggleAtomProps {
+  export interface MagicSlideToggleProps
+    extends SlideToggleAtomProps,
+      Omit<HTMLLabelAttributes, 'id' | 'color' | 'onchange'> {
     /** Invoked with the next boolean switch state when toggled by the user. */
     onchange?: (checked: boolean) => void;
   }
@@ -20,6 +24,7 @@
     id,
     testId = 'magic-slide-toggle',
     ariaLabel,
+    class: classProp,
     disabled = false,
     label = '',
     checked = $bindable(false),
@@ -32,6 +37,7 @@
     size = 'md',
     name,
     onchange,
+    ...restProps
   }: MagicSlideToggleProps = $props();
 
   const TRACK_SIZE_CLASSES: Readonly<Record<AtomicSize, string>> = {
@@ -97,7 +103,9 @@
     'inline-flex items-center gap-2.5 select-none',
     labelPosition === 'before' && 'flex-row-reverse justify-end',
     disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer',
+    classProp as string | undefined,
   )}
+  {...restProps}
 >
   <Switch.Root
     {id}

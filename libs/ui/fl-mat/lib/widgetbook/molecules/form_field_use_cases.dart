@@ -11,6 +11,7 @@ import '../widgetbook_helpers.dart';
 WidgetbookComponent buildMagicFormFieldComponent() {
   return WidgetbookComponent(
     name: 'MagicFormField',
+    isInitiallyExpanded: false,
     useCases: <WidgetbookUseCase>[
       WidgetbookUseCase(
         name: 'Interactive Playground',
@@ -97,6 +98,108 @@ WidgetbookComponent buildMagicFormFieldComponent() {
             ),
           );
         },
+      ),
+      WidgetbookUseCase(
+        name: 'Sizes & Color Intents',
+        builder: (_) => const Center(
+          child: SizedBox(
+            width: 340,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                MagicFormField(
+                  label: 'SM Field',
+                  size: AtomicSize.sm,
+                  child: MagicTextInput(placeholder: 'Small'),
+                ),
+                SizedBox(height: 12),
+                MagicFormField(
+                  label: 'LG Filled Field',
+                  size: AtomicSize.lg,
+                  appearance: FormFieldAppearance.filled,
+                  child: MagicTextInput(placeholder: 'Large'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Disabled & Loading States',
+        builder: (_) => const Center(
+          child: SizedBox(
+            width: 340,
+            child: MagicFormField(
+              label: 'Organization ID',
+              hint: 'Managed by workspace admin',
+              disabled: true,
+              child: MagicTextInput(value: 'org_01J9X7', disabled: true),
+            ),
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Error & Edge Cases',
+        builder: (_) => const Center(
+          child: SizedBox(
+            width: 340,
+            child: MagicFormField(
+              label: 'Workspace Endpoint URL',
+              requiredField: true,
+              errorText:
+                  'Endpoint must use HTTPS and resolve to a verified domain.',
+              child: MagicTextInput(
+                invalid: true,
+                value: 'http://invalid-local-endpoint.internal:9999',
+              ),
+            ),
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Custom Slots & Icons',
+        builder: (_) => const Center(
+          child: SizedBox(
+            width: 340,
+            child: MagicFormField(
+              label: 'Budget',
+              appearance: FormFieldAppearance.filled,
+              prefix: Text('\$'),
+              suffix: Text('USD'),
+              child: MagicTextInput(
+                type: TextInputTypeKind.number,
+                placeholder: '1200',
+              ),
+            ),
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Dark Theme Preview',
+        builder: (_) => Center(
+          child: darkThemePreview(
+            const SizedBox(
+              width: 340,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  MagicFormField(
+                    label: 'Outlined Dark',
+                    hint: 'Adaptive MD3 dark tokens',
+                    child: MagicTextInput(placeholder: 'dark@example.com'),
+                  ),
+                  SizedBox(height: 12),
+                  MagicFormField(
+                    label: 'Filled Dark Error',
+                    appearance: FormFieldAppearance.filled,
+                    errorText: 'Required field',
+                    child: MagicTextInput(invalid: true),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     ],
   );

@@ -75,6 +75,15 @@ pub struct Oklch {
 }
 
 /// Converts a single gamma-encoded sRGB channel in `[0.0, 1.0]` to linear light.
+///
+/// # Examples
+///
+/// ```
+/// use rs_design_tokens::srgb_channel_to_linear;
+///
+/// assert!((srgb_channel_to_linear(0.0) - 0.0).abs() < 1e-12);
+/// assert!((srgb_channel_to_linear(1.0) - 1.0).abs() < 1e-12);
+/// ```
 #[inline]
 pub fn srgb_channel_to_linear(channel: f64) -> f64 {
     let c = channel.clamp(0.0, 1.0);
@@ -86,6 +95,15 @@ pub fn srgb_channel_to_linear(channel: f64) -> f64 {
 }
 
 /// Converts a single linear-light sRGB channel in `[0.0, 1.0]` to gamma-encoded sRGB.
+///
+/// # Examples
+///
+/// ```
+/// use rs_design_tokens::{linear_channel_to_srgb, srgb_channel_to_linear};
+///
+/// let roundtrip = linear_channel_to_srgb(srgb_channel_to_linear(0.5));
+/// assert!((roundtrip - 0.5).abs() < 1e-12);
+/// ```
 #[inline]
 pub fn linear_channel_to_srgb(linear: f64) -> f64 {
     let c = linear.clamp(0.0, 1.0);
@@ -128,6 +146,16 @@ impl Srgb {
 
     /// Parses a hexadecimal color string in `#RGB`, `#RGBA`, `#RRGGBB`, or `#RRGGBBAA`
     /// format (leading `#` is optional, whitespace is trimmed, case-insensitive).
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use rs_design_tokens::Srgb;
+    ///
+    /// let blue = Srgb::from_hex("#1976d2").unwrap();
+    /// assert_eq!(blue, Srgb::rgb(0x19, 0x76, 0xd2));
+    /// assert_eq!(blue.to_css_hex(), "#1976d2");
+    /// ```
     pub fn from_hex(input: &str) -> Result<Self, ColorError> {
         let trimmed = input.trim();
         let hex = trimmed.strip_prefix('#').unwrap_or(trimmed);
@@ -187,12 +215,31 @@ impl Srgb {
     }
 
     /// Packs channels into Flutter's `0xAARRGGBB` 32-bit unsigned integer layout.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use rs_design_tokens::Srgb;
+    ///
+    /// let color = Srgb::new(0x19, 0x76, 0xd2, 0xff);
+    /// assert_eq!(color.to_argb_u32(), 0xFF19_76D2);
+    /// ```
     #[inline]
     pub const fn to_argb_u32(self) -> u32 {
         ((self.a as u32) << 24) | ((self.r as u32) << 16) | ((self.g as u32) << 8) | (self.b as u32)
     }
 
     /// Converts this `Srgb` color to [`Hsl`].
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use rs_design_tokens::Srgb;
+    ///
+    /// let orig = Srgb::rgb(63, 81, 181);
+    /// let hsl = orig.to_hsl();
+    /// assert_eq!(Srgb::from_hsl(hsl), orig);
+    /// ```
     pub fn to_hsl(self) -> Hsl {
         let r = self.r as f64 / 255.0;
         let g = self.g as f64 / 255.0;
@@ -258,6 +305,16 @@ impl Srgb {
     }
 
     /// Converts this `Srgb` color to [`Oklch`] via linear sRGB and Björn Ottosson's OKLab matrices.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use rs_design_tokens::Srgb;
+    ///
+    /// let orig = Srgb::rgb(25, 118, 210);
+    /// let oklch = orig.to_oklch();
+    /// assert_eq!(Srgb::from_oklch(oklch), orig);
+    /// ```
     pub fn to_oklch(self) -> Oklch {
         let r = srgb_channel_to_linear(self.r as f64 / 255.0);
         let g = srgb_channel_to_linear(self.g as f64 / 255.0);

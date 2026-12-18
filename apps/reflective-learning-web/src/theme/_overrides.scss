@@ -1,0 +1,97 @@
+// App-level look for Reflective Learning: brand tokens and Material component
+// overrides layered on top of the generated palette. Kept out of `ng-mat` so
+// the shared library stays brand-neutral.
+@use '@angular/material' as mat;
+
+/// Brand tokens the app's own CSS reads. `light-dark()` resolves against the
+/// `color-scheme` set on <html>.
+@mixin app-tokens {
+  --rl-canvas: light-dark(#f5f6fa, var(--mat-sys-surface));
+  --rl-card: light-dark(var(--mat-sys-surface-container-lowest), var(--mat-sys-surface-container));
+  --rl-highlight: light-dark(#ffe08a, #5c4600);
+  --rl-on-highlight: light-dark(#3d2e00, #ffe08a);
+  --rl-radius-card: 20px;
+  --rl-radius-control: 12px;
+  --rl-shadow-near: light-dark(rgb(27 33 64 / 8%), rgb(0 0 0 / 40%));
+  --rl-shadow-far: light-dark(rgb(27 33 64 / 14%), rgb(0 0 0 / 55%));
+  --rl-shadow-card: 0 1px 2px var(--rl-shadow-near), 0 10px 28px -14px var(--rl-shadow-far);
+}
+
+/// Material component token overrides: rounder cards and fields, pill buttons.
+@mixin component-overrides {
+  @include mat.card-overrides(
+    (
+      elevated-container-shape: var(--rl-radius-card),
+      outlined-container-shape: var(--rl-radius-card),
+      outlined-outline-color: var(--mat-sys-outline-variant),
+      outlined-container-color: var(--rl-card),
+      elevated-container-color: var(--rl-card),
+      elevated-container-elevation: var(--rl-shadow-card),
+      subtitle-text-font: var(--mat-sys-body-medium-font),
+      subtitle-text-size: var(--mat-sys-body-medium-size),
+      subtitle-text-weight: var(--mat-sys-body-medium-weight),
+      subtitle-text-color: var(--mat-sys-on-surface-variant),
+    )
+  );
+  @include mat.button-overrides(
+    (
+      filled-container-shape: 999px,
+      outlined-container-shape: 999px,
+      protected-container-shape: 999px,
+      text-container-shape: 999px,
+      tonal-container-shape: 999px,
+    )
+  );
+  @include mat.form-field-overrides(
+    (
+      outlined-container-shape: var(--rl-radius-control),
+    )
+  );
+}
+
+/// Page-level polish that is not expressible as Material tokens.
+@mixin global-polish {
+  ::selection {
+    background: var(--rl-highlight);
+    color: var(--rl-on-highlight);
+  }
+
+  // Headings use the reading serif so every page shares the book-like voice.
+  h1,
+  h2 {
+    font-family: var(--mat-sys-headline-large-font);
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+  }
+
+  // Line card actions up with card content instead of hugging the edge.
+  .mat-mdc-card-actions {
+    padding: 8px 16px 16px;
+  }
+
+  // Chapter text is set in the reading serif with a comfortable measure.
+  .magic-chapter-reader__body {
+    font-family: var(--mat-sys-headline-large-font);
+    max-width: 68ch;
+    line-height: 1.8;
+  }
+
+  // Each routed page fills the viewport, so templates sized with
+  // `min-height: 100%` (the sign-in page) centre in the window.
+  rl-root > :not(router-outlet, rl-theme-toggle) {
+    display: grid;
+    min-height: 100vh;
+  }
+
+  // A bright primary bar glares in dark mode, so it settles onto a surface tone.
+  // The doubled class outranks the navbar's own encapsulated rule.
+  :root .magic-navbar-toolbar.magic-navbar-toolbar {
+    --magic-navbar-fg: light-dark(var(--mat-sys-on-primary), var(--mat-sys-on-surface));
+    background: light-dark(var(--mat-sys-primary), var(--mat-sys-surface-container));
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--mat-sys-primary);
+    outline-offset: 2px;
+  }
+}

@@ -1,4 +1,4 @@
-import type { ReactNode, Ref } from 'react';
+import type { HTMLAttributes, ReactNode, Ref } from 'react';
 import Box from '@mui/material/Box';
 import Step from '@mui/material/Step';
 import StepButton from '@mui/material/StepButton';
@@ -17,6 +17,14 @@ import { useControllableState } from '../../core/use-controllable-state';
 import { resolveMagicIntentColors } from '../../theme/mui-theme';
 
 /**
+ * Slot-level HTML prop overrides for {@link MagicStepper}.
+ */
+export interface MagicStepperSlotProps {
+  /** Additional native attributes applied to the root container `<div>` element. */
+  root?: Omit<HTMLAttributes<HTMLDivElement>, 'color'>;
+}
+
+/**
  * Props for {@link MagicStepper}, extending {@link StepperMoleculeProps}
  * with React 19 / MUI v9 step navigation callbacks, vertical step content rendering,
  * and styling overrides.
@@ -28,6 +36,8 @@ export interface MagicStepperProps extends StepperMoleculeProps {
   renderStepContent?: (step: StepItem, index: number, isActive: boolean) => ReactNode;
   /** Optional MUI `sx` overrides applied to the outer container `Box`. */
   sx?: SxProps<Theme>;
+  /** Optional slot-level attribute overrides forwarded to the root container element. */
+  slotProps?: MagicStepperSlotProps;
   /** Optional CSS class name applied to the outer container `Box`. */
   className?: string;
   /** React 19 ref forwarded directly to the outer container `<div>` element. */
@@ -82,6 +92,7 @@ export function MagicStepper({
   onStepChange,
   renderStepContent,
   sx,
+  slotProps,
   className,
   ref,
 }: MagicStepperProps) {
@@ -122,6 +133,7 @@ export function MagicStepper({
 
   return (
     <Box
+      {...slotProps?.root}
       ref={ref}
       id={id}
       data-testid={testId}

@@ -20,6 +20,7 @@ from py_data_access_interfaces import (
 )
 from py_data_access_interfaces.testing import assert_repository_contract
 from py_reflective_nlp import (
+    HASH_GRADE_THRESHOLDS,
     BloomLevel,
     ChapterQuestionBundle,
     ContentSourceProvider,
@@ -30,6 +31,7 @@ from py_reflective_nlp import (
     DocumentBookSource,
     FastEmbedSemanticGrader,
     GradeBand,
+    GradeThresholds,
     HybridKeywordExtractor,
     IngestionStatus,
     LLMQuestionGenerator,
@@ -246,7 +248,8 @@ async def test_fastembed_semantic_grader_and_bands() -> None:
     backend = DeterministicHashEmbeddingBackend(dimensions=128)
     grader = FastEmbedSemanticGrader(embedding_backend=backend)
     assert isinstance(grader, SemanticGrader)
-    assert grader.model_name == "BAAI/bge-small-en-v1.5"
+    assert grader.model_name == "deterministic-hash"
+    assert grader.thresholds == HASH_GRADE_THRESHOLDS
 
     question = SubjectiveQuestionDTO(
         id=uuid4(),
@@ -281,10 +284,30 @@ async def test_fastembed_semantic_grader_and_bands() -> None:
     assert empty_res.error.code == ErrorCode.VALIDATION
 
     # Band classification thresholds
-    assert FastEmbedSemanticGrader.classify_band(0.80) == GradeBand.CORRECT
-    assert FastEmbedSemanticGrader.classify_band(0.55) == GradeBand.LIKELY_CORRECT
-    assert FastEmbedSemanticGrader.classify_band(0.25) == GradeBand.LIKELY_WRONG
-    assert FastEmbedSemanticGrader.classify_band(0.10) == GradeBand.WRONG
+    assert grader.classify_band(0.80) == GradeBand.CORRECT
+    assert grader.classify_band(0.55) == GradeBand.LIKELY_CORRECT
+    assert grader.classify_band(0.25) == GradeBand.LIKELY_WRONG
+    assert grader.classify_band(0.10) == GradeBand.WRONG
+
+
+def test_grade_thresholds_validate_and_override_backend_defaults() -> None:
+    with pytest.raises(ValueError, match="thresholds"):
+        GradeThresholds(correct=0.4, likely_correct=0.5, likely_wrong=0.1)
+    custom = GradeThresholds(correct=0.9, likely_correct=0.6, likely_wrong=0.3)
+    grader = FastEmbedSemanticGrader(DeterministicHashEmbeddingBackend(), thresholds=custom)
+    assert grader.thresholds is custom
+    assert grader.classify_band(0.8) == GradeBand.LIKELY_CORRECT
+
+
+class _BareBackend:
+    def embed(self, texts: Sequence[str]) -> list[list[float]]:
+        return [[1.0] for _ in texts]
+
+
+def test_grader_falls_back_for_backends_without_metadata() -> None:
+    grader = FastEmbedSemanticGrader(_BareBackend())
+    assert grader.model_name == "_BareBackend"
+    assert grader.thresholds == HASH_GRADE_THRESHOLDS
 
 
 class _FakeStructuredLLMClient:
@@ -472,3 +495,116 @@ async def test_sqlite_reflective_repository_contract_and_filters() -> None:
     assert [item.id for item in items] == ["t-4", "t-2"]
 
     await repo.close()
+
+
+@pytest.mark.asyncio
+async def test_shared_py_interfaces_protocols_and_proto_codecs() -> None:
+    """Verify py-reflective-nlp providers satisfy py_data_access_interfaces.reflective contracts."""
+    from py_data_access_interfaces import (
+        MCQQuestionDTO,
+        mcq_question_from_proto,
+        mcq_question_to_proto,
+        roundtrip_proto_bytes,
+        subjective_grade_result_from_proto,
+        subjective_grade_result_to_proto,
+        topic_summary_from_proto,
+        topic_summary_to_proto,
+    )
+    from py_data_access_interfaces.reflective import (
+        ContentSourceProvider as SharedContentSourceProvider,
+    )
+    from py_data_access_interfaces.reflective import (
+        DocumentParserAdapter as SharedDocumentParserAdapter,
+    )
+    from py_data_access_interfaces.reflective import (
+        EmbeddingBackend as SharedEmbeddingBackend,
+    )
+    from py_data_access_interfaces.reflective import (
+        KeywordExtractor as SharedKeywordExtractor,
+    )
+    from py_data_access_interfaces.reflective import (
+        LLMQuestionGenerator as SharedLLMQuestionGenerator,
+    )
+    from py_data_access_interfaces.reflective import (
+        SemanticGrader as SharedSemanticGrader,
+    )
+    from py_data_access_interfaces.reflective import (
+        TopicSummaryDTO as SharedTopicSummaryDTO,
+    )
+    from py_reflective_nlp import DefaultDocumentParserAdapter
+
+    # Re-exports are identical to py_data_access_interfaces.reflective (zero duplicate contracts)
+    assert ContentSourceProvider is SharedContentSourceProvider
+    assert SemanticGrader is SharedSemanticGrader
+    assert LLMQuestionGenerator is SharedLLMQuestionGenerator
+    assert TopicSummaryDTO is SharedTopicSummaryDTO
+
+    # Concrete implementations satisfy shared @runtime_checkable Protocols
+    assert isinstance(WikipediaApiSource(), SharedContentSourceProvider)
+    assert isinstance(MarkdownTextSource(), SharedContentSourceProvider)
+    assert isinstance(DocumentBookSource(), SharedContentSourceProvider)
+    assert isinstance(DefaultDocumentParserAdapter(), SharedDocumentParserAdapter)
+    assert isinstance(DeterministicHashEmbeddingBackend(), SharedEmbeddingBackend)
+    assert isinstance(FastEmbedSemanticGrader(), SharedSemanticGrader)
+    assert isinstance(HybridKeywordExtractor(), SharedKeywordExtractor)
+    assert isinstance(TemplateLLMQuestionGenerator(), SharedLLMQuestionGenerator)
+
+    # Proto codec roundtrips for reflective DTOs produced/consumed by py-reflective-nlp
+    topic = TopicSummaryDTO(
+        id="topic-bh",
+        title="Black Hole",
+        slug="black-hole",
+        source_kind=SourceKind.WIKIPEDIA,
+        paragraph_count=4,
+        keyword_count=2,
+        approved_keyword_count=2,
+        keywords=["event horizon", "singularity"],
+        status=IngestionStatus.READY,
+    )
+    rt_topic = topic_summary_from_proto(
+        roundtrip_proto_bytes(topic_summary_to_proto(topic)),
+        slug=topic.slug,
+    )
+    assert rt_topic.id == topic.id
+    assert rt_topic.keywords == ["event horizon", "singularity"]
+
+    mcq = MCQQuestionDTO(
+        paragraph_index=0,
+        keyword="event horizon",
+        prompt="What defines the boundary of a black hole?",
+        correct_answer="Event horizon",
+        distractors=["Accretion disk", "Neutron star", "White dwarf"],
+        bloom_level=BloomLevel.UNDERSTAND,
+        explanation="Light cannot escape past the event horizon.",
+    )
+    rt_mcq = mcq_question_from_proto(
+        roundtrip_proto_bytes(mcq_question_to_proto(mcq)),
+        keyword=mcq.keyword,
+    )
+    assert rt_mcq.id == mcq.id
+    assert rt_mcq.correct_answer == mcq.correct_answer
+
+    grader = FastEmbedSemanticGrader(DeterministicHashEmbeddingBackend())
+    question = SubjectiveQuestionDTO(
+        id=uuid4(),
+        keyword="event horizon",
+        prompt="Define event horizon.",
+        reference_sentences=[
+            "The event horizon is the boundary around a black hole "
+            "beyond which light cannot escape."
+        ],
+    )
+    grade_res = await grader.grade(
+        question,
+        "The event horizon is the boundary around a black hole beyond which light cannot escape.",
+    )
+    assert is_ok(grade_res)
+    grade = grade_res.unwrap()
+    rt_grade = subjective_grade_result_from_proto(
+        roundtrip_proto_bytes(subjective_grade_result_to_proto(grade)),
+        question_id=grade.question_id,
+        reference_answer=grade.reference_answer,
+    )
+    assert rt_grade.question_id == grade.question_id
+    assert rt_grade.band == grade.band
+    assert abs(rt_grade.similarity_score - grade.similarity_score) < 1e-6

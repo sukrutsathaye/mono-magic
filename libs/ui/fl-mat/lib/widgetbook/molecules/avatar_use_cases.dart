@@ -11,6 +11,7 @@ import '../widgetbook_helpers.dart';
 WidgetbookComponent buildMagicAvatarComponent() {
   return WidgetbookComponent(
     name: 'MagicAvatar',
+    isInitiallyExpanded: false,
     useCases: <WidgetbookUseCase>[
       WidgetbookUseCase(
         name: 'Interactive Avatar & Group',
@@ -132,6 +133,80 @@ WidgetbookComponent buildMagicAvatarComponent() {
                 color: ColorIntent.error,
               ),
             ],
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Disabled & Loading States',
+        builder: (_) => const Center(
+          child: Wrap(
+            spacing: 16,
+            children: <Widget>[
+              MagicAvatar(
+                name: 'Offline User',
+                color: ColorIntent.neutral,
+                status: AvatarStatus.offline,
+                disabled: true,
+              ),
+              MagicAvatar(
+                iconName: 'person',
+                color: ColorIntent.neutral,
+                disabled: true,
+              ),
+            ],
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Error & Edge Cases',
+        builder: (_) => const Center(
+          child: Wrap(
+            spacing: 16,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: <Widget>[
+              MagicAvatar(color: ColorIntent.error),
+              MagicAvatar(name: 'Cher', color: ColorIntent.warning),
+              MagicAvatarGroup(items: <AvatarGroupItem>[], max: 3),
+            ],
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Custom Slots & Icons',
+        builder: (_) => const Center(
+          child: MagicAvatarGroup(
+            max: 3,
+            spacing: AvatarGroupSpacing.tight,
+            items: <AvatarGroupItem>[
+              AvatarGroupItem(name: 'Ada Lovelace', color: ColorIntent.primary, status: AvatarStatus.online),
+              AvatarGroupItem(name: 'Grace Hopper', color: ColorIntent.secondary, status: AvatarStatus.busy),
+              AvatarGroupItem(name: 'Alan Turing', color: ColorIntent.tertiary),
+              AvatarGroupItem(name: 'Linus Torvalds', color: ColorIntent.success),
+            ],
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Dark Theme Preview',
+        builder: (_) => Center(
+          child: darkThemePreview(
+            const Wrap(
+              spacing: 16,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: <Widget>[
+                MagicAvatar(
+                  name: 'Ada Lovelace',
+                  color: ColorIntent.primary,
+                  status: AvatarStatus.online,
+                ),
+                MagicAvatar(
+                  name: 'Grace Hopper',
+                  color: ColorIntent.secondary,
+                  status: AvatarStatus.busy,
+                ),
+                MagicAvatar(color: ColorIntent.tertiary),
+              ],
+            ),
           ),
         ),
       ),

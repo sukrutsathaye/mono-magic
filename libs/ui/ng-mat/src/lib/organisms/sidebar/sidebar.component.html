@@ -1,0 +1,218 @@
+<ng-template #sidebarItemRow let-entry>
+  <div
+    class="magic-sidebar__item-wrap"
+    [class.magic-sidebar__item-wrap--active]="isItemActive(entry.item)"
+    [style.padding-left.px]="isCollapsed() ? 0 : entry.depth * 16"
+  >
+    @if (isCollapsed()) {
+      <magic-tool-tip
+        [message]="entry.item.tooltip || entry.item.label"
+        [position]="position() === 'right' ? 'left' : 'right'"
+      >
+        <magic-badge
+          [content]="entry.item.badgeCount && entry.item.badgeCount > 0 ? entry.item.badgeCount : undefined"
+          [hidden]="!entry.item.badgeCount || entry.item.badgeCount <= 0"
+          [color]="entry.item.badgeColor || color()"
+          size="sm"
+        >
+          <magic-button
+            kind="icon"
+            [variant]="isItemActive(entry.item) ? 'tonal' : 'text'"
+            [leadingIcon]="entry.item.icon || 'chevron_right'"
+            [color]="color()"
+            size="sm"
+            [disabled]="disabled() || !!entry.item.disabled"
+            [ariaLabel]="entry.item.label"
+            [attr.aria-current]="isItemActive(entry.item) ? 'page' : null"
+            (clicked)="handleItemSelect(entry.item)"
+          />
+        </magic-badge>
+      </magic-tool-tip>
+    } @else {
+      <magic-list-item
+        [primaryText]="entry.item.label"
+        [leadingIcon]="entry.item.icon"
+        [trailingBadge]="entry.item.badgeCount && entry.item.badgeCount > 0 ? entry.item.badgeCount : undefined"
+        [interactive]="true"
+        [selected]="isItemActive(entry.item)"
+        [disabled]="disabled() || !!entry.item.disabled"
+        [dense]="size() === 'xs' || size() === 'sm'"
+        [color]="entry.item.badgeColor || color()"
+        [size]="size()"
+        [ariaLabel]="entry.item.label"
+        [attr.aria-current]="isItemActive(entry.item) ? 'page' : null"
+        (clicked)="handleItemSelect(entry.item)"
+      />
+    }
+  </div>
+</ng-template>
+
+@if (isOpen()) {
+  <div
+    class="magic-sidebar__container"
+    [class.magic-sidebar__container--modal]="variant() === 'modal'"
+    [class.magic-sidebar__container--inline]="variant() === 'modal' && disablePortal()"
+    [class.magic-sidebar__container--right]="position() === 'right'"
+  >
+    @if (variant() === 'modal') {
+      <div
+        class="magic-sidebar__backdrop"
+        data-testid="magic-sidebar-backdrop"
+        aria-hidden="true"
+        (click)="handleClose()"
+      ></div>
+    }
+
+    <aside
+      class="magic-sidebar__drawer"
+      [attr.id]="id() || null"
+      [attr.data-testid]="testId() || null"
+      [attr.role]="variant() === 'modal' ? 'dialog' : 'complementary'"
+      [attr.aria-modal]="variant() === 'modal' ? 'true' : null"
+      [attr.aria-label]="ariaLabel() || headerTitle() || 'Sidebar navigation'"
+      [attr.aria-disabled]="disabled() || null"
+      [attr.aria-busy]="loading() || null"
+      [style.width]="drawerWidthCss()"
+    >
+      @if (headerTitle() || headerSubtitle() || headerLogoString() || showCollapseToggle() || variant() === 'modal') {
+        <header class="magic-sidebar__header">
+          <div class="magic-sidebar__brand">
+            @if (headerLogoString()) {
+              <mat-icon class="magic-sidebar__logo" aria-hidden="true">{{ headerLogoString() }}</mat-icon>
+            }
+            <ng-content select="[magicSidebarHeader]" />
+            @if (!isCollapsed() && (headerTitle() || headerSubtitle())) {
+              <div class="magic-sidebar__titles">
+                @if (headerTitle()) {
+                  <span class="magic-sidebar__title">{{ headerTitle() }}</span>
+                }
+                @if (headerSubtitle()) {
+                  <span class="magic-sidebar__subtitle">{{ headerSubtitle() }}</span>
+                }
+              </div>
+            }
+          </div>
+
+          <div class="magic-sidebar__header-actions">
+            @if (showCollapseToggle()) {
+              <magic-button
+                kind="icon"
+                variant="text"
+                [leadingIcon]="collapseToggleIcon()"
+                size="sm"
+                [disabled]="disabled()"
+                [ariaLabel]="collapseToggleAriaLabel()"
+                (clicked)="handleCollapseToggle()"
+              />
+            }
+            @if (variant() === 'modal') {
+              <magic-button
+                kind="icon"
+                variant="text"
+                leadingIcon="close"
+                size="sm"
+                [disabled]="disabled()"
+                ariaLabel="Close sidebar"
+                (clicked)="handleClose()"
+              />
+            }
+          </div>
+        </header>
+      }
+
+      @if (loading()) {
+        <div class="magic-sidebar__loading">
+          <magic-progress-indicator
+            type="bar"
+            mode="indeterminate"
+            size="xs"
+            [color]="color()"
+            ariaLabel="Loading sidebar navigation"
+          />
+        </div>
+      }
+
+      <nav
+        class="magic-sidebar__nav"
+        [attr.aria-label]="ariaLabel() || 'Sidebar navigation'"
+      >
+        @if (flattenedItems().length > 0) {
+          <div class="magic-sidebar__items">
+            @for (entry of flattenedItems(); track entry.key) {
+              <ng-container
+                [ngTemplateOutlet]="sidebarItemRow"
+                [ngTemplateOutletContext]="{ $implicit: entry }"
+              />
+            }
+          </div>
+        }
+
+        @for (group of staticGroups(); track group.id) {
+          <section class="magic-sidebar__group" [attr.aria-label]="group.title || group.id">
+            @if (!isCollapsed() && group.title) {
+              <div class="magic-sidebar__group-header">
+                @if (group.icon) {
+                  <mat-icon aria-hidden="true">{{ group.icon }}</mat-icon>
+                }
+                <span class="magic-sidebar__group-title">{{ group.title }}</span>
+              </div>
+            }
+            @for (entry of getGroupEntries(group); track entry.key) {
+              <ng-container
+                [ngTemplateOutlet]="sidebarItemRow"
+                [ngTemplateOutletContext]="{ $implicit: entry }"
+              />
+            }
+          </section>
+        }
+
+        @if (collapsibleGroups().length > 0) {
+          @if (isCollapsed()) {
+            <div class="magic-sidebar__collapsed-groups">
+              @for (group of collapsibleGroups(); track group.id) {
+                @for (entry of getGroupEntries(group); track entry.key) {
+                  <ng-container
+                    [ngTemplateOutlet]="sidebarItemRow"
+                    [ngTemplateOutletContext]="{ $implicit: entry }"
+                  />
+                }
+              }
+            </div>
+          } @else {
+            <magic-accordion
+              class="magic-sidebar__accordion"
+              [items]="accordionItems()"
+              [multiple]="true"
+              [expandedIds]="resolvedExpandedGroupIds()"
+              appearance="outlined"
+              [size]="size()"
+              (expandedIdsChange)="handleExpandedGroupsChange($event)"
+            >
+              @for (group of collapsibleGroups(); track group.id) {
+                <ng-template [magicAccordionPanel]="group.id">
+                  <div class="magic-sidebar__group-items">
+                    @for (entry of getGroupEntries(group); track entry.key) {
+                      <ng-container
+                        [ngTemplateOutlet]="sidebarItemRow"
+                        [ngTemplateOutletContext]="{ $implicit: entry }"
+                      />
+                    }
+                  </div>
+                </ng-template>
+              }
+            </magic-accordion>
+          }
+        }
+      </nav>
+
+      @if (footerContentString()) {
+        <footer class="magic-sidebar__footer">
+          @if (!isCollapsed()) {
+            <span>{{ footerContentString() }}</span>
+          }
+        </footer>
+      }
+      <ng-content select="[magicSidebarFooter]" />
+    </aside>
+  </div>
+}

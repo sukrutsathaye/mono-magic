@@ -143,3 +143,75 @@ export const SizesAndColors: Story = {
     `,
   }),
 };
+
+/**
+ * Overlap vs. inline numeric and dot badge variants.
+ */
+export const Variants: Story = {
+  render: () => ({
+    template: `
+      <div style="display: flex; gap: 28px; align-items: center; padding: 12px;">
+        <magic-badge [content]="5" icon="mail" [overlap]="true" />
+        <magic-badge [content]="5" icon="mail" [overlap]="false" />
+        <magic-badge color="secondary" icon="notifications" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Disabled and hidden badge states.
+ */
+export const DisabledAndLoading: Story = {
+  render: () => ({
+    template: `
+      <div style="display: flex; gap: 24px; align-items: center; padding: 12px;">
+        <magic-badge [content]="7" icon="notifications" [disabled]="true" />
+        <magic-badge [content]="7" icon="notifications" [hidden]="true" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Edge cases: overflow counts (`99+`), zero count, and error color intent.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => ({
+    template: `
+      <div style="display: flex; gap: 28px; align-items: center; padding: 12px;">
+        <magic-badge content="99+" color="error" icon="warning" />
+        <magic-badge [content]="0" color="neutral" icon="inbox" />
+        <magic-badge content="NEW" color="warning" icon="campaign" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Projected `<magic-button>` composed inside `<magic-badge>`.
+ */
+export const CustomSlotsAndComposition: Story = {
+  render: () => ({
+    template: `
+      <div style="display: flex; gap: 24px; align-items: center; padding: 12px;">
+        <magic-badge [content]="4" color="tertiary" [overlap]="true">
+          <magic-button variant="tonal" leadingIcon="shopping_cart" label="Cart" />
+        </magic-badge>
+        <magic-badge content="!" color="error" [overlap]="false">
+          <magic-button variant="outlined" label="Security" />
+        </magic-badge>
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Dark theme contrast verification using `dark-theme` palette.
+ */
+export const DarkTheme: Story = {
+  globals: { theme: 'dark-theme' },
+  parameters: { backgrounds: { default: 'dark' } },
+  args: { content: 12, color: 'primary', icon: 'mail' },
+};
+

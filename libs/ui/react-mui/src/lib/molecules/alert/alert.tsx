@@ -1,4 +1,4 @@
-import type { ReactNode, Ref } from 'react';
+import type { HTMLAttributes, ReactNode, Ref } from 'react';
 import MuiAlert from '@mui/material/Alert';
 import AlertTitle from '@mui/material/AlertTitle';
 import Box from '@mui/material/Box';
@@ -15,6 +15,14 @@ import type {
 import { MagicButton } from '../../atoms/button/button';
 import { MagicIcon } from '../../core/icon';
 import { resolveMagicIntentColors } from '../../theme/mui-theme';
+
+/**
+ * Slot-level HTML prop overrides for {@link MagicAlert}.
+ */
+export interface MagicAlertSlotProps {
+  /** Additional native attributes applied to the root `Alert` `<div>` element. */
+  root?: Omit<HTMLAttributes<HTMLDivElement>, 'color'>;
+}
 
 /**
  * Props for {@link MagicAlert}, extending {@link AlertMoleculeProps} while
@@ -36,6 +44,8 @@ export interface MagicAlertProps extends Omit<AlertMoleculeProps, 'severity'> {
   dismissAriaLabel?: string;
   /** Optional MUI `sx` overrides applied to the root `Alert`. */
   sx?: SxProps<Theme>;
+  /** Optional slot-level attribute overrides forwarded to the root `Alert` element. */
+  slotProps?: MagicAlertSlotProps;
   /** Optional CSS class name applied to the root `Alert`. */
   className?: string;
   /** React 19 ref forwarded directly to the underlying `Alert` root `<div>` element. */
@@ -130,6 +140,7 @@ export function MagicAlert({
   children,
   dismissAriaLabel = 'Dismiss alert',
   sx,
+  slotProps,
   className,
   ref,
 }: MagicAlertProps) {
@@ -179,6 +190,7 @@ export function MagicAlert({
 
   return (
     <MuiAlert
+      {...slotProps?.root}
       ref={ref}
       id={id}
       data-testid={testId}

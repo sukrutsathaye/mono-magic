@@ -35,6 +35,8 @@ export interface MagicTextInputProps extends TextInputAtomProps {
   appendInnerIcon?: string;
 }
 
+defineOptions({ inheritAttrs: false });
+
 const props = withDefaults(defineProps<MagicTextInputProps>(), {
   value: undefined,
   modelValue: undefined,
@@ -181,6 +183,7 @@ function handleClear(): void {
     :aria-invalid="hasError ? 'true' : undefined"
     :class="sizeClass"
     hide-details="auto"
+    v-bind="$attrs"
     @keydown="handleKeydown"
     @focus="emit('focus', $event)"
     @blur="emit('blur', $event)"

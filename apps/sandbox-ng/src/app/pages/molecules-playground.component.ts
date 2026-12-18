@@ -52,7 +52,7 @@ import {
           <magic-rating
             [value]="rating()"
             [max]="5"
-            (valueChange)="rating.set($event)"
+            (valueChange)="rating.set($event ?? 0)"
           />
         </div>
       </magic-card>

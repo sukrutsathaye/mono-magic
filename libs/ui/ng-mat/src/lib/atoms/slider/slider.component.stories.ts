@@ -132,3 +132,91 @@ export const Colors: Story = {
     `,
   }),
 };
+
+/**
+ * Continuous, discrete with ticks, and dual-thumb range slider variants.
+ */
+export const Variants: Story = {
+  render: () => ({
+    template: `
+      <div style="display: grid; gap: 16px; max-width: 360px;">
+        <magic-slider [value]="35" ariaLabel="Continuous" />
+        <magic-slider [step]="10" [value]="50" [discrete]="true" [showTickMarks]="true" ariaLabel="Discrete" />
+        <magic-slider [range]="true" [startValue]="20" [endValue]="75" [discrete]="true" ariaLabel="Range" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Combined atomic sizes (`xs`..`xl`) across semantic palette color intents.
+ */
+export const SizesAndColors: Story = {
+  render: () => ({
+    template: `
+      <div style="display: grid; gap: 12px; max-width: 360px;">
+        <magic-slider size="xs" color="primary" [value]="30" ariaLabel="XS Primary" />
+        <magic-slider size="sm" color="secondary" [value]="45" ariaLabel="SM Secondary" />
+        <magic-slider size="md" color="tertiary" [value]="60" ariaLabel="MD Tertiary" />
+        <magic-slider size="lg" color="success" [value]="75" ariaLabel="LG Success" />
+        <magic-slider size="xl" color="error" [value]="90" ariaLabel="XL Error" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Disabled single-thumb and range slider states.
+ */
+export const DisabledAndLoading: Story = {
+  render: () => ({
+    template: `
+      <div style="display: grid; gap: 16px; max-width: 360px;">
+        <magic-slider [disabled]="true" [value]="55" ariaLabel="Disabled single" />
+        <magic-slider [disabled]="true" [range]="true" [startValue]="25" [endValue]="70" ariaLabel="Disabled range" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Boundary values (`min`, `max`), negative range, and error intent slider.
+ */
+export const ErrorAndEdgeCases: Story = {
+  render: () => ({
+    template: `
+      <div style="display: grid; gap: 16px; max-width: 360px;">
+        <magic-slider [min]="0" [max]="100" [value]="0" ariaLabel="Minimum" />
+        <magic-slider [min]="0" [max]="100" [value]="100" ariaLabel="Maximum" />
+        <magic-slider [min]="-50" [max]="50" [value]="-25" color="error" ariaLabel="Negative error" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Slider composed with labeled readout header and custom `displayWith` formatter.
+ */
+export const CustomSlotsAndComposition: Story = {
+  render: () => ({
+    props: {
+      formatTemp: (v: number) => `${v}°C`,
+    },
+    template: `
+      <div style="display: grid; gap: 8px; max-width: 360px;">
+        <strong style="font-size: 14px;">Target Temperature (°C)</strong>
+        <magic-slider [min]="10" [max]="35" [step]="1" [value]="22" [discrete]="true" [showTickMarks]="true" [displayWith]="formatTemp" color="tertiary" ariaLabel="Target temperature" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Dark theme contrast verification using `dark-theme` palette.
+ */
+export const DarkTheme: Story = {
+  globals: { theme: 'dark-theme' },
+  parameters: { backgrounds: { default: 'dark' } },
+  args: { value: 60, discrete: true },
+};
+
