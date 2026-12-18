@@ -9,6 +9,7 @@ import {
   isProtectedBranch,
   runCheckpoint,
   runGit,
+  tryGit,
 } from './checkpoint-wip.mjs';
 
 function createTempRepoPair() {
@@ -45,6 +46,20 @@ describe('checkpoint-wip CLI', () => {
     assert.equal(isProtectedBranch('HEAD'), true);
     assert.equal(isProtectedBranch('feat/ui-sidebar'), false);
     assert.equal(buildShadowRefName('feat/ui-sidebar'), 'wip/feat/ui-sidebar');
+  });
+
+  it('skips every mode when MM_CHECKPOINT_WIP=off', () => {
+    const repo = createTempRepoPair();
+    try {
+      runGit(['checkout', '-b', 'feat/ci-agent'], { cwd: repo.workDir });
+      fs.writeFileSync(path.join(repo.workDir, 'dirty.txt'), 'uncommitted\n');
+      const res = runCheckpoint({ mode: 'stop', cwd: repo.workDir, env: { MM_CHECKPOINT_WIP: 'off' } });
+      assert.equal(res.skipped, true);
+      assert.match(res.reason, /MM_CHECKPOINT_WIP=off/);
+      assert.equal(tryGit(['ls-remote', '--exit-code', 'origin', 'refs/heads/wip/feat/ci-agent'], { cwd: repo.workDir }).ok, false);
+    } finally {
+      repo.cleanup();
+    }
   });
 
   it('skips protected branches (main and dev) without mutating anything', () => {
