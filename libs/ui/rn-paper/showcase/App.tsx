@@ -13,11 +13,11 @@ import {
   type MagicPaperPaletteName,
 } from '../src';
 import type { AtomicSize, ColorIntent } from '@mono-magic/atomic-design-interfaces';
-import { Gallery } from './Gallery';
+import { ComponentDetail, ComponentsGrid } from './Gallery';
+import { useShowcaseLocation, type Page } from './navigation';
 import { Caption, Card, PageHeader, Section } from './primitives';
-import { SHOWCASE_CATALOG } from './catalog';
+import { SHOWCASE_ENTRIES, SHOWCASE_EXAMPLE_COUNT } from './stories';
 
-type Page = 'overview' | 'colors' | 'typography' | 'icons' | 'components';
 const PAGES: { id: Page; label: string; icon: string }[] = [
   { id: 'overview', label: 'Overview', icon: 'dashboard' },
   { id: 'colors', label: 'Colors', icon: 'palette' },
@@ -31,9 +31,9 @@ const ICONS = ['add', 'arrow_back', 'arrow_forward', 'auto_awesome', 'check', 'c
 function Overview({ select }: { select: (palette: MagicPaperPaletteName) => void }) {
   const { colors } = useMagicPaperColors();
   return <>
-    <PageHeader eyebrow="MONO-MAGIC · REACT NATIVE PAPER" title="One Material language, natively composed." description="Explore thirty-six live components across web and native contracts. Every theme controls color, typefaces, icon style, and corner rounding without changing product code." />
+    <PageHeader eyebrow="MONO-MAGIC · REACT NATIVE PAPER" title="One Material language, natively composed." description="Explore every component live across web and native contracts. Every theme controls color, typefaces, icon style, and corner rounding without changing product code." />
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 16, marginBottom: 32 }}>
-      {[{ value: String(SHOWCASE_CATALOG.length), label: 'Visual components' }, { value: '11', label: 'Purpose-built themes' }, { value: '5', label: 'Density sizes' }].map((stat) => <View key={stat.label} style={{ flexGrow: 1, flexBasis: 180 }}><Card><Text style={{ color: colors.primary, fontSize: 30, fontWeight: '700' }}>{stat.value}</Text><Text>{stat.label}</Text></Card></View>)}
+      {[{ value: String(SHOWCASE_ENTRIES.length), label: 'Components' }, { value: String(SHOWCASE_EXAMPLE_COUNT), label: 'Live examples' }, { value: String(MAGIC_PAPER_PALETTE_OPTIONS.length), label: 'Themes' }].map((stat) => <View key={stat.label} style={{ flexGrow: 1, flexBasis: 180 }}><Card><Text style={{ color: colors.primary, fontSize: 30, fontWeight: '700' }}>{stat.value}</Text><Text>{stat.label}</Text></Card></View>)}
     </View>
     <Section title="Themes with a point of view" description="Apply a theme to the entire showcase and inspect its color story and typography.">
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 16 }}>
@@ -64,23 +64,23 @@ function Icons() {
 }
 
 function Shell({ palette, setPalette }: { palette: MagicPaperPaletteName; setPalette: (palette: MagicPaperPaletteName) => void }) {
-  const [page, setPage] = useState<Page>('overview');
+  const [{ page, componentId }, navigate] = useShowcaseLocation();
+  const entry = componentId ? SHOWCASE_ENTRIES.find((item) => item.id === componentId) : undefined;
   const { colors, theme } = useMagicPaperColors();
   const width = useWindowDimensions().width;
-  const tokens = MAGIC_PAPER_THEME_TOKENS[palette];
   return <View style={{ backgroundColor: colors.background }}>
     <View style={{ padding: 16, borderBottomWidth: 1, borderBottomColor: colors.outlineVariant, backgroundColor: colors.surface, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><View style={{ width: 40, height: 40, borderRadius: theme.roundness, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}><MagicIcon icon="auto_awesome" color={colors.onPrimary} size={24} /></View><View><Text style={{ fontSize: 20, fontWeight: '700', color: colors.onSurface }}>Magic</Text><Caption>React Native Paper · Material 3</Caption></View></View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>{MAGIC_PAPER_PALETTE_OPTIONS.map((option) => <MagicButton key={option.value} label={option.title} size="xs" variant={option.value === palette ? 'tonal' : 'text'} onPress={() => setPalette(option.value)} />)}</ScrollView>
     </View>
     <View style={{ flexDirection: width >= 900 ? 'row' : 'column', alignItems: 'flex-start' }}>
-      <View style={{ width: width >= 900 ? 220 : '100%', padding: 16, borderRightWidth: width >= 900 ? 1 : 0, borderBottomWidth: width >= 900 ? 0 : 1, borderColor: colors.outlineVariant }}>{PAGES.map((item) => <MagicButton key={item.id} label={item.label} leadingIcon={item.icon} variant={page === item.id ? 'tonal' : 'text'} color={page === item.id ? 'primary' : 'neutral'} onPress={() => setPage(item.id)} />)}</View>
+      <View style={{ width: width >= 900 ? 220 : '100%', padding: 16, borderRightWidth: width >= 900 ? 1 : 0, borderBottomWidth: width >= 900 ? 0 : 1, borderColor: colors.outlineVariant }}>{PAGES.map((item) => <MagicButton key={item.id} label={item.label} leadingIcon={item.icon} variant={page === item.id ? 'tonal' : 'text'} color={page === item.id ? 'primary' : 'neutral'} onPress={() => navigate(item.id)} />)}</View>
       <ScrollView style={{ flex: 1, width: '100%' }} contentContainerStyle={{ padding: width >= 600 ? 36 : 18, maxWidth: 1500 }}>
         {page === 'overview' ? <Overview select={setPalette} /> : null}
         {page === 'colors' ? <Colors /> : null}
         {page === 'typography' ? <Typography palette={palette} /> : null}
         {page === 'icons' ? <Icons /> : null}
-        {page === 'components' ? <><PageHeader eyebrow={`COMPONENT GALLERY · ${SHOWCASE_CATALOG.length} VISUAL COMPONENTS`} title="Every component, live" description={`${tokens.description} Search the complete library, inspect variants and states, and exercise local interactions.`} /><Gallery /></> : null}
+        {page === 'components' ? (entry ? <ComponentDetail entry={entry} back={() => navigate('components')} /> : <ComponentsGrid open={(id) => navigate('components', id)} />) : null}
         <Caption>Standalone preview · No authentication or network actions · Not exported from the package</Caption>
       </ScrollView>
     </View>
