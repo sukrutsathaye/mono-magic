@@ -193,3 +193,14 @@ pnpm nx build-storybook ng-mat --configuration=ci
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `ng-mat` | Vitest V8 (AnalogJS) + Storybook Vitest | **95.9%** | **95.4%** | **95.3%** | **84.0%** | `>= 80%` | Passing |
 <!-- COVERAGE_TABLE_END -->
+
+## Standalone themed showcase
+
+The showcase is separate from Storybook/Widgetbook and stays out of the public library API.
+It contains overview, colors, typography, iconography and a searchable live gallery.
+The eleven themes remain selectable throughout.
+
+```bash
+pnpm exec nx run ng-mat:showcase
+pnpm exec nx run ng-mat:build-showcase
+```
