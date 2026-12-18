@@ -884,6 +884,8 @@ function buildPortalManifest(outDir, sites, libraryCards, projectMap) {
       lines: fallback?.lines ?? card?.metrics?.lines ?? 0,
     };
     const htmlPath = join(outDir, 'coverage', lib.name, 'index.html');
+    const reportHref = existsSync(htmlPath) ? `./coverage/${lib.name}/index.html` : undefined;
+    libraries.push(buildLibraryCard(lib, lang, summary, reportHref));
     coverage.push({
       project: lib.name,
       domain: lib.domain,
@@ -902,7 +904,33 @@ function buildPortalManifest(outDir, sites, libraryCards, projectMap) {
     generatedAt: new Date().toISOString(),
     commitSha: process.env['GITHUB_SHA'] ?? undefined,
     showcases,
+    libraries,
     coverage,
+  };
+}
+
+/**
+ * Portal card for a non-UI library (data-access, utils, interfaces): coverage
+ * metrics plus a button per available test report.
+ */
+function buildLibraryCard(lib, lang, summary, reportHref) {
+  const threshold = lib.domain === 'utils' ? 90 : 80;
+  return {
+    id: lib.name,
+    title: lib.name,
+    packageName: lib.packageName,
+    category: lib.domain,
+    framework: lang,
+    description: `${lib.packageName} · ${resolveLibraryRunner(lang)}`,
+    tags: lib.tags,
+    status: summary.lines >= threshold ? 'passing' : 'warning',
+    metrics: [
+      { label: 'Lines', value: summary.lines, threshold },
+      { label: 'Branches', value: summary.branches, threshold },
+    ],
+    actions: reportHref
+      ? [{ label: 'Unit test report', href: reportHref }]
+      : [{ label: 'Coverage table', href: '#/coverage', variant: 'text' }],
   };
 }
 
