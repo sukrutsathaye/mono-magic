@@ -32,7 +32,8 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
-      coverage_libs: ${{ steps.plan.outputs.coverage_libs }}
+      unit_reports: ${{ steps.plan.outputs.unit_reports }}
+      integration_reports: ${{ steps.plan.outputs.integration_reports }}
       has_changes: ${{ steps.plan.outputs.has_changes }}
       full_rebuild: ${{ steps.plan.outputs.full_rebuild }}
       base_path: ${{ steps.pages.outputs.base_path }}
@@ -69,7 +70,8 @@ jobs:
           PLAN=$(node tools/ci/storybook-pages.mjs discover $ARGS)
           echo "$PLAN"
           echo "matrix=$(echo "$PLAN" | jq -c '.matrix')" >> "$GITHUB_OUTPUT"
-          echo "coverage_libs=$(echo "$PLAN" | jq -r '.coverageLibs | join(",")')" >> "$GITHUB_OUTPUT"
+          echo "unit_reports=$(echo "$PLAN" | jq -c '.reports.unit')" >> "$GITHUB_OUTPUT"
+          echo "integration_reports=$(echo "$PLAN" | jq -r '.reports.integration | join(",")')" >> "$GITHUB_OUTPUT"
           echo "has_changes=$(echo "$PLAN" | jq -r '.hasChanges')" >> "$GITHUB_OUTPUT"
           echo "full_rebuild=$(echo "$PLAN" | jq -r '.fullRebuild')" >> "$GITHUB_OUTPUT"
 
@@ -104,9 +106,135 @@ jobs:
           include-hidden-files: true
           if-no-files-found: error
 
+  # One unit test report per non-UI library (tools/ci/test-reports.mjs): the
+  # same page for every language, plus the runner's line-by-line coverage HTML.
+  unit-reports:
+    name: unit reports (${{ matrix.lang }})
+    needs: discover
+    if: ${{ needs.discover.outputs.unit_reports != '[]' && needs.discover.outputs.unit_reports != '' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJson(needs.discover.outputs.unit_reports) }}
+    runs-on: ubuntu-latest
+    env:
+      FASTEMBED_CACHE_PATH: /home/runner/.cache/fastembed
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup Node and pnpm
+        uses: ./.github/actions/setup-pnpm
+      - name: Setup uv
+        if: matrix.lang == 'py'
+        uses: astral-sh/setup-uv@v7
+      - name: Sync Python workspace
+        if: matrix.lang == 'py'
+        run: uv sync --all-packages
+      - name: Cache Hugging Face embedding models
+        if: matrix.lang == 'py'
+        uses: actions/cache@v6
+        with:
+          path: ${{ env.FASTEMBED_CACHE_PATH }}
+          key: fastembed-${{ hashFiles('libs/data-access/py-reflective-nlp/src/py_reflective_nlp/embeddings.py') }}
+          restore-keys: fastembed-
+      - name: Setup Go
+        if: matrix.lang == 'go'
+        uses: actions/setup-go@v7
+        with:
+          go-version: '1.24.3'
+      - name: Setup Rust
+        if: matrix.lang == 'rust'
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: llvm-tools-preview
+      - name: Install cargo-llvm-cov
+        if: matrix.lang == 'rust'
+        uses: taiki-e/install-action@cargo-llvm-cov
+      - name: Build ${{ matrix.lang }} unit reports
+        run: node tools/ci/test-reports.mjs run-lang "${{ matrix.lang }}" --projects "${{ matrix.projects }}"
+      - name: Upload reports
+        uses: actions/upload-artifact@v7
+        with:
+          name: showcase-reports-unit-${{ matrix.lang }}
+          path: dist/storybook-pages
+          include-hidden-files: true
+          if-no-files-found: error
+
+  # Integration reports run each provider's suite against its local emulator
+  # stack, the same way as .github/workflows/integration.yml.
+  integration-reports:
+    name: integration report (${{ matrix.project }})
+    needs: discover
+    if: ${{ needs.discover.outputs.integration_reports != '' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - project: data-access-ts-supabase
+            stack: data-access-ts-supabase
+            ready: 'curl -sf http://127.0.0.1:54321/auth/v1/health && curl -sf http://127.0.0.1:54321/rest/v1/'
+          - project: data-access-ts-firebase
+            stack: data-access-ts-firebase
+            ready: 'for p in 4000 9099 8080 9000 9199; do curl -s -o /dev/null --max-time 5 "http://127.0.0.1:$p/" || exit 1; done'
+          - project: py-data-access-supabase
+            stack: api-reflective-learning
+            ready: 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # Local Supabase CLI stack only: fixed demo endpoints, not secrets.
+      MM_SUPABASE_URL: http://127.0.0.1:55321
+      MM_TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:55322/postgres
+      FASTEMBED_CACHE_PATH: /home/runner/.cache/fastembed
+      WANTED: ${{ contains(format(',{0},', needs.discover.outputs.integration_reports), format(',{0},', matrix.project)) }}
+    steps:
+      - name: Checkout
+        if: env.WANTED == 'true'
+        uses: actions/checkout@v7
+      - name: Setup Node and pnpm
+        if: env.WANTED == 'true'
+        uses: ./.github/actions/setup-pnpm
+      - name: Setup uv
+        if: env.WANTED == 'true' && startsWith(matrix.project, 'py-')
+        uses: astral-sh/setup-uv@v7
+      - name: Sync Python workspace
+        if: env.WANTED == 'true' && startsWith(matrix.project, 'py-')
+        run: uv sync --all-packages
+      - name: Start ${{ matrix.stack }} emulator stack
+        if: env.WANTED == 'true'
+        run: pnpm nx run ${{ matrix.stack }}:emulator-up
+      - name: Wait for the stack
+        if: env.WANTED == 'true'
+        env:
+          READY_CHECK: ${{ matrix.ready }}
+        run: |
+          for i in $(seq 1 60); do
+            if bash -c "$READY_CHECK" >/dev/null 2>&1; then
+              echo "Stack ready after $((i * 5))s"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::${{ matrix.stack }} stack not ready after 300s"
+          exit 1
+      - name: Build integration report
+        if: env.WANTED == 'true'
+        run: node tools/ci/test-reports.mjs run "${{ matrix.project }}" --kind integration
+      - name: Stop the stack
+        if: always() && env.WANTED == 'true'
+        run: pnpm nx run ${{ matrix.stack }}:emulator-down
+      - name: Upload report
+        if: env.WANTED == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: showcase-reports-integration-${{ matrix.project }}
+          path: dist/storybook-pages
+          include-hidden-files: true
+          if-no-files-found: error
+
   assemble:
-    needs: [discover, build]
-    if: ${{ !cancelled() && needs.discover.result == 'success' && needs.discover.outputs.has_changes == 'true' && (needs.build.result == 'success' || needs.build.result == 'skipped') }}
+    needs: [discover, build, unit-reports, integration-reports]
+    if: ${{ !cancelled() && needs.discover.result == 'success' && needs.discover.outputs.has_changes == 'true' && (needs.build.result == 'success' || needs.build.result == 'skipped') && needs.unit-reports.result != 'cancelled' && needs.integration-reports.result != 'cancelled' }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -123,22 +251,15 @@ jobs:
             pages-site-v1-${{ github.ref_name }}-
             pages-site-v1-main-
             pages-site-v1-dev-
-      - name: Overlay newly built showcases
-        if: ${{ needs.build.result == 'success' }}
+      - name: Overlay newly built showcases and test reports
+        if: ${{ needs.build.result == 'success' || needs.unit-reports.result == 'success' || needs.integration-reports.result == 'success' }}
         uses: actions/download-artifact@v8
         with:
           pattern: showcase-*
           merge-multiple: true
           path: dist/storybook-pages
       - name: Assemble GitHub Pages portal (apps/showcase-portal)
-        run: |
-          if [ "${{ needs.discover.outputs.full_rebuild }}" = "true" ]; then
-            pnpm nx run showcase-portal:assemble-pages
-          elif [ -n "${{ needs.discover.outputs.coverage_libs }}" ]; then
-            pnpm nx run showcase-portal:assemble-pages --args="--only ${{ needs.discover.outputs.coverage_libs }}"
-          else
-            pnpm nx run showcase-portal:assemble-pages --args="--only __none__"
-          fi
+        run: pnpm nx run showcase-portal:assemble-pages
       - name: Save updated Pages site cache
         uses: actions/cache/save@v6
         with:
