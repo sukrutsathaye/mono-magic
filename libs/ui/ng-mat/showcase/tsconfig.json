@@ -1,0 +1,19 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "../../../..",
+    "outDir": "../../../../dist/out-tsc/ng-mat-showcase",
+    "composite": false,
+    "declaration": false,
+    "declarationMap": false,
+    "emitDeclarationOnly": false,
+    "types": [
+      "vite/client"
+    ]
+  },
+  "files": [],
+  "include": [
+    "*.ts"
+  ],
+  "references": []
+}
