@@ -51,7 +51,7 @@
     "lines": 100,
     "statements": 100,
     "functions": 100,
-    "branches": 92.8
+    "branches": 92.9
   },
   "py-data-access-interfaces": {
     "lines": 99.7,
@@ -60,16 +60,16 @@
     "branches": 99.7
   },
   "data-access-ts-firebase": {
-    "lines": 91.9,
-    "statements": 91.7,
-    "functions": 98.9,
-    "branches": 81.9
+    "lines": 93.7,
+    "statements": 93.7,
+    "functions": 99.3,
+    "branches": 82.9
   },
   "data-access-ts-supabase": {
     "lines": 95.1,
     "statements": 95,
     "functions": 99,
-    "branches": 81.5
+    "branches": 82
   },
   "data-access-ts-reflective-api": {
     "lines": 94.6,

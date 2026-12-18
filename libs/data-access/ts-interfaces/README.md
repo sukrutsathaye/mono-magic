@@ -136,5 +136,5 @@ pnpm nx test data-access-ts-interfaces -- --coverage
 
 | Project | Runner | Lines | Statements | Functions | Branches | Threshold | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `data-access-ts-interfaces` | Vitest V8 (`@vitest/coverage-v8`) | **100.0%** | **100.0%** | **100.0%** | **92.8%** | `>= 80%` | Passing |
+| `data-access-ts-interfaces` | Vitest V8 (`@vitest/coverage-v8`) | **100.0%** | **100.0%** | **100.0%** | **92.9%** | `>= 80%` | Passing |
 <!-- COVERAGE_TABLE_END -->
