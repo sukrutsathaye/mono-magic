@@ -472,6 +472,10 @@ function buildProject(projectName, outDir, options = {}) {
   mkdirSync(destDir, { recursive: true });
   cpSync(builtAbsDir, destDir, { recursive: true });
 
+  if (project.hasShowcase) {
+    stageDesignShowcase(project, destDir);
+  }
+
   const coverage =
     project.type === 'webapp'
       ? { unit: null, storybook: null }
@@ -486,6 +490,7 @@ function buildProject(projectName, outDir, options = {}) {
         packageName: project.packageName,
         root: project.root,
         tags: project.tags,
+        hasShowcase: Boolean(project.hasShowcase),
         coverage,
       },
       null,
@@ -493,6 +498,30 @@ function buildProject(projectName, outDir, options = {}) {
     ),
   );
   console.log(`Staged ${project.name} (${project.type}) -> ${destDir}`);
+}
+
+/**
+ * Builds a UI library's standalone design-system showcase (`build-showcase`, which
+ * emits to `dist/showcase/<name>`) and stages it under `<destDir>/showcase/`.
+ * Vite showcases use relative asset paths; Flutter needs an absolute base href.
+ *
+ * @param {{ name: string, type: string }} project - Discovered showcase project.
+ * @param {string} destDir - The project's staged Pages directory.
+ */
+function stageDesignShowcase(project, destDir) {
+  const args =
+    project.type === 'widgetbook'
+      ? [`--args=--base-href=${normalizeWidgetbookBaseHref(project.name)}showcase/`]
+      : [];
+  runCommand('pnpm', ['exec', 'nx', 'run', `${project.name}:build-showcase`, ...args]);
+  const builtShowcase = join(WORKSPACE_ROOT, 'dist/showcase', project.name);
+  if (!existsSync(join(builtShowcase, 'index.html'))) {
+    console.error(`Expected built design showcase at "${builtShowcase}/index.html".`);
+    process.exit(1);
+  }
+  const showcaseDest = join(destDir, 'showcase');
+  rmSync(showcaseDest, { recursive: true, force: true });
+  cpSync(builtShowcase, showcaseDest, { recursive: true });
 }
 
 function summarizeSite(projectDir, type, tags = []) {
@@ -905,6 +934,7 @@ function assemblePages(outDir, onlyLibs = null) {
         type: metadata?.type,
         root: metadata?.root,
         summary: summarizeSite(dir, metadata?.type, metadata?.tags),
+        hasShowcase: existsSync(join(dir, 'showcase', 'index.html')),
         coverage,
       };
     })
