@@ -153,3 +153,14 @@ pnpm nx test-storybook vue-vuetify
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `vue-vuetify` | Vitest V8 + Storybook Vitest | **90.0%** | **89.5%** | **89.5%** | **82.3%** | `>= 80%` | Passing |
 <!-- COVERAGE_TABLE_END -->
+
+## Standalone themed showcase
+
+The showcase is separate from Storybook/Widgetbook and stays out of the public library API.
+It contains overview, colors, typography, iconography and a searchable live gallery.
+The eleven themes remain selectable throughout.
+
+```bash
+pnpm exec nx run vue-vuetify:showcase
+pnpm exec nx run vue-vuetify:build-showcase
+```
