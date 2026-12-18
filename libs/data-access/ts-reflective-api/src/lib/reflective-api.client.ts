@@ -45,8 +45,8 @@ export class ReflectiveLearningApiClient extends BaseReflectiveLearningService {
 
   public constructor(config: ReflectiveApiClientConfig) {
     super();
-    this.baseUrl = config.baseUrl.replace(/\/+$/, '');
-    this.apiPrefix = (config.apiPrefix ?? '/api/v1').replace(/\/+$/, '');
+    this.baseUrl = trimTrailingSlashes(config.baseUrl);
+    this.apiPrefix = trimTrailingSlashes(config.apiPrefix ?? '/api/v1');
     this.config = config;
   }
 
@@ -511,4 +511,18 @@ export class ReflectiveLearningApiClient extends BaseReflectiveLearningService {
       `/topics/${encodeURIComponent(topicId)}/debug/extractors`,
     );
   }
+}
+
+/**
+ * Removes every trailing `/` from a string without a backtracking regex.
+ *
+ * @param value - The URL or path to trim.
+ * @returns The value without trailing slashes.
+ */
+function trimTrailingSlashes(value: string): string {
+  let end = value.length;
+  while (end > 0 && value[end - 1] === '/') {
+    end -= 1;
+  }
+  return value.slice(0, end);
 }
