@@ -137,5 +137,5 @@ pnpm nx test data-access-ts-reflective-api
 
 | Project | Runner | Lines | Statements | Functions | Branches | Threshold | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `data-access-ts-reflective-api` | Vitest V8 (`@vitest/coverage-v8`) | **94.6%** | **93.7%** | **94.7%** | **84.8%** | `>= 80%` | Passing |
+| `data-access-ts-reflective-api` | Vitest V8 (`@vitest/coverage-v8`) | **94.6%** | **93.7%** | **94.8%** | **84.9%** | `>= 80%` | Passing |
 <!-- COVERAGE_TABLE_END -->
