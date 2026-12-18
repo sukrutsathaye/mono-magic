@@ -498,7 +498,7 @@ ${report.nativeCoverageHref ? `<a href="${escapeHtml(report.nativeCoverageHref)}
 <a href="../../../#/libraries">← Back to The Magic Atlas</a>
 </nav>
 <h2>Coverage by file <small>(target ${report.threshold}% lines)</small></h2>
-${fileRows ? `<table><thead><tr><th>File</th><th>Lines</th><th>Branches</th><th>Functions</th><th>Uncovered lines</th></tr></thead><tbody>${fileRows}</tbody></table>` : '<p>No coverage data was collected for this run.</p>'}
+${fileRows ? `<table><thead><tr><th>File</th><th>Lines</th><th>Branches</th><th>Functions</th><th>Uncovered lines</th></tr></thead><tbody>${fileRows}</tbody></table>` : '<p>Coverage is not measured here: no library code ran in this suite (integration specs that call the service directly). The unit test report has the coverage.</p>'}
 <h2>Test cases</h2>
 ${suiteBlocks || '<p>No test cases were reported.</p>'}
 </main>
@@ -791,6 +791,17 @@ function runRust(project, _kind, workDir) {
 const RUNNERS = { ts: runVitest, py: runPytest, go: runGo, rust: runRust };
 
 /**
+ * True when coverage was collected but no source line ran at all.
+ *
+ * @param {{ summary?: { lines?: number }, files?: Array<{ lines?: number }> } | null} coverage
+ * @returns {boolean}
+ */
+export function isUntouchedCoverage(coverage) {
+  if (!coverage?.summary) return false;
+  return coverage.summary.lines === 0 && (coverage.files ?? []).every((f) => !f.lines);
+}
+
+/**
  * Run one project's unit or integration suite and write its report.
  *
  * @param {ReturnType<typeof discoverReportProjects>[number]} project
@@ -806,6 +817,11 @@ export function runReport(project, kind, outDir) {
   if (!runner) throw new Error(`No report runner for lang:${project.lang}`);
   console.log(`\n▶ ${project.name} (${project.lang}) ${kind} report`);
   const result = runner(project, kind, workDir);
+  if (isUntouchedCoverage(result.coverage)) {
+    // The suite never loaded the library's sources (e.g. an integration spec that
+    // talks to the emulator stack directly), so 0% would misreport the library.
+    result.coverage = null;
+  }
   const meta = {
     project: project.name,
     packageName: project.packageName ?? project.name,
