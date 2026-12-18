@@ -8,6 +8,7 @@
     "add-data-access": "data-access-provider",
     "atomic-commit": "git-workflow",
     "audit-ui-parity": "polyglot-ui-component",
+    "co-pilot": "co-pilot-mode",
     "coverage-report": "coverage-and-quality",
     "doc-gen": "code-doc-generator",
     "roadmap": "roadmap-tracker",

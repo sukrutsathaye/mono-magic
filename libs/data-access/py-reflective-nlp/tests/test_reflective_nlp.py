@@ -20,6 +20,7 @@ from py_data_access_interfaces import (
 )
 from py_data_access_interfaces.testing import assert_repository_contract
 from py_reflective_nlp import (
+    HASH_GRADE_THRESHOLDS,
     BloomLevel,
     ChapterQuestionBundle,
     ContentSourceProvider,
@@ -30,6 +31,7 @@ from py_reflective_nlp import (
     DocumentBookSource,
     FastEmbedSemanticGrader,
     GradeBand,
+    GradeThresholds,
     HybridKeywordExtractor,
     IngestionStatus,
     LLMQuestionGenerator,
@@ -246,7 +248,8 @@ async def test_fastembed_semantic_grader_and_bands() -> None:
     backend = DeterministicHashEmbeddingBackend(dimensions=128)
     grader = FastEmbedSemanticGrader(embedding_backend=backend)
     assert isinstance(grader, SemanticGrader)
-    assert grader.model_name == "BAAI/bge-small-en-v1.5"
+    assert grader.model_name == "deterministic-hash"
+    assert grader.thresholds == HASH_GRADE_THRESHOLDS
 
     question = SubjectiveQuestionDTO(
         id=uuid4(),
@@ -281,10 +284,30 @@ async def test_fastembed_semantic_grader_and_bands() -> None:
     assert empty_res.error.code == ErrorCode.VALIDATION
 
     # Band classification thresholds
-    assert FastEmbedSemanticGrader.classify_band(0.80) == GradeBand.CORRECT
-    assert FastEmbedSemanticGrader.classify_band(0.55) == GradeBand.LIKELY_CORRECT
-    assert FastEmbedSemanticGrader.classify_band(0.25) == GradeBand.LIKELY_WRONG
-    assert FastEmbedSemanticGrader.classify_band(0.10) == GradeBand.WRONG
+    assert grader.classify_band(0.80) == GradeBand.CORRECT
+    assert grader.classify_band(0.55) == GradeBand.LIKELY_CORRECT
+    assert grader.classify_band(0.25) == GradeBand.LIKELY_WRONG
+    assert grader.classify_band(0.10) == GradeBand.WRONG
+
+
+def test_grade_thresholds_validate_and_override_backend_defaults() -> None:
+    with pytest.raises(ValueError, match="thresholds"):
+        GradeThresholds(correct=0.4, likely_correct=0.5, likely_wrong=0.1)
+    custom = GradeThresholds(correct=0.9, likely_correct=0.6, likely_wrong=0.3)
+    grader = FastEmbedSemanticGrader(DeterministicHashEmbeddingBackend(), thresholds=custom)
+    assert grader.thresholds is custom
+    assert grader.classify_band(0.8) == GradeBand.LIKELY_CORRECT
+
+
+class _BareBackend:
+    def embed(self, texts: Sequence[str]) -> list[list[float]]:
+        return [[1.0] for _ in texts]
+
+
+def test_grader_falls_back_for_backends_without_metadata() -> None:
+    grader = FastEmbedSemanticGrader(_BareBackend())
+    assert grader.model_name == "_BareBackend"
+    assert grader.thresholds == HASH_GRADE_THRESHOLDS
 
 
 class _FakeStructuredLLMClient:

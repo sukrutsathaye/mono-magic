@@ -5,10 +5,12 @@ import type {
   McqQuizSubmissionResultDTO,
   PaginatedResult,
   ReflectiveKeywordDTO,
+  ReflectiveMcqAvailabilityDTO,
   ReflectiveMcqQuizSessionDTO,
   ReflectiveParagraphDTO,
   ReflectiveSubjectiveGradeResultDTO,
   ReflectiveSubjectiveQuestionDTO,
+  ReflectiveTopicProgressDTO,
   ReflectiveTopicSummaryDTO,
   TopicChapterPageDTO,
 } from '@mono-magic/data-access-ts-interfaces';
@@ -25,6 +27,10 @@ interface TopicRecord {
   paragraphs: ReflectiveParagraphDTO[];
   keywords: ReflectiveKeywordDTO[];
   subjectiveQuestions: ReflectiveSubjectiveQuestionDTO[];
+  /** Chapters the (single) in-memory student completed. */
+  chaptersCompleted: Set<number>;
+  /** Submitted quizzes as `[correct, answered]` pairs. */
+  quizzes: Array<[number, number]>;
 }
 
 /**
@@ -134,6 +140,8 @@ export function createInMemoryReflectiveTransport(): InMemoryReflectiveTransport
       paragraphs,
       keywords,
       subjectiveQuestions,
+      chaptersCompleted: new Set(),
+      quizzes: [],
     };
     topics.set(id, record);
     return record;
@@ -170,6 +178,20 @@ export function createInMemoryReflectiveTransport(): InMemoryReflectiveTransport
     });
 
     return source;
+  };
+
+  /** Each in-memory topic has one MCQ, used up once a quiz on it is submitted. */
+  const progressOf = (topicId: string, record: TopicRecord): ReflectiveTopicProgressDTO => {
+    const correctCount = record.quizzes.reduce((sum, [correct]) => sum + correct, 0);
+    const answeredCount = record.quizzes.reduce((sum, [, answered]) => sum + answered, 0);
+    return {
+      topicId,
+      chaptersCompleted: [...record.chaptersCompleted].sort((a, b) => a - b),
+      quizzesTaken: record.quizzes.length,
+      correctCount,
+      answeredCount,
+      scorePercent: answeredCount ? Math.round((1000 * correctCount) / answeredCount) / 10 : 0,
+    };
   };
 
   const fetchFn: ReflectiveFetchFn = async (url, init) => {
@@ -239,6 +261,42 @@ export function createInMemoryReflectiveTransport(): InMemoryReflectiveTransport
       return jsonResponse(200, chapterPage);
     }
 
+    const availabilityMatch = /^\/topics\/([^/]+)\/quizzes\/mcq\/availability$/.exec(path);
+    if (init.method === 'GET' && availabilityMatch) {
+      const topicId = decodeURIComponent(availabilityMatch[1]);
+      const record = topics.get(topicId);
+      if (!record) {
+        return jsonResponse(404, { detail: `Topic ${topicId} not found` });
+      }
+      const availability: ReflectiveMcqAvailabilityDTO = {
+        topicId,
+        maxParagraphIndex: Number(parsedUrl.searchParams.get('maxParagraphIndex') ?? 0),
+        totalCount: 1,
+        unseenCount: record.quizzes.length > 0 ? 0 : 1,
+      };
+      return jsonResponse(200, availability);
+    }
+
+    if (init.method === 'GET' && path === '/progress') {
+      const listed = [...topics.entries()]
+        .filter(([, r]) => r.chaptersCompleted.size > 0 || r.quizzes.length > 0)
+        .map(([id, r]) => progressOf(id, r));
+      return jsonResponse(200, listed);
+    }
+
+    const progressMatch = /^\/topics\/([^/]+)\/progress(?:\/chapters\/(\d+))?$/.exec(path);
+    if (progressMatch && (init.method === 'GET' || init.method === 'PUT')) {
+      const topicId = decodeURIComponent(progressMatch[1]);
+      const record = topics.get(topicId);
+      if (!record) {
+        return jsonResponse(404, { detail: `Topic ${topicId} not found` });
+      }
+      if (init.method === 'PUT' && progressMatch[2] !== undefined) {
+        record.chaptersCompleted.add(Number(progressMatch[2]));
+      }
+      return jsonResponse(200, progressOf(topicId, record));
+    }
+
     const mcqCreateMatch = /^\/topics\/([^/]+)\/quizzes\/mcq$/.exec(path);
     if (init.method === 'POST' && mcqCreateMatch) {
       const topicId = decodeURIComponent(mcqCreateMatch[1]);
@@ -292,6 +350,7 @@ export function createInMemoryReflectiveTransport(): InMemoryReflectiveTransport
         const isCorrect = ans.selectedAnswer === expected;
         return {
           questionId: ans.questionId,
+          paragraphIndex: 0,
           prompt: 'A black hole is a region of ____ where gravity is strong.',
           selectedAnswer: ans.selectedAnswer,
           correctAnswer: expected,
@@ -300,6 +359,7 @@ export function createInMemoryReflectiveTransport(): InMemoryReflectiveTransport
         };
       });
       const correctCount = evaluations.filter((e) => e.isCorrect).length;
+      topics.get(stored.session.topicId)?.quizzes.push([correctCount, evaluations.length]);
       const result: McqQuizSubmissionResultDTO = {
         sessionId,
         correctCount,

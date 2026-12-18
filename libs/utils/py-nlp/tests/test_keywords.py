@@ -33,6 +33,11 @@ from py_utils_nlp import (
         ("sheep", "sheep"),
         ("status", "status"),
         ("is", "is"),
+        ("physics", "physics"),
+        ("Thermodynamics", "Thermodynamics"),
+        ("mechanics", "mechanics"),
+        ("electronics", "electronics"),
+        ("topics", "topic"),
     ],
 )
 def test_plural_to_singular(plural: str, expected: str) -> None:

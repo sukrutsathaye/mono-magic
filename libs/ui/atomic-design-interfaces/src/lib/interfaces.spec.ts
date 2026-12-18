@@ -1,8 +1,29 @@
 import {
   ACCORDION_APPEARANCES,
+  ASSESSMENT_MODES,
+  CURATION_WORKSPACE_TABS,
+  type AssessmentTemplateProps,
+  type CurationWorkspaceTemplateProps,
+  type MagicAssessmentTemplateProps,
+  type MagicCurationWorkspaceTemplateProps,
+  AUTH_TEMPLATE_ROLES,
+  QUIZ_RESULT_FILTERS,
+  QUIZ_RESULT_KINDS,
+  type AuthTemplateProps,
+  type MagicAuthTemplateProps,
+  type MagicQuizResultItem,
+  type MagicQuizResultSummaryProps,
+  type MagicStudyReaderTemplateProps,
+  type MagicTopicLibraryTemplateProps,
+  type QuizResultSummaryOrganismProps,
+  type StudyReaderTemplateProps,
+  type TopicLibraryTemplateProps,
   ALERT_SEVERITIES,
   ALERT_VARIANTS,
   ATOMIC_TIERS,
+  INGESTION_SOURCES,
+  INGESTION_STAGES,
+  KEYWORD_DECISIONS,
   AUTH_FORM_MODES,
   AUTH_OAUTH_PROVIDERS,
   AVATAR_GROUP_SPACINGS,
@@ -18,20 +39,27 @@ import {
   NOTIFICATION_SEVERITIES,
   PAGINATION_SHAPES,
   PAGINATION_VARIANTS,
+  QUESTION_CURATION_FILTERS,
   RATING_PRECISIONS,
   SHOWCASE_COLUMNS,
   SHOWCASE_STATUSES,
   SIDEBAR_POSITIONS,
   SIDEBAR_VARIANTS,
   STEP_STATUSES,
+  SUBJECTIVE_GRADE_BANDS,
   STEPPER_ORIENTATIONS,
   TABS_ORIENTATIONS,
   TABS_VARIANTS,
   TOAST_POSITIONS,
+  TOPIC_CARD_STATUSES,
+  TOPIC_CATALOG_COLUMNS,
+  TOPIC_CATALOG_FILTERS,
+  TOPIC_CATALOG_ROLES,
   type AccordionItem,
   type AccordionMoleculeProps,
   type AlertMoleculeProps,
   type AuthFormOrganismProps,
+  type ChapterReaderOrganismProps,
   type AvatarGroupItem,
   type AvatarGroupMoleculeProps,
   type AvatarMoleculeProps,
@@ -55,6 +83,30 @@ import {
   type MagicAuthFormErrors,
   type MagicAuthFormMode,
   type MagicAuthFormProps,
+  type MagicChapterReaderProps,
+  type KeywordCurationDeckOrganismProps,
+  type MagicCurationKeyword,
+  type MagicCurationQuestion,
+  type MagicIngestionValues,
+  type MagicKeywordCurationDeckProps,
+  type MagicQuestionCurationPanelProps,
+  type MagicTopicIngestionPanelProps,
+  type QuestionCurationPanelOrganismProps,
+  type TopicIngestionPanelOrganismProps,
+  type MagicMcqAnswers,
+  type MagicMcqFeedback,
+  type MagicMcqQuestion,
+  type MagicMcqQuizRunnerProps,
+  type MagicSubjectiveGrade,
+  type MagicSubjectiveQuizRunnerProps,
+  type McqQuizRunnerOrganismProps,
+  type SubjectiveQuizRunnerOrganismProps,
+  type MagicReaderParagraph,
+  type MagicTopicCardAction,
+  type MagicTopicCardItem,
+  type MagicTopicCatalogFilter,
+  type MagicTopicCatalogGridProps,
+  type TopicCatalogGridOrganismProps,
   type MagicAuthFormValues,
   type MagicAuthOAuthProvider,
   type MagicAuthOAuthProviderId,
@@ -922,5 +974,617 @@ describe('atomic-design-interfaces', () => {
     expect(magicFeed.items[0]?.critical).toBe(true);
     expect(magicFeed.items[0]?.actions?.[0]?.variant).toBe('outlined');
     expect(clickedActionId).toBe('review');
+  });
+
+  it('supports compliant MagicTopicCatalogGrid organism contract and status/role constants', () => {
+    expect(TOPIC_CARD_STATUSES).toEqual([
+      'ready',
+      'ingesting',
+      'needs-review',
+      'failed',
+    ]);
+    expect(TOPIC_CATALOG_FILTERS).toEqual(['all', ...TOPIC_CARD_STATUSES]);
+    expect(TOPIC_CATALOG_ROLES).toEqual(['student', 'teacher', 'admin']);
+    expect(TOPIC_CATALOG_COLUMNS).toEqual([1, 2, 3, 4]);
+
+    const topic: MagicTopicCardItem = {
+      id: 'black-hole',
+      title: 'Black Hole',
+      summary: 'Regions of spacetime where gravity prevents escape.',
+      sourceLabel: 'Wikipedia',
+      paragraphCount: 128,
+      chapterCount: 13,
+      keywordCount: 85,
+      approvedKeywordCount: 85,
+      status: 'ready',
+      progressPercent: 40,
+      tags: ['physics'],
+      updatedLabel: '2 days ago',
+      disabled: false,
+    };
+    const curate: MagicTopicCardAction = {
+      id: 'curate',
+      label: 'Curate',
+      icon: 'rule',
+      roles: ['teacher', 'admin'],
+      enabledStatuses: ['ready', 'needs-review'],
+      variant: 'outlined',
+      color: 'secondary',
+    };
+    const filter: MagicTopicCatalogFilter = 'needs-review';
+
+    let activated = '';
+    const catalog: TopicCatalogGridOrganismProps = {
+      id: 'topics',
+      testId: 'topics',
+      ariaLabel: 'Topic library',
+      title: 'Topics',
+      subtitle: 'Pick a topic to study',
+      topics: [topic],
+      role: 'teacher',
+      actions: [curate],
+      searchable: true,
+      searchQuery: 'hole',
+      searchPlaceholder: 'Search topics',
+      showStatusFilter: true,
+      statusFilter: filter,
+      defaultStatusFilter: 'all',
+      columns: 3,
+      emptyMessage: 'No topics yet.',
+      emptyFilterMessage: 'No topics match.',
+      elevated: true,
+      color: 'primary',
+      size: 'md',
+      disabled: false,
+      loading: false,
+      onActionClick: (item, action) => {
+        activated = `${action.id}:${item.id}`;
+      },
+    };
+    const magicCatalog: MagicTopicCatalogGridProps = catalog;
+    magicCatalog.onActionClick?.(topic, curate);
+
+    expect(magicCatalog.topics[0]?.status).toBe('ready');
+    expect(magicCatalog.statusFilter).toBe('needs-review');
+    expect(activated).toBe('curate:black-hole');
+  });
+
+  it('supports compliant MagicChapterReader organism contract', () => {
+    const paragraphs: readonly MagicReaderParagraph[] = [
+      { index: 10, heading: 'Formation', text: 'Stellar black holes form…' },
+      { index: 11, text: 'An event horizon marks the boundary…' },
+    ];
+    const requested: number[] = [];
+    const reader: ChapterReaderOrganismProps = {
+      id: 'reader',
+      testId: 'reader',
+      ariaLabel: 'Chapter reader',
+      topicTitle: 'Black Hole',
+      chapterTitle: 'Formation',
+      chapterIndex: 1,
+      totalChapters: 13,
+      paragraphs,
+      chaptersReadCount: 1,
+      highlightTerms: ['event horizon'],
+      showParagraphNumbers: true,
+      focusParagraphIndex: 11,
+      showProgress: true,
+      showQuizAction: true,
+      quizActionLabel: 'Quiz me',
+      previousLabel: 'Back',
+      nextLabel: 'Continue',
+      canGoPrevious: true,
+      canGoNext: true,
+      errorMessage: undefined,
+      emptyMessage: 'Nothing to read.',
+      elevated: false,
+      color: 'tertiary',
+      size: 'lg',
+      disabled: false,
+      loading: false,
+      onChapterChange: (index) => requested.push(index),
+      onQuizClick: (index) => requested.push(-index),
+      onRetry: () => requested.push(99),
+    };
+    const magicReader: MagicChapterReaderProps = reader;
+    magicReader.onChapterChange?.(2);
+    magicReader.onQuizClick?.(1);
+    magicReader.onRetry?.();
+
+    expect(magicReader.paragraphs).toHaveLength(2);
+    expect(magicReader.paragraphs[0]?.heading).toBe('Formation');
+    expect(requested).toEqual([2, -1, 99]);
+  });
+
+  it('supports compliant MagicMcqQuizRunner organism contract', () => {
+    const question: MagicMcqQuestion = {
+      id: 'q1',
+      prompt: 'The boundary of a black hole is the ____.',
+      options: [
+        { id: 'a', label: 'event horizon' },
+        { id: 'b', label: 'photon sphere' },
+      ],
+      contextLabel: 'From paragraph 12',
+    };
+    const feedback: MagicMcqFeedback = {
+      questionId: 'q1',
+      correctOptionId: 'a',
+      isCorrect: false,
+      explanation: 'Nothing escapes past the event horizon.',
+    };
+    const calls: string[] = [];
+    const runner: McqQuizRunnerOrganismProps = {
+      id: 'quiz',
+      testId: 'quiz',
+      ariaLabel: 'Chapter quiz',
+      title: 'Black Hole · Chapter 2',
+      questions: [question],
+      questionIndex: 0,
+      defaultQuestionIndex: 0,
+      answers: { q1: 'b' },
+      feedback: [feedback],
+      allowPartialSubmit: false,
+      showProgress: true,
+      submitLabel: 'Submit',
+      finishLabel: 'Done',
+      previousLabel: 'Back',
+      nextLabel: 'Next',
+      errorMessage: undefined,
+      emptyMessage: 'No questions.',
+      elevated: true,
+      color: 'primary',
+      size: 'md',
+      disabled: false,
+      loading: false,
+      onAnswerChange: (questionId, optionId) => calls.push(`${questionId}=${optionId}`),
+      onQuestionChange: (index) => calls.push(`go:${index}`),
+      onSubmit: (answers: MagicMcqAnswers) => calls.push(`submit:${Object.keys(answers).length}`),
+      onFinish: () => calls.push('finish'),
+    };
+    const magicRunner: MagicMcqQuizRunnerProps = runner;
+    magicRunner.onAnswerChange?.('q1', 'a');
+    magicRunner.onQuestionChange?.(0);
+    magicRunner.onSubmit?.({ q1: 'a' });
+    magicRunner.onFinish?.();
+
+    expect(magicRunner.questions[0]?.options).toHaveLength(2);
+    expect(magicRunner.feedback?.[0]?.isCorrect).toBe(false);
+    expect(calls).toEqual(['q1=a', 'go:0', 'submit:1', 'finish']);
+  });
+
+  it('supports compliant MagicSubjectiveQuizRunner organism contract and grade bands', () => {
+    expect(SUBJECTIVE_GRADE_BANDS).toEqual([
+      'correct',
+      'likely-ok',
+      'likely-wrong',
+      'wrong',
+    ]);
+    const grade: MagicSubjectiveGrade = {
+      similarityScore: 0.82,
+      band: 'likely-ok',
+      referenceAnswer: 'The boundary beyond which nothing can escape.',
+      feedback: 'Mention that light cannot escape either.',
+    };
+    const calls: string[] = [];
+    const runner: SubjectiveQuizRunnerOrganismProps = {
+      id: 'written',
+      testId: 'written',
+      ariaLabel: 'Written answer',
+      title: 'Black Hole',
+      questionNumber: 1,
+      totalQuestions: 5,
+      prompt: 'What is an event horizon?',
+      keyword: 'event horizon',
+      answer: 'Where nothing escapes',
+      answerLabel: 'Your answer',
+      answerPlaceholder: 'Explain in your own words',
+      minAnswerLength: 10,
+      maxAnswerLength: 1000,
+      grade,
+      submitLabel: 'Check answer',
+      nextLabel: 'Next question',
+      retryLabel: 'Try again',
+      allowRetry: true,
+      errorMessage: undefined,
+      elevated: false,
+      color: 'secondary',
+      size: 'lg',
+      disabled: false,
+      loading: false,
+      onAnswerChange: (answer) => calls.push(`change:${answer}`),
+      onSubmit: (answer) => calls.push(`submit:${answer}`),
+      onNext: () => calls.push('next'),
+      onRetry: () => calls.push('retry'),
+    };
+    const magicRunner: MagicSubjectiveQuizRunnerProps = runner;
+    magicRunner.onAnswerChange?.('x');
+    magicRunner.onSubmit?.('x');
+    magicRunner.onNext?.();
+    magicRunner.onRetry?.();
+
+    expect(magicRunner.grade?.band).toBe('likely-ok');
+    expect(calls).toEqual(['change:x', 'submit:x', 'next', 'retry']);
+  });
+
+  it('supports compliant MagicKeywordCurationDeck organism contract', () => {
+    expect(KEYWORD_DECISIONS).toEqual(['approved', 'rejected']);
+    const keyword: MagicCurationKeyword = {
+      id: 'k1',
+      term: 'event horizon',
+      contextSnippet: 'The event horizon is the boundary.',
+      frequency: 7,
+      tags: ['NN NN'],
+      decision: undefined,
+    };
+    const calls: string[] = [];
+    const deck: KeywordCurationDeckOrganismProps = {
+      id: 'deck',
+      testId: 'deck',
+      ariaLabel: 'Keyword review',
+      topicTitle: 'Black Hole',
+      keywords: [keyword, { id: 'k2', term: 'quasar', decision: 'rejected' }],
+      currentIndex: 0,
+      defaultIndex: 0,
+      autoAdvance: true,
+      showContext: true,
+      highlightInContext: true,
+      approveLabel: 'Keep',
+      rejectLabel: 'Drop',
+      completeMessage: 'All reviewed',
+      emptyMessage: 'No keywords',
+      elevated: true,
+      color: 'primary',
+      size: 'md',
+      disabled: false,
+      loading: false,
+      onDecision: (id, decision) => calls.push(`${id}:${decision}`),
+      onIndexChange: (index) => calls.push(`go:${index}`),
+      onFinish: () => calls.push('finish'),
+    };
+    const magicDeck: MagicKeywordCurationDeckProps = deck;
+    magicDeck.onDecision?.('k1', 'approved');
+    magicDeck.onIndexChange?.(1);
+    magicDeck.onFinish?.();
+    expect(magicDeck.keywords[1]?.decision).toBe('rejected');
+    expect(calls).toEqual(['k1:approved', 'go:1', 'finish']);
+  });
+
+  it('supports compliant MagicQuestionCurationPanel organism contract and filters', () => {
+    expect(QUESTION_CURATION_FILTERS).toEqual(['all', 'pending', 'approved']);
+    const question: MagicCurationQuestion = {
+      id: 'q1',
+      keyword: 'event horizon',
+      prompt: 'What is an event horizon?',
+      referenceAnswer: 'The boundary beyond which nothing escapes.',
+      approved: false,
+    };
+    const calls: string[] = [];
+    const panel: QuestionCurationPanelOrganismProps = {
+      id: 'questions',
+      testId: 'questions',
+      ariaLabel: 'Question curation',
+      title: 'Written questions',
+      questions: [question],
+      filter: 'pending',
+      defaultFilter: 'all',
+      searchable: true,
+      searchQuery: 'horizon',
+      savingIds: ['q1'],
+      maxPromptLength: 1000,
+      emptyMessage: 'None yet',
+      emptyFilterMessage: 'No match',
+      elevated: false,
+      color: 'secondary',
+      size: 'sm',
+      disabled: false,
+      loading: false,
+      onApprovalChange: (id, approved) => calls.push(`${id}:${approved}`),
+      onPromptSave: (id, prompt) => calls.push(`${id}=${prompt}`),
+      onFilterChange: (filter) => calls.push(filter),
+      onSearchChange: (query) => calls.push(`?${query}`),
+    };
+    const magicPanel: MagicQuestionCurationPanelProps = panel;
+    magicPanel.onApprovalChange?.('q1', true);
+    magicPanel.onPromptSave?.('q1', 'Define it');
+    magicPanel.onFilterChange?.('approved');
+    magicPanel.onSearchChange?.('x');
+    expect(magicPanel.questions[0]?.approved).toBe(false);
+    expect(calls).toEqual(['q1:true', 'q1=Define it', 'approved', '?x']);
+  });
+
+  it('supports compliant MagicTopicIngestionPanel organism contract and source/stage constants', () => {
+    expect(INGESTION_SOURCES).toEqual(['wikipedia', 'raw-text', 'markdown', 'pdf', 'epub']);
+    expect(INGESTION_STAGES).toEqual([
+      'pending',
+      'scraping',
+      'extracting',
+      'generating',
+      'ready',
+      'failed',
+    ]);
+    const values: MagicIngestionValues = {
+      title: 'Black Hole',
+      source: 'wikipedia',
+      query: 'Black hole',
+      content: undefined,
+      useLlm: false,
+    };
+    const calls: string[] = [];
+    const panel: TopicIngestionPanelOrganismProps = {
+      id: 'ingest',
+      testId: 'ingest',
+      ariaLabel: 'Add a topic',
+      title: 'Add a topic',
+      values,
+      defaultValues: { source: 'markdown' },
+      availableSources: ['wikipedia', 'markdown'],
+      showLlmToggle: true,
+      llmAvailable: false,
+      progress: { stage: 'extracting', percent: 40, message: 'Extracting keywords' },
+      errors: { title: 'Required' },
+      submitLabel: 'Start',
+      resetLabel: 'Add another',
+      elevated: true,
+      color: 'primary',
+      size: 'md',
+      disabled: false,
+      loading: false,
+      onValuesChange: (v) => calls.push(`change:${v.title}`),
+      onSubmit: (v) => calls.push(`submit:${v.source}`),
+      onReset: () => calls.push('reset'),
+    };
+    const magicPanel: MagicTopicIngestionPanelProps = panel;
+    magicPanel.onValuesChange?.(values);
+    magicPanel.onSubmit?.(values);
+    magicPanel.onReset?.();
+    expect(magicPanel.progress?.stage).toBe('extracting');
+    expect(calls).toEqual(['change:Black Hole', 'submit:wikipedia', 'reset']);
+  });
+
+  it('defines the QuizResultSummary organism contract', () => {
+    expect(QUIZ_RESULT_KINDS).toEqual(['mcq', 'subjective']);
+    expect(QUIZ_RESULT_FILTERS).toEqual(['all', 'missed', 'correct']);
+    const items: MagicQuizResultItem[] = [
+      { id: 'q1', prompt: 'What is an event horizon?', isCorrect: true, userAnswer: 'A boundary', expectedAnswer: 'A boundary' },
+      { id: 'q2', prompt: 'Define accretion.', isCorrect: false, similarity: 0.42, band: 'likely-wrong', explanation: 'Mention infall.', sourceParagraphIndex: 12 },
+    ];
+    const calls: string[] = [];
+    const summary: QuizResultSummaryOrganismProps = {
+      id: 'result',
+      title: 'Chapter 1 results',
+      kind: 'subjective',
+      correctCount: 1,
+      totalCount: 2,
+      passPercent: 50,
+      items,
+      filter: 'missed',
+      defaultFilter: 'all',
+      showRetry: true,
+      showContinue: true,
+      retryLabel: 'Retry',
+      continueLabel: 'Continue',
+      reviewSourceLabel: 'Reread',
+      elevated: true,
+      color: 'primary',
+      size: 'md',
+      disabled: false,
+      loading: false,
+      onFilterChange: (f) => calls.push(`filter:${f}`),
+      onReviewSource: (item) => calls.push(`source:${item.sourceParagraphIndex}`),
+      onRetry: () => calls.push('retry'),
+      onContinue: () => calls.push('continue'),
+    };
+    const magic: MagicQuizResultSummaryProps = summary;
+    magic.onFilterChange?.('correct');
+    magic.onReviewSource?.(items[1]);
+    magic.onRetry?.();
+    magic.onContinue?.();
+    expect(magic.items?.[1].band).toBe('likely-wrong');
+    expect(calls).toEqual(['filter:correct', 'source:12', 'retry', 'continue']);
+  });
+
+  it('defines the Auth template contract', () => {
+    expect(AUTH_TEMPLATE_ROLES).toEqual(['student', 'teacher']);
+    const calls: string[] = [];
+    const auth: AuthTemplateProps = {
+      testId: 'auth',
+      brandTitle: 'Reflective Learning',
+      tagline: 'Read, then reflect.',
+      highlights: ['Chapter quizzes'],
+      mode: 'sign-up',
+      defaultMode: 'sign-in',
+      form: { availableModes: ['sign-in', 'sign-up'], showTermsCheckbox: false, loading: false },
+      roles: [{ value: 'teacher', label: 'Teacher', description: 'Curate topics' }],
+      role: 'teacher',
+      defaultRole: 'student',
+      showRolePicker: true,
+      onModeChange: (m) => calls.push(`mode:${m}`),
+      onRoleChange: (r) => calls.push(`role:${r}`),
+      onSubmit: (v, m, r) => calls.push(`submit:${v.email}:${m}:${r}`),
+      onOAuthClick: (p) => calls.push(`oauth:${p.id}`),
+      onForgotPasswordClick: () => calls.push('forgot'),
+    };
+    const magic: MagicAuthTemplateProps = auth;
+    magic.onModeChange?.('sign-in');
+    magic.onRoleChange?.('student');
+    magic.onSubmit?.({ email: 'a@b.c' }, 'sign-up', 'teacher');
+    magic.onOAuthClick?.({ id: 'google', label: 'Google' });
+    magic.onForgotPasswordClick?.();
+    expect(calls).toEqual(['mode:sign-in', 'role:student', 'submit:a@b.c:sign-up:teacher', 'oauth:google', 'forgot']);
+  });
+
+  it('defines the TopicLibrary template contract', () => {
+    const calls: string[] = [];
+    const topic = { id: 't1', title: 'Black Hole', paragraphCount: 40 };
+    const action = { id: 'read', label: 'Read' };
+    const library: TopicLibraryTemplateProps = {
+      brandTitle: 'Reflective Learning',
+      navItems: [{ id: 'library', label: 'Library', active: true }],
+      userName: 'Ada',
+      userMenuItems: [{ id: 'sign-out', label: 'Sign out' }],
+      role: 'teacher',
+      heading: 'Your topics',
+      subheading: 'Pick a topic to study.',
+      stats: [{ id: 'ready', label: 'Ready', value: 3 }],
+      primaryActionLabel: 'Add topic',
+      catalog: { topics: [topic], searchable: true, columns: 3 },
+      onNavigate: (i) => calls.push(`nav:${i.id}`),
+      onUserMenuSelect: (i) => calls.push(`menu:${i.label}`),
+      onPrimaryAction: () => calls.push('primary'),
+      onSearchChange: (q) => calls.push(`search:${q}`),
+      onStatusFilterChange: (f) => calls.push(`filter:${f}`),
+      onActionClick: (t, a) => calls.push(`action:${t.id}:${a.id}`),
+    };
+    const magic: MagicTopicLibraryTemplateProps = library;
+    magic.onNavigate?.({ id: 'library', label: 'Library' });
+    magic.onUserMenuSelect?.({ label: 'Sign out' });
+    magic.onPrimaryAction?.();
+    magic.onSearchChange?.('hole');
+    magic.onStatusFilterChange?.('ready');
+    magic.onActionClick?.(topic, action);
+    expect(calls).toEqual(['nav:library', 'menu:Sign out', 'primary', 'search:hole', 'filter:ready', 'action:t1:read']);
+  });
+
+  it('defines the StudyReader template contract', () => {
+    const calls: string[] = [];
+    const study: StudyReaderTemplateProps = {
+      reader: {
+        topicTitle: 'Black Hole',
+        chapterIndex: 0,
+        totalChapters: 2,
+        paragraphs: [{ index: 0, text: 'A black hole is a region of spacetime.' }],
+      },
+      chapters: [{ index: 0, title: 'Overview', read: true }],
+      backLabel: 'Back',
+      availableMcqCount: 8,
+      availableSubjectiveCount: 3,
+      mcqCount: 5,
+      defaultMcqCount: 4,
+      progress: { chaptersCompleted: 1, totalChapters: 2, scorePercent: 75, quizzesTaken: 2 },
+      outlineCollapsed: false,
+      defaultOutlineCollapsed: true,
+      launcherOpen: true,
+      defaultLauncherOpen: false,
+      quizPromptOpen: true,
+      quizPromptDismissLabel: 'Later',
+      onBack: () => calls.push('back'),
+      onChapterChange: (i) => calls.push(`chapter:${i}`),
+      onMcqCountChange: (n) => calls.push(`count:${n}`),
+      onStartQuiz: (r) => calls.push(`quiz:${r.kind}:${r.chapterIndex}:${r.questionCount}`),
+      onOutlineCollapsedChange: (c) => calls.push(`outline:${c}`),
+      onLauncherOpenChange: (o) => calls.push(`launcher:${o}`),
+      onQuizPromptDismiss: () => calls.push('dismiss'),
+      onRetry: () => calls.push('retry'),
+    };
+    const magic: MagicStudyReaderTemplateProps = study;
+    magic.onBack?.();
+    magic.onChapterChange?.(1);
+    magic.onMcqCountChange?.(6);
+    magic.onStartQuiz?.({ kind: 'mcq', chapterIndex: 1, questionCount: 6 });
+    magic.onOutlineCollapsedChange?.(true);
+    magic.onLauncherOpenChange?.(false);
+    magic.onQuizPromptDismiss?.();
+    magic.onRetry?.();
+    expect(magic.progress?.scorePercent).toBe(75);
+    expect(calls).toEqual([
+      'back',
+      'chapter:1',
+      'count:6',
+      'quiz:mcq:1:6',
+      'outline:true',
+      'launcher:false',
+      'dismiss',
+      'retry',
+    ]);
+  });
+
+  it('defines the Assessment template contract', () => {
+    expect(ASSESSMENT_MODES).toEqual(['mcq', 'subjective', 'result']);
+    const calls: string[] = [];
+    const assessment: AssessmentTemplateProps = {
+      testId: 'assessment',
+      topicTitle: 'Black Hole',
+      chapterLabel: 'Chapter 2',
+      backLabel: 'Back',
+      mode: 'mcq',
+      mcq: { questions: [{ id: 'q1', prompt: 'What?', options: [{ id: 'a', label: 'A' }] }] },
+      subjective: { prompt: 'Define an event horizon.' },
+      result: { correctCount: 1, totalCount: 2 },
+      onBack: () => calls.push('back'),
+      onMcqAnswerChange: (q, o) => calls.push(`answer:${q}:${o}`),
+      onMcqQuestionChange: (i) => calls.push(`question:${i}`),
+      onMcqSubmit: (a) => calls.push(`submit:${Object.keys(a).length}`),
+      onMcqFinish: () => calls.push('finish'),
+      onSubjectiveAnswerChange: (a) => calls.push(`text:${a}`),
+      onSubjectiveSubmit: (a) => calls.push(`check:${a}`),
+      onSubjectiveNext: () => calls.push('next'),
+      onSubjectiveRetry: () => calls.push('retry'),
+      onResultFilterChange: (f) => calls.push(`filter:${f}`),
+      onResultRetry: () => calls.push('again'),
+      onResultContinue: () => calls.push('continue'),
+    };
+    const magic: MagicAssessmentTemplateProps = assessment;
+    magic.onBack?.();
+    magic.onMcqAnswerChange?.('q1', 'a');
+    magic.onMcqQuestionChange?.(1);
+    magic.onMcqSubmit?.({ q1: 'a' });
+    magic.onMcqFinish?.();
+    magic.onSubjectiveAnswerChange?.('x');
+    magic.onSubjectiveSubmit?.('x');
+    magic.onSubjectiveNext?.();
+    magic.onSubjectiveRetry?.();
+    magic.onResultFilterChange?.('missed');
+    magic.onResultRetry?.();
+    magic.onResultContinue?.();
+    expect(calls).toEqual([
+      'back', 'answer:q1:a', 'question:1', 'submit:1', 'finish', 'text:x', 'check:x', 'next', 'retry',
+      'filter:missed', 'again', 'continue',
+    ]);
+  });
+
+  it('defines the CurationWorkspace template contract', () => {
+    expect(CURATION_WORKSPACE_TABS).toEqual(['keywords', 'questions', 'ingestion']);
+    const calls: string[] = [];
+    const values = { title: 'Black Hole', source: 'wikipedia' as const, query: 'Black hole' };
+    const workspace: CurationWorkspaceTemplateProps = {
+      topicTitle: 'Black Hole',
+      subtitle: 'Wikipedia · needs review',
+      backLabel: 'Back',
+      availableTabs: ['keywords', 'questions'],
+      activeTab: 'questions',
+      defaultTab: 'keywords',
+      keywords: { keywords: [{ id: 'k1', term: 'event horizon' }] },
+      questions: { questions: [{ id: 'q1', keyword: 'event horizon', prompt: 'What?', approved: false }] },
+      ingestion: { llmAvailable: false },
+      onBack: () => calls.push('back'),
+      onTabChange: (t) => calls.push(`tab:${t}`),
+      onKeywordDecision: (k, d) => calls.push(`decide:${k}:${d}`),
+      onKeywordIndexChange: (i) => calls.push(`index:${i}`),
+      onKeywordFinish: () => calls.push('finish'),
+      onQuestionApprovalChange: (q, a) => calls.push(`approve:${q}:${a}`),
+      onQuestionPromptSave: (q, p) => calls.push(`save:${q}:${p}`),
+      onQuestionFilterChange: (f) => calls.push(`filter:${f}`),
+      onQuestionSearchChange: (q) => calls.push(`search:${q}`),
+      onIngestionValuesChange: (v) => calls.push(`values:${v.title}`),
+      onIngestionSubmit: (v) => calls.push(`ingest:${v.source}`),
+      onIngestionReset: () => calls.push('reset'),
+    };
+    const magic: MagicCurationWorkspaceTemplateProps = workspace;
+    magic.onBack?.();
+    magic.onTabChange?.('ingestion');
+    magic.onKeywordDecision?.('k1', 'approved');
+    magic.onKeywordIndexChange?.(1);
+    magic.onKeywordFinish?.();
+    magic.onQuestionApprovalChange?.('q1', true);
+    magic.onQuestionPromptSave?.('q1', 'Why?');
+    magic.onQuestionFilterChange?.('pending');
+    magic.onQuestionSearchChange?.('horizon');
+    magic.onIngestionValuesChange?.(values);
+    magic.onIngestionSubmit?.(values);
+    magic.onIngestionReset?.();
+    expect(calls).toEqual([
+      'back', 'tab:ingestion', 'decide:k1:approved', 'index:1', 'finish', 'approve:q1:true', 'save:q1:Why?',
+      'filter:pending', 'search:horizon', 'values:Black Hole', 'ingest:wikipedia', 'reset',
+    ]);
   });
 });

@@ -39,7 +39,7 @@ Every human contributor and AI agent in `mono-magic` **MUST** follow this workfl
    - **Shadow Rescue Ref (`origin/wip/<branch>`)**: When protecting uncommitted edits before context compaction or stopping mid-task, run `node tools/ci/checkpoint-wip.mjs --mode=precompact` (never pollute `<branch>` with messy `wip(...)` commits). Restore on resume via `--mode=restore` and clean up via `--mode=cleanup`.
 3. **Pull Request & Merge Rules**:
    - **All PRs MUST target `--base dev`**: `gh pr create --base dev ...` (enforced in CI; only `dev -> main` may target `main`).
-   - **PR Title & Size Cap**: PR title MUST follow Conventional Commits (`<type>(<scope>): <summary>`, enforced in CI). Keep PRs to **`<=25` atomic commits / `<=3` libraries**; split larger waves into sequential PRs.
+   - **PR Title & Size Cap**: PR title MUST follow Conventional Commits (`<type>(<scope>): <summary>`, enforced in CI). Keep PRs to **`<=60` micro-atomic commits / `<=3` libraries**; split larger waves into sequential PRs. The higher cap is for finer commits, never for bigger ones: each commit stays a single function, story, test block or small cohesive group of lines.
    - AI agents may merge green, verified PRs into `dev`.
    - **Final `dev -> main` merge** is strictly reserved for the human repository owner after review.
    - Prefer `gh pr merge --rebase` or `--merge` when preserving a clean sequence of micro-atomic commits into `dev`; use `--squash` only for single-concern, single-task PRs.

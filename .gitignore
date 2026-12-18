@@ -57,3 +57,9 @@ coverage.out
 !libs/**/monomagic/cache/**
 libs/**/monomagic/cache/**/__pycache__/
 libs/**/monomagic/cache/**/*.py[cod]
+# Local secrets: never commit real keys. Commit `.env.example` templates instead.
+.env
+.env.*
+!.env.example
+
+test-output

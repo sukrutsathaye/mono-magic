@@ -91,7 +91,13 @@
     },
     "./tools/plugins/py/src/index.ts",
     "./tools/plugins/go/src/index.ts",
-    "./tools/plugins/rs/src/index.ts"
+    "./tools/plugins/rs/src/index.ts",
+    {
+      "plugin": "@nx/playwright/plugin",
+      "options": {
+        "targetName": "e2e"
+      }
+    }
   ],
   "generators": {
     "@nx/react": {

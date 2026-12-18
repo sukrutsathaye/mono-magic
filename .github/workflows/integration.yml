@@ -14,6 +14,16 @@ on:
       - 'libs/data-access/ts-firebase/**'
       - 'libs/data-access/ts-interfaces/**'
       - 'libs/utils/ts-core/**'
+      - 'apps/api-reflective-learning/**'
+      - 'apps/reflective-learning-web/**'
+      - 'apps/reflective-learning-web-e2e/**'
+      - 'libs/features/ts-reflective-learning/**'
+      - 'libs/data-access/ts-reflective-api/**'
+      - 'libs/ui/ng-mat/**'
+      - 'libs/data-access/py-supabase/**'
+      - 'libs/data-access/py-interfaces/**'
+      - 'libs/data-access/py-reflective-nlp/**'
+      - 'uv.lock'
       - '.github/workflows/integration.yml'
   schedule:
     # Nightly at 03:17 UTC
@@ -81,3 +91,72 @@ jobs:
       - name: Stop ${{ matrix.provider }} emulator stack
         if: always()
         run: pnpm nx run ${{ matrix.project }}:emulator-down
+
+  reflective-supabase:
+    name: Integration · reflective-learning (Supabase CLI)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # Local Supabase CLI stack only: these are the CLI's fixed demo endpoints,
+      # not secrets.
+      MM_SUPABASE_URL: http://127.0.0.1:55321
+      MM_TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:55322/postgres
+      # The API loads the real grading model on startup.
+      FASTEMBED_CACHE_PATH: /home/runner/.cache/fastembed
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-pnpm
+      - uses: astral-sh/setup-uv@v7
+      - run: uv sync --all-packages
+      - name: Cache Hugging Face embedding models
+        uses: actions/cache@v6
+        with:
+          path: ${{ env.FASTEMBED_CACHE_PATH }}
+          key: fastembed-${{ hashFiles('libs/data-access/py-reflective-nlp/src/py_reflective_nlp/embeddings.py') }}
+          restore-keys: fastembed-
+      - name: Start Supabase (migrations + seed)
+        run: pnpm nx run api-reflective-learning:emulator-up
+
+      - name: Run Postgres repository integration suite
+        run: pnpm nx run py-data-access-supabase:test-integration
+
+      - name: Run Supabase stack integration suite
+        run: pnpm nx run api-reflective-learning:test-integration
+
+      - name: Stop Supabase
+        if: always()
+        run: pnpm nx run api-reflective-learning:emulator-down --no-backup
+
+  reflective-e2e:
+    name: E2E · reflective-learning-web (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-pnpm
+      - uses: astral-sh/setup-uv@v7
+      - run: uv sync --all-packages
+      - name: Start Supabase (migrations)
+        run: pnpm nx run api-reflective-learning:emulator-up
+
+      - name: Seed demo topics and accounts
+        run: pnpm nx run api-reflective-learning:seed
+
+      - name: Install Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      # Playwright starts the API (offline hash embedder); nx starts the app.
+      - name: Run Playwright journeys
+        run: pnpm nx e2e reflective-learning-web-e2e --skip-nx-cache
+
+      - name: Upload Playwright report on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: reflective-e2e-report
+          path: apps/reflective-learning-web-e2e/test-output/playwright
+          retention-days: 7
+
+      - name: Stop Supabase
+        if: always()
+        run: pnpm nx run api-reflective-learning:emulator-down --no-backup

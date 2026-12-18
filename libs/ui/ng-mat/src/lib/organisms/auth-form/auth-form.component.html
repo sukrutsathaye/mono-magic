@@ -1,0 +1,255 @@
+<div
+  class="magic-auth-form__shell"
+  [attr.id]="id() || null"
+  [attr.data-testid]="testId() || null"
+  [attr.aria-disabled]="disabled() || null"
+  [attr.aria-busy]="loading() || null"
+>
+  <magic-card
+    [appearance]="elevated() ? 'raised' : 'outlined'"
+    [ariaLabel]="ariaLabel() || resolvedTitle()"
+  >
+    <div class="magic-auth-form__header">
+      @if (logoString()) {
+        <mat-icon class="magic-auth-form__logo" aria-hidden="true">{{ logoString() }}</mat-icon>
+      }
+      <ng-content select="[magicAuthLogo]" />
+      <h2 class="magic-auth-form__title">{{ resolvedTitle() }}</h2>
+      @if (subtitle()) {
+        <p class="magic-auth-form__subtitle">{{ subtitle() }}</p>
+      }
+    </div>
+
+    @if (loading()) {
+      <div class="magic-auth-form__progress">
+        <magic-progress-indicator
+          type="bar"
+          mode="indeterminate"
+          size="xs"
+          [color]="color()"
+          ariaLabel="Submitting authentication form"
+        />
+      </div>
+    }
+
+    @if (showModeTabs()) {
+      <div class="magic-auth-form__tabs">
+        <magic-tabs
+          [items]="modeTabs()"
+          [activeTabId]="currentMode()"
+          [color]="color()"
+          [size]="size()"
+          ariaLabel="Authentication mode"
+          (activeTabChange)="handleModeTabChange($event)"
+        />
+      </div>
+    }
+
+    @if (errors()?.form) {
+      <div class="magic-auth-form__alert">
+        <magic-alert severity="error" variant="standard" [message]="errors()!.form!" [size]="size()" />
+      </div>
+    }
+
+    @if (statusMessage()) {
+      <div class="magic-auth-form__alert">
+        <magic-alert
+          [severity]="statusSeverity()"
+          variant="standard"
+          [message]="statusMessage()!"
+          [size]="size()"
+        />
+      </div>
+    }
+
+    <form
+      class="magic-auth-form__form"
+      [attr.aria-label]="ariaLabel() || resolvedTitle()"
+      (submit)="handleSubmit($event)"
+      novalidate
+    >
+      @if (currentMode() === 'sign-up') {
+        <magic-form-field
+          label="Full name"
+          [errorText]="errors()?.fullName"
+          [size]="size()"
+        >
+          <magic-text-input
+            name="fullName"
+            type="text"
+            placeholder="Ada Lovelace"
+            autocomplete="name"
+            [value]="currentValues().fullName ?? ''"
+            [disabled]="isInteractiveDisabled()"
+            [readOnly]="readOnly()"
+            [size]="size()"
+            (valueChange)="updateField('fullName', $event)"
+          />
+        </magic-form-field>
+      }
+
+      <magic-form-field
+        label="Email"
+        [errorText]="errors()?.email"
+        [size]="size()"
+      >
+        <magic-text-input
+          name="email"
+          type="email"
+          placeholder="you@example.com"
+          autocomplete="email"
+          [required]="true"
+          [value]="currentValues().email"
+          [disabled]="isInteractiveDisabled()"
+          [readOnly]="readOnly()"
+          [size]="size()"
+          (valueChange)="updateField('email', $event)"
+        />
+      </magic-form-field>
+
+      @if (currentMode() !== 'forgot-password') {
+        <magic-form-field
+          label="Password"
+          [errorText]="errors()?.password"
+          [size]="size()"
+        >
+          <magic-text-input
+            name="password"
+            [type]="passwordVisible() ? 'text' : 'password'"
+            placeholder="Enter password"
+            [autocomplete]="currentMode() === 'sign-up' ? 'new-password' : 'current-password'"
+            [required]="true"
+            [value]="currentValues().password ?? ''"
+            [disabled]="isInteractiveDisabled()"
+            [readOnly]="readOnly()"
+            [size]="size()"
+            (valueChange)="updateField('password', $event)"
+          />
+          @if (showPasswordToggle()) {
+            <magic-button
+              magicSuffix
+              kind="icon"
+              variant="text"
+              type="button"
+              [leadingIcon]="passwordVisible() ? 'visibility_off' : 'visibility'"
+              size="sm"
+              [disabled]="disabled()"
+              [ariaLabel]="passwordVisible() ? 'Hide password' : 'Show password'"
+              (clicked)="togglePasswordVisibility()"
+            />
+          }
+        </magic-form-field>
+      }
+
+      @if (currentMode() === 'sign-up') {
+        <magic-form-field
+          label="Confirm password"
+          [errorText]="errors()?.confirmPassword"
+          [size]="size()"
+        >
+          <magic-text-input
+            name="confirmPassword"
+            [type]="confirmPasswordVisible() ? 'text' : 'password'"
+            placeholder="Confirm password"
+            autocomplete="new-password"
+            [required]="true"
+            [value]="currentValues().confirmPassword ?? ''"
+            [disabled]="isInteractiveDisabled()"
+            [readOnly]="readOnly()"
+            [size]="size()"
+            (valueChange)="updateField('confirmPassword', $event)"
+          />
+          @if (showPasswordToggle()) {
+            <magic-button
+              magicSuffix
+              kind="icon"
+              variant="text"
+              type="button"
+              [leadingIcon]="confirmPasswordVisible() ? 'visibility_off' : 'visibility'"
+              size="sm"
+              [disabled]="disabled()"
+              [ariaLabel]="confirmPasswordVisible() ? 'Hide confirm password' : 'Show confirm password'"
+              (clicked)="toggleConfirmPasswordVisibility()"
+            />
+          }
+        </magic-form-field>
+      }
+
+      @if (currentMode() === 'sign-in') {
+        <div class="magic-auth-form__row">
+          @if (showRememberMe()) {
+            <magic-check-box
+              label="Remember me"
+              name="rememberMe"
+              [checked]="!!currentValues().rememberMe"
+              [color]="color()"
+              [size]="size()"
+              [disabled]="isInteractiveDisabled() || readOnly()"
+              (changed)="updateField('rememberMe', $event)"
+            />
+          }
+          <magic-button
+            variant="text"
+            type="button"
+            label="Forgot password?"
+            [color]="color()"
+            size="sm"
+            [disabled]="isInteractiveDisabled()"
+            (clicked)="handleForgotPassword()"
+          />
+        </div>
+      }
+
+      @if (currentMode() === 'sign-up' && showTermsCheckbox()) {
+        <div class="magic-auth-form__terms">
+          <magic-check-box
+            [label]="termsLabel()"
+            name="acceptTerms"
+            [checked]="!!currentValues().acceptTerms"
+            [color]="color()"
+            [size]="size()"
+            [disabled]="isInteractiveDisabled() || readOnly()"
+            (changed)="updateField('acceptTerms', $event)"
+          />
+          @if (errors()?.acceptTerms) {
+            <p class="magic-auth-form__field-error" role="alert">{{ errors()!.acceptTerms }}</p>
+          }
+        </div>
+      }
+
+      <div class="magic-auth-form__submit">
+        <magic-button
+          type="submit"
+          variant="filled"
+          [label]="resolvedSubmitLabel()"
+          [color]="color()"
+          [size]="size()"
+          [loading]="loading()"
+          [disabled]="disabled() || readOnly()"
+          [fullWidth]="true"
+        />
+      </div>
+    </form>
+
+    @if (oauthProviders().length > 0 && currentMode() !== 'forgot-password') {
+      <div class="magic-auth-form__divider" role="separator">
+        <span>or continue with</span>
+      </div>
+      <div class="magic-auth-form__oauth">
+        @for (provider of oauthProviders(); track provider.id) {
+          <magic-button
+            type="button"
+            variant="outlined"
+            [label]="provider.label"
+            [leadingIcon]="provider.icon"
+            color="neutral"
+            [size]="size()"
+            [disabled]="isInteractiveDisabled() || readOnly() || !!provider.disabled"
+            [fullWidth]="true"
+            (clicked)="handleOAuthClick(provider)"
+          />
+        }
+      </div>
+    }
+  </magic-card>
+</div>

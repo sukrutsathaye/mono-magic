@@ -345,6 +345,41 @@ export function runReflectiveLearningServiceContractTests(
       const comparison = expectOk(await service.compareExtractors(accepted.topicId));
       expect(comparison.topicId).toBe(accepted.topicId);
     });
+
+    it('tracks MCQ availability, chapters completed and the overall score', async () => {
+      const service = await createService();
+      const { topicId } = expectOk(await service.ingestTopic({ title: 'Progress Topic' }));
+
+      const before = expectOk(await service.getMcqAvailability(topicId, 9));
+      expect(before.topicId).toBe(topicId);
+      expect(before.unseenCount).toBeLessThanOrEqual(before.totalCount);
+
+      const empty = expectOk(await service.getTopicProgress(topicId));
+      expect(empty.chaptersCompleted).toEqual([]);
+      expect(empty.quizzesTaken).toBe(0);
+
+      expectOk(await service.completeChapter(topicId, 1));
+      const progress = expectOk(await service.completeChapter(topicId, 1));
+      expect(progress.chaptersCompleted).toEqual([1]);
+
+      const quiz = expectOk(await service.createMcqQuiz(topicId, 9));
+      const question = quiz.questions[0];
+      expectOk(
+        await service.submitMcqQuiz(quiz.sessionId, [
+          { questionId: question.id, selectedAnswer: question.options[0]?.text ?? '' },
+        ]),
+      );
+      const scored = expectOk(await service.getTopicProgress(topicId));
+      expect(scored.quizzesTaken).toBe(1);
+      expect(scored.answeredCount).toBeGreaterThanOrEqual(1);
+      expect(scored.scorePercent).toBeGreaterThanOrEqual(0);
+
+      const after = expectOk(await service.getMcqAvailability(topicId, 9));
+      expect(after.unseenCount).toBeLessThan(before.unseenCount);
+
+      const listed = expectOk(await service.listProgress());
+      expect(listed.some((p) => p.topicId === topicId)).toBe(true);
+    });
   });
 }
 

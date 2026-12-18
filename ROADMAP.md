@@ -193,21 +193,23 @@ flowchart TD
   - `VideoParticipantGrid` / `MediaStage` (`MagicMediaStage`): Responsive speaker/grid video stage with participant tiles, mute/camera/screen-share `ButtonToggle` control bar, connection quality `Badge`, and pose-overlay canvas slot.
   - `PoseTelemetrySidePanel` (`MagicPoseTelemetryPanel`): Real-time student posture accuracy meter (`ProgressIndicator`, `Slider`, `Chip`), active joint-angle warnings (`Alert`), and instant teacher feedback actions.
 - [ ] **Reflective Learning Organisms** (see [`docs/projects/reflective-learning.md`](docs/projects/reflective-learning.md)):
-  - `TopicCatalogGrid` (`MagicTopicCatalogGrid`): Filterable/searchable catalog of study topics (`Card`, `Chip`, `Badge`, `SearchBar`) with role-aware actions (`student`, `teacher`, `admin`).
-  - `ChapterReader` (`MagicChapterReader`): Paginated chapter reader (10 paragraphs/chapter) with section headings, `ProgressIndicator`, and chapter-progress tracking (`Button`).
-  - `McqQuizRunner` (`MagicMcqQuizRunner`): Chapter-scoped multiple-choice assessment composing `Card`, `RadioButton`, `ProgressIndicator`, `Badge`, and misconception feedback.
-  - `SubjectiveQuizRunner` (`MagicSubjectiveQuizRunner`): Open-ended definition/concept prompt with `FormField`/`TextInput`, semantic similarity `ProgressIndicator`, and rubric feedback.
-  - `KeywordCurationDeck` (`MagicKeywordCurationDeck`): Teacher review deck (`Card`, `ProgressIndicator`, Approve/Reject `Button`s, `Chip` counters) with resumable queue state.
-  - `QuestionCurationPanel` (`MagicQuestionCurationPanel`): Filterable question list with inline `FormField` editing and approval toggles (`SlideToggle` / `Tabs`).
-  - `TopicIngestionPanel` (`MagicTopicIngestionPanel`): Multi-source ingestion launcher (Wikipedia, Raw Text/Markdown, Books/PDF/EPUB) with LLM mode toggle and SSE `ProgressIndicator`.
+  - `TopicCatalogGrid` (`MagicTopicCatalogGrid`, ng-mat done #114): Filterable/searchable catalog of study topics (`Card`, `Chip`, `Badge`, `SearchBar`) with role-aware actions (`student`, `teacher`, `admin`).
+  - `ChapterReader` (`MagicChapterReader`, ng-mat done #114): Paginated chapter reader (10 paragraphs/chapter) with section headings, `ProgressIndicator`, and chapter-progress tracking (`Button`).
+  - `McqQuizRunner` (`MagicMcqQuizRunner`, ng-mat done #115): Chapter-scoped multiple-choice assessment composing `Card`, `RadioButton`, `ProgressIndicator`, `Badge`, and misconception feedback.
+  - `SubjectiveQuizRunner` (`MagicSubjectiveQuizRunner`, ng-mat done #115): Open-ended definition/concept prompt with `FormField`/`TextInput`, semantic similarity `ProgressIndicator`, and rubric feedback.
+  - `KeywordCurationDeck` (`MagicKeywordCurationDeck`, ng-mat done #116): Teacher review deck (`Card`, `ProgressIndicator`, Approve/Reject `Button`s, `Chip` counters) with resumable queue state.
+  - `QuestionCurationPanel` (`MagicQuestionCurationPanel`, ng-mat done #116): Filterable question list with inline `FormField` editing and approval toggles (`SlideToggle` / `Tabs`).
+  - `QuizResultSummary` (`MagicQuizResultSummary`, ng-mat done #119): End-of-quiz score ring, pass/fail verdict, and filterable per-question review with similarity and grade bands.
+  - `TopicIngestionPanel` (`MagicTopicIngestionPanel`, ng-mat done #116): Multi-source ingestion launcher (Wikipedia, Raw Text/Markdown, Books/PDF/EPUB) with LLM mode toggle and SSE `ProgressIndicator`.
 - [ ] **Page Templates (`src/lib/templates/`)**:
   - `AppShellTemplate` (`MagicAppShellTemplate`): Composes `Navbar`, `NavigationDrawer`, main content region, and `Toast` viewport.
   - `StorefrontTemplate` (`MagicStorefrontTemplate`): Composes `Navbar`, facet filter sidebar, `ProductCatalogGrid`, and `CartDrawer`.
   - `LiveSessionTemplate` (`MagicLiveSessionTemplate`): Composes session header, `VideoParticipantGrid` stage, collapsible `PoseTelemetrySidePanel` + `NotificationFeed`, and bottom media control bar.
-  - `TopicLibraryTemplate` (`MagicTopicLibraryTemplate`): Composes `Navbar`, `SearchBar`, and `TopicCatalogGrid`.
-  - `StudyReaderTemplate` (`MagicStudyReaderTemplate`): Composes `ChapterReader` and chapter-scoped quiz launcher (`Select`/`Slider`).
-  - `AssessmentTemplate` (`MagicAssessmentTemplate`): Composes `McqQuizRunner`, `SubjectiveQuizRunner`, and score/rubric analysis summary.
-  - `CurationWorkspaceTemplate` (`MagicCurationWorkspaceTemplate`): Composes `Tabs`, `KeywordCurationDeck`, `QuestionCurationPanel`, and `TopicIngestionPanel`.
+  - `AuthTemplate` (`MagicAuthTemplate`, ng-mat done #119): Brand panel beside `AuthForm` with a Student/Teacher role picker while signing up.
+  - `TopicLibraryTemplate` (`MagicTopicLibraryTemplate`, ng-mat done #119): Composes `Navbar`, `SearchBar`, and `TopicCatalogGrid`.
+  - `StudyReaderTemplate` (`MagicStudyReaderTemplate`, ng-mat done #119): Composes `ChapterReader` and chapter-scoped quiz launcher (`Select`/`Slider`).
+  - `AssessmentTemplate` (`MagicAssessmentTemplate`, ng-mat done #119): Composes `McqQuizRunner`, `SubjectiveQuizRunner`, and score/rubric analysis summary.
+  - `CurationWorkspaceTemplate` (`MagicCurationWorkspaceTemplate`, ng-mat done #119): Composes `Tabs`, `KeywordCurationDeck`, `QuestionCurationPanel`, and `TopicIngestionPanel`.
 
 #### Phase 4B — Additional UI Frameworks & Design Systems (`libs/ui/*`)
 - [ ] **`react-shadcn` (`libs/ui/react-shadcn`)**: React 19 + Tailwind CSS + `shadcn/ui` (Radix primitives) implementing `@mono-magic/atomic-design-interfaces` + Storybook.

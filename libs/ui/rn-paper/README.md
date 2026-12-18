@@ -110,13 +110,16 @@ export function AppRoot() {
 | `MagicTabs` | `TabsMoleculeProps` | Tabbed navigation & panel switcher supporting `primary`, `secondary`, and `pills` variants, icons, badges, horizontal scrolling, and closable tabs. |
 | `MagicToast` | `ToastMoleculeProps` | Transient snackbar notification supporting 6 placement positions, severity colors, auto-hide countdown progress bar, and action trigger. |
 
-### Organisms (3)
+### Organisms (6)
 
 | Component | Contract | Description |
 | --- | --- | --- |
 | `MagicNavbar` | `NavbarOrganismProps` | Responsive top app bar with brand slot, navigation items, search, theme toggle and user menu |
 | `MagicDataTable<T>` | `DataTableOrganismProps` | Sortable, filterable, selectable data table with expandable rows and pagination |
 | `MagicShowcaseCatalog` | `MagicShowcaseCatalogProps` | Filterable showcase grid composing cards, chips, badges, progress and search |
+| `MagicSidebar` | `SidebarOrganismProps` | Persistent, collapsible mini-rail, and modal navigation drawer with nested items, cycle/depth guards, and collapsible groups |
+| `MagicAuthForm` | `AuthFormOrganismProps` | Sign-In, Sign-Up, and Forgot Password authentication organism with OAuth providers, validation alerts, and password visibility toggle |
+| `MagicNotificationFeed` | `NotificationFeedOrganismProps` | Filterable activity and alert stream (`all`, `unread`, `critical`) with count badges, category chips, inline actions, and read/dismiss controls |
 
 ---
 
@@ -215,5 +218,5 @@ pnpm exec nx run rn-paper:test-storybook
 
 | Project | Runner | Lines | Statements | Functions | Branches | Threshold | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `rn-paper` | Vitest V8 + Storybook Vitest | **95.4%** | **94.9%** | **95.3%** | **86.6%** | `>= 80%` | Passing |
+| `rn-paper` | Vitest V8 + Storybook Vitest | **95.0%** | **94.5%** | **94.4%** | **87.0%** | `>= 80%` | Passing |
 <!-- COVERAGE_TABLE_END -->

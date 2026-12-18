@@ -9,9 +9,11 @@ import type {
   McqAnswerSubmissionItem,
   McqQuizSubmissionResultDTO,
   ReflectiveKeywordDTO,
+  ReflectiveMcqAvailabilityDTO,
   ReflectiveMcqQuizSessionDTO,
   ReflectiveSubjectiveGradeResultDTO,
   ReflectiveSubjectiveQuestionDTO,
+  ReflectiveTopicProgressDTO,
   ReflectiveTopicSummaryDTO,
   TopicChapterPageDTO,
 } from './reflective-learning.interface.js';
@@ -40,6 +42,11 @@ export abstract class BaseReflectiveLearningService implements IReflectiveLearni
     pageSize?: number,
   ): Promise<Result<TopicChapterPageDTO, DataAccessError>>;
 
+  public abstract getMcqAvailability(
+    topicId: string,
+    maxParagraphIndex: number,
+  ): Promise<Result<ReflectiveMcqAvailabilityDTO, DataAccessError>>;
+
   public abstract createMcqQuiz(
     topicId: string,
     maxParagraphIndex: number,
@@ -50,6 +57,19 @@ export abstract class BaseReflectiveLearningService implements IReflectiveLearni
     sessionId: string,
     answers: ReadonlyArray<McqAnswerSubmissionItem>,
   ): Promise<Result<McqQuizSubmissionResultDTO, DataAccessError>>;
+
+  public abstract listProgress(): Promise<
+    Result<ReadonlyArray<ReflectiveTopicProgressDTO>, DataAccessError>
+  >;
+
+  public abstract getTopicProgress(
+    topicId: string,
+  ): Promise<Result<ReflectiveTopicProgressDTO, DataAccessError>>;
+
+  public abstract completeChapter(
+    topicId: string,
+    chapterIndex: number,
+  ): Promise<Result<ReflectiveTopicProgressDTO, DataAccessError>>;
 
   public abstract listSubjectiveQuestions(
     topicId: string,

@@ -48,11 +48,11 @@ const preview: Preview = {
   tags: ['autodocs', 'snapshot'],
   beforeEach: visAnnotations.beforeEach,
   decorators: [withMagicSvelteTheme],
+  initialGlobals: { theme: 'azure-blue' },
   globalTypes: {
     theme: {
       name: 'Theme',
       description: 'Material 3 palette & dark mode applied to Svelte stories',
-      defaultValue: 'azure-blue',
       toolbar: {
         icon: 'paintbrush',
         items: [

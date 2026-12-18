@@ -121,13 +121,16 @@ const customDarkTheme = createMagicMuiTheme('cyan-orange');
 | `MagicTabs` | `TabsMoleculeProps` | Accessible `role="tablist"` and `role="tabpanel"` switcher supporting `primary`, `secondary`, and `pills` variants, icons, badges, scrollable overflow, and closable tabs. |
 | `MagicToast` | `ToastMoleculeProps` | Transient snackbar notification supporting 6 viewport anchor positions, severity theming, auto-hide countdown progress bar, action button, and pause-on-hover. |
 
-### Organisms (3)
+### Organisms (6)
 
 | Component | Contract | Description |
 | --- | --- | --- |
 | `MagicNavbar` | `NavbarOrganismProps` | Responsive top app bar with brand slot, navigation items, search, theme toggle and user menu |
 | `MagicDataTable<T>` | `DataTableOrganismProps` | Sortable, filterable, selectable data table with expandable rows and pagination |
 | `MagicShowcaseCatalog` | `MagicShowcaseCatalogProps` | Filterable showcase grid composing cards, chips, badges, progress and search |
+| `MagicSidebar` | `SidebarOrganismProps` | Persistent, collapsible mini-rail, and modal navigation drawer with nested items, cycle/depth guards, and collapsible groups |
+| `MagicAuthForm` | `AuthFormOrganismProps` | Sign-In, Sign-Up, and Forgot Password authentication organism with OAuth providers, validation alerts, and password visibility toggle |
+| `MagicNotificationFeed` | `NotificationFeedOrganismProps` | Filterable activity and alert stream (`all`, `unread`, `critical`) with count badges, category chips, inline actions, and read/dismiss controls |
 
 ---
 
@@ -256,5 +259,5 @@ pnpm exec nx run react-mui:test-storybook
 
 | Project | Runner | Lines | Statements | Functions | Branches | Threshold | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `react-mui` | Vitest V8 + Storybook Vitest | **96.0%** | **95.7%** | **98.0%** | **89.5%** | `>= 80%` | Passing |
+| `react-mui` | Vitest V8 + Storybook Vitest | **95.4%** | **95.1%** | **96.4%** | **89.4%** | `>= 80%` | Passing |
 <!-- COVERAGE_TABLE_END -->

@@ -1,0 +1,26 @@
+{
+  "name": "py-data-access-nest",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/data-access/py-nest/src",
+  "tags": [
+    "scope:data-access",
+    "type:data-access",
+    "lang:py",
+    "provider:nest"
+  ],
+  "targets": {
+    "lint": {
+      "cache": true,
+      "command": "uv run --package py-data-access-nest ruff check --config libs/data-access/py-nest/pyproject.toml libs/data-access/py-nest && uv run --package py-data-access-nest ruff format --check --config libs/data-access/py-nest/pyproject.toml libs/data-access/py-nest"
+    },
+    "typecheck": {
+      "cache": true,
+      "command": "uv run --package py-data-access-nest pyright --project libs/data-access/py-nest/pyproject.toml"
+    },
+    "test": {
+      "cache": true,
+      "command": "COVERAGE_FILE=libs/data-access/py-nest/.coverage uv run --package py-data-access-nest pytest -c libs/data-access/py-nest/pyproject.toml libs/data-access/py-nest/tests --cov=libs/data-access/py-nest/src --cov-report=term-missing --cov-report=json:libs/data-access/py-nest/coverage.json --cov-fail-under=80"
+    }
+  }
+}

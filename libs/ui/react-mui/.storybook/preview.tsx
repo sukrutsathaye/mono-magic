@@ -58,11 +58,11 @@ const preview: Preview = {
   tags: ['autodocs', 'snapshot'],
   beforeEach: visAnnotations.beforeEach,
   decorators: [withMagicTheme],
+  initialGlobals: { theme: 'azure-blue' },
   globalTypes: {
     theme: {
       name: 'Theme',
       description: 'Material 3 palette applied via MagicMuiThemeProvider',
-      defaultValue: 'azure-blue',
       toolbar: {
         icon: 'paintbrush',
         items: [
