@@ -1,8 +1,9 @@
 # Hugging Face Docker Space image for api-reflective-learning.
 #
-# Built from the context that `deploy/build-space.sh` assembles: locked third-party
-# requirements plus wheels of the uv workspace packages, so the Space never needs
-# the monorepo. Spaces run the container as uid 1000 and route traffic to port 7860.
+# Built on the VM from the context that `deploy/build-context.sh` assembles: locked
+# third-party requirements plus wheels of the uv workspace packages, so the host never
+# needs the monorepo. Building on the host keeps the image architecture-agnostic
+# (x86 or ARM). Caddy proxies HTTPS traffic to port 8000.
 FROM python:3.12-slim
 
 RUN useradd --create-home --uid 1000 user
@@ -22,5 +23,5 @@ RUN pip install --no-cache-dir --user --no-deps wheels/*.whl
 # Bake the grading model into the image so cold starts skip the ~90 MB download.
 RUN python -c "from fastembed import TextEmbedding; from py_reflective_nlp.embeddings import DEFAULT_EMBEDDING_MODEL as m; TextEmbedding(model_name=m)"
 
-EXPOSE 7860
-CMD ["uvicorn", "api_reflective_learning.main:app", "--host", "0.0.0.0", "--port", "7860", "--proxy-headers", "--forwarded-allow-ips", "*"]
+EXPOSE 8000
+CMD ["uvicorn", "api_reflective_learning.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers", "--forwarded-allow-ips", "*"]
