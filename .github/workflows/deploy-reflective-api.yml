@@ -23,6 +23,11 @@ on:
       - "uv.lock"
       - ".github/workflows/deploy-reflective-api.yml"
   workflow_dispatch:
+    inputs:
+      refresh_topics:
+        description: "Regenerate keywords and questions of stored topics (needs GEMINI_API_KEY for Gemini questions)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -93,3 +98,8 @@ jobs:
             sleep 15
           done
           echo "::error::API did not come up at $API_URL"; exit 1
+      - name: Regenerate stored topics
+        if: steps.config.outputs.ready == 'true' && inputs.refresh_topics
+        run: |
+          ssh -i "$HOME/vm_key" -o StrictHostKeyChecking=accept-new "ubuntu@$VM_HOST" \
+            'cd ~/reflective-api && docker compose exec -T api python -m api_reflective_learning.seed --refresh'
