@@ -20,8 +20,8 @@ import { AuthService } from '../core/auth.service';
       [form]="{
         availableModes: ['sign-in', 'sign-up'],
         loading: loading(),
-        statusMessage: error(),
-        statusSeverity: 'error',
+        statusMessage: status()?.message,
+        statusSeverity: status()?.kind === 'notice' ? 'info' : 'error',
         showRememberMe: false,
       }"
       (modeChange)="onModeChange($event)"
@@ -41,11 +41,11 @@ export class LoginPage {
   ];
   protected readonly mode = signal<MagicAuthFormMode>('sign-in');
   protected readonly loading = signal(false);
-  protected readonly error = signal<string | undefined>(undefined);
+  protected readonly status = signal<{ kind: 'error' | 'notice'; message: string } | undefined>(undefined);
 
   protected onModeChange(mode: MagicAuthFormMode): void {
     this.mode.set(mode);
-    this.error.set(undefined);
+    this.status.set(undefined);
   }
 
   protected async onSubmit({ values, mode, role }: MagicAuthTemplateSubmit): Promise<void> {
@@ -53,15 +53,17 @@ export class LoginPage {
       return;
     }
     this.loading.set(true);
-    this.error.set(undefined);
+    this.status.set(undefined);
     const password = values.password ?? '';
-    const failure =
+    const outcome =
       mode === 'sign-up'
         ? await this.auth.signUp(values.email, password, role ?? 'student', values.fullName)
-        : await this.auth.signIn(values.email, password);
+        : await this.auth.signIn(values.email, password).then((message) =>
+            message ? ({ kind: 'error', message } as const) : undefined,
+          );
     this.loading.set(false);
-    if (failure) {
-      this.error.set(failure);
+    if (outcome) {
+      this.status.set(outcome);
       return;
     }
     const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');

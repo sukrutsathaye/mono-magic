@@ -78,10 +78,19 @@ describe('AuthService', () => {
     expect(client.signUp).toHaveBeenCalledWith({
       email: 'new@x',
       password: 'pw',
-      options: { data: { requested_role: 'teacher', display_name: 'Ada' } },
+      options: {
+        emailRedirectTo: document.baseURI,
+        data: { requested_role: 'teacher', display_name: 'Ada' },
+      },
     });
-    expect(await auth.signUp('confirm@x', 'pw', 'student')).toContain('confirm');
-    expect(await auth.signUp('taken@x', 'pw', 'student')).toBe('User already registered');
+    expect(await auth.signUp('confirm@x', 'pw', 'student')).toEqual({
+      kind: 'notice',
+      message: expect.stringContaining('confirm'),
+    });
+    expect(await auth.signUp('taken@x', 'pw', 'student')).toEqual({
+      kind: 'error',
+      message: 'User already registered',
+    });
 
     await auth.signOut();
     expect(auth.signedIn()).toBe(false);
