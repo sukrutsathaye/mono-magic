@@ -166,6 +166,7 @@ Spaces, so the old Space deploy was removed.
   libs. The API is served at `https://<ip-with-dashes>.sslip.io` (or `RL_API_HOST`). It skips
   until the `RL_VM_SSH_KEY` and `RL_DATABASE_URL` secrets and the `RL_VM_HOST` variable
   exist. Optional: `GEMINI_API_KEY`, `RL_SUPABASE_JWT_SECRET`, `RL_SUPABASE_URL`.
+- Run the workflow manually with `refresh_topics` ticked to regenerate stored topics' keywords and questions on the VM (`seed --refresh`), e.g. after adding `GEMINI_API_KEY`.
 - With `REFLECTIVE_SEED_LEGACY_TOPICS=true` the first start on an empty database imports
   the 10 legacy topics (about a minute on CPU) and later starts skip them.
 
