@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { describe, expect, it } from 'vitest';
@@ -100,5 +102,13 @@ describe('sandbox-ng', () => {
     cmp.setMode('light');
     fixture.detectChanges();
     expect(cmp.mode()).toBe('light');
+  });
+
+  it('loads all four Material Icons families in index.html for all Magic themes', () => {
+    const html = readFileSync(resolve(__dirname, '../index.html'), 'utf8');
+    expect(html).toContain('Material+Icons');
+    expect(html).toContain('Material+Icons+Outlined');
+    expect(html).toContain('Material+Icons+Round');
+    expect(html).toContain('Material+Icons+Sharp');
   });
 });

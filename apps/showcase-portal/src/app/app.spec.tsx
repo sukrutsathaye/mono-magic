@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { App, resolveViewFromHash } from './app';
@@ -170,5 +172,13 @@ describe('showcase-portal App', () => {
     fireEvent.click(screen.getByText('Project Graph'));
     expect(screen.getByTestId('project-graph-view')).toBeTruthy();
     expect(window.location.hash).toBe('#/graph');
+  });
+
+  it('loads all four Material Icons families in index.html for light and dark themes', () => {
+    const html = readFileSync(resolve(__dirname, '../../index.html'), 'utf8');
+    expect(html).toContain('Material+Icons');
+    expect(html).toContain('Material+Icons+Outlined');
+    expect(html).toContain('Material+Icons+Round');
+    expect(html).toContain('Material+Icons+Sharp');
   });
 });
