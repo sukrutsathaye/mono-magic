@@ -1,13 +1,15 @@
-# Deploy api-reflective-learning to a free Hugging Face Docker Space.
+# Deploy api-reflective-learning to an Always Free VM (Docker + Caddy HTTPS).
 #
 # Skips (with a notice) until these are set under Settings > Secrets and variables > Actions:
-#   secret   HF_TOKEN              Hugging Face write token
-#   variable HF_SPACE_ID           <hf-user>/reflective-learning-api
+#   secret   RL_VM_SSH_KEY         private SSH key of the VM's `ubuntu` user
+#   variable RL_VM_HOST            public IPv4 of the VM, e.g. 79.76.100.230
 #   secret   RL_DATABASE_URL       hosted Supabase Postgres URI (Session pooler, IPv4)
 #   variable RL_SUPABASE_URL       hosted Supabase project URL (also used by the Pages build)
 #   secret   GEMINI_API_KEY        optional: Gemini writes open questions
 #   secret   RL_SUPABASE_JWT_SECRET  optional: only for projects on legacy HS256 JWTs
-# The Space seeds the bundled legacy topics on first start when the database is empty.
+#   variable RL_API_HOST           optional: own domain; default <ip-with-dashes>.sslip.io
+# One-time VM prep: apps/api-reflective-learning/deploy/vm/setup-vm.sh.
+# The API serves at https://<RL_API_HOST> and seeds the bundled legacy topics on first start.
 name: Deploy Reflective Learning API
 
 on:
@@ -26,23 +28,23 @@ permissions:
   contents: read
 
 concurrency:
-  group: hf-space-reflective-api
+  group: vm-reflective-api
   cancel-in-progress: true
 
 jobs:
   deploy:
-    name: Deploy · api-reflective-learning (Hugging Face Space)
+    name: Deploy · api-reflective-learning (VM)
     runs-on: ubuntu-latest
     env:
-      HF_TOKEN: ${{ secrets.HF_TOKEN }}
-      HF_SPACE_ID: ${{ vars.HF_SPACE_ID }}
+      VM_HOST: ${{ vars.RL_VM_HOST }}
+      VM_SSH_KEY: ${{ secrets.RL_VM_SSH_KEY }}
       RL_DATABASE_URL: ${{ secrets.RL_DATABASE_URL }}
     steps:
       - name: Check deploy configuration
         id: config
         run: |
-          if [ -z "$HF_TOKEN" ] || [ -z "$HF_SPACE_ID" ] || [ -z "$RL_DATABASE_URL" ]; then
-            echo "::notice::Set HF_TOKEN, HF_SPACE_ID and RL_DATABASE_URL to deploy the Reflective Learning API."
+          if [ -z "$VM_HOST" ] || [ -z "$VM_SSH_KEY" ] || [ -z "$RL_DATABASE_URL" ]; then
+            echo "::notice::Set RL_VM_HOST, RL_VM_SSH_KEY and RL_DATABASE_URL to deploy the Reflective Learning API."
             echo "ready=false" >> "$GITHUB_OUTPUT"
           else
             echo "ready=true" >> "$GITHUB_OUTPUT"
@@ -51,18 +53,43 @@ jobs:
         if: steps.config.outputs.ready == 'true'
       - uses: astral-sh/setup-uv@v7
         if: steps.config.outputs.ready == 'true'
-      - name: Assemble Space context
+      - name: Assemble deploy context
         if: steps.config.outputs.ready == 'true'
-        run: apps/api-reflective-learning/deploy/build-space.sh dist/hf-space/api-reflective-learning
-      - name: Upload to Hugging Face
+        run: apps/api-reflective-learning/deploy/build-context.sh dist/deploy/api-reflective-learning
+      - name: Write runtime environment
         if: steps.config.outputs.ready == 'true'
         env:
-          SPACE_SECRET_REFLECTIVE_DATABASE_URL: ${{ secrets.RL_DATABASE_URL }}
-          SPACE_SECRET_REFLECTIVE_GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          SPACE_SECRET_REFLECTIVE_JWT_SECRET: ${{ secrets.RL_SUPABASE_JWT_SECRET }}
-          SPACE_VAR_REFLECTIVE_SUPABASE_URL: ${{ vars.RL_SUPABASE_URL }}
-          SPACE_VAR_REFLECTIVE_CORS_ORIGINS: '["https://${{ github.repository_owner }}.github.io"]'
-          SPACE_VAR_REFLECTIVE_SEED_LEGACY_TOPICS: "true"
-        run: >-
-          uv run --no-project --with huggingface_hub python
-          apps/api-reflective-learning/deploy/deploy_space.py dist/hf-space/api-reflective-learning
+          API_HOST_OVERRIDE: ${{ vars.RL_API_HOST }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          JWT_SECRET: ${{ secrets.RL_SUPABASE_JWT_SECRET }}
+          SUPABASE_URL: ${{ vars.RL_SUPABASE_URL }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          api_host="${API_HOST_OVERRIDE:-$(echo "$VM_HOST" | tr . -).sslip.io}"
+          {
+            echo "API_HOST=$api_host"
+            echo "REFLECTIVE_DATABASE_URL=$RL_DATABASE_URL"
+            echo "REFLECTIVE_SUPABASE_URL=$SUPABASE_URL"
+            echo "REFLECTIVE_CORS_ORIGINS=[\"https://${OWNER}.github.io\"]"
+            echo "REFLECTIVE_SEED_LEGACY_TOPICS=true"
+            [ -z "$GEMINI_API_KEY" ] || echo "REFLECTIVE_GEMINI_API_KEY=$GEMINI_API_KEY"
+            [ -z "$JWT_SECRET" ] || echo "REFLECTIVE_JWT_SECRET=$JWT_SECRET"
+          } > dist/deploy/api-reflective-learning/.env
+          echo "API_URL=https://$api_host" >> "$GITHUB_ENV"
+      - name: Ship and start on the VM
+        if: steps.config.outputs.ready == 'true'
+        run: |
+          install -m 600 /dev/null ~/vm_key
+          printf '%s\n' "$VM_SSH_KEY" > ~/vm_key
+          ssh_opts="-i $HOME/vm_key -o StrictHostKeyChecking=accept-new"
+          tar -C dist/deploy/api-reflective-learning -czf - . \
+            | ssh $ssh_opts "ubuntu@$VM_HOST" 'rm -rf ~/reflective-api.new && mkdir ~/reflective-api.new && tar -xzf - -C ~/reflective-api.new && chmod 600 ~/reflective-api.new/.env && rm -rf ~/reflective-api && mv ~/reflective-api.new ~/reflective-api'
+          ssh $ssh_opts "ubuntu@$VM_HOST" 'cd ~/reflective-api && docker compose up -d --build --remove-orphans && docker image prune -f'
+      - name: Wait for the API
+        if: steps.config.outputs.ready == 'true'
+        run: |
+          for i in $(seq 1 40); do
+            if curl -fsS "$API_URL/openapi.json" -o /dev/null; then echo "API is up at $API_URL"; exit 0; fi
+            sleep 15
+          done
+          echo "::error::API did not come up at $API_URL"; exit 1
