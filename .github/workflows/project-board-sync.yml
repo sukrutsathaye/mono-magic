@@ -1,0 +1,44 @@
+name: Project #3 Board Sync
+
+on:
+  issues:
+    types: [opened, edited, labeled, unlabeled, closed, reopened]
+  pull_request:
+    types: [opened, ready_for_review, closed, reopened]
+  workflow_dispatch:
+    inputs:
+      replenish_count:
+        description: 'Number of actionable Backlog issues to promote into Todo when Todo is empty'
+        required: false
+        default: '3'
+
+concurrency:
+  group: project-board-sync
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: read
+
+jobs:
+  sync:
+    name: Sync Issue Labels & Project #3
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run Project #3 board sync
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PROJECT_SYNC_TOKEN: ${{ secrets.PROJECT_SYNC_TOKEN }}
+          PROJECT_NUMBER: '3'
+          TODO_REPLENISH_COUNT: ${{ github.event.inputs.replenish_count || '3' }}
+          NX_NO_CLOUD: 'true'
+        run: node tools/ci/sync-project-board.mjs
