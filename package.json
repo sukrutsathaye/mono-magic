@@ -58,7 +58,7 @@
     "@nx/workspace": "^24.1.1",
     "@oxc-project/runtime": "^0.162.0",
     "@playwright/test": "1.66.0",
-    "@schematics/angular": "~22.3.1",
+    "@schematics/angular": "~22.3.2",
     "@storybook/addon-a11y": "^11.0.5",
     "@storybook/addon-docs": "^11.0.5",
     "@storybook/addon-vitest": "^11.0.5",
