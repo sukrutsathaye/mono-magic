@@ -132,16 +132,17 @@ If multiple logical edits already exist in a file:
 
 ---
 
-## 4. GitHub CLI (`gh`) & Automated Issue Status Lifecycle
+## 4. GitHub CLI (`gh`) & Automated Project #3 Issue Lifecycle
 
-Every implementation run MUST track issue progress via **GitHub `status:*` labels** and `ROADMAP.md` checkboxes:
+Every implementation run MUST track issue progress via **GitHub `status:*` labels**, **GitHub Project #3** (automated by `.github/workflows/project-board-sync.yml` / `tools/ci/sync-project-board.mjs`), and `ROADMAP.md` checkboxes:
 
-| Stage | GitHub Label | Trigger / Action |
-| --- | --- | --- |
-| **1. Planned** | *(none — open issue)* | Task issue created on GitHub & listed in `ROADMAP.md`. |
-| **2. Active Run** | `status:in-progress` | Selected for the current execution run; apply `gh issue edit <id> --add-label status:in-progress`, sync `dev` with `origin/main`, and branch `<type>/<scope>-<slug>` off `dev`. |
-| **3. PR to `dev`** | `status:in-review` | Verified PR opened against `--base dev` (`Closes #<id>` / `Part of #<id>`), swap label (`--remove-label status:in-progress --add-label status:in-review`), and merge into `dev` once checks pass (issue stays open until `dev -> main`). |
-| **4. Released** | *(issue auto-closed)* | Human repository owner reviews and merges `dev -> main`, auto-closing linked issues. |
+| Stage | GitHub Label | Project #3 Column | Trigger / Action |
+| --- | --- | --- | --- |
+| **1. Backlog** | *(none — open issue)* | `Backlog` | Task issue created on GitHub (`actionable` + `P0`/`P1`/`P2`). |
+| **2. Ready (`Todo`)** | `status:todo` | `Todo` | Auto-replenished from top actionable `P0 -> P1 -> P2` Backlog issues whenever `Todo` is empty. |
+| **3. Active Run** | `status:in-progress` | `In progress` | Claim from `Todo` before writing code: `gh issue edit <id> --remove-label status:todo --add-label status:in-progress`. Sync `dev` with `origin/main` and branch `<type>/<scope>-<slug>` off `dev`. |
+| **4. PR to `dev`** | `status:in-review` | `In review` | Opening a non-draft PR against `--base dev` (`Closes #<id>` / `Part of #<id>`) automatically applies `status:in-review` and moves the issue to `In review`. Merge into `dev` once checks pass (issue stays `In review` until `dev -> main`). |
+| **5. Released** | *(cleared, issue closed)* | `Done` | Human repository owner reviews and merges `dev -> main`, auto-closing linked issues and moving them to `Done`. |
 
 - **Mandatory Generator-First Scaffolding Matrix**:
   - **TypeScript Libs**: `pnpm nx g @nx/js:library --directory=libs/<domain>/ts-<name> --no-interactive`
