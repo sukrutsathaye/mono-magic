@@ -18,8 +18,10 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # Nx Cloud paused while applying for the free Open Source plan (cloud-support@nrwl.io / https://nx.dev/contact).
-  NX_NO_CLOUD: 'true'
+  # Nx Cloud enabled for CI remote caching. Set repository variable NX_NO_CLOUD=true
+  # (Settings -> Secrets and variables -> Actions -> Variables) to pause immediately
+  # if approaching the free-tier limit.
+  NX_NO_CLOUD: ${{ vars.NX_NO_CLOUD || 'false' }}
 
 jobs:
   plan:
