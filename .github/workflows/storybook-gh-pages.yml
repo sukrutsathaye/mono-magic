@@ -22,6 +22,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
+  # Pages builds use actions/cache for dist/storybook-pages; keep Nx Cloud off to conserve free-tier credits.
   NX_NO_CLOUD: 'true'
   RL_API_BASE_URL: ${{ vars.RL_API_BASE_URL }}
   RL_SUPABASE_URL: ${{ vars.RL_SUPABASE_URL }}
