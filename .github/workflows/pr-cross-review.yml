@@ -1,0 +1,167 @@
+name: PR Cross-Review
+
+# Enforces mutual AI code review on PRs opened or marked ready for review:
+#   - Claude PRs (branch `claude/*`, label `author:claude`, or body marker `<!-- ai-author: claude -->`)
+#     -> reviewed by Gemini CLI (`google-github-actions/run-gemini-cli`)
+#   - Gemini / Antigravity PRs (branch `gemini/*` or `agy/*`, label `author:gemini`, or body marker `<!-- ai-author: gemini -->`)
+#     -> reviewed by Claude (`anthropics/claude-code-action`)
+# Always requests an optional review from the repo owner (`sukrutsathaye`) when not the PR author.
+
+on:
+  pull_request:
+    types: [opened, ready_for_review]
+    branches:
+      - dev
+      - main
+
+concurrency:
+  group: pr-cross-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+  id-token: write
+  actions: read
+
+jobs:
+  route:
+    name: Route Cross-Review
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    outputs:
+      target_reviewer: ${{ steps.detect.outputs.target_reviewer }}
+    steps:
+      - name: Detect AI PR author & request optional owner review
+        id: detect
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD: ${{ github.event.pull_request.head.ref }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+          REPOSITORY: ${{ github.repository }}
+          OWNER_REVIEWER: sukrutsathaye
+        run: |
+          set -euo pipefail
+
+          # Request optional review from the repo owner unless they are already the PR author
+          # (GitHub returns 422 when requesting review from the PR author).
+          if [ "$PR_AUTHOR" != "$OWNER_REVIEWER" ]; then
+            gh pr edit "$PR_NUMBER" --repo "$REPOSITORY" --add-reviewer "$OWNER_REVIEWER" || \
+              echo "::warning::Could not add optional reviewer $OWNER_REVIEWER to PR #$PR_NUMBER"
+          else
+            echo "PR #$PR_NUMBER was authored by $OWNER_REVIEWER; skipping self-review request."
+          fi
+
+          is_claude=false
+          is_gemini=false
+
+          if [[ "$PR_HEAD" == claude/* ]] || [[ ",$PR_LABELS," == *",author:claude,"* ]] || \
+             grep -qE '<!-- *ai-author: *claude *-->|Generated with Claude Code' <<< "$PR_BODY"; then
+            is_claude=true
+          fi
+
+          if [[ "$PR_HEAD" == gemini/* ]] || [[ "$PR_HEAD" == agy/* ]] || \
+             [[ ",$PR_LABELS," == *",author:gemini,"* ]] || \
+             grep -qE '<!-- *ai-author: *(gemini|antigravity) *-->' <<< "$PR_BODY"; then
+            is_gemini=true
+          fi
+
+          if [ "$is_claude" = true ] && [ "$is_gemini" = false ]; then
+            echo "target_reviewer=gemini" >> "$GITHUB_OUTPUT"
+            echo "Detected Claude PR -> triggering Gemini CLI review."
+          elif [ "$is_gemini" = true ] && [ "$is_claude" = false ]; then
+            echo "target_reviewer=claude" >> "$GITHUB_OUTPUT"
+            echo "Detected Gemini/Antigravity PR -> triggering Claude review."
+          else
+            echo "target_reviewer=none" >> "$GITHUB_OUTPUT"
+            echo "No single AI author marker detected for PR #$PR_NUMBER; skipping cross-review."
+          fi
+
+  review-by-gemini:
+    name: Cross-Review · Gemini CLI
+    needs: route
+    if: needs.route.outputs.target_reviewer == 'gemini'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Prepare review context
+        env:
+          REPOSITORY: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BASE: ${{ github.event.pull_request.base.ref }}
+          PR_HEAD: ${{ github.event.pull_request.head.ref }}
+        run: |
+          jq -n \
+            --arg repository "$REPOSITORY" \
+            --arg pr_number "$PR_NUMBER" \
+            --arg pr_title "$PR_TITLE" \
+            --arg pr_base "$PR_BASE" \
+            --arg pr_head "$PR_HEAD" \
+            '{
+              repository: $repository,
+              pr_number: $pr_number,
+              pr_title: $pr_title,
+              pr_base: $pr_base,
+              pr_head: $pr_head
+            }' > /tmp/pr-review-context.json
+
+      - name: Run Gemini CLI review
+        uses: google-github-actions/run-gemini-cli@v0
+        env:
+          NX_NO_CLOUD: 'true'
+          GEMINI_CLI_TRUST_WORKSPACE: 'true'
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          gemini_api_key: ${{ secrets.GEMINI_GITHUB_ACTION_API_KEY }}
+          github_pr_number: ${{ github.event.pull_request.number }}
+          workflow_name: 'pr-cross-review-gemini'
+          prompt: |
+            Read /tmp/pr-review-context.json. Perform a concise, actionable code review of this pull request
+            (diffing against `origin/<pr_base>` with `gh pr diff <pr_number>`).
+            Check correctness, security (AGENTS.md / engineering-standards §3a), test coverage, docs/README parity,
+            and adherence to AGENTS.md & GEMINI.md.
+            Do NOT push commits or approve/merge the PR.
+            Post your review as a single PR comment using `gh pr comment <pr_number> --body ...` starting with
+            "## Gemini CLI Cross-Review".
+
+  review-by-claude:
+    name: Cross-Review · Claude
+    needs: route
+    if: needs.route.outputs.target_reviewer == 'claude'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: anthropics/claude-code-action@v1
+        env:
+          NX_NO_CLOUD: 'true'
+          MM_CHECKPOINT_WIP: 'off'
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        with:
+          additional_permissions: |
+            actions: read
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            Perform a concise, actionable code review of PR #${{ github.event.pull_request.number }}
+            using `gh pr diff ${{ github.event.pull_request.number }}`.
+            Check correctness, security (AGENTS.md / engineering-standards §3a), test coverage, docs/README parity,
+            and adherence to CLAUDE.md & AGENTS.md.
+            Do NOT push commits or approve/merge the PR.
+            Post your review as a single PR comment starting with "## Claude Cross-Review".
+          claude_args: |
+            --allowedTools "Bash(gh pr diff:*),Bash(gh pr view:*),Bash(gh pr comment:*),Bash(git diff:*),Bash(git log:*)"
+            --append-system-prompt "Follow CLAUDE.md and AGENTS.md. Review only; do not edit files or commit."
