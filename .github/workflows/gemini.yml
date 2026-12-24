@@ -86,6 +86,16 @@ jobs:
               request_body: $request_body
             }' > /tmp/gemini-context.json
 
+      # pnpm/setup@v3 configures a Node 22 runtime whose npm global prefix is not
+      # guaranteed to be on PATH; pin a dedicated writable prefix and export it.
+      - name: Configure npm global bin on PATH
+        run: |
+          set -euo pipefail
+          npm_global="${RUNNER_TEMP}/npm-global"
+          mkdir -p "${npm_global}/bin"
+          echo "NPM_CONFIG_PREFIX=${npm_global}" >> "$GITHUB_ENV"
+          echo "${npm_global}/bin" >> "$GITHUB_PATH"
+
       - name: Run Gemini CLI
         uses: google-github-actions/run-gemini-cli@v0
         env:
