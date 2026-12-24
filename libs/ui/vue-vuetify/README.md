@@ -13,7 +13,7 @@ Vue 3 (`3.5.x`) + Vuetify 3 (`3.12.x`) Material 3 design-system component librar
 - **Contract-first SFCs**: every component is a `<script setup lang="ts">` single-file component whose exported `Magic*Props` interface extends the matching `@mono-magic/atomic-design-interfaces` contract (Root Framework Superset + Smart Polymorphic Props), declared with `withDefaults(defineProps<...>())` and typed `defineEmits`.
 - **Vue-idiomatic bindings**: stateful components support `v-model` (`modelValue` + `update:modelValue`) alongside the contract's `value` / `checked` props, and expose named slots (`label`, `hint`, `error`, `media`, `header`, `footer`, …) for composition.
 - **Theme bridge** (`src/lib/theme.ts`): `mapColorIntentToVuetify`, `mapAtomicSizeToVuetify`, `mapAtomicSizeToDensity` and `normalizeMdiIcon` translate contract tokens into Vuetify props, so no component hard-codes colors or sizes. `MAGIC_VUETIFY_THEME_COLORS` holds the light and dark Material 3 role colors.
-- **Vuetify instance** (`src/lib/vuetify.ts`): `createMagicVuetify(overrides)` registers all components and directives, the MDI icon set, the `magicLight` / `magicDark` themes, and the 7 named Material 3 palettes shared with the other UI libraries.
+- **Vuetify instance** (`src/lib/vuetify.ts`): `createMagicVuetify(overrides)` registers all components and directives, the MDI icon set, the `magicLight` / `magicDark` themes, and the 11 named Material 3 themes shared with the other UI libraries. `MAGIC_VUETIFY_THEME_TOKENS` exposes each theme's typefaces, preferred icon style and radius, also emitted as `--v-magic-font-body`, `--v-magic-font-display`, `--v-magic-radius` and `--v-magic-icon-style`; import `src/lib/styles/magic-theme.css` to apply the typefaces. Vuetify keeps the MDI icon set and its own rounding, so icon style and radius are advisory here.
 - **Bottom-up tiers**: atoms (`src/lib/atoms`) → molecules (`src/lib/molecules`, composing atoms) → organisms (`src/lib/organisms`), each re-exported from `src/index.ts`.
 - **Vite pre-bundling**: `vite.config.mts` lists `vuetify` and its subpaths in `optimizeDeps.include` so Storybook and Vitest browser runs do not re-optimize mid-test.
 
@@ -153,3 +153,17 @@ pnpm nx test-storybook vue-vuetify
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `vue-vuetify` | Vitest V8 + Storybook Vitest | **90.0%** | **89.5%** | **89.5%** | **82.3%** | `>= 80%` | Passing |
 <!-- COVERAGE_TABLE_END -->
+
+## Standalone themed showcase
+
+The showcase is separate from Storybook/Widgetbook and stays out of the public library API.
+It contains overview, colors, typography, iconography and a searchable components grid with a page per component.
+The eleven themes remain selectable throughout.
+
+```bash
+pnpm exec nx run vue-vuetify:showcase
+pnpm exec nx run vue-vuetify:build-showcase
+pnpm exec nx run vue-vuetify:typecheck-showcase
+```
+
+The showcase builds its component catalog from every component `*.stories.ts` file with Storybook portable stories (`composeStories`), so each story is a live example on its component's page (`#/components/<id>`) with a "Show code" snippet. A new story appears in the showcase without any extra code. `showcase/stories.spec.ts` (run by `nx test vue-vuetify`) fails when a story file is missing from the catalog or an example fails to render.

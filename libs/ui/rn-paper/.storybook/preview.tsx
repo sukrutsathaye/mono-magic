@@ -10,20 +10,6 @@ import {
 } from '../src/lib/theme/paper-theme';
 import DocumentationTemplate from './DocumentationTemplate.mdx';
 
-const ensureMaterialIconsFont = (): void => {
-  if (typeof document === 'undefined') {
-    return;
-  }
-  const id = 'magic-material-icons-font';
-  if (!document.getElementById(id)) {
-    const link = document.createElement('link');
-    link.id = id;
-    link.rel = 'stylesheet';
-    link.href = 'https://fonts.googleapis.com/icon?family=Material+Icons';
-    document.head.appendChild(link);
-  }
-};
-
 function resolvePalette(raw: unknown): MagicPaperPaletteName {
   if (typeof raw === 'string' && raw in MAGIC_PAPER_THEMES) {
     return raw as MagicPaperPaletteName;
@@ -32,7 +18,6 @@ function resolvePalette(raw: unknown): MagicPaperPaletteName {
 }
 
 const withMagicPaperTheme: Decorator = (Story, context) => {
-  ensureMaterialIconsFont();
   const palette = resolvePalette(context.globals['theme']);
   const theme = createMagicPaperTheme(palette);
 

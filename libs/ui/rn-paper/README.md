@@ -23,17 +23,21 @@ React Native (`0.85.x`) + React (`19.3.x`) + **React Native Paper v5** (`5.15.x`
 
 ## Material 3 Theming & Palettes
 
-`@mono-magic/rn-paper` ships 7 Material 3 theme palettes in `src/lib/theme/paper-theme.tsx` matching `@mono-magic/ng-mat` and `fl_mat`:
+`@mono-magic/rn-paper` ships 11 Material 3 themes shared with every other Mono-Magic UI library. Each theme owns its color roles (generated from seed colors with Material's HCT tonal palettes), heading and body typefaces, Material Icons style, and base corner radius. Colors and `roundness` apply on every platform. Typefaces and the Material Icons style apply on React Native Web, where `MagicPaperProvider` loads them; native keeps the platform font and filled `@expo/vector-icons` glyphs unless the app bundles the fonts. Tokens are exported as `MAGIC_PAPER_THEME_TOKENS`.
 
-| Palette Key | Mode | Primary Seed | Secondary Seed | Tertiary Seed |
-| --- | --- | --- | --- | --- |
-| `azure-blue` _(default)_ | Light | `#005cbb` | `#565e71` | `#705574` |
-| `light-theme` | Light | `#6750a4` | `#625b71` | `#984800` |
-| `dark-theme` | Dark | `#7edb7b` | `#b8ccb1` | `#ffb787` |
-| `rose-red` | Light | `#b9004b` | `#75565c` | `#795831` |
-| `cyan-orange` | Dark | `#00dddd` | `#b1cccc` | `#ffb787` |
-| `orange-red` | Light | `#984800` | `#755846` | `#626033` |
-| `magenta-violet` | Dark | `#ffabf3` | `#dabfd2` | `#f5b8a7` |
+| Theme id | Name | Mode | Primary | Tertiary | Headings / Body | Icons | Radius | Designed for |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `azure-blue` *(default)* | Azure | light | `#055ac2` | `#8b5000` | Roboto / Roboto | filled | 12 | The dependable default for everyday product UI |
+| `light-theme` | Iris | light | `#693ed5` | `#a43c25` | Plus Jakarta Sans / Plus Jakarta Sans | rounded | 16 | Friendly and creative |
+| `dark-theme` | Terminal | dark | `#57df8d` | `#f7bd4f` | Space Grotesk / Inter | sharp | 4 | A focused dark workspace for developer and operations tools |
+| `rose-red` | Rosewood | light | `#b5185e` | `#a33c2b` | Fraunces / Inter | outlined | 20 | Editorial and expressive |
+| `cyan-orange` | Deep Sea | dark | `#49d7f4` | `#ffb786` | Inter / Inter | outlined | 8 | High-contrast dark for dashboards and analytics |
+| `orange-red` | Terracotta | light | `#9a460d` | `#ae2f32` | Fraunces / Plus Jakarta Sans | rounded | 16 | Warm and welcoming |
+| `magenta-violet` | Nebula | dark | `#fface9` | `#cebdff` | Space Grotesk / Plus Jakarta Sans | rounded | 20 | Vivid night mode for media and entertainment |
+| `emerald-forest` | Emerald Forest | light | `#136c48` | `#835424` | Fraunces / Inter | outlined | 12 | Calm and grounded |
+| `midnight-violet` | Midnight Violet | dark | `#d0bcff` | `#3cddc7` | Space Grotesk / Space Grotesk | sharp | 2 | Obsidian canvas with electric violet and neon teal for bold, technical, cyberpunk-leaning products. |
+| `nordic-slate` | Nordic Slate | light | `#4b6078` | `#00658e` | Inter / Inter | outlined | 6 | Understated enterprise neutral |
+| `amber-copper` | Amber Copper | dark | `#ffb94c` | `#ffb596` | Fraunces / Roboto | filled | 12 | Espresso-dark surfaces with rich amber and copper for premium, crafted, late-evening experiences. |
 
 ### `MagicPaperProvider` & `useMagicPaperColors()`
 
@@ -65,7 +69,7 @@ export function AppRoot() {
 | **React Native Paper v5** | [callstack.github.io/react-native-paper](https://callstack.github.io/react-native-paper/) | MD3 components, `PaperProvider`, `MD3LightTheme` / `MD3DarkTheme` |
 | **React Native Web** | [necolas.github.io/react-native-web](https://necolas.github.io/react-native-web/) | Web rendering for Storybook and the Expo web target |
 | **Expo** | [docs.expo.dev](https://docs.expo.dev/) | Expo SDK 56 apps consuming the library (`@expo/vector-icons` Material Icons) |
-| **Material Design 3** | [m3.material.io](https://m3.material.io/) | Color roles, variants, shapes and the 7 shared palettes |
+| **Material Design 3** | [m3.material.io](https://m3.material.io/) | Color roles, variants, shapes and the 11 shared themes |
 | **Atomic Design** | [Atomic Design (Brad Frost)](https://atomicdesign.bradfrost.com/) | Atom → molecule → organism tiers with 1:1 contract parity |
 | **WCAG 2.1 AA / WAI-ARIA APG** | [WCAG 2.1](https://www.w3.org/TR/WCAG21/), [ARIA APG](https://www.w3.org/WAI/ARIA/apg/) | Accessible names, roles and keyboard patterns |
 | **Storybook** | [Storybook Docs](https://storybook.js.org/docs) | Interactive stories, `play` tests and visual regression (`storybook-addon-vis`) |
@@ -220,3 +224,16 @@ pnpm exec nx run rn-paper:test-storybook
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `rn-paper` | Vitest V8 + Storybook Vitest | **95.0%** | **94.5%** | **94.4%** | **87.0%** | `>= 80%` | Passing |
 <!-- COVERAGE_TABLE_END -->
+
+## Standalone themed showcase
+
+The showcase is separate from Storybook/Widgetbook and stays out of the public library API.
+It contains overview, colors, typography, iconography and a searchable live gallery.
+The eleven themes remain selectable throughout.
+
+```bash
+pnpm exec nx run rn-paper:showcase
+pnpm exec nx run rn-paper:build-showcase
+```
+
+The showcase builds its component catalog from every `*.stories.tsx` file with Storybook portable stories (`composeStories`), so each story is a live example on its component's page (`#/components/<id>`) with a "Show code" snippet. A new story appears in the showcase without any extra code. `showcase/stories.spec.tsx` (run by `nx test rn-paper`) fails when a story file is missing from the catalog or an example fails to render.

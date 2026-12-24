@@ -211,9 +211,9 @@ function readFrontmatter(filePath) {
   const match = text.match(/^---\n([\s\S]*?)\n---/);
   if (!match) return { name: '', description: '' };
   const fm = match[1];
-  const nameMatch = fm.match(/^name:\s*(.+)$/m);
+  const nameMatch = fm.match(/^name:[ \t]*(\S.*)$/m);
   const blockMatch = fm.match(/^description:[ \t]*>-\n((?:[ \t]+.+\n?)+)/m);
-  const descSingle = blockMatch ? null : fm.match(/^description:[ \t]*(.+)$/m);
+  const descSingle = blockMatch ? null : fm.match(/^description:[ \t]*(\S.*)$/m);
   const description = blockMatch
     ? blockMatch[1].replace(/\n[ \t]+/g, ' ').trim()
     : descSingle

@@ -1,5 +1,7 @@
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
+import { Platform } from 'react-native';
 import {
+  configureFonts,
   MD3DarkTheme,
   MD3LightTheme,
   PaperProvider,
@@ -12,9 +14,14 @@ import type {
   ButtonShape,
   ColorIntent,
 } from '@mono-magic/atomic-design-interfaces';
-import { ensureWebMaterialIconsFont, MagicIcon } from '../core/icon';
+import {
+  ensureWebMaterialIconsFont,
+  MagicIcon,
+  MagicIconStyleContext,
+  type MagicIconStyle,
+} from '../core/icon';
 
-/** Named Material 3 palettes shared with the other UI libraries (`ng-mat`, `react-mui`, `fl-mat`). */
+/** Named Material 3 themes shared with the other UI libraries (`ng-mat`, `react-mui`, `fl-mat`). */
 export type MagicPaperPaletteName =
   | 'azure-blue'
   | 'light-theme'
@@ -22,9 +29,13 @@ export type MagicPaperPaletteName =
   | 'rose-red'
   | 'cyan-orange'
   | 'orange-red'
-  | 'magenta-violet';
+  | 'magenta-violet'
+  | 'emerald-forest'
+  | 'midnight-violet'
+  | 'nordic-slate'
+  | 'amber-copper';
 
-/** Picker entry describing a palette: display `title`, an emoji `right` adornment, and whether it is a `dark` scheme. */
+/** Picker entry describing a theme: display `title`, an emoji `right` adornment, and whether it is a `dark` scheme. */
 export interface MagicPaperPaletteOption {
   value: MagicPaperPaletteName;
   title: string;
@@ -32,51 +43,187 @@ export interface MagicPaperPaletteOption {
   dark: boolean;
 }
 
-/** All selectable palettes, in display order, for theme pickers in Storybook and showcase apps. */
+/** All selectable themes, in display order, for theme pickers in Storybook and showcase apps. */
 export const MAGIC_PAPER_PALETTE_OPTIONS: readonly MagicPaperPaletteOption[] = [
   {
     value: 'azure-blue',
-    title: 'Azure Blue (Light)',
+    title: 'Azure (Light)',
     right: '💙',
     dark: false,
   },
   {
     value: 'light-theme',
-    title: 'Violet / Orange (Light)',
-    right: '☀️',
+    title: 'Iris (Light)',
+    right: '🪻',
     dark: false,
   },
   {
     value: 'dark-theme',
-    title: 'Green / Orange (Dark)',
-    right: '🌙',
+    title: 'Terminal (Dark)',
+    right: '🖥️',
     dark: true,
   },
   {
     value: 'rose-red',
-    title: 'Rose Red (Light)',
+    title: 'Rosewood (Light)',
     right: '🌹',
     dark: false,
   },
   {
     value: 'cyan-orange',
-    title: 'Cyan Orange (Dark)',
-    right: '🟦',
+    title: 'Deep Sea (Dark)',
+    right: '🌊',
     dark: true,
   },
   {
     value: 'orange-red',
-    title: 'Orange Red (Light)',
-    right: '🟧',
+    title: 'Terracotta (Light)',
+    right: '🏺',
     dark: false,
   },
   {
     value: 'magenta-violet',
-    title: 'Magenta Violet (Dark)',
-    right: '💜',
+    title: 'Nebula (Dark)',
+    right: '🌌',
+    dark: true,
+  },
+  {
+    value: 'emerald-forest',
+    title: 'Emerald Forest (Light)',
+    right: '🌲',
+    dark: false,
+  },
+  {
+    value: 'midnight-violet',
+    title: 'Midnight Violet (Dark)',
+    right: '🔮',
+    dark: true,
+  },
+  {
+    value: 'nordic-slate',
+    title: 'Nordic Slate (Light)',
+    right: '🧊',
+    dark: false,
+  },
+  {
+    value: 'amber-copper',
+    title: 'Amber Copper (Dark)',
+    right: '☕',
     dark: true,
   },
 ] as const;
+
+/** Non-color design tokens one theme owns: purpose, typefaces, icon style and corner roundness. */
+export interface MagicPaperThemeTokens {
+  /** What the theme is designed for. */
+  description: string;
+  /** Font stack for body copy, labels and controls. */
+  bodyFontFamily: string;
+  /** Font stack for display, headline and title text. */
+  displayFontFamily: string;
+  /** Material Icons family used for string icons (web only; native renders filled glyphs). */
+  iconStyle: MagicIconStyle;
+  /** Base corner radius in logical pixels, applied as the Paper theme `roundness`. */
+  roundness: number;
+}
+
+/** Typography, icon style and roundness for every {@link MagicPaperPaletteName}. */
+export const MAGIC_PAPER_THEME_TOKENS: Record<
+  MagicPaperPaletteName,
+  MagicPaperThemeTokens
+> = {
+  'azure-blue': {
+    description:
+      'The dependable default for everyday product UI: clear-sky blue with a warm amber accent.',
+    bodyFontFamily: 'Roboto, "Helvetica Neue", Arial, sans-serif',
+    displayFontFamily: 'Roboto, "Helvetica Neue", Arial, sans-serif',
+    iconStyle: 'filled',
+    roundness: 12,
+  },
+  'light-theme': {
+    description:
+      'Friendly and creative: iris violet with an apricot accent for consumer and onboarding flows.',
+    bodyFontFamily: '"Plus Jakarta Sans", Roboto, "Helvetica Neue", Arial, sans-serif',
+    displayFontFamily: '"Plus Jakarta Sans", Roboto, "Helvetica Neue", Arial, sans-serif',
+    iconStyle: 'rounded',
+    roundness: 16,
+  },
+  'dark-theme': {
+    description:
+      'A focused dark workspace for developer and operations tools: phosphor green with terminal amber.',
+    bodyFontFamily: 'Inter, Roboto, "Helvetica Neue", Arial, sans-serif',
+    displayFontFamily: '"Space Grotesk", Roboto, "Helvetica Neue", Arial, sans-serif',
+    iconStyle: 'sharp',
+    roundness: 4,
+  },
+  'rose-red': {
+    description:
+      'Editorial and expressive: deep rose with a brick accent for lifestyle, beauty and publishing.',
+    bodyFontFamily: 'Inter, Roboto, "Helvetica Neue", Arial, sans-serif',
+    displayFontFamily: 'Fraunces, Georgia, "Times New Roman", serif',
+    iconStyle: 'outlined',
+    roundness: 20,
+  },
+  'cyan-orange': {
+    description:
+      'High-contrast dark for dashboards and analytics: luminous cyan balanced by a complementary orange.',
+    bodyFontFamily: 'Inter, Roboto, "Helvetica Neue", Arial, sans-serif',
+    displayFontFamily: 'Inter, Roboto, "Helvetica Neue", Arial, sans-serif',
+    iconStyle: 'outlined',
+    roundness: 8,
+  },
+  'orange-red': {
+    description:
+      'Warm and welcoming: burnt orange on cream surfaces for food, hospitality and commerce.',
+    bodyFontFamily: '"Plus Jakarta Sans", Roboto, "Helvetica Neue", Arial, sans-serif',
+    displayFontFamily: 'Fraunces, Georgia, "Times New Roman", serif',
+    iconStyle: 'rounded',
+    roundness: 16,
+  },
+  'magenta-violet': {
+    description:
+      'Vivid night mode for media and entertainment: glowing magenta with a violet accent.',
+    bodyFontFamily: '"Plus Jakarta Sans", Roboto, "Helvetica Neue", Arial, sans-serif',
+    displayFontFamily: '"Space Grotesk", Roboto, "Helvetica Neue", Arial, sans-serif',
+    iconStyle: 'rounded',
+    roundness: 20,
+  },
+  'emerald-forest': {
+    description:
+      'Calm and grounded: pine green, sage and clay on warm paper for wellbeing, finance and sustainability.',
+    bodyFontFamily: 'Inter, Roboto, "Helvetica Neue", Arial, sans-serif',
+    displayFontFamily: 'Fraunces, Georgia, "Times New Roman", serif',
+    iconStyle: 'outlined',
+    roundness: 12,
+  },
+  'midnight-violet': {
+    description:
+      'Obsidian canvas with electric violet and neon teal for bold, technical, cyberpunk-leaning products.',
+    bodyFontFamily: '"Space Grotesk", Roboto, "Helvetica Neue", Arial, sans-serif',
+    displayFontFamily: '"Space Grotesk", Roboto, "Helvetica Neue", Arial, sans-serif',
+    iconStyle: 'sharp',
+    roundness: 2,
+  },
+  'nordic-slate': {
+    description:
+      'Understated enterprise neutral: cool slate with ice-blue highlights for dense back-office screens.',
+    bodyFontFamily: 'Inter, Roboto, "Helvetica Neue", Arial, sans-serif',
+    displayFontFamily: 'Inter, Roboto, "Helvetica Neue", Arial, sans-serif',
+    iconStyle: 'outlined',
+    roundness: 6,
+  },
+  'amber-copper': {
+    description:
+      'Espresso-dark surfaces with rich amber and copper for premium, crafted, late-evening experiences.',
+    bodyFontFamily: 'Roboto, "Helvetica Neue", Arial, sans-serif',
+    displayFontFamily: 'Fraunces, Georgia, "Times New Roman", serif',
+    iconStyle: 'filled',
+    roundness: 12,
+  },
+};
+
+/** A React Native Paper `MD3Theme` carrying the Magic theme tokens it was built from. */
+export type MagicPaperTheme = MD3Theme & { magic?: MagicPaperThemeTokens };
 
 /** Material 3 color role quartet (`main` / `onMain` / `container` / `onContainer`) resolved for one {@link ColorIntent}. */
 export interface MagicPaperIntentColors {
@@ -167,12 +314,52 @@ interface PaletteSeed {
   colors: Partial<MD3Theme['colors']>;
 }
 
-function buildTheme({ dark, colors }: PaletteSeed): MD3Theme {
+const DISPLAY_FONT_VARIANTS = [
+  'displayLarge',
+  'displayMedium',
+  'displaySmall',
+  'headlineLarge',
+  'headlineMedium',
+  'headlineSmall',
+  'titleLarge',
+] as const;
+
+/**
+ * Builds the MD3 type scale for a theme. Custom typefaces are applied on web only, where
+ * {@link ensureWebMaterialIconsFont} loads them; native apps keep the platform font unless
+ * they bundle the families themselves and pass their own `theme`.
+ */
+function buildFonts(
+  base: MD3Theme,
+  tokens: MagicPaperThemeTokens
+): MD3Theme['fonts'] {
+  if (Platform.OS !== 'web') {
+    return base.fonts;
+  }
+  const display = Object.fromEntries(
+    DISPLAY_FONT_VARIANTS.map((variant) => [
+      variant,
+      { ...base.fonts[variant], fontFamily: tokens.displayFontFamily },
+    ])
+  );
+  return {
+    ...configureFonts({ config: { fontFamily: tokens.bodyFontFamily } }),
+    ...display,
+  } as MD3Theme['fonts'];
+}
+
+function buildTheme(
+  name: MagicPaperPaletteName,
+  { dark, colors }: PaletteSeed
+): MagicPaperTheme {
   const base = dark ? MD3DarkTheme : MD3LightTheme;
+  const tokens = MAGIC_PAPER_THEME_TOKENS[name];
   return {
     ...base,
     dark,
-    roundness: 8,
+    roundness: tokens.roundness,
+    fonts: buildFonts(base, tokens),
+    magic: tokens,
     colors: {
       ...base.colors,
       ...colors,
@@ -181,198 +368,318 @@ function buildTheme({ dark, colors }: PaletteSeed): MD3Theme {
   };
 }
 
-/** Pre-built React Native Paper `MD3Theme` for every {@link MagicPaperPaletteName}. */
-export const MAGIC_PAPER_THEMES: Record<MagicPaperPaletteName, MD3Theme> = {
-  'azure-blue': buildTheme({
-    dark: false,
-    colors: {
-      primary: '#005cbb',
-      onPrimary: '#ffffff',
-      primaryContainer: '#d7e3ff',
-      onPrimaryContainer: '#001b3f',
-      secondary: '#565e71',
-      onSecondary: '#ffffff',
-      secondaryContainer: '#dae2f9',
-      onSecondaryContainer: '#131c2b',
-      tertiary: '#343dff',
-      onTertiary: '#ffffff',
-      tertiaryContainer: '#e0e0ff',
-      onTertiaryContainer: '#00006e',
-      surface: '#faf9fd',
-      background: '#faf9fd',
-      surfaceVariant: '#e3e2e6',
-      onSurface: '#1a1b1f',
-      onSurfaceVariant: '#44474e',
-      outline: '#74777f',
-      error: '#ba1a1a',
-      onError: '#ffffff',
-      errorContainer: '#ffdad6',
-      onErrorContainer: '#410002',
-    },
-  }),
-  'light-theme': buildTheme({
-    dark: false,
-    colors: {
-      primary: '#7d00fa',
-      onPrimary: '#ffffff',
-      primaryContainer: '#ecdcff',
-      onPrimaryContainer: '#280056',
-      secondary: '#645b70',
-      onSecondary: '#ffffff',
-      secondaryContainer: '#eadef7',
-      onSecondaryContainer: '#1f182a',
-      tertiary: '#964900',
-      onTertiary: '#ffffff',
-      tertiaryContainer: '#ffdcc7',
-      onTertiaryContainer: '#311300',
-      surface: '#fef8fc',
-      background: '#fef8fc',
-      surfaceVariant: '#e6e1e6',
-      onSurface: '#1d1b1e',
-      onSurfaceVariant: '#4a454e',
-      outline: '#7b757f',
-      error: '#ba1a1a',
-      onError: '#ffffff',
-      errorContainer: '#ffdad6',
-      onErrorContainer: '#410002',
-    },
-  }),
-  'dark-theme': buildTheme({
-    dark: true,
-    colors: {
-      primary: '#02e600',
-      onPrimary: '#013a00',
-      primaryContainer: '#015300',
-      onPrimaryContainer: '#78ff6b',
-      secondary: '#bbcbb2',
-      onSecondary: '#273422',
-      secondaryContainer: '#3c4b37',
-      onSecondaryContainer: '#d7e8cd',
-      tertiary: '#ffb787',
-      onTertiary: '#502400',
-      tertiaryContainer: '#723600',
-      onTertiaryContainer: '#ffdcc7',
-      surface: '#121410',
-      background: '#121410',
-      surfaceVariant: '#333531',
-      onSurface: '#e2e3dc',
-      onSurfaceVariant: '#c3c8bc',
-      outline: '#8d9387',
-      error: '#ffb4ab',
-      onError: '#690005',
-      errorContainer: '#93000a',
-      onErrorContainer: '#ffdad6',
-    },
-  }),
-  'rose-red': buildTheme({
-    dark: false,
-    colors: {
-      primary: '#ba005c',
-      onPrimary: '#ffffff',
-      primaryContainer: '#ffd9e1',
-      onPrimaryContainer: '#3f001b',
-      secondary: '#74565d',
-      onSecondary: '#ffffff',
-      secondaryContainer: '#ffd9e1',
-      onSecondaryContainer: '#2b151b',
-      tertiary: '#c00100',
-      onTertiary: '#ffffff',
-      tertiaryContainer: '#ffdad4',
-      onTertiaryContainer: '#410000',
-      surface: '#fff8f8',
-      background: '#fff8f8',
-      surfaceVariant: '#ece0e1',
-      onSurface: '#201a1b',
-      onSurfaceVariant: '#514346',
-      outline: '#847376',
-      error: '#ba1a1a',
-      onError: '#ffffff',
-      errorContainer: '#ffdad6',
-      onErrorContainer: '#410002',
-    },
-  }),
-  'cyan-orange': buildTheme({
-    dark: true,
-    colors: {
-      primary: '#00dddd',
-      onPrimary: '#003737',
-      primaryContainer: '#004f4f',
-      onPrimaryContainer: '#6ff7f6',
-      secondary: '#b0cccb',
-      onSecondary: '#1b3534',
-      secondaryContainer: '#324b4b',
-      onSecondaryContainer: '#cce8e7',
-      tertiary: '#ffb787',
-      onTertiary: '#502400',
-      tertiaryContainer: '#723600',
-      onTertiaryContainer: '#ffdcc7',
-      surface: '#101414',
-      background: '#101414',
-      surfaceVariant: '#313635',
-      onSurface: '#e0e3e2',
-      onSurfaceVariant: '#bec9c8',
-      outline: '#889392',
-      error: '#ffb4ab',
-      onError: '#690005',
-      errorContainer: '#93000a',
-      onErrorContainer: '#ffdad6',
-    },
-  }),
-  'orange-red': buildTheme({
-    dark: false,
-    colors: {
-      primary: '#964900',
-      onPrimary: '#ffffff',
-      primaryContainer: '#ffdcc7',
-      onPrimaryContainer: '#311300',
-      secondary: '#755846',
-      onSecondary: '#ffffff',
-      secondaryContainer: '#ffdcc7',
-      onSecondaryContainer: '#2b1609',
-      tertiary: '#c00100',
-      onTertiary: '#ffffff',
-      tertiaryContainer: '#ffdad4',
-      onTertiaryContainer: '#410000',
-      surface: '#fff8f5',
-      background: '#fff8f5',
-      surfaceVariant: '#ece0da',
-      onSurface: '#201a17',
-      onSurfaceVariant: '#52443c',
-      outline: '#84746a',
-      error: '#ba1a1a',
-      onError: '#ffffff',
-      errorContainer: '#ffdad6',
-      onErrorContainer: '#410002',
-    },
-  }),
-  'magenta-violet': buildTheme({
-    dark: true,
-    colors: {
-      primary: '#ffabf3',
-      onPrimary: '#5b005b',
-      primaryContainer: '#810081',
-      onPrimaryContainer: '#ffd7f5',
-      secondary: '#dabfd2',
-      onSecondary: '#3d2b3a',
-      secondaryContainer: '#554151',
-      onSecondaryContainer: '#f7dbee',
-      tertiary: '#d5baff',
-      onTertiary: '#42008a',
-      tertiaryContainer: '#5f00c0',
-      onTertiaryContainer: '#ecdcff',
-      surface: '#161215',
-      background: '#161215',
-      surfaceVariant: '#383337',
-      onSurface: '#e9e0e4',
-      onSurfaceVariant: '#d0c3cb',
-      outline: '#9a8d95',
-      error: '#ffb4ab',
-      onError: '#690005',
-      errorContainer: '#93000a',
-      onErrorContainer: '#ffdad6',
-    },
-  }),
-};
+/** Pre-built React Native Paper theme for every {@link MagicPaperPaletteName}. */
+export const MAGIC_PAPER_THEMES: Record<MagicPaperPaletteName, MagicPaperTheme> =
+  {
+    'azure-blue': buildTheme('azure-blue', {
+      dark: false,
+      colors: {
+        primary: '#055ac2',
+        onPrimary: '#ffffff',
+        primaryContainer: '#d8e2ff',
+        onPrimaryContainer: '#004395',
+        secondary: '#575e71',
+        onSecondary: '#ffffff',
+        secondaryContainer: '#dbe2f9',
+        onSecondaryContainer: '#3f4759',
+        tertiary: '#8b5000',
+        onTertiary: '#ffffff',
+        tertiaryContainer: '#ffdcbe',
+        onTertiaryContainer: '#6a3c00',
+        surface: '#faf9fe',
+        background: '#faf9fe',
+        surfaceVariant: '#e3e2e7',
+        onSurface: '#1a1b1f',
+        onSurfaceVariant: '#434750',
+        outline: '#747781',
+        outlineVariant: '#c4c6d1',
+        error: '#ba1a1a',
+        onError: '#ffffff',
+        errorContainer: '#ffdad6',
+        onErrorContainer: '#410002',
+      },
+    }),
+    'light-theme': buildTheme('light-theme', {
+      dark: false,
+      colors: {
+        primary: '#693ed5',
+        onPrimary: '#ffffff',
+        primaryContainer: '#e8ddff',
+        onPrimaryContainer: '#511cbd',
+        secondary: '#615b71',
+        onSecondary: '#ffffff',
+        secondaryContainer: '#e8def8',
+        onSecondaryContainer: '#494458',
+        tertiary: '#a43c25',
+        onTertiary: '#ffffff',
+        tertiaryContainer: '#ffdad2',
+        onTertiaryContainer: '#842510',
+        surface: '#fdf7ff',
+        background: '#fdf7ff',
+        surfaceVariant: '#e6e1e9',
+        onSurface: '#1c1b20',
+        onSurfaceVariant: '#494551',
+        outline: '#7a7582',
+        outlineVariant: '#cac4d2',
+        error: '#ba1a1a',
+        onError: '#ffffff',
+        errorContainer: '#ffdad6',
+        onErrorContainer: '#410002',
+      },
+    }),
+    'dark-theme': buildTheme('dark-theme', {
+      dark: true,
+      colors: {
+        primary: '#57df8d',
+        onPrimary: '#00391c',
+        primaryContainer: '#00522b',
+        onPrimaryContainer: '#75fca7',
+        secondary: '#b6ccb8',
+        onSecondary: '#223527',
+        secondaryContainer: '#384b3c',
+        onSecondaryContainer: '#d2e8d4',
+        tertiary: '#f7bd4f',
+        onTertiary: '#422c00',
+        tertiaryContainer: '#5f4100',
+        onTertiaryContainer: '#ffdeaa',
+        surface: '#101411',
+        background: '#101411',
+        surfaceVariant: '#323632',
+        onSurface: '#e0e3dd',
+        onSurfaceVariant: '#bfc9be',
+        outline: '#8a9389',
+        outlineVariant: '#404941',
+        error: '#ffb4ab',
+        onError: '#690005',
+        errorContainer: '#93000a',
+        onErrorContainer: '#ffdad6',
+      },
+    }),
+    'rose-red': buildTheme('rose-red', {
+      dark: false,
+      colors: {
+        primary: '#b5185e',
+        onPrimary: '#ffffff',
+        primaryContainer: '#ffd9e1',
+        onPrimaryContainer: '#8e0047',
+        secondary: '#74565e',
+        onSecondary: '#ffffff',
+        secondaryContainer: '#ffd9e1',
+        onSecondaryContainer: '#5b3f46',
+        tertiary: '#a33c2b',
+        onTertiary: '#ffffff',
+        tertiaryContainer: '#ffdad4',
+        onTertiaryContainer: '#832516',
+        surface: '#fff8f8',
+        background: '#fff8f8',
+        surfaceVariant: '#efdfe1',
+        onSurface: '#22191b',
+        onSurfaceVariant: '#544246',
+        outline: '#867276',
+        outlineVariant: '#d9c0c5',
+        error: '#ba1a1a',
+        onError: '#ffffff',
+        errorContainer: '#ffdad6',
+        onErrorContainer: '#410002',
+      },
+    }),
+    'cyan-orange': buildTheme('cyan-orange', {
+      dark: true,
+      colors: {
+        primary: '#49d7f4',
+        onPrimary: '#00363f',
+        primaryContainer: '#004e5b',
+        onPrimaryContainer: '#a8edff',
+        secondary: '#b2cbd2',
+        onSecondary: '#1c3439',
+        secondaryContainer: '#334a50',
+        onSecondaryContainer: '#cee7ee',
+        tertiary: '#ffb786',
+        onTertiary: '#502400',
+        tertiaryContainer: '#723600',
+        onTertiaryContainer: '#ffdcc6',
+        surface: '#0f1416',
+        background: '#0f1416',
+        surfaceVariant: '#303637',
+        onSurface: '#dee3e5',
+        onSurfaceVariant: '#bcc9cd',
+        outline: '#869397',
+        outlineVariant: '#3d494c',
+        error: '#ffb4ab',
+        onError: '#690005',
+        errorContainer: '#93000a',
+        onErrorContainer: '#ffdad6',
+      },
+    }),
+    'orange-red': buildTheme('orange-red', {
+      dark: false,
+      colors: {
+        primary: '#9a460d',
+        onPrimary: '#ffffff',
+        primaryContainer: '#ffdbca',
+        onPrimaryContainer: '#783200',
+        secondary: '#765848',
+        onSecondary: '#ffffff',
+        secondaryContainer: '#ffdbca',
+        onSecondaryContainer: '#5c4032',
+        tertiary: '#ae2f32',
+        onTertiary: '#ffffff',
+        tertiaryContainer: '#ffdad7',
+        onTertiaryContainer: '#8c151d',
+        surface: '#fff8f6',
+        background: '#fff8f6',
+        surfaceVariant: '#f4ded4',
+        onSurface: '#241913',
+        onSurfaceVariant: '#574238',
+        outline: '#8b7266',
+        outlineVariant: '#dfc0b2',
+        error: '#ba1a1a',
+        onError: '#ffffff',
+        errorContainer: '#ffdad6',
+        onErrorContainer: '#410002',
+      },
+    }),
+    'magenta-violet': buildTheme('magenta-violet', {
+      dark: true,
+      colors: {
+        primary: '#fface9',
+        onPrimary: '#5d0054',
+        primaryContainer: '#840077',
+        onPrimaryContainer: '#ffd7f1',
+        secondary: '#dcbed0',
+        onSecondary: '#3e2a38',
+        secondaryContainer: '#56404f',
+        onSecondaryContainer: '#f9daed',
+        tertiary: '#cebdff',
+        onTertiary: '#390094',
+        tertiaryContainer: '#5028ae',
+        onTertiaryContainer: '#e8ddff',
+        surface: '#181216',
+        background: '#181216',
+        surfaceVariant: '#3a3337',
+        onSurface: '#ecdfe5',
+        onSurfaceVariant: '#d4c1cc',
+        outline: '#9d8c96',
+        outlineVariant: '#50434b',
+        error: '#ffb4ab',
+        onError: '#690005',
+        errorContainer: '#93000a',
+        onErrorContainer: '#ffdad6',
+      },
+    }),
+    'emerald-forest': buildTheme('emerald-forest', {
+      dark: false,
+      colors: {
+        primary: '#136c48',
+        onPrimary: '#ffffff',
+        primaryContainer: '#a2f4c7',
+        onPrimaryContainer: '#005234',
+        secondary: '#4d6356',
+        onSecondary: '#ffffff',
+        secondaryContainer: '#d0e8d7',
+        onSecondaryContainer: '#364b3f',
+        tertiary: '#835424',
+        onTertiary: '#ffffff',
+        tertiaryContainer: '#ffdcc0',
+        onTertiaryContainer: '#683d0e',
+        surface: '#fff8ef',
+        background: '#fff8ef',
+        surfaceVariant: '#e9e2d4',
+        onSurface: '#1e1b13',
+        onSurfaceVariant: '#4c4635',
+        outline: '#7e7763',
+        outlineVariant: '#cfc6af',
+        error: '#ba1a1a',
+        onError: '#ffffff',
+        errorContainer: '#ffdad6',
+        onErrorContainer: '#410002',
+      },
+    }),
+    'midnight-violet': buildTheme('midnight-violet', {
+      dark: true,
+      colors: {
+        primary: '#d0bcff',
+        onPrimary: '#3c0091',
+        primaryContainer: '#5516be',
+        onPrimaryContainer: '#e9ddff',
+        secondary: '#ccc2db',
+        onSecondary: '#332d41',
+        secondaryContainer: '#4a4458',
+        onSecondaryContainer: '#e8def8',
+        tertiary: '#3cddc7',
+        onTertiary: '#003731',
+        tertiaryContainer: '#005047',
+        onTertiaryContainer: '#62fae3',
+        surface: '#131316',
+        background: '#131316',
+        surfaceVariant: '#343438',
+        onSurface: '#e4e1e6',
+        onSurfaceVariant: '#c6c5d0',
+        outline: '#90909a',
+        outlineVariant: '#45464f',
+        error: '#ffb4ab',
+        onError: '#690005',
+        errorContainer: '#93000a',
+        onErrorContainer: '#ffdad6',
+      },
+    }),
+    'nordic-slate': buildTheme('nordic-slate', {
+      dark: false,
+      colors: {
+        primary: '#4b6078',
+        onPrimary: '#ffffff',
+        primaryContainer: '#d0e4ff',
+        onPrimaryContainer: '#33485f',
+        secondary: '#526070',
+        onSecondary: '#ffffff',
+        secondaryContainer: '#d6e4f7',
+        onSecondaryContainer: '#3b4857',
+        tertiary: '#00658e',
+        onTertiary: '#ffffff',
+        tertiaryContainer: '#c6e7ff',
+        onTertiaryContainer: '#004c6c',
+        surface: '#faf9fb',
+        background: '#faf9fb',
+        surfaceVariant: '#e3e2e4',
+        onSurface: '#1b1c1d',
+        onSurfaceVariant: '#43474d',
+        outline: '#73777e',
+        outlineVariant: '#c3c6cd',
+        error: '#ba1a1a',
+        onError: '#ffffff',
+        errorContainer: '#ffdad6',
+        onErrorContainer: '#410002',
+      },
+    }),
+    'amber-copper': buildTheme('amber-copper', {
+      dark: true,
+      colors: {
+        primary: '#ffb94c',
+        onPrimary: '#442b00',
+        primaryContainer: '#624000',
+        onPrimaryContainer: '#ffddb2',
+        secondary: '#ddc2a1',
+        onSecondary: '#3e2e16',
+        secondaryContainer: '#56442a',
+        onSecondaryContainer: '#fadebc',
+        tertiary: '#ffb596',
+        onTertiary: '#581e00',
+        tertiaryContainer: '#753313',
+        onTertiaryContainer: '#ffdbcd',
+        surface: '#1b110a',
+        background: '#1b110a',
+        surfaceVariant: '#3e3229',
+        onSurface: '#f3dfd1',
+        onSurfaceVariant: '#dcc2ae',
+        outline: '#a48c7a',
+        outlineVariant: '#564334',
+        error: '#ffb4ab',
+        onError: '#690005',
+        errorContainer: '#93000a',
+        onErrorContainer: '#ffdad6',
+      },
+    }),
+  };
 
 /**
  * Looks up the Material 3 theme for a named palette.
@@ -387,12 +694,12 @@ export const MAGIC_PAPER_THEMES: Record<MagicPaperPaletteName, MD3Theme> = {
  */
 export function createMagicPaperTheme(
   palette: MagicPaperPaletteName = 'azure-blue'
-): MD3Theme {
+): MagicPaperTheme {
   return MAGIC_PAPER_THEMES[palette];
 }
 
 /** Default (`azure-blue`) Material 3 theme. */
-export const magicPaperTheme: MD3Theme = MAGIC_PAPER_THEMES['azure-blue'];
+export const magicPaperTheme: MagicPaperTheme = MAGIC_PAPER_THEMES['azure-blue'];
 
 /** React context carrying the active semantic colors. `null` outside {@link MagicPaperProvider}, in which case consumers derive them from the theme. */
 export const MagicPaperSemanticContext =
@@ -520,8 +827,8 @@ export interface MagicPaperProviderProps {
 }
 
 /**
- * Root provider for every rn-paper component: wires the Material 3 theme, semantic colors and
- * the Material Icons renderer into React Native Paper.
+ * Root provider for every rn-paper component: wires the Material 3 theme (colors, typefaces,
+ * roundness), semantic colors and the theme's Material Icons style into React Native Paper.
  *
  * @example
  * ```tsx
@@ -537,7 +844,8 @@ export function MagicPaperProvider({
   settings,
 }: MagicPaperProviderProps) {
   ensureWebMaterialIconsFont();
-  const resolvedTheme = theme ?? createMagicPaperTheme(palette);
+  const resolvedTheme: MagicPaperTheme = theme ?? createMagicPaperTheme(palette);
+  const iconStyle = resolvedTheme.magic?.iconStyle ?? 'filled';
   const semanticColors = getMagicPaperSemanticColors(resolvedTheme.dark);
   const mergedSettings = useMemo(() => {
     const defaults = createDefaultPaperSettings(resolvedTheme.colors.onSurface);
@@ -546,9 +854,11 @@ export function MagicPaperProvider({
 
   return (
     <MagicPaperSemanticContext value={semanticColors}>
-      <PaperProvider theme={resolvedTheme} settings={mergedSettings}>
-        {children}
-      </PaperProvider>
+      <MagicIconStyleContext value={iconStyle}>
+        <PaperProvider theme={resolvedTheme} settings={mergedSettings}>
+          {children}
+        </PaperProvider>
+      </MagicIconStyleContext>
     </MagicPaperSemanticContext>
   );
 }

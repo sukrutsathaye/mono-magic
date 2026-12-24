@@ -1,0 +1,17 @@
+{
+  "extends": "../../../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["es2022", "dom", "dom.iterable"],
+    "types": ["node", "vite/client"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "noEmit": true,
+    "composite": false,
+    "declaration": false,
+    "declarationMap": false,
+    "emitDeclarationOnly": false,
+    "skipLibCheck": true
+  },
+  "include": ["./**/*.ts", "./**/*.vue", "../src/**/*.ts", "../src/**/*.vue"],
+  "exclude": ["../src/**/*.spec.ts", "../src/**/*.stories.ts"]
+}

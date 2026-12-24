@@ -4,7 +4,13 @@
   "sourceRoot": "libs/ui/ng-mat/src",
   "prefix": "magic",
   "projectType": "library",
-  "tags": ["scope:ui", "type:ui", "framework:angular", "ds:material", "lang:ts"],
+  "tags": [
+    "scope:ui",
+    "type:ui",
+    "framework:angular",
+    "ds:material",
+    "lang:ts"
+  ],
   "targets": {
     "storybook": {
       "executor": "@storybook/angular-vite:start-storybook",
@@ -93,6 +99,30 @@
       "options": {
         "cwd": "libs/ui/ng-mat",
         "command": "vitest run --project=ng-mat-storybook --coverage.enabled=true --coverage.reportsDirectory=./test-output/storybook/coverage --coverage.thresholds.lines=0 --coverage.thresholds.statements=0 --coverage.thresholds.functions=0 --coverage.thresholds.branches=0"
+      }
+    },
+    "showcase": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "libs/ui/ng-mat",
+        "command": "vite --config showcase/vite.config.mts"
+      }
+    },
+    "build-showcase": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "libs/ui/ng-mat",
+        "command": "vite build --config showcase/vite.config.mts"
+      },
+      "outputs": [
+        "{workspaceRoot}/dist/showcase/ng-mat"
+      ]
+    },
+    "typecheck-showcase": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "libs/ui/ng-mat",
+        "command": "tsc -p showcase/tsconfig.json --noEmit"
       }
     }
   }

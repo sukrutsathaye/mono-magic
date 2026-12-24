@@ -38,6 +38,7 @@ permissions:
   contents: read
 
 env:
+  # Keep Nx Cloud off for Docker emulator runs to conserve free-tier credits.
   NX_NO_CLOUD: 'true'
 
 jobs:

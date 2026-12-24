@@ -26,17 +26,21 @@ React 19 (`19.3.x`) + Material UI (`@mui/material` `9.5.x`) design-system compon
 
 ## Material 3 Theming
 
-`@mono-magic/react-mui` ships 7 Material 3 theme palettes matching `@mono-magic/ng-mat`:
+`@mono-magic/react-mui` ships 11 Material 3 themes shared with every other Mono-Magic UI library. Each theme owns its color roles (generated from seed colors with Material's HCT tonal palettes), heading and body typefaces, Material Icons style, and base corner radius. `createMagicMuiTheme` applies all of them through the MUI theme (`typography`, `shape.borderRadius`, `MuiIcon` `baseClassName`); host apps load the typefaces and the four Material Icons families.
 
-| Palette Name | Mode | Primary | Secondary | Tertiary | Surface |
-| --- | --- | --- | --- | --- | --- |
-| `azure-blue` *(default)* | `light` | `#1976d2` | `#26a69a` | `#7e57c2` | `#faf9fd` |
-| `light-theme` | `light` | `#6750a4` | `#625b71` | `#7d5260` | `#fef7ff` |
-| `dark-theme` | `dark` | `#d0bcff` | `#ccc2dc` | `#efb8c8` | `#141218` |
-| `rose-red` | `light` | `#c2185b` | `#ad1457` | `#7b1fa2` | `#fff8f8` |
-| `cyan-orange` | `dark` | `#00bcd4` | `#ff9800` | `#26c6da` | `#101417` |
-| `orange-red` | `dark` | `#ff5722` | `#ff7043` | `#ffa726` | `#1a110f` |
-| `magenta-violet` | `dark` | `#e91e63` | `#9c27b0` | `#ba68c8` | `#181116` |
+| Theme id | Name | Mode | Primary | Tertiary | Headings / Body | Icons | Radius | Designed for |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `azure-blue` *(default)* | Azure | light | `#055ac2` | `#8b5000` | Roboto / Roboto | filled | 12 | The dependable default for everyday product UI |
+| `light-theme` | Iris | light | `#693ed5` | `#a43c25` | Plus Jakarta Sans / Plus Jakarta Sans | rounded | 16 | Friendly and creative |
+| `dark-theme` | Terminal | dark | `#57df8d` | `#f7bd4f` | Space Grotesk / Inter | sharp | 4 | A focused dark workspace for developer and operations tools |
+| `rose-red` | Rosewood | light | `#b5185e` | `#a33c2b` | Fraunces / Inter | outlined | 20 | Editorial and expressive |
+| `cyan-orange` | Deep Sea | dark | `#49d7f4` | `#ffb786` | Inter / Inter | outlined | 8 | High-contrast dark for dashboards and analytics |
+| `orange-red` | Terracotta | light | `#9a460d` | `#ae2f32` | Fraunces / Plus Jakarta Sans | rounded | 16 | Warm and welcoming |
+| `magenta-violet` | Nebula | dark | `#fface9` | `#cebdff` | Space Grotesk / Plus Jakarta Sans | rounded | 20 | Vivid night mode for media and entertainment |
+| `emerald-forest` | Emerald Forest | light | `#136c48` | `#835424` | Fraunces / Inter | outlined | 12 | Calm and grounded |
+| `midnight-violet` | Midnight Violet | dark | `#d0bcff` | `#3cddc7` | Space Grotesk / Space Grotesk | sharp | 2 | Obsidian canvas with electric violet and neon teal for bold, technical, cyberpunk-leaning products. |
+| `nordic-slate` | Nordic Slate | light | `#4b6078` | `#00658e` | Inter / Inter | outlined | 6 | Understated enterprise neutral |
+| `amber-copper` | Amber Copper | dark | `#ffb94c` | `#ffb596` | Fraunces / Roboto | filled | 12 | Espresso-dark surfaces with rich amber and copper for premium, crafted, late-evening experiences. |
 
 ### Theme Provider & Factory Usage
 
@@ -75,8 +79,8 @@ const customDarkTheme = createMagicMuiTheme('cyan-orange');
 | :--- | :--- | :--- |
 | **React 19** | [react.dev](https://react.dev/) | Function components, ref-as-prop, controlled / uncontrolled state |
 | **Material UI v9** | [MUI Material UI](https://mui.com/material-ui/getting-started/) | Component primitives, `createTheme`, `ThemeProvider`, `sx` |
-| **MUI Theming** | [MUI Theming](https://mui.com/material-ui/customization/theming/) | 7 Material 3 palettes and semantic intent tokens |
-| **Material Design 3** | [m3.material.io](https://m3.material.io/) | Color roles, variants, shapes and the 7 shared palettes |
+| **MUI Theming** | [MUI Theming](https://mui.com/material-ui/customization/theming/) | 11 Material 3 themes and semantic intent tokens |
+| **Material Design 3** | [m3.material.io](https://m3.material.io/) | Color roles, variants, shapes and the 11 shared themes |
 | **Atomic Design** | [Atomic Design (Brad Frost)](https://atomicdesign.bradfrost.com/) | Atom → molecule → organism tiers with 1:1 contract parity |
 | **WCAG 2.1 AA / WAI-ARIA APG** | [WCAG 2.1](https://www.w3.org/TR/WCAG21/), [ARIA APG](https://www.w3.org/WAI/ARIA/apg/) | Accessible names, roles and keyboard patterns |
 | **Storybook** | [Storybook Docs](https://storybook.js.org/docs) | Interactive stories, `play` tests and visual regression (`storybook-addon-vis`) |
@@ -213,7 +217,7 @@ export function ProjectCard() {
       title="Material 3 Design System"
       subtitle="React 19 + MUI v9.5"
       appearance="outlined"
-      content="Contract-first atomic components with 7 Material 3 theme palettes."
+      content="Contract-first atomic components with 11 Material 3 themes."
       chips={['React 19', 'MUI v9', 'Material 3']}
       actions={[
         { label: 'Documentation', variant: 'text' },
@@ -261,3 +265,13 @@ pnpm exec nx run react-mui:test-storybook
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `react-mui` | Vitest V8 + Storybook Vitest | **95.4%** | **95.1%** | **96.4%** | **89.4%** | `>= 80%` | Passing |
 <!-- COVERAGE_TABLE_END -->
+
+## Standalone themed showcase
+
+```bash
+pnpm exec nx run react-mui:showcase
+pnpm exec nx run react-mui:build-showcase
+pnpm exec nx run react-mui:typecheck-showcase
+```
+
+The showcase builds its component catalog from every `*.stories.tsx` file with Storybook portable stories (`composeStories`), so each story is a live example on its component's page (`#/components/<id>`) with a "Show code" snippet. A new story appears in the showcase without any extra code. `showcase/stories.spec.tsx` (run by `nx test react-mui`) fails when a story file is missing from the catalog or an example fails to render.

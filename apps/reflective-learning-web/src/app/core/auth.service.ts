@@ -1,3 +1,4 @@
+import { DOCUMENT } from '@angular/common';
 import { Injectable, InjectionToken, computed, inject, signal } from '@angular/core';
 import { createClient, type Session, type SupabaseClient } from '@supabase/supabase-js';
 import { environment } from '../../environments/environment';
@@ -16,6 +17,14 @@ export const AUTH_CLIENT = new InjectionToken<AuthClient>('AUTH_CLIENT', {
       auth: { persistSession: true, autoRefreshToken: true, storageKey: 'reflective-learning-auth' },
     }).auth,
 });
+
+/** Result of a sign-up that needs the user's attention: a failure, or a follow-up notice. */
+export interface SignUpOutcome {
+  /** `error` shows a failure; `notice` is a neutral follow-up such as "confirm your email". */
+  readonly kind: 'error' | 'notice';
+  /** Text shown to the user. */
+  readonly message: string;
+}
 
 /** Reads the trusted role from `app_metadata` (users cannot edit it); defaults to `student`. */
 export function roleOf(session: Session | null): AppRole {
@@ -39,6 +48,7 @@ export function displayNameOf(session: Session | null): string {
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly client = inject(AUTH_CLIENT);
+  private readonly document = inject(DOCUMENT);
   private readonly sessionState = signal<Session | null>(null);
 
   /** Current session, or `null` when signed out. */
@@ -74,23 +84,33 @@ export class AuthService {
     return undefined;
   }
 
-  /** Creates an account with the requested role; resolves to an error message on failure. */
+  /**
+   * Creates an account with the requested role.
+   *
+   * The confirmation email links back to this app (`document.baseURI`, which includes the
+   * deploy base path), so it works locally and on GitHub Pages alike.
+   *
+   * @returns `undefined` when signed in, otherwise an error or a "confirm your email" notice.
+   */
   async signUp(
     email: string,
     password: string,
     role: 'student' | 'teacher',
     displayName?: string,
-  ): Promise<string | undefined> {
+  ): Promise<SignUpOutcome | undefined> {
     const { data, error } = await this.client.signUp({
       email,
       password,
-      options: { data: { requested_role: role, ...(displayName ? { display_name: displayName } : {}) } },
+      options: {
+        emailRedirectTo: this.document.baseURI,
+        data: { requested_role: role, ...(displayName ? { display_name: displayName } : {}) },
+      },
     });
     if (error) {
-      return error.message;
+      return { kind: 'error', message: error.message };
     }
     if (!data.session) {
-      return 'Check your inbox to confirm the account, then sign in.';
+      return { kind: 'notice', message: 'Check your inbox to confirm the account, then sign in.' };
     }
     this.sessionState.set(data.session);
     return undefined;

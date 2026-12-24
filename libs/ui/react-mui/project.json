@@ -4,7 +4,13 @@
   "root": "libs/ui/react-mui",
   "sourceRoot": "libs/ui/react-mui/src",
   "projectType": "library",
-  "tags": ["scope:ui", "type:ui", "framework:react", "ds:material", "lang:ts"],
+  "tags": [
+    "scope:ui",
+    "type:ui",
+    "framework:react",
+    "ds:material",
+    "lang:ts"
+  ],
   "targets": {
     "test": {
       "executor": "nx:run-commands",
@@ -34,6 +40,30 @@
       "options": {
         "cwd": "libs/ui/react-mui",
         "command": "vitest run --project=react-mui-storybook --coverage.enabled=true --coverage.reportsDirectory=./test-output/storybook/coverage --coverage.thresholds.lines=0 --coverage.thresholds.statements=0 --coverage.thresholds.functions=0 --coverage.thresholds.branches=0"
+      }
+    },
+    "showcase": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "libs/ui/react-mui",
+        "command": "vite --config showcase/vite.config.mts"
+      }
+    },
+    "build-showcase": {
+      "executor": "nx:run-commands",
+      "outputs": [
+        "{workspaceRoot}/dist/showcase/react-mui"
+      ],
+      "options": {
+        "cwd": "libs/ui/react-mui",
+        "command": "vite build --config showcase/vite.config.mts"
+      }
+    },
+    "typecheck-showcase": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "libs/ui/react-mui",
+        "command": "tsc --noEmit -p showcase/tsconfig.json"
       }
     }
   }

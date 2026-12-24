@@ -13,7 +13,7 @@ Svelte 5 (`5.x` runes) + Tailwind CSS v4 + Bits UI Material-inspired design-syst
 - **Contract-first runes components**: each `Magic*.svelte` exports a `Magic*Props` interface extending the matching `@mono-magic/atomic-design-interfaces` contract (Root Framework Superset + Smart Polymorphic Props) and reads it with `$props()`. Derived state uses `$derived` / `$state`; organisms expose two-way state with `$bindable` (e.g. `MagicDataTable` `sortBy`, `page`, `selectedRowKeys`).
 - **Headless primitives + Tailwind**: interactive atoms (button, checkbox, radio, switch, toggle group, progress, tooltip) wrap [Bits UI](https://bits-ui.com/) primitives for keyboard and ARIA behavior, and are styled only with Tailwind utility classes.
 - **Callbacks and snippets**: events are plain callback props (`onclick`, `oninput(value)`, `onchange(value)`), and composition uses Svelte 5 `Snippet` props (`children`, `prefixSlot`, `suffixSlot`, …) instead of legacy slots.
-- **Design tokens** (`src/lib/styles/tailwind.css`): a Tailwind v4 `@theme` block defines `--color-magic-<intent>` / `-hover` / `-soft` tokens for every `ColorIntent`. `[data-palette="…"]` selectors swap in the 7 shared Material 3 palettes, and a `dark` custom variant applies under `.dark` or `[data-theme="dark"]`.
+- **Design tokens** (`src/lib/styles/tailwind.css`): a Tailwind v4 `@theme` block defines `--color-magic-<intent>` / `-hover` / `-soft` tokens for every `ColorIntent`. `[data-palette="…"]` selectors swap in the 11 shared Material 3 themes (colors plus `--font-magic-body`, `--font-magic-display`, `--radius-magic` and the advisory `--magic-icon-font`), and a `dark` custom variant applies under `.dark` or `[data-theme="dark"]`.
 - **Theme helpers** (`src/lib/theme.ts`): `COLOR_INTENT_CLASSES` / `getColorIntentClasses`, `ATOMIC_SIZE_CLASSES` / `getAtomicSizeClasses`, and the `cn(...)` class joiner map contract tokens to utility classes.
 - **Bottom-up tiers**: atoms → molecules → organisms, each re-exported from `src/index.ts`.
 
@@ -24,7 +24,7 @@ Svelte 5 (`5.x` runes) + Tailwind CSS v4 + Bits UI Material-inspired design-syst
 | **Svelte 5** | [Svelte Docs](https://svelte.dev/docs/svelte/overview) | Runes (`$props`, `$state`, `$derived`, `$bindable`) and `Snippet` composition |
 | **Tailwind CSS v4** | [Tailwind CSS Docs](https://tailwindcss.com/docs) | Utility styling and the CSS-first `@theme` / `@custom-variant` configuration |
 | **Bits UI** | [Bits UI](https://bits-ui.com/docs/introduction) | Headless, accessible Svelte primitives behind interactive atoms |
-| **Material Design 3** | [m3.material.io](https://m3.material.io/) | Shared color roles, variants and the 7 named palettes |
+| **Material Design 3** | [m3.material.io](https://m3.material.io/) | Shared color roles, variants and the 11 named themes |
 | **Atomic Design** | [Atomic Design (Brad Frost)](https://atomicdesign.bradfrost.com/) | Atom → molecule → organism tiers |
 | **WCAG 2.1 AA / WAI-ARIA APG** | [WCAG 2.1](https://www.w3.org/TR/WCAG21/), [ARIA APG](https://www.w3.org/WAI/ARIA/apg/) | Accessible names, roles and keyboard patterns |
 | **Svelte Testing Library** | [@testing-library/svelte](https://testing-library.com/docs/svelte-testing-library/intro/) | Component unit tests with Vitest |
@@ -157,3 +157,13 @@ pnpm nx test-storybook svelte-tw
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `svelte-tw` | Vitest V8 + Storybook Vitest | **95.9%** | **94.4%** | **93.2%** | **83.6%** | `>= 80%` | Passing |
 <!-- COVERAGE_TABLE_END -->
+
+## Standalone themed showcase
+
+```bash
+pnpm exec nx run svelte-tw:showcase
+pnpm exec nx run svelte-tw:build-showcase
+pnpm exec nx run svelte-tw:test-showcase
+```
+
+The showcase builds its component catalog from every component `*.stories.ts` file with Storybook portable stories (`composeStories`), so each story is a live example on its component's page (`#/components/<id>`) with a "Show code" snippet. A new story appears in the showcase without any extra code. `showcase/stories.spec.ts` (run by `nx test svelte-tw`) fails when a story file is missing from the catalog or an example fails to render.

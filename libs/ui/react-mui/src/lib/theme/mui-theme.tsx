@@ -186,21 +186,46 @@ declare module '@mui/material/Tabs' {
 }
 
 /**
- * Supported Material 3 palette identifiers matching `ng-mat` Storybook palettes.
+ * Supported Material 3 theme identifiers shared across every `@mono-magic` UI library.
  */
 export type MagicPaletteName =
-  | 'azure-blue'
-  | 'light-theme'
-  | 'dark-theme'
-  | 'rose-red'
-  | 'cyan-orange'
-  | 'orange-red'
-  | 'magenta-violet';
+  | 'azure-blue' 
+  | 'light-theme' 
+  | 'dark-theme' 
+  | 'rose-red' 
+  | 'cyan-orange' 
+  | 'orange-red' 
+  | 'magenta-violet' 
+  | 'emerald-forest' 
+  | 'midnight-violet' 
+  | 'nordic-slate' 
+  | 'amber-copper';
 
-/** Seed colors for one named Material 3 palette (light or dark), converted into an MUI `Theme` by the palette factory. */
+/** Material Icons family a theme renders string icons with. */
+export type MagicIconStyle = 'filled' | 'outlined' | 'rounded' | 'sharp';
+
+/** CSS class (and bundled icon font) used for each `MagicIconStyle`. */
+export const MAGIC_ICON_STYLE_CLASS: Record<MagicIconStyle, string> = {
+  filled: 'material-icons',
+  outlined: 'material-icons-outlined',
+  rounded: 'material-icons-round',
+  sharp: 'material-icons-sharp',
+};
+
+/** Font stacks one theme applies to body copy and to headings. */
+export interface MagicThemeTypography {
+  /** Font stack for body copy, labels and controls. */
+  body: string;
+  /** Font stack for headings (`h1`–`h6`). */
+  display: string;
+}
+
+/** One named Material 3 theme: color roles plus its typography, icon style and corner radius. */
 export interface MagicPaletteDefinition {
   id: MagicPaletteName;
   displayName: string;
+  /** What the theme is designed for. */
+  description: string;
   mode: 'light' | 'dark';
   primary: string;
   onPrimary: string;
@@ -215,14 +240,22 @@ export interface MagicPaletteDefinition {
   tertiaryContainer: string;
   onTertiaryContainer: string;
   surface: string;
+  surfaceContainer: string;
   surfaceContainerHighest: string;
   onSurface: string;
   onSurfaceVariant: string;
   outline: string;
+  outlineVariant: string;
+  typography: MagicThemeTypography;
+  iconStyle: MagicIconStyle;
+  /** Base corner radius in px for surfaces and controls. */
+  radius: number;
 }
 
 /**
- * Exact 7 Material 3 palette definitions shared across `@mono-magic` UI libraries.
+ * The 11 Material 3 themes shared across `@mono-magic` UI libraries. Color roles are
+ * generated from each theme's primary and tertiary seed colors with Material's HCT
+ * tonal palettes, so every pairing meets Material 3 contrast guidance.
  */
 export const MAGIC_PALETTE_DEFINITIONS: Record<
   MagicPaletteName,
@@ -230,157 +263,355 @@ export const MAGIC_PALETTE_DEFINITIONS: Record<
 > = {
   'azure-blue': {
     id: 'azure-blue',
-    displayName: 'Azure Blue (Light)',
+    displayName: 'Azure (Light)',
+    description:
+      'The dependable default for everyday product UI: clear-sky blue with a warm amber accent.',
     mode: 'light',
-    primary: '#005cbb',
+    primary: '#055ac2',
     onPrimary: '#ffffff',
-    primaryContainer: '#d7e3ff',
-    onPrimaryContainer: '#001b3f',
-    secondary: '#565e71',
+    primaryContainer: '#d8e2ff',
+    onPrimaryContainer: '#004395',
+    secondary: '#575e71',
     onSecondary: '#ffffff',
-    secondaryContainer: '#dae2f9',
-    onSecondaryContainer: '#131c2b',
-    tertiary: '#343dff',
+    secondaryContainer: '#dbe2f9',
+    onSecondaryContainer: '#3f4759',
+    tertiary: '#8b5000',
     onTertiary: '#ffffff',
-    tertiaryContainer: '#e0e0ff',
-    onTertiaryContainer: '#00006e',
-    surface: '#faf9fd',
-    surfaceContainerHighest: '#e3e2e6',
+    tertiaryContainer: '#ffdcbe',
+    onTertiaryContainer: '#6a3c00',
+    surface: '#faf9fe',
+    surfaceContainer: '#eeedf3',
+    surfaceContainerHighest: '#e3e2e7',
     onSurface: '#1a1b1f',
-    onSurfaceVariant: '#44474e',
-    outline: '#74777f',
+    onSurfaceVariant: '#434750',
+    outline: '#747781',
+    outlineVariant: '#c4c6d1',
+    typography: {
+      body: 'Roboto, "Helvetica Neue", Arial, sans-serif',
+      display: 'Roboto, "Helvetica Neue", Arial, sans-serif',
+    },
+    iconStyle: 'filled',
+    radius: 12,
   },
   'light-theme': {
     id: 'light-theme',
-    displayName: 'Violet / Orange (Light)',
+    displayName: 'Iris (Light)',
+    description:
+      'Friendly and creative: iris violet with an apricot accent for consumer and onboarding flows.',
     mode: 'light',
-    primary: '#7d00fa',
+    primary: '#693ed5',
     onPrimary: '#ffffff',
-    primaryContainer: '#ecdcff',
-    onPrimaryContainer: '#270057',
-    secondary: '#645b70',
+    primaryContainer: '#e8ddff',
+    onPrimaryContainer: '#511cbd',
+    secondary: '#615b71',
     onSecondary: '#ffffff',
-    secondaryContainer: '#eadef7',
-    onSecondaryContainer: '#1f182a',
-    tertiary: '#964900',
+    secondaryContainer: '#e8def8',
+    onSecondaryContainer: '#494458',
+    tertiary: '#a43c25',
     onTertiary: '#ffffff',
-    tertiaryContainer: '#ffdcc7',
-    onTertiaryContainer: '#311300',
-    surface: '#fef8fc',
-    surfaceContainerHighest: '#e6e1e6',
-    onSurface: '#1d1b1e',
-    onSurfaceVariant: '#4a454e',
-    outline: '#7b757f',
+    tertiaryContainer: '#ffdad2',
+    onTertiaryContainer: '#842510',
+    surface: '#fdf7ff',
+    surfaceContainer: '#f2ecf4',
+    surfaceContainerHighest: '#e6e1e9',
+    onSurface: '#1c1b20',
+    onSurfaceVariant: '#494551',
+    outline: '#7a7582',
+    outlineVariant: '#cac4d2',
+    typography: {
+      body: '"Plus Jakarta Sans", Roboto, "Helvetica Neue", Arial, sans-serif',
+      display: '"Plus Jakarta Sans", Roboto, "Helvetica Neue", Arial, sans-serif',
+    },
+    iconStyle: 'rounded',
+    radius: 16,
   },
   'dark-theme': {
     id: 'dark-theme',
-    displayName: 'Green / Orange (Dark)',
+    displayName: 'Terminal (Dark)',
+    description:
+      'A focused dark workspace for developer and operations tools: phosphor green with terminal amber.',
     mode: 'dark',
-    primary: '#02e600',
-    onPrimary: '#013a00',
-    primaryContainer: '#015300',
-    onPrimaryContainer: '#78ff6c',
-    secondary: '#bbcbb2',
-    onSecondary: '#263422',
-    secondaryContainer: '#3c4b37',
-    onSecondaryContainer: '#d7e8cd',
-    tertiary: '#ffb787',
-    onTertiary: '#502400',
-    tertiaryContainer: '#723600',
-    onTertiaryContainer: '#ffdcc7',
-    surface: '#121410',
-    surfaceContainerHighest: '#333531',
-    onSurface: '#e2e3dc',
-    onSurfaceVariant: '#c3c8bc',
-    outline: '#8d9387',
+    primary: '#57df8d',
+    onPrimary: '#00391c',
+    primaryContainer: '#00522b',
+    onPrimaryContainer: '#75fca7',
+    secondary: '#b6ccb8',
+    onSecondary: '#223527',
+    secondaryContainer: '#384b3c',
+    onSecondaryContainer: '#d2e8d4',
+    tertiary: '#f7bd4f',
+    onTertiary: '#422c00',
+    tertiaryContainer: '#5f4100',
+    onTertiaryContainer: '#ffdeaa',
+    surface: '#101411',
+    surfaceContainer: '#1d211d',
+    surfaceContainerHighest: '#323632',
+    onSurface: '#e0e3dd',
+    onSurfaceVariant: '#bfc9be',
+    outline: '#8a9389',
+    outlineVariant: '#404941',
+    typography: {
+      body: 'Inter, Roboto, "Helvetica Neue", Arial, sans-serif',
+      display: '"Space Grotesk", Roboto, "Helvetica Neue", Arial, sans-serif',
+    },
+    iconStyle: 'sharp',
+    radius: 4,
   },
   'rose-red': {
     id: 'rose-red',
-    displayName: 'Rose Red (Light)',
+    displayName: 'Rosewood (Light)',
+    description:
+      'Editorial and expressive: deep rose with a brick accent for lifestyle, beauty and publishing.',
     mode: 'light',
-    primary: '#ba005c',
+    primary: '#b5185e',
     onPrimary: '#ffffff',
     primaryContainer: '#ffd9e1',
-    onPrimaryContainer: '#3f001b',
-    secondary: '#74565d',
+    onPrimaryContainer: '#8e0047',
+    secondary: '#74565e',
     onSecondary: '#ffffff',
     secondaryContainer: '#ffd9e1',
-    onSecondaryContainer: '#2b151b',
-    tertiary: '#c00100',
+    onSecondaryContainer: '#5b3f46',
+    tertiary: '#a33c2b',
     onTertiary: '#ffffff',
     tertiaryContainer: '#ffdad4',
-    onTertiaryContainer: '#410000',
+    onTertiaryContainer: '#832516',
     surface: '#fff8f8',
-    surfaceContainerHighest: '#ece0e1',
-    onSurface: '#201a1b',
-    onSurfaceVariant: '#524346',
-    outline: '#847376',
+    surfaceContainer: '#fbeaec',
+    surfaceContainerHighest: '#efdfe1',
+    onSurface: '#22191b',
+    onSurfaceVariant: '#544246',
+    outline: '#867276',
+    outlineVariant: '#d9c0c5',
+    typography: {
+      body: 'Inter, Roboto, "Helvetica Neue", Arial, sans-serif',
+      display: 'Fraunces, Georgia, "Times New Roman", serif',
+    },
+    iconStyle: 'outlined',
+    radius: 20,
   },
   'cyan-orange': {
     id: 'cyan-orange',
-    displayName: 'Cyan Orange (Dark)',
+    displayName: 'Deep Sea (Dark)',
+    description:
+      'High-contrast dark for dashboards and analytics: luminous cyan balanced by a complementary orange.',
     mode: 'dark',
-    primary: '#00dddd',
-    onPrimary: '#003737',
-    primaryContainer: '#004f4f',
-    onPrimaryContainer: '#4ffbfb',
-    secondary: '#b0cccb',
-    onSecondary: '#1b3534',
-    secondaryContainer: '#324b4b',
-    onSecondaryContainer: '#cce8e7',
-    tertiary: '#ffb787',
+    primary: '#49d7f4',
+    onPrimary: '#00363f',
+    primaryContainer: '#004e5b',
+    onPrimaryContainer: '#a8edff',
+    secondary: '#b2cbd2',
+    onSecondary: '#1c3439',
+    secondaryContainer: '#334a50',
+    onSecondaryContainer: '#cee7ee',
+    tertiary: '#ffb786',
     onTertiary: '#502400',
     tertiaryContainer: '#723600',
-    onTertiaryContainer: '#ffdcc7',
-    surface: '#101414',
-    surfaceContainerHighest: '#313635',
-    onSurface: '#e0e3e2',
-    onSurfaceVariant: '#bec9c8',
-    outline: '#889392',
+    onTertiaryContainer: '#ffdcc6',
+    surface: '#0f1416',
+    surfaceContainer: '#1b2122',
+    surfaceContainerHighest: '#303637',
+    onSurface: '#dee3e5',
+    onSurfaceVariant: '#bcc9cd',
+    outline: '#869397',
+    outlineVariant: '#3d494c',
+    typography: {
+      body: 'Inter, Roboto, "Helvetica Neue", Arial, sans-serif',
+      display: 'Inter, Roboto, "Helvetica Neue", Arial, sans-serif',
+    },
+    iconStyle: 'outlined',
+    radius: 8,
   },
   'orange-red': {
     id: 'orange-red',
-    displayName: 'Orange Red (Light)',
+    displayName: 'Terracotta (Light)',
+    description:
+      'Warm and welcoming: burnt orange on cream surfaces for food, hospitality and commerce.',
     mode: 'light',
-    primary: '#964900',
+    primary: '#9a460d',
     onPrimary: '#ffffff',
-    primaryContainer: '#ffdcc7',
-    onPrimaryContainer: '#311300',
-    secondary: '#755846',
+    primaryContainer: '#ffdbca',
+    onPrimaryContainer: '#783200',
+    secondary: '#765848',
     onSecondary: '#ffffff',
-    secondaryContainer: '#ffdcc7',
-    onSecondaryContainer: '#2b1709',
-    tertiary: '#c00100',
+    secondaryContainer: '#ffdbca',
+    onSecondaryContainer: '#5c4032',
+    tertiary: '#ae2f32',
     onTertiary: '#ffffff',
-    tertiaryContainer: '#ffdad4',
-    onTertiaryContainer: '#410000',
-    surface: '#fff8f5',
-    surfaceContainerHighest: '#ece0da',
-    onSurface: '#201a17',
-    onSurfaceVariant: '#52443c',
-    outline: '#84746a',
+    tertiaryContainer: '#ffdad7',
+    onTertiaryContainer: '#8c151d',
+    surface: '#fff8f6',
+    surfaceContainer: '#ffeae0',
+    surfaceContainerHighest: '#f4ded4',
+    onSurface: '#241913',
+    onSurfaceVariant: '#574238',
+    outline: '#8b7266',
+    outlineVariant: '#dfc0b2',
+    typography: {
+      body: '"Plus Jakarta Sans", Roboto, "Helvetica Neue", Arial, sans-serif',
+      display: 'Fraunces, Georgia, "Times New Roman", serif',
+    },
+    iconStyle: 'rounded',
+    radius: 16,
   },
   'magenta-violet': {
     id: 'magenta-violet',
-    displayName: 'Magenta Violet (Dark)',
+    displayName: 'Nebula (Dark)',
+    description:
+      'Vivid night mode for media and entertainment: glowing magenta with a violet accent.',
     mode: 'dark',
-    primary: '#ffabf3',
-    onPrimary: '#5b005b',
-    primaryContainer: '#810081',
-    onPrimaryContainer: '#ffd7f5',
-    secondary: '#dabfd2',
-    onSecondary: '#3d2b3a',
-    secondaryContainer: '#554151',
-    onSecondaryContainer: '#f7daee',
-    tertiary: '#d5baff',
-    onTertiary: '#410089',
-    tertiaryContainer: '#5f00c0',
-    onTertiaryContainer: '#ecdcff',
-    surface: '#161215',
-    surfaceContainerHighest: '#383337',
-    onSurface: '#e9e0e4',
-    onSurfaceVariant: '#d0c3cc',
-    outline: '#9a8d95',
+    primary: '#fface9',
+    onPrimary: '#5d0054',
+    primaryContainer: '#840077',
+    onPrimaryContainer: '#ffd7f1',
+    secondary: '#dcbed0',
+    onSecondary: '#3e2a38',
+    secondaryContainer: '#56404f',
+    onSecondaryContainer: '#f9daed',
+    tertiary: '#cebdff',
+    onTertiary: '#390094',
+    tertiaryContainer: '#5028ae',
+    onTertiaryContainer: '#e8ddff',
+    surface: '#181216',
+    surfaceContainer: '#241e22',
+    surfaceContainerHighest: '#3a3337',
+    onSurface: '#ecdfe5',
+    onSurfaceVariant: '#d4c1cc',
+    outline: '#9d8c96',
+    outlineVariant: '#50434b',
+    typography: {
+      body: '"Plus Jakarta Sans", Roboto, "Helvetica Neue", Arial, sans-serif',
+      display: '"Space Grotesk", Roboto, "Helvetica Neue", Arial, sans-serif',
+    },
+    iconStyle: 'rounded',
+    radius: 20,
+  },
+  'emerald-forest': {
+    id: 'emerald-forest',
+    displayName: 'Emerald Forest (Light)',
+    description:
+      'Calm and grounded: pine green, sage and clay on warm paper for wellbeing, finance and sustainability.',
+    mode: 'light',
+    primary: '#136c48',
+    onPrimary: '#ffffff',
+    primaryContainer: '#a2f4c7',
+    onPrimaryContainer: '#005234',
+    secondary: '#4d6356',
+    onSecondary: '#ffffff',
+    secondaryContainer: '#d0e8d7',
+    onSecondaryContainer: '#364b3f',
+    tertiary: '#835424',
+    onTertiary: '#ffffff',
+    tertiaryContainer: '#ffdcc0',
+    onTertiaryContainer: '#683d0e',
+    surface: '#fff8ef',
+    surfaceContainer: '#f5eddf',
+    surfaceContainerHighest: '#e9e2d4',
+    onSurface: '#1e1b13',
+    onSurfaceVariant: '#4c4635',
+    outline: '#7e7763',
+    outlineVariant: '#cfc6af',
+    typography: {
+      body: 'Inter, Roboto, "Helvetica Neue", Arial, sans-serif',
+      display: 'Fraunces, Georgia, "Times New Roman", serif',
+    },
+    iconStyle: 'outlined',
+    radius: 12,
+  },
+  'midnight-violet': {
+    id: 'midnight-violet',
+    displayName: 'Midnight Violet (Dark)',
+    description:
+      'Obsidian canvas with electric violet and neon teal for bold, technical, cyberpunk-leaning products.',
+    mode: 'dark',
+    primary: '#d0bcff',
+    onPrimary: '#3c0091',
+    primaryContainer: '#5516be',
+    onPrimaryContainer: '#e9ddff',
+    secondary: '#ccc2db',
+    onSecondary: '#332d41',
+    secondaryContainer: '#4a4458',
+    onSecondaryContainer: '#e8def8',
+    tertiary: '#3cddc7',
+    onTertiary: '#003731',
+    tertiaryContainer: '#005047',
+    onTertiaryContainer: '#62fae3',
+    surface: '#131316',
+    surfaceContainer: '#1f1f23',
+    surfaceContainerHighest: '#343438',
+    onSurface: '#e4e1e6',
+    onSurfaceVariant: '#c6c5d0',
+    outline: '#90909a',
+    outlineVariant: '#45464f',
+    typography: {
+      body: '"Space Grotesk", Roboto, "Helvetica Neue", Arial, sans-serif',
+      display: '"Space Grotesk", Roboto, "Helvetica Neue", Arial, sans-serif',
+    },
+    iconStyle: 'sharp',
+    radius: 2,
+  },
+  'nordic-slate': {
+    id: 'nordic-slate',
+    displayName: 'Nordic Slate (Light)',
+    description:
+      'Understated enterprise neutral: cool slate with ice-blue highlights for dense back-office screens.',
+    mode: 'light',
+    primary: '#4b6078',
+    onPrimary: '#ffffff',
+    primaryContainer: '#d0e4ff',
+    onPrimaryContainer: '#33485f',
+    secondary: '#526070',
+    onSecondary: '#ffffff',
+    secondaryContainer: '#d6e4f7',
+    onSecondaryContainer: '#3b4857',
+    tertiary: '#00658e',
+    onTertiary: '#ffffff',
+    tertiaryContainer: '#c6e7ff',
+    onTertiaryContainer: '#004c6c',
+    surface: '#faf9fb',
+    surfaceContainer: '#efedf0',
+    surfaceContainerHighest: '#e3e2e4',
+    onSurface: '#1b1c1d',
+    onSurfaceVariant: '#43474d',
+    outline: '#73777e',
+    outlineVariant: '#c3c6cd',
+    typography: {
+      body: 'Inter, Roboto, "Helvetica Neue", Arial, sans-serif',
+      display: 'Inter, Roboto, "Helvetica Neue", Arial, sans-serif',
+    },
+    iconStyle: 'outlined',
+    radius: 6,
+  },
+  'amber-copper': {
+    id: 'amber-copper',
+    displayName: 'Amber Copper (Dark)',
+    description:
+      'Espresso-dark surfaces with rich amber and copper for premium, crafted, late-evening experiences.',
+    mode: 'dark',
+    primary: '#ffb94c',
+    onPrimary: '#442b00',
+    primaryContainer: '#624000',
+    onPrimaryContainer: '#ffddb2',
+    secondary: '#ddc2a1',
+    onSecondary: '#3e2e16',
+    secondaryContainer: '#56442a',
+    onSecondaryContainer: '#fadebc',
+    tertiary: '#ffb596',
+    onTertiary: '#581e00',
+    tertiaryContainer: '#753313',
+    onTertiaryContainer: '#ffdbcd',
+    surface: '#1b110a',
+    surfaceContainer: '#281e15',
+    surfaceContainerHighest: '#3e3229',
+    onSurface: '#f3dfd1',
+    onSurfaceVariant: '#dcc2ae',
+    outline: '#a48c7a',
+    outlineVariant: '#564334',
+    typography: {
+      body: 'Roboto, "Helvetica Neue", Arial, sans-serif',
+      display: 'Fraunces, Georgia, "Times New Roman", serif',
+    },
+    iconStyle: 'filled',
+    radius: 12,
   },
 };
 
@@ -460,14 +691,22 @@ export const MAGIC_SHAPE_RADIUS: Record<ButtonShape, number | undefined> = {
   pill: 999,
 };
 
+/** Themes whose `radius` is at least this many px render default-shaped controls as pills. */
+export const MAGIC_PILL_RADIUS_THRESHOLD = 12;
+
 /**
- * Creates a Material 3 configured MUI theme for one of the 7 Magic palettes.
+ * Creates a Material 3 configured MUI theme (colors, typography, icon style and shape) for one Magic theme.
  */
 export function createMagicMuiTheme(
   palette: MagicPaletteName = 'azure-blue',
 ): Theme {
   const def = MAGIC_PALETTE_DEFINITIONS[palette];
   const semantic = SEMANTIC_TOKENS[def.mode];
+  const displayType = { fontFamily: def.typography.display };
+  // Soft themes keep Material's fully rounded controls; crisp themes square them off.
+  const controlRadius =
+    def.radius >= MAGIC_PILL_RADIUS_THRESHOLD ? MAGIC_SHAPE_RADIUS.pill : def.radius;
+  const largeRadius = def.radius * 2;
 
   return createTheme({
     palette: {
@@ -536,17 +775,28 @@ export function createMagicMuiTheme(
       },
     },
     typography: {
-      fontFamily: 'Roboto, "Open Sans", sans-serif',
+      fontFamily: def.typography.body,
+      h1: displayType,
+      h2: displayType,
+      h3: displayType,
+      h4: displayType,
+      h5: displayType,
+      h6: displayType,
     },
     shape: {
-      borderRadius: 12,
+      borderRadius: def.radius,
     },
     components: {
+      MuiIcon: {
+        defaultProps: {
+          baseClassName: MAGIC_ICON_STYLE_CLASS[def.iconStyle],
+        },
+      },
       MuiButton: {
         styleOverrides: {
           root: {
             textTransform: 'none',
-            borderRadius: 9999,
+            borderRadius: controlRadius,
             fontWeight: 600,
           },
         },
@@ -557,15 +807,15 @@ export function createMagicMuiTheme(
             backgroundColor: def.surface,
             color: def.onSurface,
             backgroundImage: 'none',
-            borderRadius: 24,
-            border: `1px solid ${def.outline}`,
+            borderRadius: largeRadius,
+            border: `1px solid ${def.outlineVariant}`,
           },
         },
       },
       MuiAlert: {
         styleOverrides: {
           root: {
-            borderRadius: 12,
+            borderRadius: def.radius,
           },
         },
       },
@@ -598,7 +848,7 @@ export function createMagicMuiTheme(
             color: def.onSurface,
             backgroundImage: 'none',
             borderColor: def.outline,
-            borderRadius: 12,
+            borderRadius: def.radius,
             '&::before': {
               display: 'none',
             },
@@ -619,7 +869,7 @@ export function createMagicMuiTheme(
       MuiSnackbar: {
         styleOverrides: {
           root: {
-            borderRadius: 12,
+            borderRadius: def.radius,
           },
         },
       },
@@ -628,17 +878,14 @@ export function createMagicMuiTheme(
 }
 
 /**
- * Prebuilt MUI theme instances for all 7 Material 3 palettes.
+ * Prebuilt MUI theme instances for every Magic theme.
  */
-export const MAGIC_MUI_THEMES: Record<MagicPaletteName, Theme> = {
-  'azure-blue': createMagicMuiTheme('azure-blue'),
-  'light-theme': createMagicMuiTheme('light-theme'),
-  'dark-theme': createMagicMuiTheme('dark-theme'),
-  'rose-red': createMagicMuiTheme('rose-red'),
-  'cyan-orange': createMagicMuiTheme('cyan-orange'),
-  'orange-red': createMagicMuiTheme('orange-red'),
-  'magenta-violet': createMagicMuiTheme('magenta-violet'),
-};
+export const MAGIC_MUI_THEMES = Object.fromEntries(
+  (Object.keys(MAGIC_PALETTE_DEFINITIONS) as MagicPaletteName[]).map((name) => [
+    name,
+    createMagicMuiTheme(name),
+  ]),
+) as Record<MagicPaletteName, Theme>;
 
 /**
  * Default Material 3 theme (`azure-blue`), preserved for backwards compatibility.
@@ -689,7 +936,7 @@ export interface MagicMuiThemeProviderProps {
 }
 
 /**
- * Provides a Material 3 Magic MUI theme (7 built-in palettes or a custom `Theme`).
+ * Provides a Material 3 Magic MUI theme (built-in themes or a custom `Theme`).
  */
 export function MagicMuiThemeProvider({
   palette = 'azure-blue',

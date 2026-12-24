@@ -16,6 +16,11 @@ import type {
   FirebaseStorageMetadataLike,
 } from './firebase-types.js';
 
+/**
+ * Maps Firebase object metadata to {@link StorageObjectMeta}. The real SDK
+ * reports `{}` for objects without custom metadata; that becomes `undefined`,
+ * matching the proto wire shape (an empty map decodes to no metadata).
+ */
 function mapFirebaseStorageMeta(meta: FirebaseStorageMetadataLike): StorageObjectMeta {
   return {
     key: meta.fullPath,
@@ -23,7 +28,10 @@ function mapFirebaseStorageMeta(meta: FirebaseStorageMetadataLike): StorageObjec
     contentType: meta.contentType ?? 'application/octet-stream',
     etag: meta.md5Hash,
     updatedAtEpochMs: Date.parse(meta.updated) || Date.now(),
-    metadata: meta.customMetadata,
+    metadata:
+      meta.customMetadata && Object.keys(meta.customMetadata).length > 0
+        ? meta.customMetadata
+        : undefined,
   };
 }
 

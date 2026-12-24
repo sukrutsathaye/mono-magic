@@ -13,6 +13,7 @@ import {
 import {
   createMagicVuetify,
   MAGIC_VUETIFY_PALETTES,
+  MAGIC_VUETIFY_THEME_TOKENS,
   resolveMagicVuetifyTheme,
 } from './vuetify';
 
@@ -86,5 +87,29 @@ describe('vue-vuetify theme helpers', () => {
     expect(resolveMagicVuetifyTheme('unknown-palette')).toBe('magicLight');
     expect(resolveMagicVuetifyTheme(undefined)).toBe('magicLight');
   });
-});
 
+  it('defines 11 named themes with colors, typefaces, icon style and radius', () => {
+    const names = Object.keys(MAGIC_VUETIFY_PALETTES);
+    expect(names).toHaveLength(11);
+    expect(Object.keys(MAGIC_VUETIFY_THEME_TOKENS)).toEqual(names);
+
+    for (const name of names as (keyof typeof MAGIC_VUETIFY_PALETTES)[]) {
+      const tokens = MAGIC_VUETIFY_THEME_TOKENS[name];
+      expect(MAGIC_VUETIFY_PALETTES[name].variables).toEqual({
+        'magic-font-body': tokens.bodyFontFamily,
+        'magic-font-display': tokens.displayFontFamily,
+        'magic-radius': `${tokens.radius}px`,
+        'magic-icon-style': tokens.iconStyle,
+      });
+    }
+
+    const terminal = MAGIC_VUETIFY_PALETTES['dark-theme'];
+    expect(terminal.dark).toBe(true);
+    expect(terminal.colors?.primary).toBe('#57df8d');
+    expect(MAGIC_VUETIFY_THEME_TOKENS['dark-theme']).toMatchObject({
+      iconStyle: 'sharp',
+      radius: 4,
+    });
+    expect(MAGIC_VUETIFY_PALETTES['nordic-slate'].dark).toBe(false);
+  });
+});

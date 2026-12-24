@@ -33,10 +33,29 @@ export interface PortalCoverageProject {
   readonly files: readonly PortalCoverageFile[];
 }
 
+/** One button on a portal card (View Storybook, View Showcase, a test report, ...). */
+export interface PortalCardAction {
+  /** Button label. */
+  readonly label: string;
+  /** Link target, relative to the portal or absolute for external pages. */
+  readonly href: string;
+  /** `contained` (default) for main actions, `text` for secondary links. */
+  readonly variant?: 'contained' | 'text';
+}
+
+/** A showcase, app or library card: the catalog item plus its action buttons. */
+export interface PortalCard extends MagicShowcaseItem {
+  /** Buttons in display order; when absent the primary/secondary links are used. */
+  readonly actions?: readonly PortalCardAction[];
+}
+
 export interface PortalManifest {
   readonly generatedAt: string;
   readonly commitSha?: string;
-  readonly showcases: readonly MagicShowcaseItem[];
+  /** UI library showcases (`storybook`/`widgetbook`) and deployed apps (`app`). */
+  readonly showcases: readonly PortalCard[];
+  /** Non-UI libraries (data-access, utils, interfaces) with their test reports. */
+  readonly libraries?: readonly PortalCard[];
   readonly coverage: readonly PortalCoverageProject[];
 }
 
@@ -59,6 +78,11 @@ export const DEFAULT_PORTAL_MANIFEST: PortalManifest = {
       primaryLabel: 'Open Storybook',
       secondaryHref: './coverage/react-mui/unit/index.html',
       secondaryLabel: 'Unit Coverage',
+      actions: [
+        { label: 'View Storybook', href: './react-mui/' },
+        { label: 'View Showcase', href: './react-mui/showcase/' },
+        { label: 'Unit test report', href: './react-mui/coverage/unit/', variant: 'text' },
+      ],
       status: 'passing',
       metrics: [
         { label: 'Unit Lines', value: 96, threshold: 80 },
@@ -151,6 +175,30 @@ export const DEFAULT_PORTAL_MANIFEST: PortalManifest = {
         { label: 'Unit Lines', value: 97.5, threshold: 80 },
         { label: 'Branches', value: 86.7, threshold: 80 },
       ],
+    },
+    {
+      id: 'reflective-learning-web',
+      title: 'reflective-learning-web',
+      packageName: '@mono-magic/reflective-learning-web',
+      category: 'app',
+      framework: 'angular',
+      description: 'Reflective Learning: read, quiz and track progress.',
+      actions: [{ label: 'Open app', href: './reflective-learning-web/' }],
+      status: 'passing',
+      metrics: [],
+    },
+  ],
+  libraries: [
+    {
+      id: 'data-access-ts-supabase',
+      title: 'data-access-ts-supabase',
+      packageName: '@mono-magic/data-access-ts-supabase',
+      category: 'data-access',
+      framework: 'ts',
+      description: '@mono-magic/data-access-ts-supabase · Vitest V8',
+      actions: [{ label: 'Unit test report', href: './coverage/data-access-ts-supabase/index.html' }],
+      status: 'passing',
+      metrics: [{ label: 'Lines', value: 91.2, threshold: 80 }],
     },
   ],
   coverage: [

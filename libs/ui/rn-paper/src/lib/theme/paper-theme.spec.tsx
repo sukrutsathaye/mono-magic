@@ -13,6 +13,7 @@ import {
   MAGIC_PAPER_PALETTE_OPTIONS,
   MAGIC_PAPER_SHAPE_RADIUS,
   MAGIC_PAPER_SIZE_METRICS,
+  MAGIC_PAPER_THEME_TOKENS,
   MAGIC_PAPER_THEMES,
   magicPaperTheme,
   MagicPaperProvider,
@@ -52,50 +53,78 @@ describe('paper-theme (Material 3 palettes & semantic tokens)', () => {
     {
       name: 'azure-blue',
       dark: false,
-      primary: '#005cbb',
-      surface: '#faf9fd',
+      primary: '#055ac2',
+      surface: '#faf9fe',
       error: '#ba1a1a',
     },
     {
       name: 'light-theme',
       dark: false,
-      primary: '#7d00fa',
-      surface: '#fef8fc',
+      primary: '#693ed5',
+      surface: '#fdf7ff',
       error: '#ba1a1a',
     },
     {
       name: 'dark-theme',
       dark: true,
-      primary: '#02e600',
-      surface: '#121410',
+      primary: '#57df8d',
+      surface: '#101411',
       error: '#ffb4ab',
     },
     {
       name: 'rose-red',
       dark: false,
-      primary: '#ba005c',
+      primary: '#b5185e',
       surface: '#fff8f8',
       error: '#ba1a1a',
     },
     {
       name: 'cyan-orange',
       dark: true,
-      primary: '#00dddd',
-      surface: '#101414',
+      primary: '#49d7f4',
+      surface: '#0f1416',
       error: '#ffb4ab',
     },
     {
       name: 'orange-red',
       dark: false,
-      primary: '#964900',
-      surface: '#fff8f5',
+      primary: '#9a460d',
+      surface: '#fff8f6',
       error: '#ba1a1a',
     },
     {
       name: 'magenta-violet',
       dark: true,
-      primary: '#ffabf3',
-      surface: '#161215',
+      primary: '#fface9',
+      surface: '#181216',
+      error: '#ffb4ab',
+    },
+    {
+      name: 'emerald-forest',
+      dark: false,
+      primary: '#136c48',
+      surface: '#fff8ef',
+      error: '#ba1a1a',
+    },
+    {
+      name: 'midnight-violet',
+      dark: true,
+      primary: '#d0bcff',
+      surface: '#131316',
+      error: '#ffb4ab',
+    },
+    {
+      name: 'nordic-slate',
+      dark: false,
+      primary: '#4b6078',
+      surface: '#faf9fb',
+      error: '#ba1a1a',
+    },
+    {
+      name: 'amber-copper',
+      dark: true,
+      primary: '#ffb94c',
+      surface: '#1b110a',
       error: '#ffb4ab',
     },
   ];
@@ -111,13 +140,15 @@ describe('paper-theme (Material 3 palettes & semantic tokens)', () => {
       expect(theme.colors.background).toBe(surface);
       expect(theme.colors.error).toBe(error);
       expect(theme.colors.onBackground).toBe(theme.colors.onSurface);
+      expect(theme.roundness).toBe(MAGIC_PAPER_THEME_TOKENS[name].roundness);
+      expect(theme.magic).toBe(MAGIC_PAPER_THEME_TOKENS[name]);
     }
   );
 
   it('defaults createMagicPaperTheme and magicPaperTheme to azure-blue', () => {
     expect(createMagicPaperTheme()).toBe(MAGIC_PAPER_THEMES['azure-blue']);
     expect(magicPaperTheme).toBe(MAGIC_PAPER_THEMES['azure-blue']);
-    expect(MAGIC_PAPER_PALETTE_OPTIONS).toHaveLength(7);
+    expect(MAGIC_PAPER_PALETTE_OPTIONS).toHaveLength(11);
   });
 
   it('exposes exact size metrics and shape radii', () => {
@@ -141,22 +172,22 @@ describe('paper-theme (Material 3 palettes & semantic tokens)', () => {
     const darkTheme = createMagicPaperTheme('dark-theme');
 
     expect(resolveMagicPaperIntent('primary', lightTheme)).toEqual({
-      main: '#005cbb',
+      main: '#055ac2',
       onMain: '#ffffff',
-      container: '#d7e3ff',
-      onContainer: '#001b3f',
+      container: '#d8e2ff',
+      onContainer: '#004395',
     });
     expect(resolveMagicPaperIntent('secondary', lightTheme)).toEqual({
-      main: '#565e71',
+      main: '#575e71',
       onMain: '#ffffff',
-      container: '#dae2f9',
-      onContainer: '#131c2b',
+      container: '#dbe2f9',
+      onContainer: '#3f4759',
     });
     expect(resolveMagicPaperIntent('tertiary', lightTheme)).toEqual({
-      main: '#343dff',
+      main: '#8b5000',
       onMain: '#ffffff',
-      container: '#e0e0ff',
-      onContainer: '#00006e',
+      container: '#ffdcbe',
+      onContainer: '#6a3c00',
     });
     expect(resolveMagicPaperIntent('error', lightTheme)).toEqual({
       main: '#ba1a1a',
@@ -206,8 +237,8 @@ describe('paper-theme (Material 3 palettes & semantic tokens)', () => {
       </MagicPaperProvider>
     );
 
-    expect(screen.getByTestId('probe-primary').textContent).toBe('#00dddd');
-    expect(screen.getByTestId('probe-surface').textContent).toBe('#101414');
+    expect(screen.getByTestId('probe-primary').textContent).toBe('#49d7f4');
+    expect(screen.getByTestId('probe-surface').textContent).toBe('#0f1416');
     expect(screen.getByTestId('probe-dark').textContent).toBe('true');
     expect(screen.getByTestId('probe-success').textContent).toBe('#7fdc99');
     expect(screen.getByTestId('probe-warning').textContent).toBe('#ffb870');
@@ -225,7 +256,7 @@ describe('paper-theme (Material 3 palettes & semantic tokens)', () => {
       </MagicPaperProvider>
     );
 
-    expect(screen.getByTestId('probe-primary').textContent).toBe('#ba005c');
+    expect(screen.getByTestId('probe-primary').textContent).toBe('#b5185e');
     expect(screen.getByTestId('probe-dark').textContent).toBe('false');
     expect(screen.getByTestId('probe-intent-main').textContent).toBe('#8a5100');
   });
@@ -239,6 +270,43 @@ describe('paper-theme (Material 3 palettes & semantic tokens)', () => {
 
     expect(screen.getByTestId('probe-dark').textContent).toBe('true');
     expect(screen.getByTestId('probe-intent-main').textContent).toBe('#7fdc99');
+  });
+
+  it('gives each theme its own typefaces, icon style and roundness', () => {
+    expect(MAGIC_PAPER_THEME_TOKENS['dark-theme']).toMatchObject({
+      iconStyle: 'sharp',
+      roundness: 4,
+    });
+    expect(MAGIC_PAPER_THEME_TOKENS['rose-red'].displayFontFamily).toContain(
+      'Fraunces'
+    );
+    expect(MAGIC_PAPER_THEME_TOKENS['nordic-slate'].roundness).toBe(6);
+
+    if (Platform.OS === 'web') {
+      const terminal = createMagicPaperTheme('dark-theme');
+      expect(terminal.fonts.bodyMedium.fontFamily).toContain('Inter');
+      expect(terminal.fonts.headlineLarge.fontFamily).toContain(
+        'Space Grotesk'
+      );
+
+      render(
+        <MagicPaperProvider palette="dark-theme">
+          <PaperIcon source="search" size={20} testID="sharp-icon" />
+        </MagicPaperProvider>
+      );
+      const sheetCss = Array.from(
+        (
+          document.getElementById(
+            'react-native-stylesheet'
+          ) as HTMLStyleElement | null
+        )?.sheet?.cssRules ?? []
+      )
+        .map((rule) => rule.cssText)
+        .join('\n');
+      expect(screen.getByTestId('sharp-icon').textContent).toBe('search');
+      expect(sheetCss).toContain('Material Icons Sharp');
+      expect(document.getElementById('magic-theme-fonts')).toBeTruthy();
+    }
   });
 
   it('renders Material Icons ligatures via default PaperProvider settings and allows custom settings', () => {

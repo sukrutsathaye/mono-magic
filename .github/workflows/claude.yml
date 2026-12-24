@@ -46,14 +46,27 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
-          fetch-depth: 1
+          # Full history so Claude can diff against dev and see every commit on the PR branch.
+          fetch-depth: 0
+
+      # Node, pnpm and workspace deps, so Claude can run nx lint/test/typecheck and the repo
+      # sync checks when asked to fix failing CI.
+      - uses: ./.github/actions/setup-pnpm
 
       - uses: anthropics/claude-code-action@v1
+        env:
+          NX_NO_CLOUD: 'true'
+          # Stop the repo's Claude Code Stop/PreCompact hook from pushing wip/<branch> snapshots from CI.
+          MM_CHECKPOINT_WIP: 'off'
         with:
+          # Lets Claude read CI check runs and job logs on the PR.
+          additional_permissions: |
+            actions: read
           # Whichever secret is set is used; the other resolves to an empty string.
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           claude_args: |
+            --allowedTools "Bash(pnpm:*),Bash(node:*),Bash(git:*),Bash(uv:*),Bash(gh api:*)"
             --append-system-prompt "Follow CLAUDE.md and AGENTS.md. Open PRs against dev, never main. Use Conventional Commits. Do not add Co-Authored-By or 'Generated with Claude Code' trailers to commits or PR bodies."

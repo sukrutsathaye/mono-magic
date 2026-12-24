@@ -69,13 +69,15 @@ export default defineConfig(() => ({
     projects: [
       {
         extends: true as const,
+        // Showcase specs mount stories whose `template` strings need Vue's runtime compiler.
+        resolve: { alias: { vue: 'vue/dist/vue.esm-bundler.js' } },
         test: {
           name: 'vue-vuetify',
           watch: false,
           globals: true,
           environment: 'jsdom',
           setupFiles: ['./src/test-setup.ts'],
-          include: ['src/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts}'],
+          include: ['src/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts}', 'showcase/**/*.spec.ts'],
           reporters: ['default'],
           server: {
             deps: {

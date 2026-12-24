@@ -88,11 +88,25 @@ export function runDataRepositoryContractTests(
 }
 
 /**
+ * Options for {@link runAuthProviderContractTests}.
+ */
+export interface AuthContractOptions {
+  /**
+   * Email used for sign-up and sign-in. Live backends keep users between runs,
+   * so integration suites pass a unique address per run.
+   * @defaultValue `'contract@example.com'`
+   */
+  readonly email?: string;
+}
+
+/**
  * Shared Liskov Substitution compliance suite for {@link IAuthProvider} adapters.
  */
 export function runAuthProviderContractTests(
   createAuthProvider: () => Promise<IAuthProvider>,
+  options: AuthContractOptions = {},
 ): void {
+  const email = options.email ?? 'contract@example.com';
   describe('IAuthProvider Contract Compliance', () => {
     it('supports signUp, signIn, getCurrentSession, verifyToken, refreshToken, and signOut', async () => {
       const auth = await createAuthProvider();
@@ -103,7 +117,7 @@ export function runAuthProviderContractTests(
 
       const signedUp = expectOk(
         await auth.signUpWithEmail({
-          email: 'contract@example.com',
+          email,
           password: 'StrongPassword123!',
           displayName: 'Contract User',
         }),
@@ -111,10 +125,10 @@ export function runAuthProviderContractTests(
       expect(roundtripAuthSessionProto(signedUp)).toEqual(signedUp);
 
       const session = expectOk(await auth.getCurrentSession());
-      expect(session?.user.email).toBe('contract@example.com');
+      expect(session?.user.email).toBe(email);
 
       const verified = expectOk(await auth.verifyToken(signedUp.accessToken));
-      expect(verified.email).toBe('contract@example.com');
+      expect(verified.email).toBe(email);
       expect(roundtripUserClaimsProto(verified)).toEqual(verified);
 
       const refreshed = expectOk(await auth.refreshToken(signedUp.refreshToken));
@@ -127,11 +141,11 @@ export function runAuthProviderContractTests(
 
       const signedIn = expectOk(
         await auth.signInWithEmail({
-          email: 'contract@example.com',
+          email,
           password: 'StrongPassword123!',
         }),
       );
-      expect(signedIn.user.email).toBe('contract@example.com');
+      expect(signedIn.user.email).toBe(email);
 
       unsubscribe();
       expect(events.length).toBeGreaterThanOrEqual(1);
@@ -163,7 +177,8 @@ export function runStorageProviderContractTests(
       const signedUrl = expectOk(
         await storage.getSignedUrl(key, { expiresInSeconds: 60, action: 'read' }),
       );
-      expect(signedUrl.url).toContain(key);
+      // Real backends URL-encode the object path (e.g. `contracts%2Fsample.txt`).
+      expect(decodeURIComponent(signedUrl.url)).toContain(key);
       expect(roundtripSignedUrlResponseProto(signedUrl)).toEqual(signedUrl);
 
       const listed = expectOk(await storage.list('contracts/'));

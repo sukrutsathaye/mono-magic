@@ -3,7 +3,13 @@
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/ui/fl-mat/lib",
-  "tags": ["scope:ui", "type:ui", "framework:flutter", "ds:material", "lang:dart"],
+  "tags": [
+    "scope:ui",
+    "type:ui",
+    "framework:flutter",
+    "ds:material",
+    "lang:dart"
+  ],
   "targets": {
     "lint": {
       "executor": "nx:run-commands",
@@ -22,7 +28,9 @@
     },
     "test-coverage": {
       "executor": "nx:run-commands",
-      "outputs": ["{projectRoot}/coverage"],
+      "outputs": [
+        "{projectRoot}/coverage"
+      ],
       "options": {
         "cwd": "libs/ui/fl-mat",
         "command": "flutter test --coverage"
@@ -38,10 +46,36 @@
     "build-widgetbook": {
       "executor": "nx:run-commands",
       "cache": true,
-      "outputs": ["{projectRoot}/build/web"],
+      "outputs": [
+        "{projectRoot}/build/web"
+      ],
       "options": {
         "cwd": "libs/ui/fl-mat",
         "command": "flutter build web --release -t lib/widgetbook.dart"
+      }
+    },
+    "showcase": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "libs/ui/fl-mat",
+        "command": "flutter run -d chrome -t lib/showcase.dart --web-port=4304"
+      }
+    },
+    "build-showcase": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "libs/ui/fl-mat",
+        "command": "flutter build web --release -t lib/showcase.dart --no-web-resources-cdn --output \"$PWD/../../../dist/showcase/fl-mat\""
+      },
+      "outputs": [
+        "{workspaceRoot}/dist/showcase/fl-mat"
+      ]
+    },
+    "typecheck-showcase": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "libs/ui/fl-mat",
+        "command": "flutter analyze lib/showcase.dart lib/showcase"
       }
     }
   }

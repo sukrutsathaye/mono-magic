@@ -82,7 +82,7 @@ export default defineConfig(() => ({
           globals: true,
           environment: 'jsdom',
           setupFiles: ['./src/test-setup.ts'],
-          include: ['src/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts}'],
+          include: ['src/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts}', 'showcase/**/*.spec.ts'],
           reporters: ['default'],
         },
       },

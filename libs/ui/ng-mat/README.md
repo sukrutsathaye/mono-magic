@@ -26,7 +26,7 @@ Angular Material (`22.2.x`) design-system component library adhering to **Atomic
 | **Angular Material & CDK** | [material.angular.dev](https://material.angular.dev/) | Material 3 component primitives and the CDK overlay / a11y utilities |
 | **Material 3 Theming (Sass)** | [Angular Material Theming](https://material.angular.dev/guide/theming) | `mat.theme()` palettes behind `@mono-magic/ng-mat/theme` |
 | **Signal Forms** | [Angular Forms](https://angular.dev/guide/forms) | `FormValueControl` / `FormCheckboxControl` bridges alongside `ControlValueAccessor` |
-| **Material Design 3** | [m3.material.io](https://m3.material.io/) | Color roles, variants, shapes and the 7 shared palettes |
+| **Material Design 3** | [m3.material.io](https://m3.material.io/) | Color roles, variants, shapes and the 11 shared themes |
 | **Atomic Design** | [Atomic Design (Brad Frost)](https://atomicdesign.bradfrost.com/) | Atom → molecule → organism tiers with 1:1 contract parity |
 | **WCAG 2.1 AA / WAI-ARIA APG** | [WCAG 2.1](https://www.w3.org/TR/WCAG21/), [ARIA APG](https://www.w3.org/WAI/ARIA/apg/) | Accessible names, roles and keyboard patterns |
 | **Storybook** | [Storybook Docs](https://storybook.js.org/docs) | Interactive stories, `play` tests and visual regression (`storybook-addon-vis`) |
@@ -108,7 +108,7 @@ Include the shipped theme entry point in your global stylesheet:
 @use '@mono-magic/ng-mat/theme' as magic;
 ```
 
-Or import `@mono-magic/ng-mat/theme/styles.css`. Available palette classes: `light-theme`, `dark-theme`, `rose-red`, `cyan-orange`, `orange-red`, `azure-blue`, and `magenta-violet`, paired with utility classes for size (`magic-size-{xs..xl}`), semantic color intent (`magic-color-{primary,secondary,tertiary,success,warning,error,neutral}`), and shape (`magic-shape-{square,rounded,pill}`).
+Or import `@mono-magic/ng-mat/theme/styles.css`. Available theme classes: `azure-blue`, `light-theme`, `dark-theme`, `rose-red`, `cyan-orange`, `orange-red`, `magenta-violet`, `emerald-forest`, `midnight-violet`, `nordic-slate`, `amber-copper`. Each class sets its Material 3 color roles, typefaces (`--magic-font-body`, `--magic-font-display`), `<mat-icon>` family (`--magic-icon-font`) and corner radius (`--magic-radius`, scaled into `--mat-sys-corner-*`); host apps load the typefaces and the four Material Icons families. Theme classes are paired with utility classes for size (`magic-size-{xs..xl}`), semantic color intent (`magic-color-{primary,secondary,tertiary,success,warning,error,neutral}`), and shape (`magic-shape-{square,rounded,pill}`).
 
 ## Forms Integration
 
@@ -193,3 +193,14 @@ pnpm nx build-storybook ng-mat --configuration=ci
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `ng-mat` | Vitest V8 (AnalogJS) + Storybook Vitest | **95.9%** | **95.4%** | **95.3%** | **84.0%** | `>= 80%` | Passing |
 <!-- COVERAGE_TABLE_END -->
+
+## Standalone themed showcase
+
+The showcase is separate from Storybook/Widgetbook and stays out of the public library API.
+It contains overview, colors, typography, iconography and a searchable live gallery.
+The eleven themes remain selectable throughout.
+
+```bash
+pnpm exec nx run ng-mat:showcase
+pnpm exec nx run ng-mat:build-showcase
+```

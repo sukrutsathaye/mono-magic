@@ -55,5 +55,6 @@ export class ThemeSettingsComponent {
     this.mode.set(next);
     document.documentElement.style.colorScheme = next;
     document.documentElement.classList.toggle('dark-theme', next === 'dark');
+    document.documentElement.classList.toggle('light-theme', next !== 'dark');
   }
 }

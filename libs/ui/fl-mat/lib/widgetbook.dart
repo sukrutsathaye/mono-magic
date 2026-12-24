@@ -1,4 +1,4 @@
-/// Widgetbook 3.25 catalog shell for `fl_mat` configured with all 7 Material 3
+/// Widgetbook 3.25 catalog shell for `fl_mat` configured with all 11 Material 3
 /// palettes, ViewportAddon, TextScaleAddon, AlignmentAddon, and InspectorAddon.
 library;
 

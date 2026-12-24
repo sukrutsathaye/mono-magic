@@ -137,7 +137,7 @@ gitignored `.env`.
 pnpm nx serve api-reflective-learning
 pnpm nx run api-reflective-learning:seed
 pnpm nx run api-reflective-learning:openapi
-pnpm nx run api-reflective-learning:space-context   # Hugging Face Space build context
+pnpm nx run api-reflective-learning:deploy-context   # VM deploy build context
 pnpm nx lint api-reflective-learning
 pnpm nx typecheck api-reflective-learning
 pnpm nx test api-reflective-learning
@@ -148,22 +148,25 @@ MM_SUPABASE_URL=http://127.0.0.1:55321 pnpm nx run api-reflective-learning:test-
 JWKS), that the Data API refuses the `reflective` schema, and the API end to end on
 Postgres with real Supabase tokens: reading, a quiz round trip and an ingestion job.
 
-## Hosting (Hugging Face Space + Supabase)
+## Hosting (Oracle Cloud VM + Supabase)
 
-The live app runs this API in a free Hugging Face Docker Space against a hosted Supabase
-project (migrations in `supabase/migrations`, applied once by hand; `seed.sql` demo accounts
-are local only).
+The live app runs this API in Docker on a single Oracle Cloud VM behind Caddy (automatic
+HTTPS) against a hosted Supabase project (migrations in `supabase/migrations`, applied once
+by hand; `seed.sql` demo accounts are local only). Hugging Face now charges for Docker
+Spaces, so the old Space deploy was removed.
 
-- `deploy/build-space.sh` (`space-context` target) assembles a self-contained context in
-  `dist/hf-space/api-reflective-learning`: `requirements.txt` exported from `uv.lock`,
-  wheels of the workspace packages, the Space `Dockerfile` (port 7860, uid 1000, grading
-  model baked in) and the Space card (`deploy/SPACE_README.md`).
-- `.github/workflows/deploy-reflective-api.yml` uploads it with `deploy/deploy_space.py`
-  on pushes to `dev`/`main` that touch the API or its Python libs, and syncs Space
-  secrets (`REFLECTIVE_DATABASE_URL`, optional `REFLECTIVE_GEMINI_API_KEY`) and variables
-  (`REFLECTIVE_SUPABASE_URL`, CORS origin `https://<owner>.github.io`,
-  `REFLECTIVE_SEED_LEGACY_TOPICS=true`). It skips until the `HF_TOKEN` and
-  `RL_DATABASE_URL` secrets and the `HF_SPACE_ID` variable exist.
+- `deploy/build-context.sh` (`deploy-context` target) assembles a self-contained context in
+  `dist/deploy/api-reflective-learning`: `requirements.txt` exported from `uv.lock`, wheels of
+  the workspace packages, the `Dockerfile` (port 8000, grading model baked in) and
+  `deploy/vm/` `docker-compose.yml` + `Caddyfile`. The image is built on the VM, so x86 and
+  ARM hosts both work.
+- `deploy/vm/setup-vm.sh` is the one-time VM prep (Docker, firewall ports 80/443).
+- `.github/workflows/deploy-reflective-api.yml` copies the context over SSH and runs
+  `docker compose up -d --build` on pushes to `dev`/`main` that touch the API or its Python
+  libs. The API is served at `https://<ip-with-dashes>.sslip.io` (or `RL_API_HOST`). It skips
+  until the `RL_VM_SSH_KEY` and `RL_DATABASE_URL` secrets and the `RL_VM_HOST` variable
+  exist. Optional: `GEMINI_API_KEY`, `RL_SUPABASE_JWT_SECRET`, `RL_SUPABASE_URL`.
+- Run the workflow manually with `refresh_topics` ticked to regenerate stored topics' keywords and questions on the VM (`seed --refresh`), e.g. after adding `GEMINI_API_KEY`.
 - With `REFLECTIVE_SEED_LEGACY_TOPICS=true` the first start on an empty database imports
   the 10 legacy topics (about a minute on CPU) and later starts skip them.
 

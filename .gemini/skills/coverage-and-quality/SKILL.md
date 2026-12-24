@@ -71,8 +71,8 @@ Whenever new functions or unit tests are written:
 # 1. Sync Test & Coverage Summary tables in libs/*/*/README.md and root README.md
 node tools/ci/sync-readmes-and-coverage.mjs
 
-# 2. Build non-UI library coverage reports into dist/storybook-pages/coverage/<project>
-node tools/ci/storybook-pages.mjs build-coverage
+# 2. Build non-UI library test reports into dist/storybook-pages/reports/<project>/<unit|integration>/
+node tools/ci/test-reports.mjs run-lang ts   # or py | go | rust (Rust needs cargo-llvm-cov)
 
 # 3. Assemble the unified GitHub Pages showcase & coverage portal
 node tools/ci/storybook-pages.mjs assemble

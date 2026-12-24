@@ -30,6 +30,11 @@
   --color-magic-neutral: #616161;
   --color-magic-neutral-hover: #424242;
   --color-magic-neutral-soft: #f5f5f5;
+
+  /* Theme-owned typography and shape; each [data-palette] overrides them. */
+  --font-magic-body: Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-magic-display: Roboto, "Helvetica Neue", Arial, sans-serif;
+  --radius-magic: 12px;
 }
 
 .dark,
@@ -63,45 +68,235 @@
   --color-magic-neutral-soft: rgba(189, 189, 189, 0.16);
 }
 
+/*
+ * Named Material 3 themes. Each sets its color roles plus the typefaces, corner
+ * radius and preferred Material Icons family the theme owns. `--magic-icon-font`
+ * is advisory for apps that render the Material Icons ligature font.
+ */
+[data-palette] {
+  font-family: var(--font-magic-body);
+}
+
+[data-palette] :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--font-magic-display);
+}
+
+/* Azure (Light): The dependable default for everyday product UI: clear-sky blue with a warm amber accent. */
+[data-palette="azure-blue"] {
+  --color-magic-primary: #055ac2;
+  --color-magic-primary-hover: #004395;
+  --color-magic-primary-soft: #d8e2ff;
+  --color-magic-secondary: #575e71;
+  --color-magic-secondary-hover: #3f4759;
+  --color-magic-secondary-soft: #dbe2f9;
+  --color-magic-tertiary: #8b5000;
+  --color-magic-tertiary-hover: #6a3c00;
+  --color-magic-tertiary-soft: #ffdcbe;
+  --color-magic-neutral: #434750;
+  --color-magic-neutral-hover: #1a1b1f;
+  --color-magic-neutral-soft: #e3e2e7;
+  --font-magic-body: Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-magic-display: Roboto, "Helvetica Neue", Arial, sans-serif;
+  --radius-magic: 12px;
+  --magic-icon-font: "Material Icons";
+}
+
+/* Iris (Light): Friendly and creative: iris violet with an apricot accent for consumer and onboarding flows. */
 [data-palette="light-theme"] {
-  --color-magic-primary: #7d00fa;
-  --color-magic-primary-hover: #6500ca;
-  --color-magic-primary-soft: #ecdcff;
-  --color-magic-secondary: #645b70;
-  --color-magic-tertiary: #964900;
+  --color-magic-primary: #693ed5;
+  --color-magic-primary-hover: #511cbd;
+  --color-magic-primary-soft: #e8ddff;
+  --color-magic-secondary: #615b71;
+  --color-magic-secondary-hover: #494458;
+  --color-magic-secondary-soft: #e8def8;
+  --color-magic-tertiary: #a43c25;
+  --color-magic-tertiary-hover: #842510;
+  --color-magic-tertiary-soft: #ffdad2;
+  --color-magic-neutral: #494551;
+  --color-magic-neutral-hover: #1c1b20;
+  --color-magic-neutral-soft: #e6e1e9;
+  --font-magic-body: "Plus Jakarta Sans", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-magic-display: "Plus Jakarta Sans", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --radius-magic: 16px;
+  --magic-icon-font: "Material Icons Round";
 }
 
+/* Terminal (Dark): A focused dark workspace for developer and operations tools: phosphor green with terminal amber. */
 [data-palette="dark-theme"] {
-  --color-magic-primary: #4ade80;
-  --color-magic-primary-hover: #22c55e;
-  --color-magic-primary-soft: rgba(74, 222, 128, 0.18);
-  --color-magic-tertiary: #ffb787;
+  --color-magic-primary: #57df8d;
+  --color-magic-primary-hover: #34c274;
+  --color-magic-primary-soft: rgba(87, 223, 141, 0.18);
+  --color-magic-secondary: #b6ccb8;
+  --color-magic-secondary-hover: #9bb19e;
+  --color-magic-secondary-soft: rgba(182, 204, 184, 0.18);
+  --color-magic-tertiary: #f7bd4f;
+  --color-magic-tertiary-hover: #d9a236;
+  --color-magic-tertiary-soft: rgba(247, 189, 79, 0.18);
+  --color-magic-neutral: #bfc9be;
+  --color-magic-neutral-hover: #e0e3dd;
+  --color-magic-neutral-soft: rgba(191, 201, 190, 0.16);
+  --font-magic-body: Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-magic-display: "Space Grotesk", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --radius-magic: 4px;
+  --magic-icon-font: "Material Icons Sharp";
 }
 
+/* Rosewood (Light): Editorial and expressive: deep rose with a brick accent for lifestyle, beauty and publishing. */
 [data-palette="rose-red"] {
-  --color-magic-primary: #ba005c;
-  --color-magic-primary-hover: #900047;
+  --color-magic-primary: #b5185e;
+  --color-magic-primary-hover: #8e0047;
   --color-magic-primary-soft: #ffd9e1;
-  --color-magic-tertiary: #c00100;
+  --color-magic-secondary: #74565e;
+  --color-magic-secondary-hover: #5b3f46;
+  --color-magic-secondary-soft: #ffd9e1;
+  --color-magic-tertiary: #a33c2b;
+  --color-magic-tertiary-hover: #832516;
+  --color-magic-tertiary-soft: #ffdad4;
+  --color-magic-neutral: #544246;
+  --color-magic-neutral-hover: #22191b;
+  --color-magic-neutral-soft: #efdfe1;
+  --font-magic-body: Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-magic-display: Fraunces, Georgia, "Times New Roman", serif;
+  --radius-magic: 20px;
+  --magic-icon-font: "Material Icons Outlined";
 }
 
+/* Deep Sea (Dark): High-contrast dark for dashboards and analytics: luminous cyan balanced by a complementary orange. */
 [data-palette="cyan-orange"] {
-  --color-magic-primary: #00dddd;
-  --color-magic-primary-hover: #00b8b8;
-  --color-magic-primary-soft: rgba(0, 221, 221, 0.18);
-  --color-magic-tertiary: #ffb787;
+  --color-magic-primary: #49d7f4;
+  --color-magic-primary-hover: #11bbd7;
+  --color-magic-primary-soft: rgba(73, 215, 244, 0.18);
+  --color-magic-secondary: #b2cbd2;
+  --color-magic-secondary-hover: #97afb6;
+  --color-magic-secondary-soft: rgba(178, 203, 210, 0.18);
+  --color-magic-tertiary: #ffb786;
+  --color-magic-tertiary-hover: #f29450;
+  --color-magic-tertiary-soft: rgba(255, 183, 134, 0.18);
+  --color-magic-neutral: #bcc9cd;
+  --color-magic-neutral-hover: #dee3e5;
+  --color-magic-neutral-soft: rgba(188, 201, 205, 0.16);
+  --font-magic-body: Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-magic-display: Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --radius-magic: 8px;
+  --magic-icon-font: "Material Icons Outlined";
 }
 
+/* Terracotta (Light): Warm and welcoming: burnt orange on cream surfaces for food, hospitality and commerce. */
 [data-palette="orange-red"] {
-  --color-magic-primary: #964900;
-  --color-magic-primary-hover: #753900;
-  --color-magic-primary-soft: #ffdcc7;
-  --color-magic-tertiary: #c00100;
+  --color-magic-primary: #9a460d;
+  --color-magic-primary-hover: #783200;
+  --color-magic-primary-soft: #ffdbca;
+  --color-magic-secondary: #765848;
+  --color-magic-secondary-hover: #5c4032;
+  --color-magic-secondary-soft: #ffdbca;
+  --color-magic-tertiary: #ae2f32;
+  --color-magic-tertiary-hover: #8c151d;
+  --color-magic-tertiary-soft: #ffdad7;
+  --color-magic-neutral: #574238;
+  --color-magic-neutral-hover: #241913;
+  --color-magic-neutral-soft: #f4ded4;
+  --font-magic-body: "Plus Jakarta Sans", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-magic-display: Fraunces, Georgia, "Times New Roman", serif;
+  --radius-magic: 16px;
+  --magic-icon-font: "Material Icons Round";
 }
 
+/* Nebula (Dark): Vivid night mode for media and entertainment: glowing magenta with a violet accent. */
 [data-palette="magenta-violet"] {
-  --color-magic-primary: #ffabf3;
-  --color-magic-primary-hover: #f48fb1;
-  --color-magic-primary-soft: rgba(255, 171, 243, 0.18);
-  --color-magic-tertiary: #d5baff;
+  --color-magic-primary: #fface9;
+  --color-magic-primary-hover: #ff7ae5;
+  --color-magic-primary-soft: rgba(255, 172, 233, 0.18);
+  --color-magic-secondary: #dcbed0;
+  --color-magic-secondary-hover: #bfa3b5;
+  --color-magic-secondary-soft: rgba(220, 190, 208, 0.18);
+  --color-magic-tertiary: #cebdff;
+  --color-magic-tertiary-hover: #b59cff;
+  --color-magic-tertiary-soft: rgba(206, 189, 255, 0.18);
+  --color-magic-neutral: #d4c1cc;
+  --color-magic-neutral-hover: #ecdfe5;
+  --color-magic-neutral-soft: rgba(212, 193, 204, 0.16);
+  --font-magic-body: "Plus Jakarta Sans", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-magic-display: "Space Grotesk", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --radius-magic: 20px;
+  --magic-icon-font: "Material Icons Round";
+}
+
+/* Emerald Forest (Light): Calm and grounded: pine green, sage and clay on warm paper for wellbeing, finance and sustainability. */
+[data-palette="emerald-forest"] {
+  --color-magic-primary: #136c48;
+  --color-magic-primary-hover: #005234;
+  --color-magic-primary-soft: #a2f4c7;
+  --color-magic-secondary: #4d6356;
+  --color-magic-secondary-hover: #364b3f;
+  --color-magic-secondary-soft: #d0e8d7;
+  --color-magic-tertiary: #835424;
+  --color-magic-tertiary-hover: #683d0e;
+  --color-magic-tertiary-soft: #ffdcc0;
+  --color-magic-neutral: #4c4635;
+  --color-magic-neutral-hover: #1e1b13;
+  --color-magic-neutral-soft: #e9e2d4;
+  --font-magic-body: Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-magic-display: Fraunces, Georgia, "Times New Roman", serif;
+  --radius-magic: 12px;
+  --magic-icon-font: "Material Icons Outlined";
+}
+
+/* Midnight Violet (Dark): Obsidian canvas with electric violet and neon teal for bold, technical, cyberpunk-leaning products. */
+[data-palette="midnight-violet"] {
+  --color-magic-primary: #d0bcff;
+  --color-magic-primary-hover: #b89bff;
+  --color-magic-primary-soft: rgba(208, 188, 255, 0.18);
+  --color-magic-secondary: #ccc2db;
+  --color-magic-secondary-hover: #b0a7bf;
+  --color-magic-secondary-soft: rgba(204, 194, 219, 0.18);
+  --color-magic-tertiary: #3cddc7;
+  --color-magic-tertiary-hover: #00c0ac;
+  --color-magic-tertiary-soft: rgba(60, 221, 199, 0.18);
+  --color-magic-neutral: #c6c5d0;
+  --color-magic-neutral-hover: #e4e1e6;
+  --color-magic-neutral-soft: rgba(198, 197, 208, 0.16);
+  --font-magic-body: "Space Grotesk", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-magic-display: "Space Grotesk", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --radius-magic: 2px;
+  --magic-icon-font: "Material Icons Sharp";
+}
+
+/* Nordic Slate (Light): Understated enterprise neutral: cool slate with ice-blue highlights for dense back-office screens. */
+[data-palette="nordic-slate"] {
+  --color-magic-primary: #4b6078;
+  --color-magic-primary-hover: #33485f;
+  --color-magic-primary-soft: #d0e4ff;
+  --color-magic-secondary: #526070;
+  --color-magic-secondary-hover: #3b4857;
+  --color-magic-secondary-soft: #d6e4f7;
+  --color-magic-tertiary: #00658e;
+  --color-magic-tertiary-hover: #004c6c;
+  --color-magic-tertiary-soft: #c6e7ff;
+  --color-magic-neutral: #43474d;
+  --color-magic-neutral-hover: #1b1c1d;
+  --color-magic-neutral-soft: #e3e2e4;
+  --font-magic-body: Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-magic-display: Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --radius-magic: 6px;
+  --magic-icon-font: "Material Icons Outlined";
+}
+
+/* Amber Copper (Dark): Espresso-dark surfaces with rich amber and copper for premium, crafted, late-evening experiences. */
+[data-palette="amber-copper"] {
+  --color-magic-primary: #ffb94c;
+  --color-magic-primary-hover: #e19e30;
+  --color-magic-primary-soft: rgba(255, 185, 76, 0.18);
+  --color-magic-secondary: #ddc2a1;
+  --color-magic-secondary-hover: #c0a787;
+  --color-magic-secondary-soft: rgba(221, 194, 161, 0.18);
+  --color-magic-tertiary: #ffb596;
+  --color-magic-tertiary-hover: #ef946c;
+  --color-magic-tertiary-soft: rgba(255, 181, 150, 0.18);
+  --color-magic-neutral: #dcc2ae;
+  --color-magic-neutral-hover: #f3dfd1;
+  --color-magic-neutral-soft: rgba(220, 194, 174, 0.16);
+  --font-magic-body: Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-magic-display: Fraunces, Georgia, "Times New Roman", serif;
+  --radius-magic: 12px;
+  --magic-icon-font: "Material Icons";
 }

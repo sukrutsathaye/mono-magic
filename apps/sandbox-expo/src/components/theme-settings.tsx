@@ -30,7 +30,7 @@ export function ThemeSettings() {
         subtitle={`Current: ${palette} (${colors.theme.dark ? 'Dark' : 'Light'})`}
         appearance="outlined"
       >
-        <View style={styles.chips}>
+        <View style={styles.chips} testID="palette-chips">
           <MagicChip
             variant="selectable"
             multiple={false}
@@ -61,10 +61,11 @@ const styles = StyleSheet.create({
     fontSize: 22,
     fontWeight: '700',
   },
+  // A plain column container: `MagicChip` wraps its own chips, but only when it
+  // is width-constrained. Inside a `flexDirection: 'row'` parent it would grow to
+  // fit every chip on one line (React Native defaults `flexShrink` to 0) and
+  // overflow the card at phone width.
   chips: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
     paddingTop: 8,
   },
 });

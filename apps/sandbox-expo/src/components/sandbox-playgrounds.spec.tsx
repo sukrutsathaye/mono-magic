@@ -59,11 +59,23 @@ describe('sandbox-expo playgrounds', () => {
 
     expect(getByText(/Current: azure-blue \(Light\)/i)).toBeTruthy();
 
-    fireEvent.click(getByText(/Green \/ Orange \(Dark\)/i));
+    fireEvent.click(getByText(/Terminal \(Dark\)/i));
     expect(getByText(/Current: dark-theme \(Dark\)/i)).toBeTruthy();
 
     // Clicking the active chip again keeps the current palette intact
-    fireEvent.click(getByText(/Green \/ Orange \(Dark\)/i));
+    fireEvent.click(getByText(/Terminal \(Dark\)/i));
     expect(getByText(/Current: dark-theme \(Dark\)/i)).toBeTruthy();
+  });
+
+  it('keeps the palette chip wrapper a column so MagicChip can wrap at phone width', () => {
+    const { getByTestId } = render(
+      <SandboxThemeProvider initialPalette="azure-blue">
+        <ThemeSettings />
+      </SandboxThemeProvider>
+    );
+
+    // A row parent lets MagicChip grow to fit every chip on one line
+    // (flexShrink defaults to 0), overflowing the card on narrow screens.
+    expect(getComputedStyle(getByTestId('palette-chips')).flexDirection).not.toBe('row');
   });
 });
