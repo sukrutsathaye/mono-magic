@@ -78,6 +78,10 @@ jobs:
       - uses: ./.github/actions/setup-pnpm
       - name: Run affected TS/JS targets
         run: pnpm nx run-many -t lint typecheck test build -p "${{ needs.plan.outputs.ts }}"
+      - name: Check Expo package versions match the SDK
+        if: contains(needs.plan.outputs.ts, 'sandbox-expo')
+        working-directory: apps/sandbox-expo
+        run: pnpm exec expo install --check
       - name: Build and check affected UI showcases
         run: pnpm nx run-many -t typecheck-showcase test-showcase build-showcase -p "${{ needs.plan.outputs.ts }}"
 

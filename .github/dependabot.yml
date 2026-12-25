@@ -28,6 +28,31 @@ updates:
     commit-message:
       prefix: build
       include: scope
+    # Expo SDK pins exact versions of these packages (see `bundledNativeModules.json` of the
+    # `expo` package). A 0.x React Native "minor" is a breaking release, so only patch bumps
+    # are allowed; Expo-versioned packages follow the SDK major. Upgrade the SDK on purpose
+    # with `npx expo install expo@latest --fix` in a dedicated PR (rn-paper + `@mm/expo:app`).
+    ignore:
+      - dependency-name: 'react-native'
+        update-types: ['version-update:semver-minor', 'version-update:semver-major']
+      - dependency-name: 'react'
+        update-types: ['version-update:semver-minor', 'version-update:semver-major']
+      - dependency-name: 'react-dom'
+        update-types: ['version-update:semver-minor', 'version-update:semver-major']
+      - dependency-name: 'react-native-web'
+        update-types: ['version-update:semver-minor', 'version-update:semver-major']
+      - dependency-name: 'react-native-svg'
+        update-types: ['version-update:semver-minor', 'version-update:semver-major']
+      - dependency-name: 'react-native-safe-area-context'
+        update-types: ['version-update:semver-minor', 'version-update:semver-major']
+      - dependency-name: 'expo'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'expo-*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@expo/*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'jest-expo'
+        update-types: ['version-update:semver-major']
     groups:
       nx:
         patterns: ['nx', '@nx/*']
