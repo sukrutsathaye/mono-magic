@@ -66,10 +66,10 @@ flowchart TD
 | **Phase 4A** | Open-Source Realtime, Visual Flow & QA Integrations (LiveKit, PoseNet/MediaPipe, `ts-flow-studio` XYFlow UI Builder & BPMN Studio, `ts-playwright-crawler` QA Explorer, Payments) | `libs/features/ts-*`, `libs/data-access/*` | Phase 2C, 3C | Planned |
 | **Phase 4B** | Additional UI Frameworks & Design Systems (`vue-vuetify`, `svelte-tw`, `react-shadcn`, `kt-compose` Kotlin Jetpack Compose, `proto-ui-contracts`) | `libs/ui/{vue-*,svelte-*,react-shadcn,kt-compose,proto-ui-contracts}` | Phase 2C | In Progress |
 | **Phase 4C** | Polyglot Microservices (`api-pose-coach`, `api-reflective-learning`, `api-ml-pipeline`, `api-claims-engine`, Go/Rust Realtime & Sensor Workers, Kotlin Spring Boot, NestJS Gateway) | `apps/api-*`, `libs/data-access/*` | Phase 3C | Planned |
-| **Phase 5A** | Flagship App 1: Quanti-Fit Interactive Live Coaching & Learning Platform ([Blueprint](docs/projects/quanti-fit.md)) | `apps/quanti-fit-*` | Phase 2C, 4A, 4C | Planned |
-| **Phase 5B** | Flagship App 2: Hand-Knitted Articles Showcase & Ordering Platform ([Blueprint](docs/projects/knitted-showcase.md)) | `apps/knitted-showcase*` | Phase 2C, 3C | Planned |
-| **Phase 5C** | Flagship App 3: Reflective Learning App ([Blueprint](docs/projects/reflective-learning.md)) | `apps/reflective-learning*`, `apps/api-reflective-learning` | Phase 2C, 3C, 4C | Planned |
-| **Phase 5D** | Flagship App 4: Couples Relationship Journal App ([Blueprint](docs/projects/couples-journal.md)) | `apps/couples-journal*` | Phase 2C, 3C | Planned |
+| **Phase 5A** | Flagship App Track A: Live Coaching & Realtime Media Platform *(detailed plan maintained privately)* | `apps/*` | Phase 2C, 4A, 4C | Planned |
+| **Phase 5B** | Flagship App Track B: Artisanal Commerce & Marketplace Platform *(detailed plan maintained privately)* | `apps/*` | Phase 2C, 3C | Planned |
+| **Phase 5C** | Flagship App Track C: Reflective Learning App ([Blueprint](docs/projects/reflective-learning.md)) | `apps/reflective-learning*`, `apps/api-reflective-learning` | Phase 2C, 3C, 4C | In Progress |
+| **Phase 5D** | External / Standalone Partner Apps (consumes published `@mono-magic/*` UI packages) | External | Phase 2B, Publishing | External |
 
 ---
 
@@ -357,26 +357,20 @@ classDiagram
 
 ---
 
-### Track 6: Flagship Applications (`apps/*` — `Phase 5A` – `Phase 5D`)
+### Track 6: Flagship Applications (`apps/*` — `Phase 5`)
 
 > [!NOTE]
-> Additional deferred portfolio applications (8 projects requiring individual `/grill-me` design and optimization sessions) are cataloged in [PORTFOLIO_IDEAS.md](PORTFOLIO_IDEAS.md).
+> Detailed plans for unbuilt applications are maintained privately (see [PORTFOLIO_IDEAS.md](PORTFOLIO_IDEAS.md)). Public tracks below describe only the shared platform capabilities and already-implemented reference apps.
 
-#### Phase 5A — Interactive Live Coaching & Learning Platform (`apps/yoga-live*`)
-- [ ] **Live Conferencing, PoseNet/Gym, Reels & Multi-Subject Classroom (`apps/yoga-live-web` & `apps/yoga-live-mobile`)**:
-  - *Composes*: `LiveSessionTemplate`, `VideoParticipantGrid`, `PoseTelemetrySidePanel`, `NotificationFeed`, `DatePicker`, `AuthForm`, `@mono-magic/utils-ts-pose-math`, `libs/data-access/ts-livekit`, `IPaymentProvider`, and pluggable `data-access`.
-  - *Acceptance Criteria*:
-    - Multi-participant live video conferencing powered by LiveKit, supporting **Yoga + Gym/Fitness** (with real-time client-side PoseNet/MoveNet skeleton tracking & automated posture mistake detection notifying instructors) as well as **Math, Science, and Languages** live tutoring sessions.
-    - Short-form instructional **Reels** feed, interactive **Smart Whiteboard** with real-time drawing sync, **automated session transcripts** + lesson summaries, live **Chat**, class scheduling, and integrated **Payments / Subscriptions** (`IPaymentProvider`).
-    - Full E2E test suite (Playwright for web, integration tests for mobile) and `>=80%` unit coverage.
+#### Phase 5A — Realtime Coaching & Media Platform (`apps/*`)
+- [ ] **Realtime Media & Pose Telemetry Application**:
+  - *Composes*: `LiveSessionTemplate`, `VideoParticipantGrid`, `PoseTelemetrySidePanel`, `NotificationFeed`, `DatePicker`, `AuthForm`, `rs-utils-pose-math`, `libs/data-access/ts-livekit`, `IPaymentProvider`, and pluggable `data-access`.
+  - *Acceptance Criteria*: Live multi-participant video sessions, on-device landmark telemetry, E2E test suite, and `>=80%` unit coverage.
 
-#### Phase 5B — Hand-Knitted Articles Showcase & Ordering Platform (`apps/knitted-showcase*`)
-- [ ] **Artisanal Hand-Knitted Storefront & Custom Order Studio (`apps/knitted-showcase-web` & `apps/knitted-showcase-mobile`)**:
-  - *Composes*: `StorefrontTemplate`, `AppShellTemplate`, `ProductCatalogGrid`, `CartDrawer`, `CheckoutForm`, `Dialog`, `Tabs`, `Rating`, `Accordion`, `@mono-magic/utils-ts-formatters`, `IPaymentProvider`, and pluggable `data-access` (`ts-supabase`/`ts-firebase` or `java-spring-boot-*`/`ts-nestjs-*`).
-  - *Acceptance Criteria*:
-    - Curated showcase gallery for hand-knitted garments and accessories with high-resolution media, yarn composition badges (`Chip`), and customer reviews (`Rating`).
-    - Interactive customization selector (yarn material, color palette swatches, custom measurements/sizes with `@mono-magic/utils-ts-formatters`).
-    - Real-time cart drawer (`MagicCartDrawer`), multi-step checkout (`MagicCheckoutForm` + `MagicStepper`), live order crafting status tracker (*Yarn Selected $\rightarrow$ In Knitting $\rightarrow$ Blocking & QC $\rightarrow$ Shipped*), and Playwright/mobile E2E verification.
+#### Phase 5B — Commerce & Marketplace Platform (`apps/*`)
+- [ ] **Catalog, Ordering & Marketplace Application**:
+  - *Composes*: `StorefrontTemplate`, `AppShellTemplate`, `ProductCatalogGrid`, `CartDrawer`, `CheckoutForm`, `Dialog`, `Tabs`, `Rating`, `Accordion`, `@mono-magic/utils-ts-formatters`, `IPaymentProvider`, and pluggable `data-access`.
+  - *Acceptance Criteria*: Catalog browsing, cart & checkout flow, order lifecycle tracking, and Playwright/mobile E2E verification.
 
 #### Phase 5C — Reflective Learning App (`apps/reflective-learning*`)
 - [ ] **Reflective Knowledge Ingestion, Study & Hybrid Assessment Platform (`apps/reflective-learning-web` & `apps/reflective-learning-mobile`)**:
@@ -387,10 +381,3 @@ classDiagram
     - Paginated chapter reader (`10` paragraphs/chapter), chapter-gated MCQ quizzes (shuffled options, misconception distractors), and open-ended subjective assessments.
     - **Two-Tier Hybrid Grading**: Tier 1 local ONNX `fastembed` cosine similarity (`<15ms`, zero API cost) + Tier 2 optional LLM rubric evaluation for borderline scores (`0.15–0.82`) or on-demand explanation, plus teacher keyword/question curation workflows.
     - ASGI E2E (`httpx.AsyncClient` + `ASGITransport`) and Playwright/mobile E2E suites verified.
-
-#### Phase 5D — Couples Relationship Journal App (`apps/couples-journal*`)
-- [ ] **Private Shared Reflection, Prompts & Milestone Journal (`apps/couples-journal-web` & `apps/couples-journal-mobile`)**:
-  - *Composes*: `AppShellTemplate`, `AuthForm`, `Card`, `Dialog`, `Tabs`, `DatePicker`, `Toast`, `IAuthProvider`, `IDataRepository`, `IStorageProvider`, `IRealtimeProvider`, and `@mono-magic/utils-ts-core`.
-  - *Acceptance Criteria*:
-    - Paired private workspace with invite/linking flow, daily guided prompts, shared & private journal entries, photo/memory attachments (`IStorageProvider`), mood check-ins, and realtime partner sync (`IRealtimeProvider`).
-    - Strict privacy/access isolation tests, unit coverage `>=80%`, and Playwright/mobile E2E tests.
