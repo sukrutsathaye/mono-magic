@@ -1,0 +1,48 @@
+name: Dependabot Auto-merge
+
+# Merges non-breaking Dependabot PRs (patch, and minor of 1.x+ packages) into `dev` once CI and
+# CodeQL are green. Majors, 0.x minors, pre-releases and PRs with non-Dependabot commits are
+# left for a human. Decision logic and tests: tools/ci/dependabot-automerge.mjs.
+#
+# Runs on `pull_request`, so it works as soon as it is on `dev`. The token is read-only for
+# Dependabot unless raised here, hence the `permissions` block. The job waits (polls) for the
+# other workflow runs because `dev` has no required status checks to wait on.
+
+on:
+  pull_request:
+    branches: [dev]
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  actions: read
+
+concurrency:
+  group: dependabot-automerge-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  automerge:
+    name: Auto-merge
+    if: >-
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      # Check out the base branch, never the PR head: this job holds a write token.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - name: Wait for green CI, then merge
+        env:
+          # Optional Dependabot secret (a PAT or app token). Merges made with the default token
+          # do not start `push` workflows on `dev` (Pages deploy, CodeQL on push).
+          GH_TOKEN: ${{ secrets.AUTOMERGE_TOKEN || github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          NX_NO_CLOUD: 'true'
+        run: node tools/ci/dependabot-automerge.mjs
