@@ -96,7 +96,7 @@
     "nx": "24.1.1",
     "openapi-typescript": "7.13.0",
     "playwright": "^1.66.0",
-    "storybook": "^11.0.7",
+    "storybook": "^11.1.0",
     "storybook-addon-vis": "^5.1.0",
     "supabase": "2.122.1",
     "ts-node": "10.9.2",
